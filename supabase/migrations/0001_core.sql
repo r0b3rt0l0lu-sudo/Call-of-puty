@@ -25,14 +25,18 @@ drop policy own_rows on subscriptions; create policy read_own on subscriptions f
 -- Guardado POR CAMPO: cambia solo la ruta indicada, de forma atómica (dos pestañas no se pisan).
 create or replace function patch_day(p_date date, p_path text[], p_value jsonb) returns int
 language plpgsql security invoker as $$
-declare r int;
+declare r int; cur jsonb; i int;
 begin
   insert into days(user_id, date, data) values (auth.uid(), p_date, '{}') on conflict do nothing;
-  update days set data = jsonb_set(
-      -- crea los objetos intermedios que falten
-      (select coalesce(data,'{}') from days where user_id = auth.uid() and date = p_date),
-      p_path, p_value, true),
-    rev = rev + 1, updated_at = now()
-  where user_id = auth.uid() and date = p_date returning rev into r;
+  -- for update: serializa dos escrituras simultáneas del mismo día (dos pestañas no se pisan)
+  select coalesce(data,'{}') into cur from days where user_id = auth.uid() and date = p_date for update;
+  -- jsonb_set solo crea la última clave: creamos a mano los objetos intermedios que falten
+  for i in 1 .. coalesce(array_length(p_path,1),1) - 1 loop
+    if jsonb_typeof(cur #> p_path[1:i]) is distinct from 'object' then
+      cur := jsonb_set(cur, p_path[1:i], '{}'::jsonb, true);
+    end if;
+  end loop;
+  update days set data = jsonb_set(cur, p_path, p_value, true), rev = rev + 1, updated_at = now()
+    where user_id = auth.uid() and date = p_date returning rev into r;
   return r;
 end $$;

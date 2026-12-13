@@ -11,6 +11,7 @@ const useNow = () => { const [n, setN] = useState(() => new Date()); useEffect((
 export default function MiDia() {
   const now = useNow(), today = isoDate(now), hour = now.getHours();
   const [current, setCurrent] = useState(today);
+  useEffect(() => { const q = new URLSearchParams(location.search).get("d"); if (q && /^\d{4}-\d{2}-\d{2}$/.test(q)) setCurrent(q); }, []);
   const [days, setDays] = useState<Days>({});
   const [ready, setReady] = useState(false);
   const [status, setStatus] = useState("");

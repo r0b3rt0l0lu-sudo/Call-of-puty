@@ -26,3 +26,28 @@ export async function patchDay(date: string, day: Day, path: string[], value: un
   localStorage.setItem("day:" + date, JSON.stringify(cur));
 }
 export { setIn };
+
+// Colecciones genéricas (weeks, exams, kv…): una fila/clave por documento.
+const KEYCOL: Record<string, string> = { days: "date", sessions: "date", briefs: "date", weeks: "monday", commweek: "monday", studyplan: "monday", exams: "id" };
+const KV = ["subjhours", "quad", "german", "coach", "settings", "avatar", "stocks", "motiv"];
+export const loadCol = async (col: string): Promise<Record<string, any>> => {
+  if (sb) {
+    const k = KEYCOL[col] ?? "key", t = KEYCOL[col] ? col : "kv";
+    let q = sb.from(t).select(`${k},data`); if (t === "kv") q = q.like("key", col + ":%") ;
+    const { data, error } = await q; if (error) throw error;
+    return Object.fromEntries((data ?? []).map((r: any) => [String(r[k]).replace(col + ":", ""), r.data]));
+  }
+  const out: Record<string, any> = {}, pre = `${col === "days" ? "day" : col}:`;
+  for (let i = 0; i < localStorage.length; i++) { const k = localStorage.key(i)!; if (k.startsWith(pre)) out[k.slice(pre.length)] = JSON.parse(localStorage.getItem(k)!); }
+  return out;
+};
+/** Guarda un documento entero (importador y colecciones pequeñas). Los días del día a día usan patchDay. */
+export const putDoc = async (col: string, id: string, doc: unknown): Promise<void> => {
+  if (sb) {
+    const k = KEYCOL[col]; const { data: u } = await sb.auth.getUser(); const user_id = u.user?.id;
+    const row: Record<string, unknown> = k ? { user_id, [k]: id, data: doc } : { user_id, key: `${col}:${id}`, data: doc };
+    const { error } = await sb.from(k ? col : "kv").upsert(row); if (error) throw error; return;
+  }
+  localStorage.setItem(`${col === "days" ? "day" : col}:${id}`, JSON.stringify(doc));
+};
+export const isKv = (c: string) => KV.includes(c);
