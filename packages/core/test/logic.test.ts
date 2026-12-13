@@ -1,0 +1,131 @@
+import { describe, it, expect } from "vitest";
+import { notaOf, taskPts, habPts, counts, rankOf, colorOf, editWin, editUnlocked, dayLocked, makeEdit, currentStreak, bestStreak, savesUsed, canSave, computeCarry, mergeDay, importExport, DEFAULT_HABIT_WEIGHTS } from "../src";
+
+const H = ["deporte", "estudio", "aleman", "lectura", "agua", "skincare", "comunicacion"];
+const Q = ["ayuda", "amable", "sincero", "agobio", "culpa", "mensaje", "momento", "pepis", "palabra", "rutina", "mejor"];
+
+describe("nota del día", () => {
+  it("día vacío = 0", () => expect(notaOf({}, H, Q)).toBe(0));
+  it("todo hecho = 10", () => {
+    const d = { habits: Object.fromEntries(H.map((k) => [k, true])), tasks: [{ text: "a", done: true }], answers: Object.fromEntries(Q.map((k) => [k, "si" as const])) };
+    expect(notaOf(d, H, Q)).toBe(10);
+  });
+  it("días antiguos sin pesos cuentan todos los hábitos igual", () => {
+    expect(habPts({ habits: { deporte: true, estudio: true } }, H)).toBe(2);
+  });
+  it("con pesos, estudio+deporte (6 de 14) → 3 sobre 7", () => {
+    const hw = { ...DEFAULT_HABIT_WEIGHTS };
+    expect(habPts({ habits: { deporte: true, estudio: true }, hw }, H)).toBeCloseTo(3);
+  });
+  it("las tareas se reparten por importancia (alta 3×, baja 1×)", () => {
+    const tasks = [{ text: "a", done: true, imp: 3 as const }, { text: "b", done: false, imp: 1 as const }];
+    expect(taskPts(tasks)).toBeCloseTo((2 * 3) / 4);
+  });
+  it("importancia por defecto = media", () => {
+    expect(taskPts([{ text: "a", done: true }, { text: "b", done: false, imp: 2 }])).toBe(1);
+  });
+  it("solo «sí» suma en las preguntas", () => {
+    expect(notaOf({ answers: { ayuda: "si", amable: "no" } }, ["x"], Q)).toBeCloseTo(Math.round((1 / 12) * 100) / 10);
+  });
+  it("rangos y colores", () => {
+    expect(rankOf(9)).toContain("legendario"); expect(rankOf(7.5)).toContain("Gran"); expect(rankOf(0)).toContain("arranque");
+    expect([9, 6, 4, 3.9].map(colorOf)).toEqual(["oro", "verde", "amarillo", "rojo"]);
+  });
+  it("hoy solo cuenta con las 11 preguntas respondidas; ayer basta con algo", () => {
+    const part = { habits: { deporte: true } };
+    expect(counts("2026-12-12", part, "2026-12-13", H, Q)).toBe(true);
+    expect(counts("2026-12-13", part, "2026-12-13", H, Q)).toBe(false);
+    const full = { ...part, answers: Object.fromEntries(Q.map((k) => [k, "no" as const])) };
+    expect(counts("2026-12-13", full, "2026-12-13", H, Q)).toBe(true);
+    expect(counts("2026-12-14", full, "2026-12-13", H, Q)).toBe(false);
+  });
+});
+
+describe("ventana de corrección 00:00–10:00", () => {
+  const today = "2026-12-13", y = "2026-12-12";
+  it("abierta de 0 a 9 h, cerrada desde las 10", () => {
+    expect(editWin(y, today, 0)).toBe(true); expect(editWin(y, today, 9)).toBe(true);
+    expect(editWin(y, today, 10)).toBe(false); expect(editWin(y, today, 23)).toBe(false);
+  });
+  it("solo el día anterior", () => { expect(editWin("2026-12-11", today, 5)).toBe(false); expect(editWin(today, today, 5)).toBe(false); });
+  it("necesita motivo ≥3 caracteres; queda guardado", () => {
+    expect(makeEdit("  ", today, 1)).toBeNull(); expect(makeEdit("ab", today, 1)).toBeNull();
+    const e = makeEdit("  me dormí sin marcar ", today, 123)!; expect(e).toEqual({ on: today, at: 123, reason: "me dormí sin marcar" });
+    expect(makeEdit("x".repeat(400), today, 1)!.reason).toHaveLength(300);
+  });
+  it("bloqueo: pasado bloqueado hasta desbloquear con motivo", () => {
+    expect(dayLocked(y, today, 5, {})).toBe(true);
+    const d = { edits: [makeEdit("motivo", today, 1)!] };
+    expect(editUnlocked(y, today, 5, d)).toBe(true); expect(dayLocked(y, today, 5, d)).toBe(false);
+    expect(dayLocked(y, today, 10, d)).toBe(true); // cierra a las 10 aunque hubiera motivo
+    expect(dayLocked(today, today, 12, {})).toBe(false);
+  });
+});
+
+describe("rachas y salvavidas", () => {
+  const days = { "2026-12-10": { habits: { a: true } }, "2026-12-11": { habits: { a: true } }, "2026-12-12": { saved: { a: true } }, "2026-12-13": {} };
+  it("hoy sin hacer no rompe la racha de ayer; el salvavidas cuenta", () => expect(currentStreak(days, "a", "2026-12-13")).toBe(3));
+  it("mejor racha", () => expect(bestStreak({ ...days, "2026-12-01": { habits: { a: true } }, "2026-12-02": { habits: { a: true } } }, "a", "2026-12-13")).toBe(3));
+  it("racha 0 si ayer falló", () => expect(currentStreak({ "2026-12-11": { habits: { a: true } } }, "a", "2026-12-13")).toBe(0));
+  it("máx. 2 salvavidas en 30 días y solo desde las 22:00", () => {
+    const d = { "2026-12-12": { saved: { a: true, b: true } } };
+    expect(savesUsed(d, "2026-12-13").used).toBe(2);
+    expect(canSave(d, "2026-12-13", 23)).toBe(false);
+    expect(canSave({}, "2026-12-13", 21)).toBe(false);
+    expect(canSave({}, "2026-12-13", 22)).toBe(true);
+    expect(savesUsed({ "2026-11-01": { saved: { a: true } } }, "2026-12-13").used).toBe(0);
+  });
+});
+
+describe("arrastre de tareas", () => {
+  it("pasa lo pendiente del último día con tareas, conserva imp y q", () => {
+    const days = { "2026-12-10": { tasks: [{ text: "Vieja", done: false }] }, "2026-12-11": { tasks: [{ text: "Hecha", done: true }, { text: "Pend", done: false, imp: 3 as const, q: "na" }] } };
+    const r = computeCarry(days, "2026-12-13");
+    expect(r.add).toEqual([{ text: "Pend", done: false, from: "2026-12-11", imp: 3, q: "na" }]);
+  });
+  it("no duplica lo ya presente ni lo ya arrastrado y borrado", () => {
+    const days = { "2026-12-12": { tasks: [{ text: "A", done: false }, { text: "B", done: false }] }, "2026-12-13": { carried: true, carriedKeys: ["b"], tasks: [{ text: "a", done: false }] } };
+    expect(computeCarry(days, "2026-12-13").add).toEqual([]);
+  });
+  it("día antiguo `carried` sin carriedKeys no vuelve a añadir", () => {
+    expect(computeCarry({ "2026-12-12": { tasks: [{ text: "A", done: false }] }, "2026-12-13": { carried: true } }, "2026-12-13").add).toEqual([]);
+  });
+  it("conserva el `from` original en arrastres encadenados", () => {
+    expect(computeCarry({ "2026-12-12": { tasks: [{ text: "A", done: false, from: "2026-12-08" }] } }, "2026-12-13").add[0].from).toBe("2026-12-08");
+  });
+});
+
+describe("guardado por campo (dos pestañas)", () => {
+  it("no pisa lo que cambió el otro dispositivo", () => {
+    const base = { water: 2, mood: 3, routine: { am: { plan: "x" }, pm: {} } };
+    const local = { ...base, water: 5 };                       // yo cambio agua
+    const server = { ...base, mood: 5, routine: { am: { plan: "x" }, pm: { win: "ok" } } }; // el otro cambia ánimo y noche
+    const m = mergeDay(local, base, server);
+    expect(m.water).toBe(5); expect(m.mood).toBe(5); expect(m.routine.pm.win).toBe("ok");
+  });
+  it("si ambos tocan el mismo campo gana el local", () => {
+    expect(mergeDay({ water: 6 }, { water: 2 }, { water: 4 }).water).toBe(6);
+  });
+});
+
+describe("importador", () => {
+  const sample = { days: { "2026-12-12": { habits: { deporte: true }, hours: { et: 1.5, ep: 1, at: 0.5, ap: 0.25 }, routine: { am: { plan: "x" }, pm: { pepi: { pepo: "ok" }, liar: { lie: "no" }, v: { valiente: { s: 4, t: "t" } } } } } }, weeks: { "2026-12-07": { cats: { estudio: [{ text: "a", done: false }] }, big: [] } }, planner: { main: {} } };
+  it("conserva nombres de campos y avisa de planner", () => {
+    const r = importExport(sample);
+    expect(r.counts).toEqual({ days: 1, weeks: 1 });
+    expect(r.data.days!["2026-12-12"].routine).toEqual(sample.days["2026-12-12"].routine);
+    expect(r.data.days!["2026-12-12"].hours).toEqual({ et: 1.5, ep: 1, at: 0.5, ap: 0.25 });
+    expect(r.warnings.join()).toMatch(/planner/);
+  });
+  it("acepta envoltorio `collections` y listas con id", () => {
+    const r = importExport({ collections: { exams: [{ id: "e1", subject: "mates", title: "P1" }] } });
+    expect(r.data.exams!.e1.title).toBe("P1");
+  });
+  it("omite ids de fecha inválidos con aviso", () => {
+    const r = importExport({ days: { "ayer": {}, "2026-01-01": {} } });
+    expect(Object.keys(r.data.days!)).toEqual(["2026-01-01"]); expect(r.warnings).toHaveLength(1);
+  });
+  it("rechaza lo que no es un export", () => {
+    expect(() => importExport("hola")).toThrow(); expect(() => importExport({ foo: 1 })).toThrow();
+  });
+});
