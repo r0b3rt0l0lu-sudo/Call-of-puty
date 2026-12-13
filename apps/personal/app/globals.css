@@ -1,5 +1,5 @@
-:root{--bg:#EAF1EE;--panel:#F7FAF9;--ink:#1C2830;--muted:#566A71;--line:#CBD8D3;--accent:#0E6B64;--accent-soft:#CFE6E1;--on-accent:#fff;--water:#4FA8E0;--ease:cubic-bezier(.2,.8,.2,1)}
-@media(prefers-color-scheme:dark){:root:not([data-theme=light]){--bg:#10181C;--panel:#172227;--ink:#E4EEEA;--muted:#9BB0B6;--line:#2A3A40;--accent:#4FC2B5;--accent-soft:#1D3A38;--on-accent:#0B1A18}}
+:root{--g1:#7FD6C8;--g2:#F7D29A;--g3:#A9B9F5;--bg:#EAF1EE;--panel:#F7FAF9;--ink:#1C2830;--muted:#566A71;--line:#CBD8D3;--accent:#0E6B64;--accent-soft:#CFE6E1;--on-accent:#fff;--water:#4FA8E0;--ease:cubic-bezier(.2,.8,.2,1)}
+@media(prefers-color-scheme:dark){:root:not([data-theme=light]){--bg:#10181C;--panel:#172227;--ink:#E4EEEA;--muted:#9BB0B6;--line:#2A3A40;--g1:#0F5C57;--g2:#4A2F66;--g3:#1B3F73;--accent:#4FC2B5;--accent-soft:#1D3A38;--on-accent:#0B1A18}}
 *{box-sizing:border-box}
 body{margin:0;background:var(--bg);color:var(--ink);font:17px/1.45 "Bricolage Grotesque",system-ui,-apple-system,"Segoe UI",Roboto,sans-serif;padding:env(safe-area-inset-top) 0 env(safe-area-inset-bottom)}
 main{max-width:520px;margin:0 auto;padding:20px 18px 48px}
@@ -62,3 +62,11 @@ body{padding-bottom:calc(72px + env(safe-area-inset-bottom))}
 .heat a,.heat i{aspect-ratio:1;border-radius:8px;display:grid;place-items:center;font-size:13px;font-weight:700;text-decoration:none;color:var(--ink);min-height:40px}
 .streak{display:flex;align-items:center;gap:12px;padding:10px 14px}.streak b{font-size:28px;color:var(--accent);min-width:2ch;font-variant-numeric:tabular-nums}.streak small{color:var(--muted);display:block}
 .msg{margin:8px 12px;padding:10px 12px;border-radius:12px;background:var(--accent-soft)}
+
+.aurora{position:fixed;inset:0;width:100%;height:100%;z-index:-1;background:linear-gradient(135deg,var(--g1),var(--g3))}
+body{background:transparent}html{background:var(--bg)}
+.card,.score{background:color-mix(in srgb,var(--panel) 78%,transparent);-webkit-backdrop-filter:blur(14px) saturate(1.2);backdrop-filter:blur(14px) saturate(1.2);box-shadow:0 8px 24px -12px rgba(20,40,50,.35),inset 0 1px 0 rgba(255,255,255,.35)}
+.tabs{background:color-mix(in srgb,var(--panel) 85%,transparent);-webkit-backdrop-filter:blur(14px);backdrop-filter:blur(14px)}
+.tilt{transform:perspective(900px) rotateX(var(--rx,0deg)) rotateY(var(--ry,0deg));transition:transform .25s var(--ease);will-change:transform}
+@media(prefers-reduced-motion:reduce){.tilt{transform:none!important}}
+.score .num{text-shadow:0 6px 18px color-mix(in srgb,var(--accent) 45%,transparent)}

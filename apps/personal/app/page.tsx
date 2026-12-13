@@ -71,7 +71,7 @@ export default function MiDia() {
         <button className="navbtn" onClick={() => shift(1)} aria-label="Día siguiente">›</button>
       </div>
 
-      <div className="score" aria-live="polite">
+      <div className="score tilt" aria-live="polite">
         <div className="num">{fmtN(nota)}<small>/10</small></div>
         <div><strong>{rankOf(nota)}</strong><span style={{ color: "var(--muted)", fontSize: 15 }}>{rankMsg}</span>
           <em>{fmtN(Math.round((hPts + tPts + si) * 10) / 10)} de {all} puntos: hábitos {fmtN(Math.round(hPts * 10) / 10)}/{HIDS.length}, tareas {fmtN(Math.round(tPts * 10) / 10)}/{tasks.length} (según importancia), preguntas {si}/{QIDS.length}</em></div>
@@ -118,7 +118,7 @@ export default function MiDia() {
           <button type="submit">Añadir</button></form>}
       </section>
 
-      <section className="card" aria-labelledby="h-j"><h2 id="h-j">Diario de la noche</h2>
+      <section className="card tilt" aria-labelledby="h-j"><h2 id="h-j">Diario de la noche</h2>
         <textarea value={(d.journal as string) ?? ""} disabled={dis} maxLength={3000} onChange={(e) => onJournal(e.target.value)} placeholder={dis ? "No escribiste nada este día." : "Hoy…"} aria-labelledby="h-j" />
         <p className="note">{((d.journal as string) ?? "").length ? `${((d.journal as string) ?? "").length} / 3000` : ""}</p>
         <h2 id="h-m" style={{ fontSize: 17 }}>¿Cómo te has sentido hoy?</h2>
