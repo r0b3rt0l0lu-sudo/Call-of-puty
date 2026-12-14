@@ -234,10 +234,10 @@ describe("acciones", () => {
 
 import { cleanConfig, SAAS_DEFAULT } from "../src";
 describe("config SaaS", () => {
-  it("cleanConfig: basura → valores por defecto; liar siempre presente; pesos 1-3; ids únicos", () => {
+  it("cleanConfig: basura → valores por defecto; «Mentir» se puede quitar; pesos 1-3; ids únicos", () => {
     const c = cleanConfig({ habits: [["a", "Uno"], ["a", "Repetido"], ["", "x"], ["b", ""]], weights: { a: 9 }, pepis: [["p", "😤", "Algo"]], onboarded: 1 });
-    expect(c.habits).toEqual([["a", "Uno"]]); expect(c.weights.a).toBe(3); expect(c.pepis.some((p) => p[0] === "liar")).toBe(true); expect(c.onboarded).toBe(true);
-    expect(cleanConfig(null).habits).toEqual(SAAS_DEFAULT.habits);
+    expect(c.habits).toEqual([["a", "Uno"]]); expect(c.weights.a).toBe(3); expect(c.pepis.some((p) => p[0] === "liar")).toBe(false); expect(c.onboarded).toBe(true);
+    expect(cleanConfig({ pepis: [] }).pepis).toEqual([]); expect(cleanConfig(null).habits).toEqual(SAAS_DEFAULT.habits);
   });
 });
 
@@ -264,5 +264,14 @@ describe("studyStats", () => {
     const d: any = { "2026-01-05": { hours: { et: 2, ep: 1 } }, "2026-01-06": { hours: { et: 3, ep: 3 } }, "2025-12-29": { hours: { et: 1 } }, "2025-12-30": { hours: { et: 1 } }, "2025-12-31": { hours: { et: 9 } } };
     const s = studyStats(d, "2026-01-06"); // martes: compara lun-mar de ambas semanas
     expect(s.week).toBe(5); expect(s.prevWeek).toBe(2); expect(s.streak).toBe(2); expect(s.best).toEqual({ d: "2025-12-31", v: 9 }); expect(s.productivity).toBeCloseTo(4 / 16);
+  });
+});
+
+import { smaSeries, reviewDelta } from "../src";
+describe("acciones: series y revisiones", () => {
+  it("smaSeries y reviewDelta", () => {
+    expect(smaSeries([1, 2, 3, 4], 2)).toEqual([null, 1.5, 2.5, 3.5]);
+    const r = reviewDelta([{ date: "a", value: 100, cost: 90 }, { date: "b", value: 110, cost: 90 }]);
+    expect(r[0].change).toBeNull(); expect(r[1].change).toBe(10); expect(r[1].pct).toBeCloseTo(10);
   });
 });

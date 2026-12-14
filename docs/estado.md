@@ -9,12 +9,12 @@
 Pestaña Estudio entera (planificador, voz Whisper, `planner/main`, `.st-row`, `vendor/`, `models/`).
 
 ## Simplificado respecto al original (lo que sigue sin igualar)
-- Semanas, comunicación, exámenes y sesiones se guardan como documento entero (no por campo); solo los días usan `patch_day`. Con un único usuario el riesgo es abrir dos pestañas a la vez.
-- Exámenes ya usan el formato del original (`sub`, temas con `cells{fecha:{min,color}}`, bolsa por asignatura); falta la tabla tema×día completa (solo se edita la casilla de hoy), «Comparativa» y editar nombres.
-- Calendario: mapa de horas, marcas de examen y de sesiones, 📊 Datos y valoración de sesiones hechos; falta editar una sesión existente (solo crear/borrar).
-- Acciones: cartera + métricas técnicas; sin gráficos, revisiones semanales guardadas ni análisis IA.
-- Componentes indicador (agua, pesa, hucha…) no hechos.
-- SaaS: rutinas (pasos) no son configurables más allá de hábitos/preguntas/tentaciones/virtudes/categorías; «Mentir» no se puede quitar; sin borrado de cuenta.
+- Guardado por campo: días (`patch_day`) y semanas, comunicación, estudio semanal, exámenes y sesiones (`patch_doc`, migración 0004, verificado con PGlite). Las sesiones se guardan por lista del día (no por sesión) y el resto de colecciones pequeñas (`subjhours`, `quad`, `german`, `avatar`, `stocks`) siguen enteras.
+- Exámenes: formato del original, tabla tema×día (solo edita hoy), comparativa, edición de título/subtítulo/fecha/tema. Renombrar un tema no actualiza sesiones antiguas que lo citaban por nombre.
+- Sesiones: se pueden editar; al editar una sesión hecha se quita su crédito y hay que volver a marcarla.
+- Acciones: gráfico con media de 50, revisiones guardadas, análisis educativo con IA. Sin gráficos comparativos entre acciones.
+- Indicadores hechos: pesa, libro, pasaporte, escudo, planta (con datos que ya registras). **No hechos:** hucha, luna y batería (necesitan campos nuevos: ahorro, sueño, minutos de pantalla).
+- SaaS: «Mentir» ya es opcional y existe borrado de cuenta. Las rutinas (pasos) siguen sin ser configurables más allá de hábitos/preguntas/tentaciones/virtudes/categorías.
 
 ## Para poder vender la SaaS
 1. Proyecto Supabase real: aplicar `0001`–`0003`, activar confirmación de correo y configurar SMTP.

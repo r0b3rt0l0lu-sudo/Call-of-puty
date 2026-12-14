@@ -25,7 +25,8 @@ export default function Onboarding() {
       {i === 1 && <><h2>Preguntas de cada noche (sí/no)</h2><PairList label="pregunta" list={cfg.questions} sugg={QUESTION_SUGGESTIONS} onChange={(l) => up({ questions: l })} /></>}
       {i === 2 && <><h2>{cfg.tentName ?? "Tentaciones"}: lo que quieres evitar</h2>
         <div className="add" style={{ flexWrap: "wrap" }} role="group" aria-label="Cómo llamarlas">{TENT_NAMES.map((n) => <button key={n} type="button" aria-pressed={cfg.tentName === n} onClick={() => up({ tentName: n })}>{n}</button>)}</div>
-        <PairList label="tentación" list={tent.map(([k, , l]) => [k, l] as Pair)} sugg={[]} onChange={setTent} /><p className="note" style={{ padding: "0 14px" }}>“Mentir” siempre está: tiene su propia promesa diaria.</p></>}
+        <PairList label="tentación" list={tent.map(([k, , l]) => [k, l] as Pair)} sugg={[]} onChange={setTent} />
+        <label className="row"><input type="checkbox" checked={cfg.pepis.some((p) => p[0] === "liar")} onChange={(e) => up({ pepis: e.target.checked ? [...cfg.pepis, ["liar", "🤥", "Mentir"]] : cfg.pepis.filter((p) => p[0] !== "liar") })} /><span className="box"><svg viewBox="0 0 24 24"><path d="M5 12.5l4.5 4.5L19 7.5" /></svg></span><span className="label">Seguir también las mentiras (con sus preguntas diarias)</span></label></>}
       {i === 3 && <><h2>Áreas de tu semana</h2><PairList label="área" list={cfg.weekCats} sugg={SAAS_DEFAULT.weekCats} onChange={(l) => up({ weekCats: l })} /></>}
       {i === 4 && <><h2>Idioma que quieres aprender</h2><div className="add" style={{ flexWrap: "wrap" }} role="group" aria-label="Idioma">{LANGS.map((l) => <button key={l} type="button" aria-pressed={cfg.lang?.name === l} onClick={() => up({ lang: { name: l } })}>{l}</button>)}</div>
         <div className="hrs"><label>Etiqueta de agradecer<input value={cfg.thanksLabel} maxLength={40} onChange={(e) => up({ thanksLabel: e.target.value })} /></label></div>

@@ -44,7 +44,7 @@ export function Noche({ d, set, dis, hour, isToday }: P) {
   const pc = lines.length ? planCalc(rev, lines.length) : (d.planCalc as string | undefined) ?? null;
   const pepi = (d.pepi as Record<string, string> | undefined) ?? {}, liar = liarCalc(d.liar as any);
   const vt = (d.v as Record<string, { s?: number; t?: string }> | undefined) ?? {};
-  const pepisOk = C.pepis.every(([k]) => (k === "liar" ? liar : pepi[k]) != null) && !!g(d, "liar", "tempt");
+  const hasLiar = C.pepis.some(([k]) => k === "liar"), pepisOk = C.pepis.every(([k]) => (k === "liar" ? liar : pepi[k]) != null) && !!g(d, "liar", "tempt");
   const vOk = C.virtues.every(([k]) => vt[k]?.s);
   const flags = [!!pm.auto, !!pc, pepisOk, vOk, !!pm.goalsReview, !!pm.stretch, !!pm.thanks?.trim()];
   // Temporizador de estiramiento 5 min
@@ -68,8 +68,8 @@ export function Noche({ d, set, dis, hour, isToday }: P) {
       return <div key={k} className="yn"><span className="label">{e} {l}{k === "liar" && !liar && <small className="sub"> · responde abajo</small>}</span>
         <span className="seg" role="group" aria-label={l}><button aria-pressed={v === "ok"} disabled={dis || k === "liar"} onClick={() => set(["pepi", k], "ok")}>OK</button>
           <button className="no" aria-pressed={v === "fall"} disabled={dis || k === "liar"} onClick={() => set(["pepi", k], "fall")}>Caí</button></span></div>; })}
-    <YN q="¿Has mentido hoy?" v={g(d, "liar", "lie")} dis={dis} onChange={(v) => set(["liar", "lie"], v)} />
-    <YN q="¿Has hablado mal de alguien?" v={g(d, "liar", "gossip")} dis={dis} onChange={(v) => set(["liar", "gossip"], v)} />
+    {hasLiar && <><YN q="¿Has mentido hoy?" v={g(d, "liar", "lie")} dis={dis} onChange={(v) => set(["liar", "lie"], v)} />
+    <YN q="¿Has hablado mal de alguien?" v={g(d, "liar", "gossip")} dis={dis} onChange={(v) => set(["liar", "gossip"], v)} /></>}
     <YN q="¿Has evitado tus tentaciones?" v={g(d, "liar", "tempt")} dis={dis} onChange={(v) => set(["liar", "tempt"], v)} />
     <h3>4 · Virtudes</h3>
     {C.virtues.map(([k, l]) => <div key={k} className="virt"><div className="yn"><span className="label">{l}</span><span className="seg" role="group" aria-label={`${l}, puntuación`}>

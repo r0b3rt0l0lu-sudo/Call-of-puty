@@ -19,3 +19,8 @@ export const signals = (c: number[]): string[] => {
   if (r != null) out.push(r >= 70 ? "RSI alto (sobrecompra)" : r <= 30 ? "RSI bajo (sobreventa)" : "RSI neutro");
   return out;
 };
+/** Serie de medias móviles alineada con `c` (null mientras no hay n datos). */
+export const smaSeries = (c: number[], n: number): (number | null)[] => c.map((_, i) => (i + 1 < n ? null : c.slice(i + 1 - n, i + 1).reduce((a, b) => a + b, 0) / n));
+/** Revisión semanal: foto del valor de la cartera; devuelve el cambio frente a la anterior. */
+export type Review = { date: string; value: number; cost: number };
+export const reviewDelta = (rs: Review[]) => rs.map((r, i) => ({ ...r, change: i ? r.value - rs[i - 1].value : null, pct: i && rs[i - 1].value ? (r.value / rs[i - 1].value - 1) * 100 : null }));
