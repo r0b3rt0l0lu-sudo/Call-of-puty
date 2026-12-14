@@ -222,3 +222,12 @@ describe("personaje", () => {
     const r2 = openChest(r1.av, "comun", () => 0); expect(r2.dup).toBe(true); expect(r2.av.spent).toBe(2 * 100 - DUP[r2.item.r]);
   });
 });
+
+import { maxDrawdown, rsi, sma, volatility } from "../src";
+describe("acciones", () => {
+  it("sma, rsi, drawdown, volatilidad", () => {
+    expect(sma([1, 2, 3, 4], 2)).toBe(3.5); expect(sma([1], 2)).toBeNull();
+    expect(rsi(Array.from({ length: 20 }, (_, i) => i))).toBe(100);
+    expect(maxDrawdown([10, 20, 10, 15])).toBeCloseTo(-50); expect(volatility([5, 5, 5, 5])).toBe(0);
+  });
+});
