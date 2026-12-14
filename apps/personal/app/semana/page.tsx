@@ -1,6 +1,7 @@
 "use client";
 import { useEffect, useState } from "react";
 import { PERSONAL as C, addDays, catNota, copyGoals, fromIso, isoDate, mondayOf, weekNota, weekRank, type WGoal, type Week } from "@midia/core";
+import Link from "next/link";
 import { loadCol, putDoc } from "../../lib/store";
 
 const CATS = C.weekCats.map(([k]) => k);
@@ -33,6 +34,7 @@ export default function Semana() {
     <div className="daybar"><button className="navbtn" onClick={() => setMon(prevMon)} aria-label="Semana anterior">‹</button>
       <div className="date"><h1 style={{ fontSize: 26 }}>Semana</h1><p>Del {fmt(mon)} al {fmt(end)}</p></div>
       <button className="navbtn" onClick={() => setMon(addDays(mon, 7))} aria-label="Semana siguiente">›</button></div>
+    <p style={{ padding: "0 14px" }}><Link href="/comunicacion">💬 Comunicación de la semana (Carnegie) →</Link></p>
     <div className="score tilt" aria-live="polite"><div className="num">{f(nota)}<small>/10</small></div><div><strong>{nota == null ? "Sin objetivos aún" : weekRank(nota)}</strong>
       <em>Media de las categorías con objetivos</em></div></div>
     {sunday && <p className="msg">Es domingo: prepara los objetivos de la semana siguiente. <button className="link" onClick={() => setMon(addDays(mon, 7))}>Preparar la semana del {fmt(addDays(mon, 7))}</button></p>}
