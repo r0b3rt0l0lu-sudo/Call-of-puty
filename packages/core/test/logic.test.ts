@@ -178,8 +178,8 @@ describe("exámenes", () => {
   });
   it("minutos: suma, resta sin bajar de 0, total", () => {
     let t = addMinutes({ name: "t" }, "2026-12-13", 30); t = addMinutes(t, "2026-12-13", 15);
-    expect(t.days!["2026-12-13"]).toBe(45); expect(addMinutes(t, "2026-12-13", -60).days!["2026-12-13"]).toBe(0);
-    expect(examMin({ subject: "X", title: "t", date: "d", topics: [t, { name: "u", days: { a: 10 } }] })).toBe(55);
+    expect(t.cells!["2026-12-13"].min).toBe(45); expect(addMinutes(t, "2026-12-13", -60).cells!["2026-12-13"].min).toBe(0);
+    expect(examMin({ subject: "X", title: "t", date: "d", topics: [t, { name: "u", cells: { a: { min: 10 } } }] })).toBe(55);
     expect(hoursFmt(125)).toBe("2 h 05 min");
   });
 });
@@ -238,5 +238,31 @@ describe("config SaaS", () => {
     const c = cleanConfig({ habits: [["a", "Uno"], ["a", "Repetido"], ["", "x"], ["b", ""]], weights: { a: 9 }, pepis: [["p", "😤", "Algo"]], onboarded: 1 });
     expect(c.habits).toEqual([["a", "Uno"]]); expect(c.weights.a).toBe(3); expect(c.pepis.some((p) => p[0] === "liar")).toBe(true); expect(c.onboarded).toBe(true);
     expect(cleanConfig(null).habits).toEqual(SAAS_DEFAULT.habits);
+  });
+});
+
+import { rate, topicColor, dayMin, poolToTopic } from "../src";
+describe("exámenes: casillas con color", () => {
+  it("rate conserva minutos; topicColor da el último; dayMin suma temas; poolToTopic convierte la bolsa", () => {
+    let t = addMinutes({ name: "t" }, "2026-01-01", 20); t = rate(t, "2026-01-01", "rojo"); t = rate(t, "2026-01-03", "verde");
+    expect(t.cells!["2026-01-01"].min).toBe(20); expect(topicColor(t)).toBe("verde");
+    expect(dayMin({ subject: "s", title: "t", date: "d", topics: [t, addMinutes({ name: "u" }, "2026-01-01", 5)] }, "2026-01-01")).toBe(25);
+    expect(poolToTopic("x", { "2026-01-01": 30, "2026-01-02": 0 }).cells).toEqual({ "2026-01-01": { min: 30 } });
+  });
+});
+
+import { prodHours } from "../src";
+describe("productividad", () => {
+  it("prodHours aplica el factor del color", () => {
+    expect(prodHours([{ id: "a", title: "x", min: 60, done: true, fb: { ratings: { t: "rojo" }, at: 1 } }, { id: "b", title: "y", min: 60, done: true }, { id: "c", title: "z", min: 60 }])).toBe(1.5);
+  });
+});
+
+import { studyStats } from "../src";
+describe("studyStats", () => {
+  it("semana vs anterior (misma parte), racha, mejor día y productividad", () => {
+    const d: any = { "2026-01-05": { hours: { et: 2, ep: 1 } }, "2026-01-06": { hours: { et: 3, ep: 3 } }, "2025-12-29": { hours: { et: 1 } }, "2025-12-30": { hours: { et: 1 } }, "2025-12-31": { hours: { et: 9 } } };
+    const s = studyStats(d, "2026-01-06"); // martes: compara lun-mar de ambas semanas
+    expect(s.week).toBe(5); expect(s.prevWeek).toBe(2); expect(s.streak).toBe(2); expect(s.best).toEqual({ d: "2025-12-31", v: 9 }); expect(s.productivity).toBeCloseTo(4 / 16);
   });
 });

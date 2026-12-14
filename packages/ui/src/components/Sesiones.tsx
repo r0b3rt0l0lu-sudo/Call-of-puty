@@ -1,7 +1,7 @@
 "use client";
 import { apiFetch } from "../lib/api";
 import { useEffect, useState } from "react";
-import { addMinutes, addDays, isoDate, type Exam, type Session } from "@midia/core";
+import { RATING, addMinutes, topicColor, topicMin, addDays, effHours, isoDate, prodHours, rate, type Exam, type Session } from "@midia/core";
 import { loadCol, putDoc } from "../lib/store";
 
 type Pool = Record<string, Record<string, number>>;
@@ -10,7 +10,7 @@ export default function Sesiones() {
   const [ex, setEx] = useState<Record<string, Exam>>({}), [err, setErr] = useState(""), [del, setDel] = useState("");
   const [busy, setBusy] = useState(false);
   const gen = async () => { setBusy(true); setErr(""); try {
-    const ctx = { hoy: today, examenes: Object.entries(ex).filter(([, e]) => e.date >= today).slice(0, 5).map(([id, e]) => ({ id, asignatura: e.subject, titulo: e.title, dias: Math.round((+new Date(e.date) - +new Date(today)) / 864e5), temas: (e.topics ?? []).map((t) => ({ nombre: t.name, min: Object.values(t.days ?? {}).reduce((a, b) => a + b, 0), color: t.color })) })) };
+    const ctx = { hoy: today, examenes: Object.entries(ex).filter(([, e]) => e.date >= today).slice(0, 5).map(([id, e]) => ({ id, asignatura: e.subject, titulo: e.title, dias: Math.round((+new Date(e.date) - +new Date(today)) / 864e5), temas: (e.topics ?? []).map((t) => ({ nombre: t.name, min: topicMin(t), color: topicColor(t) })) })) };
     const r = await apiFetch("/api/ai/plan", { method: "POST", headers: { "content-type": "application/json" }, body: JSON.stringify({ kind: "sesiones", ctx }) }); const j = await r.json(); if (!r.ok) throw new Error(j.error ?? "Error de la IA.");
     saveList([...list, ...j.sesiones.map((s: any) => ({ id: "s" + Math.random().toString(36).slice(2, 8), title: s.title, min: s.min, why: s.why, exam: ex[s.exam] ? s.exam : undefined, topic: s.topic || undefined, subj: ex[s.exam]?.subject }))]);
   } catch (e) { setErr((e as Error).message); } finally { setBusy(false); } };
@@ -28,6 +28,14 @@ export default function Sesiones() {
     try { const done = !s.done; await credit(s, done ? 1 : -1); saveList(list.map((x) => (x.id === s.id ? { ...x, done, credit: done ? { exam: s.exam, subj: s.subj, topic: s.topic, iso: date, min: s.min } : undefined } : x))); }
     catch { setErr("No se pudo acreditar el tiempo."); }
   };
+  /** Valoración al terminar: escribe el color en la casilla del día del tema del examen y guarda la nota (≤400). */
+  const rateSes = async (s: Session, color: string | null, note?: string) => {
+    try {
+      const ratings = { ...(s.fb?.ratings ?? {}), ...(color && s.topic ? { [s.topic]: color } : {}) };
+      if (color && s.exam && ex[s.exam] && s.topic) { const e = ex[s.exam], next = { ...e, topics: (e.topics ?? []).map((t) => (t.name === s.topic ? rate(t, date, color as (typeof RATING)[number]) : t)) }; setEx((p) => ({ ...p, [s.exam!]: next })); await putDoc("exams", s.exam, next); }
+      saveList(list.map((x) => (x.id === s.id ? { ...x, fb: { ratings, note: (note ?? s.fb?.note ?? "").slice(0, 400), at: Date.now() } } : x)));
+    } catch { setErr("No se pudo guardar la valoración."); }
+  };
   const remove = async (s: Session) => {
     if (del !== s.id) { setDel(s.id); setTimeout(() => setDel(""), 3000); return; }
     setDel(""); try { if (s.done) await credit(s, -1); saveList(list.filter((x) => x.id !== s.id)); } catch { setErr("No se pudo borrar."); }
@@ -39,7 +47,10 @@ export default function Sesiones() {
     <div className="add"><input type="date" value={date} onChange={(e) => e.target.value && setDate(e.target.value)} aria-label="Día de las sesiones" /></div>
     <ul>{list.length ? list.map((s) => <li key={s.id}><label className="row"><input type="checkbox" checked={!!s.done} disabled={!canDo} onChange={() => toggle(s)} /><span className="box"><svg viewBox="0 0 24 24"><path d="M5 12.5l4.5 4.5L19 7.5" /></svg></span>
       <span className="label">{s.start && <b>{s.start} · </b>}{s.title} <small>{s.min} min{s.topic ? ` · ${s.topic}` : ""}{s.exam && ex[s.exam] ? ` · ${ex[s.exam].subject}` : s.subj ? ` · ${s.subj}` : ""}</small></span>
-      <button type="button" className="del" style={del === s.id ? { width: "auto", padding: "0 10px" } : undefined} onClick={(e) => { e.preventDefault(); remove(s); }} aria-label={del === s.id ? `Pulsa otra vez para borrar ${s.title}` : `Borrar ${s.title}`}>{del === s.id ? "¿Seguro?" : "×"}</button></label></li>) : <p className="empty">No hay sesiones este día.</p>}</ul>
+      <button type="button" className="del" style={del === s.id ? { width: "auto", padding: "0 10px" } : undefined} onClick={(e) => { e.preventDefault(); remove(s); }} aria-label={del === s.id ? `Pulsa otra vez para borrar ${s.title}` : `Borrar ${s.title}`}>{del === s.id ? "¿Seguro?" : "×"}</button></label>
+      {s.done && <div style={{ padding: "0 14px 6px" }}>{s.topic && <div className="pg" role="radiogroup" aria-label={`Cómo fue ${s.title}`}>{RATING.map((c) => <button key={c} role="radio" aria-checked={s.fb?.ratings?.[s.topic!] === c} aria-label={c} style={{ minWidth: 44, background: s.fb?.ratings?.[s.topic!] === c ? "var(--accent)" : "transparent" }} onClick={() => rateSes(s, c)}>{s.fb?.ratings?.[s.topic!] === c ? "✓" : c[0].toUpperCase()}</button>)}</div>}
+        <input maxLength={400} defaultValue={s.fb?.note ?? ""} placeholder="Nota (opcional)" aria-label={`Nota de ${s.title}`} onBlur={(e) => e.target.value !== (s.fb?.note ?? "") && rateSes(s, null, e.target.value)} style={{ width: "100%" }} /></div>}</li>) : <p className="empty">No hay sesiones este día.</p>}</ul>
+    {list.some((s) => s.done) && <p className="sub" style={{ padding: "0 14px" }}>Estudio efectivo: {effHours(list).toLocaleString("es-ES", { maximumFractionDigits: 1 })} h · productivas: {prodHours(list).toLocaleString("es-ES", { maximumFractionDigits: 1 })} h</p>}
     {!canDo && list.length > 0 && <p className="note" style={{ padding: "0 14px" }}>Solo se pueden marcar hoy y ayer.</p>}
     <form className="add" style={{ flexWrap: "wrap" }} onSubmit={add}>
       <input value={f.title} onChange={(e) => setF({ ...f, title: e.target.value })} placeholder="Qué vas a estudiar" aria-label="Título de la sesión" maxLength={80} />

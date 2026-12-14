@@ -8,13 +8,12 @@
 ## No migrado (decisión tuya)
 Pestaña Estudio entera (planificador, voz Whisper, `planner/main`, `.st-row`, `vendor/`, `models/`).
 
-## Simplificado respecto al original
-- Semanas, comunicación, exámenes y sesiones se guardan como documento entero (no por campo); solo los días usan `patch_day`.
-- Exámenes: estructura propia (`topics[{name,days,color}]`), no la tabla tema×día del original; importar exámenes viejos no está verificado.
-- Sesiones: sin valoración al terminar ni estadísticas «📊 Datos»; Calendario sin chips de examen en celdas.
+## Simplificado respecto al original (lo que sigue sin igualar)
+- Semanas, comunicación, exámenes y sesiones se guardan como documento entero (no por campo); solo los días usan `patch_day`. Con un único usuario el riesgo es abrir dos pestañas a la vez.
+- Exámenes ya usan el formato del original (`sub`, temas con `cells{fecha:{min,color}}`, bolsa por asignatura); falta la tabla tema×día completa (solo se edita la casilla de hoy), «Comparativa» y editar nombres.
+- Calendario: mapa de horas, marcas de examen y de sesiones, 📊 Datos y valoración de sesiones hechos; falta editar una sesión existente (solo crear/borrar).
 - Acciones: cartera + métricas técnicas; sin gráficos, revisiones semanales guardadas ni análisis IA.
-- Historia: sin el cuaderno de diario por días; Alemán: sin calendario mensual del cuaderno.
-- Componentes indicador (agua, pesa, hucha…), cuadrante con consejos extra, «Historia» de pepis por día: no hechos.
+- Componentes indicador (agua, pesa, hucha…) no hechos.
 - SaaS: rutinas (pasos) no son configurables más allá de hábitos/preguntas/tentaciones/virtudes/categorías; «Mentir» no se puede quitar; sin borrado de cuenta.
 
 ## Para poder vender la SaaS
