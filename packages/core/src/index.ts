@@ -3,3 +3,4 @@ export * from "./logic/nota"; export * from "./logic/window"; export * from "./l
 export * from "./import";
 export * from './config/personal';
 export * from "./logic/week";
+export * from "./ai/coach";

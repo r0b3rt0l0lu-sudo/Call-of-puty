@@ -148,14 +148,23 @@ describe("rutina de noche", () => {
 
 import { weekNota, catNota, copyGoals, weekRank } from "../src/logic/week";
 describe("semana", () => {
-  const w = { cats: { estudio: [{ t: "a", d: true }, { t: "b" }], familia: [{ t: "c", d: true }], amigo: [] } };
+  const w = { cats: { estudio: [{ text: "a", done: true }, { text: "b" }], familia: [{ text: "c", done: true }], amigo: [] } };
   it("nota por categoría y media solo de las que tienen objetivos", () => {
     expect(catNota(w.cats.estudio)).toBe(5); expect(catNota([])).toBeNull();
     expect(weekNota(w, ["estudio", "familia", "amigo", "novio"])).toBe(7.5);
     expect(weekNota({}, ["estudio"])).toBeNull();
   });
   it("copiar no duplica por texto y desmarca", () => {
-    expect(copyGoals([{ t: "A", d: true }], [{ t: "a", d: true }, { t: "b", d: true }])).toEqual([{ t: "A", d: true }, { t: "b", d: false }]);
+    expect(copyGoals([{ text: "A", done: true }], [{ text: "a", done: true }, { text: "b", done: true }])).toEqual([{ text: "A", done: true }, { text: "b", done: false }]);
   });
   it("rangos", () => { expect(weekRank(7.5)).toContain("Gran"); expect(weekRank(0)).toContain("arranque"); });
+});
+
+import { coachData } from "../src/ai/coach";
+describe("coach", () => {
+  it("resume solo días con datos y calcula rachas", () => {
+    const hb: [string, string][] = [["deporte", "Deporte"]];
+    const r = coachData({ "2026-12-13": { habits: { deporte: true }, journal: "x".repeat(900) }, "2026-12-12": { habits: { deporte: true } } }, "2026-12-13", hb, []);
+    expect(r.dias).toHaveLength(2); expect(r.dias[1].diario.length).toBe(600); expect(r.rachas.Deporte).toBe(2);
+  });
 });
