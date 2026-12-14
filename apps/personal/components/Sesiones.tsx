@@ -1,0 +1,46 @@
+"use client";
+import { useEffect, useState } from "react";
+import { addMinutes, addDays, isoDate, type Exam, type Session } from "@midia/core";
+import { loadCol, putDoc } from "../lib/store";
+
+type Pool = Record<string, Record<string, number>>;
+export default function Sesiones() {
+  const today = isoDate(new Date()), [date, setDate] = useState(today), [all, setAll] = useState<Record<string, { list: Session[] }>>({});
+  const [ex, setEx] = useState<Record<string, Exam>>({}), [err, setErr] = useState(""), [del, setDel] = useState("");
+  const [f, setF] = useState({ title: "", min: 45, start: "", exam: "", topic: "", subj: "" });
+  useEffect(() => { loadCol("sessions").then(setAll).catch(() => {}); loadCol("exams").then(setEx).catch(() => {}); }, []);
+  const list = all[date]?.list ?? [], canDo = date === today || date === addDays(today, -1);
+  const saveList = (l: Session[]) => { setAll((p) => ({ ...p, [date]: { list: l } })); putDoc("sessions", date, { list: l, updated: Date.now() }).then(() => setErr(""), () => setErr("No se pudo guardar.")); };
+  /** Suma (o resta) los minutos de una sesión al tema del examen o a la bolsa de la asignatura. */
+  const credit = async (s: Session, sign: 1 | -1) => {
+    const c = sign === 1 ? { exam: s.exam, subj: s.subj, topic: s.topic, iso: date, min: s.min } : s.credit; if (!c) return;
+    if (c.exam && ex[c.exam]) { const e = ex[c.exam], next = { ...e, topics: (e.topics ?? []).map((t) => (t.name === c.topic ? addMinutes(t, c.iso, sign * c.min) : t)) }; setEx((p) => ({ ...p, [c.exam!]: next })); await putDoc("exams", c.exam, next); }
+    else if (c.subj) { const pool: Pool = (await loadCol("subjhours")).main?.pool ?? {}; const cell = (pool[c.subj] ??= {}); cell[c.iso] = Math.max(0, (cell[c.iso] ?? 0) + sign * c.min); await putDoc("subjhours", "main", { pool }); }
+  };
+  const toggle = async (s: Session) => {
+    try { const done = !s.done; await credit(s, done ? 1 : -1); saveList(list.map((x) => (x.id === s.id ? { ...x, done, credit: done ? { exam: s.exam, subj: s.subj, topic: s.topic, iso: date, min: s.min } : undefined } : x))); }
+    catch { setErr("No se pudo acreditar el tiempo."); }
+  };
+  const remove = async (s: Session) => {
+    if (del !== s.id) { setDel(s.id); setTimeout(() => setDel(""), 3000); return; }
+    setDel(""); try { if (s.done) await credit(s, -1); saveList(list.filter((x) => x.id !== s.id)); } catch { setErr("No se pudo borrar."); }
+  };
+  const add = (e: React.FormEvent) => { e.preventDefault(); if (!f.title.trim()) return; const ee = ex[f.exam];
+    saveList([...list, { id: "s" + Date.now().toString(36), title: f.title.trim().slice(0, 80), min: Math.min(600, Math.max(5, f.min || 45)), start: f.start || undefined, exam: f.exam || undefined, topic: f.topic || undefined, subj: ee?.subject ?? (f.subj.trim() || undefined) }]); setF({ ...f, title: "" }); };
+  const topics = ex[f.exam]?.topics ?? [];
+  return <section className="card" aria-labelledby="se-t"><h2 id="se-t">📝 Sesiones de estudio</h2>
+    <div className="add"><input type="date" value={date} onChange={(e) => e.target.value && setDate(e.target.value)} aria-label="Día de las sesiones" /></div>
+    <ul>{list.length ? list.map((s) => <li key={s.id}><label className="row"><input type="checkbox" checked={!!s.done} disabled={!canDo} onChange={() => toggle(s)} /><span className="box"><svg viewBox="0 0 24 24"><path d="M5 12.5l4.5 4.5L19 7.5" /></svg></span>
+      <span className="label">{s.start && <b>{s.start} · </b>}{s.title} <small>{s.min} min{s.topic ? ` · ${s.topic}` : ""}{s.exam && ex[s.exam] ? ` · ${ex[s.exam].subject}` : s.subj ? ` · ${s.subj}` : ""}</small></span>
+      <button type="button" className="del" style={del === s.id ? { width: "auto", padding: "0 10px" } : undefined} onClick={(e) => { e.preventDefault(); remove(s); }} aria-label={del === s.id ? `Pulsa otra vez para borrar ${s.title}` : `Borrar ${s.title}`}>{del === s.id ? "¿Seguro?" : "×"}</button></label></li>) : <p className="empty">No hay sesiones este día.</p>}</ul>
+    {!canDo && list.length > 0 && <p className="note" style={{ padding: "0 14px" }}>Solo se pueden marcar hoy y ayer.</p>}
+    <form className="add" style={{ flexWrap: "wrap" }} onSubmit={add}>
+      <input value={f.title} onChange={(e) => setF({ ...f, title: e.target.value })} placeholder="Qué vas a estudiar" aria-label="Título de la sesión" maxLength={80} />
+      <input type="number" min={5} max={600} step={5} value={f.min} onChange={(e) => setF({ ...f, min: +e.target.value })} aria-label="Minutos" style={{ maxWidth: 90 }} />
+      <input type="time" value={f.start} onChange={(e) => setF({ ...f, start: e.target.value })} aria-label="Hora" style={{ maxWidth: 120 }} />
+      <select value={f.exam} onChange={(e) => setF({ ...f, exam: e.target.value, topic: "" })} aria-label="Examen"><option value="">Sin examen</option>{Object.entries(ex).map(([id, e]) => <option key={id} value={id}>{e.subject} · {e.title}</option>)}</select>
+      {f.exam ? <select value={f.topic} onChange={(e) => setF({ ...f, topic: e.target.value })} aria-label="Tema"><option value="">Sin tema</option>{topics.map((t) => <option key={t.name}>{t.name}</option>)}</select>
+        : <input value={f.subj} onChange={(e) => setF({ ...f, subj: e.target.value })} placeholder="Asignatura (bolsa)" aria-label="Asignatura" maxLength={60} />}
+      <button type="submit">Añadir</button></form>
+    {err && <p className="msg" role="alert">{err}</p>}</section>;
+}

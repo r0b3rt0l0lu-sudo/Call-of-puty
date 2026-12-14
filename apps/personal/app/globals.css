@@ -79,3 +79,7 @@ body{background:transparent}html{background:var(--bg)}
 .stretch{display:flex;align-items:center;gap:12px;padding:0 10px;flex-wrap:wrap}.stretch b{font-size:32px;font-variant-numeric:tabular-nums;color:var(--accent)}
 .hrs{display:grid;grid-template-columns:repeat(auto-fit,minmax(130px,1fr));gap:10px;padding:6px 12px 10px}.hrs label{display:flex;flex-direction:column;gap:4px;font-size:14px;color:var(--muted)}.hrs input{padding:8px 10px;border-radius:12px;border:1px solid var(--line);background:var(--bg);min-height:44px;font-size:18px;color:var(--ink)}
 .tabs a{font-size:11px}
+.add button[aria-pressed=false]{background:var(--panel);color:var(--ink);border:1px solid var(--line)}
+.wlog{list-style:none;margin:0;padding:0 12px 6px}.wlog li{display:grid;grid-template-columns:52px 1fr 52px;gap:8px;align-items:center;font-size:13px;min-height:28px}.wlog .bar{height:10px;border-radius:6px;background:var(--line);overflow:hidden}.wlog .bar i{display:block;height:100%;background:var(--accent);border-radius:6px;transition:width .4s}.wlog b{text-align:right}
+@media (prefers-reduced-motion:reduce){.wlog .bar i{transition:none}}
+.tabs{overflow-x:auto;scrollbar-width:none}.tabs a{flex:1 0 auto;padding:0 10px}

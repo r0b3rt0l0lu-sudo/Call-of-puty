@@ -5,3 +5,4 @@ export * from './config/personal';
 export * from "./logic/week";
 export * from "./ai/coach";
 export * from "./logic/exams";
+export * from "./logic/hours";

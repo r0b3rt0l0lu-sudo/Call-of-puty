@@ -183,3 +183,16 @@ describe("exámenes", () => {
     expect(hoursFmt(125)).toBe("2 h 05 min");
   });
 });
+
+import { effHours, heatLevel, rangeHours, weekLeft } from "../src";
+describe("horas", () => {
+  it("effHours: sesiones hechas, gana lo manual si es mayor, no suma doble", () => {
+    const s = [{ id: "a", title: "x", min: 90, done: true }, { id: "b", title: "y", min: 60 }];
+    expect(effHours(s, 0)).toBe(1.5); expect(effHours(s, 2)).toBe(2); expect(effHours([], 0)).toBe(0);
+  });
+  it("heatLevel y rangeHours", () => {
+    expect([0, 0.5, 1, 2.9, 4.4, 4.5].map(heatLevel)).toEqual([0, 1, 2, 3, 4, 5]);
+    expect(rangeHours({ "2026-01-05": { hours: { et: 2, at: 0.5 } }, "2026-01-06": { hours: { et: 1 } } }, "2026-01-05", 7)).toEqual({ et: 3, ep: 0, at: 0.5 });
+  });
+  it("weekLeft: lunes quedan 7 días", () => { const r = weekLeft(14, 0, "2026-01-05"); expect(r.left).toBe(14); expect(r.perDay).toBe(2); });
+});
