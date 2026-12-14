@@ -145,3 +145,17 @@ describe("rutina de noche", () => {
     expect(planCalc({ 0: true }, 2)).toBeNull();
   });
 });
+
+import { weekNota, catNota, copyGoals, weekRank } from "../src/logic/week";
+describe("semana", () => {
+  const w = { cats: { estudio: [{ t: "a", d: true }, { t: "b" }], familia: [{ t: "c", d: true }], amigo: [] } };
+  it("nota por categoría y media solo de las que tienen objetivos", () => {
+    expect(catNota(w.cats.estudio)).toBe(5); expect(catNota([])).toBeNull();
+    expect(weekNota(w, ["estudio", "familia", "amigo", "novio"])).toBe(7.5);
+    expect(weekNota({}, ["estudio"])).toBeNull();
+  });
+  it("copiar no duplica por texto y desmarca", () => {
+    expect(copyGoals([{ t: "A", d: true }], [{ t: "a", d: true }, { t: "b", d: true }])).toEqual([{ t: "A", d: true }, { t: "b", d: false }]);
+  });
+  it("rangos", () => { expect(weekRank(7.5)).toContain("Gran"); expect(weekRank(0)).toContain("arranque"); });
+});
