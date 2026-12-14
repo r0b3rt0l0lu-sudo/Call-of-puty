@@ -1,6 +1,6 @@
 "use client";
 import { useEffect, useRef, useState } from "react";
-import { PERSONAL as C, liarCalc, planCalc, type Day } from "@midia/core";
+import { C, liarCalc, planCalc, type Day } from "@midia/core";
 
 type P = { d: Day; set: (path: string[], v: unknown) => void; dis: boolean; hour: number; isToday: boolean };
 const g = (d: Day, ...k: string[]): any => k.reduce((o: any, x) => o?.[x], d);

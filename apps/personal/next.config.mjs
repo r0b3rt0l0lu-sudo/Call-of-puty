@@ -1,1 +1,1 @@
-export default { transpilePackages: ["@midia/core"] };
+export default { transpilePackages: ["@midia/core", "@midia/ui"] };

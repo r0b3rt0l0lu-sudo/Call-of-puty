@@ -2,7 +2,7 @@
 // Pestaña oculta (sin enlace en el menú): se abre por URL. Información educativa, no recomendación de inversión.
 import { useEffect, useState } from "react";
 import { maxDrawdown, range52, rsi, signals, sma, volatility } from "@midia/core";
-import { loadCol, putDoc } from "../../lib/store";
+import { loadCol, putDoc } from "@midia/ui/lib/store";
 
 type Pos = { symbol: string; qty: number; cost: number }; type Row = { symbol: string; closes?: number[]; cur?: string; err?: string };
 const f = (n: number | null | undefined, d = 2) => (n == null ? "–" : n.toLocaleString("es-ES", { maximumFractionDigits: d }));
