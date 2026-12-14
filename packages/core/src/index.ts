@@ -10,3 +10,4 @@ export * from "./logic/history";
 export * from "./logic/avatar";
 export * from "./logic/stocks";
 export * from "./config/runtime";
+export * from "./config/saas";

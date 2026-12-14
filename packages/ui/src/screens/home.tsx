@@ -1,4 +1,5 @@
 "use client";
+import { langName, langIcon, tentName, cap } from "@midia/core";
 import Horario from "../components/Horario";
 import { useCallback, useEffect, useRef, useState } from "react";
 import { habitIds, questionIds, C, addDays, computeCarry, dayLocked, editWin, fromIso, habPts, hwOf, impOf, isoDate, makeEdit, notaOf, rankOf, taskPts, taskShare, type Day, type Days, type Task } from "@midia/core";
@@ -98,6 +99,7 @@ export default function MiDia() {
 
       <section className="card" aria-labelledby="h-h"><h2 id="h-h">Hábitos</h2>
         <p className="sub">Pulsa ★ para cambiar cuánto vale cada hábito en la nota (★★★ = 3×).</p>
+        {C.gymDays?.includes(fromIso(current).getDay()) && <p className="sub">🏋️ Hoy toca entrenar</p>}
         <ul>{C.habits.map(([k, l]) => { const w = hwOf(d, k), tot = HIDS.reduce((s, x) => s + hwOf(d, x), 0);
           return <li key={k}><label className="row"><input type="checkbox" checked={!!d.habits?.[k]} disabled={dis} onChange={(e) => setHabit(k, e.target.checked)} /><span className="box">{CHECK}</span>
             <span className="label">{l}{d.saved?.[k] && <span className="tag">🛟 salvada</span>}</span>
@@ -116,7 +118,7 @@ export default function MiDia() {
       <section className="card" aria-labelledby="h-hr"><h2 id="h-hr">Horas</h2>
         <div className="hrs">{([["et", "📚 Estudio (h)"], ["ep", "📚 Productivas (h)"]] as const).map(([k, l]) => (
           <label key={k}>{l}<input type="number" min={0} max={24} step={0.25} inputMode="decimal" disabled={dis} value={(d.hours as any)?.[k] ?? ""} onChange={(e) => set(["hours", k], Math.min(24, Math.max(0, +e.target.value || 0)))} /></label>))}
-          <label>🇩🇪 Alemán (min)<input type="number" min={0} max={600} step={5} inputMode="numeric" disabled={dis} value={(d.hours as any)?.at != null ? Math.round((d.hours as any).at * 60) : ""} onChange={(e) => set(["hours", "at"], Math.min(600, Math.max(0, +e.target.value || 0)) / 60)} /></label></div></section>
+          <label>{langIcon()} {cap(langName())} (min)<input type="number" min={0} max={600} step={5} inputMode="numeric" disabled={dis} value={(d.hours as any)?.at != null ? Math.round((d.hours as any).at * 60) : ""} onChange={(e) => set(["hours", "at"], Math.min(600, Math.max(0, +e.target.value || 0)) / 60)} /></label></div></section>
 
       <section className="card" aria-labelledby="h-t"><h2 id="h-t">Tareas del día</h2>
         <p className="sub">Pulsa <b>!</b> para cambiar la importancia (alta 3×, media 2×, baja 1×).</p>

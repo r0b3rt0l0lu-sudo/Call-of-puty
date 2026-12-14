@@ -1,4 +1,5 @@
 "use client";
+import { apiFetch } from "../lib/api";
 import { useEffect, useState } from "react";
 import { habitIds, questionIds, C, addDays, daysLeft, fromIso, isoDate, notaOf, rankOf } from "@midia/core";
 import { useDays } from "../lib/useDays";
@@ -16,7 +17,7 @@ export default function Resumen() {
   }, [today]);
   const d: any = days[y], nota = d ? notaOf(d, H, Q) : null, text = motiv || br.motiv || "";
   const gen = async () => { setBusy(true); setErr(""); try {
-    const r = await fetch("/api/ai/tutor", { method: "POST", headers: { "content-type": "application/json" }, body: JSON.stringify({ kind: "motiv", nota: nota ?? "sin datos", examen: exam }) });
+    const r = await apiFetch("/api/ai/tutor", { method: "POST", headers: { "content-type": "application/json" }, body: JSON.stringify({ kind: "motiv", nota: nota ?? "sin datos", examen: exam }) });
     const j = await r.json(); if (!r.ok) throw new Error(j.error ?? "Error de la IA."); setMotiv(j.text); await putDoc("motiv", today, { text: j.text, at: new Date().toISOString() });
   } catch (e) { setErr((e as Error).message); } finally { setBusy(false); } };
   if (!ready) return <main><p>Cargando…</p></main>;

@@ -1,0 +1,19 @@
+"use client";
+import { useEffect, useState } from "react";
+import { usePathname, useRouter } from "next/navigation";
+import { setConfig } from "@midia/core";
+import { loadConfig, session } from "../lib/account";
+
+const PUBLIC = ["/acceso"];
+/** Puerta: sin sesión → /acceso; sin onboarding → /onboarding; con ambos carga la config del usuario ANTES de pintar nada. */
+export default function AuthGate({ children }: { children: React.ReactNode }) {
+  const path = usePathname(), r = useRouter(), [ok, setOk] = useState(false);
+  useEffect(() => { let off = false; (async () => {
+    const s = await session(); if (off) return;
+    if (!s) { setOk(PUBLIC.includes(path)); if (!PUBLIC.includes(path)) r.replace("/acceso"); return; }
+    const cfg = await loadConfig(s.id); if (off) return;
+    if (!cfg?.onboarded) { if (path !== "/onboarding") r.replace("/onboarding"); setOk(path === "/onboarding"); return; }
+    setConfig(cfg); if (path === "/acceso") { r.replace("/"); return; } setOk(true);
+  })(); return () => { off = true; }; }, [path, r]);
+  return ok ? <>{children}</> : <main aria-busy="true"><p>Cargando…</p></main>;
+}

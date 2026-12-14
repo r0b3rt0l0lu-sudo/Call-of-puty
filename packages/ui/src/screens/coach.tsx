@@ -1,4 +1,5 @@
 "use client";
+import { apiFetch } from "../lib/api";
 import { useEffect, useState } from "react";
 import { C, coachData, isoDate } from "@midia/core";
 import { useDays } from "../lib/useDays";
@@ -11,7 +12,7 @@ export default function Coach() {
     setBusy(true); setErr("");
     try {
       const data = coachData(days, isoDate(new Date()), C.habits, C.questions.map(([k]) => k));
-      const r = await fetch("/api/ai/coach", { method: "POST", headers: { "content-type": "application/json" }, body: JSON.stringify({ data }) });
+      const r = await apiFetch("/api/ai/coach", { method: "POST", headers: { "content-type": "application/json" }, body: JSON.stringify({ data }) });
       const j = await r.json(); if (!r.ok) throw new Error(j.error ?? "Error de la IA.");
       const now = new Date().toISOString(); setText(j.text); setAt(now); await putDoc("coach", "latest", { text: j.text, at: now });
     } catch (e) { setErr((e as Error).message); } finally { setBusy(false); }

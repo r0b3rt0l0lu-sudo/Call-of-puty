@@ -1,4 +1,5 @@
 "use client";
+import { apiFetch } from "../lib/api";
 import { useEffect, useState } from "react";
 import { addDays, isoDate, mondayOf } from "@midia/core";
 import { useDays } from "../lib/useDays";
@@ -18,7 +19,7 @@ export default function Comunicacion() {
   const analyse = async () => {
     setBusy(true); setErr("");
     try {
-      const r = await fetch("/api/ai/comunicacion", { method: "POST", headers: { "content-type": "application/json" }, body: JSON.stringify({ wins: rows.map((x) => x.pm.win).filter(Boolean), fails: rows.map((x) => x.pm.fail).filter(Boolean), mine: cw.mine }) });
+      const r = await apiFetch("/api/ai/comunicacion", { method: "POST", headers: { "content-type": "application/json" }, body: JSON.stringify({ wins: rows.map((x) => x.pm.win).filter(Boolean), fails: rows.map((x) => x.pm.fail).filter(Boolean), mine: cw.mine }) });
       const j = await r.json(); if (!r.ok) throw new Error(j.error ?? "Error de la IA.");
       save({ ...cw, ai: { ...j.ai, at: new Date().toISOString() } });
     } catch (e) { setErr((e as Error).message); } finally { setBusy(false); }

@@ -1,6 +1,8 @@
 "use client";
+import { langName, langIcon, tentName, cap } from "@midia/core";
+import { apiFetch } from "../lib/api";
 import { useEffect, useMemo, useState } from "react";
-import { addDays, isoDate } from "@midia/core";
+import { C, addDays, isoDate } from "@midia/core";
 import { useDays } from "../lib/useDays";
 import { loadCol, patchDay, putDoc } from "../lib/store";
 
@@ -9,7 +11,7 @@ type Quiz = { at: number; topic: string; score: number; total: number; missed: s
 type Q = { q: string; opciones: string[]; correcta: number; explicacion: string };
 type State = { notes: Note[]; quizzes: Quiz[] };
 const CATS = ["Gramática", "Vocabulario", "Expresiones", "Otros"], TOPICS = ["Mezcla", "Verbos", "Casos (Akkusativ/Dativ)", "Preposiciones", "Subordinadas", "Vocabulario cotidiano"];
-const ai = async (body: object) => { const r = await fetch("/api/ai/tutor", { method: "POST", headers: { "content-type": "application/json" }, body: JSON.stringify(body) }); const j = await r.json(); if (!r.ok) throw new Error(j.error ?? "Error de la IA."); return j; };
+const ai = async (body: object) => { const r = await apiFetch("/api/ai/tutor", { method: "POST", headers: { "content-type": "application/json" }, body: JSON.stringify({ lang: C.lang?.name, ...body }) }); const j = await r.json(); if (!r.ok) throw new Error(j.error ?? "Error de la IA."); return j; };
 const shuffle = (q: Q): Q => { const o = q.opciones.map((t, i) => [t, i] as const).sort(() => Math.random() - 0.5); return { ...q, opciones: o.map((x) => x[0]), correcta: o.findIndex((x) => x[1] === q.correcta) }; };
 
 export default function Aleman() {
@@ -40,8 +42,8 @@ export default function Aleman() {
   const send = (e: React.FormEvent) => { e.preventDefault(); const m = msg.trim(); if (!m) return; setMsg(""); run(async () => { setChat((c) => [...c, { me: m }]); const j = await ai({ kind: "asesor", msg: m, failed }); setChat((c) => [...c, { ia: j.text }]); }); };
   if (!ready) return <main><p>Cargando…</p></main>;
   const B = ({ k, l }: { k: typeof tab; l: string }) => <button type="button" role="tab" aria-selected={tab === k} aria-pressed={tab === k} onClick={() => setTab(k)}>{l}</button>;
-  return <main><h1>Alemán</h1>
-    <div className="add" role="tablist" aria-label="Secciones de alemán"><B k="palabra" l="📅 Palabra" /><B k="test" l="📝 Test" /><B k="cuaderno" l="📒 Cuaderno" /><B k="asesor" l="🤖 Asesor" /></div>
+  return <main><h1>{cap(langName())}</h1>
+    <div className="add" role="tablist" aria-label={`Secciones de ${langName()}`}><B k="palabra" l="📅 Palabra" /><B k="test" l="📝 Test" /><B k="cuaderno" l="📒 Cuaderno" /><B k="asesor" l="🤖 Asesor" /></div>
     {err && <p className="msg" role="alert">{err}</p>}
     {tab === "palabra" && <section className="card"><h2>Palabra del día</h2>
       <p style={{ padding: "0 12px" }}><button className="btn" disabled={busy} onClick={() => run(async () => { const j = await ai({ kind: "palabra", used }); await setWord(j.word); })}>{busy ? "Generando…" : word ? "Otra palabra" : "Generar palabras de hoy"}</button></p>
@@ -63,8 +65,8 @@ export default function Aleman() {
       <div className="add"><input value={q} onChange={(e) => setQ(e.target.value)} placeholder="Buscar en mis apuntes" aria-label="Buscar por título" /></div>
       <ul>{st.notes.filter((n) => !q || (n.src === "me" && n.title.toLowerCase().includes(q.toLowerCase()))).map((n) => <li key={n.id} style={{ padding: "6px 14px" }}><b>{n.title}</b> <small>{n.cat} · {n.day}{n.src === "ia" ? " · IA" : ""}</small><p style={{ whiteSpace: "pre-wrap", margin: "2px 0" }}>{n.text}</p>
         <button type="button" className="btn" onClick={() => delNote(n.id)}>{del === n.id ? "Pulsa otra vez para borrar" : "Borrar"}</button></li>)}</ul></section>}
-    {tab === "asesor" && <section className="card"><h2>Asesor</h2><p className="sub">Escribe una frase en alemán y te la corrijo, o pide un ejercicio.</p>
+    {tab === "asesor" && <section className="card"><h2>Asesor</h2><p className="sub">Escribe una frase en {langName()} y te la corrijo, o pide un ejercicio.</p>
       <div style={{ padding: "0 14px" }}>{chat.map((c, i) => <p key={i} style={{ whiteSpace: "pre-wrap", textAlign: c.me ? "right" : "left" }}>{c.me ?? c.ia}{c.ia && <><br /><button type="button" className="btn" onClick={() => save({ ...st, notes: [{ id: "n" + Date.now().toString(36), title: "Asesor " + today, text: c.ia!, cat: "Otros", at: Date.now(), day: today, src: "ia" }, ...st.notes] })}>Guardar en el cuaderno</button></>}</p>)}</div>
-      <form className="add" onSubmit={send}><input value={msg} onChange={(e) => setMsg(e.target.value)} maxLength={400} placeholder="Ich habe gestern…" aria-label="Mensaje para el asesor" /><button type="submit" disabled={busy}>{busy ? "…" : "Enviar"}</button></form></section>}
+      <form className="add" onSubmit={send}><input value={msg} onChange={(e) => setMsg(e.target.value)} maxLength={400} placeholder={C.lang ? "…" : "Ich habe gestern…"} aria-label="Mensaje para el asesor" /><button type="submit" disabled={busy}>{busy ? "…" : "Enviar"}</button></form></section>}
   </main>;
 }

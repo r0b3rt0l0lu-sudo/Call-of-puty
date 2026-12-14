@@ -1,4 +1,5 @@
 "use client";
+import { langName, langIcon, tentName, cap } from "@midia/core";
 import { useEffect, useRef, useState } from "react";
 import { C, liarCalc, planCalc, type Day } from "@midia/core";
 
@@ -62,7 +63,7 @@ export function Noche({ d, set, dis, hour, isToday }: P) {
         {[["si", "Sí"], ["medias", "A medias"], ["no", "No"]].map(([k, l]) => <button key={k} aria-pressed={d.planCalc === k} disabled={dis} onClick={() => set(["planCalc"], k)}>{l}</button>)}</span></div>}
     <label className="mini">Comunicación · lo que salió bien<textarea defaultValue={g(d, "comm", "win") ?? ""} disabled={dis} maxLength={300} onBlur={(e) => set(["comm", "win"], e.target.value)} /></label>
     <label className="mini">Comunicación · lo que falló<textarea defaultValue={g(d, "comm", "fail") ?? ""} disabled={dis} maxLength={300} onBlur={(e) => set(["comm", "fail"], e.target.value)} /></label>
-    <h3>3 · Pepis</h3>
+    <h3>3 · {tentName()}</h3>
     {C.pepis.map(([k, e, l]) => { const v = k === "liar" ? liar : pepi[k];
       return <div key={k} className="yn"><span className="label">{e} {l}{k === "liar" && !liar && <small className="sub"> · responde abajo</small>}</span>
         <span className="seg" role="group" aria-label={l}><button aria-pressed={v === "ok"} disabled={dis || k === "liar"} onClick={() => set(["pepi", k], "ok")}>OK</button>

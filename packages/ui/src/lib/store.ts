@@ -56,3 +56,6 @@ export const deleteDoc = async (col: string, id: string): Promise<void> => {
   if (sb) { const k = KEYCOL[col]; const { error } = await sb.from(k ? col : "kv").delete().eq(k ?? "key", k ? id : `${col}:${id}`); if (error) throw error; return; }
   localStorage.removeItem(`${col === "days" ? "day" : col}:${id}`);
 };
+/** Token de la sesión de Supabase (null en modo local o sin sesión). */
+export const getToken = async (): Promise<string | null> => (sb ? (await sb.auth.getSession()).data.session?.access_token ?? null : null);
+export const supabase = sb;

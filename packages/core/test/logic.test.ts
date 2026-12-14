@@ -231,3 +231,12 @@ describe("acciones", () => {
     expect(maxDrawdown([10, 20, 10, 15])).toBeCloseTo(-50); expect(volatility([5, 5, 5, 5])).toBe(0);
   });
 });
+
+import { cleanConfig, SAAS_DEFAULT } from "../src";
+describe("config SaaS", () => {
+  it("cleanConfig: basura → valores por defecto; liar siempre presente; pesos 1-3; ids únicos", () => {
+    const c = cleanConfig({ habits: [["a", "Uno"], ["a", "Repetido"], ["", "x"], ["b", ""]], weights: { a: 9 }, pepis: [["p", "😤", "Algo"]], onboarded: 1 });
+    expect(c.habits).toEqual([["a", "Uno"]]); expect(c.weights.a).toBe(3); expect(c.pepis.some((p) => p[0] === "liar")).toBe(true); expect(c.onboarded).toBe(true);
+    expect(cleanConfig(null).habits).toEqual(SAAS_DEFAULT.habits);
+  });
+});

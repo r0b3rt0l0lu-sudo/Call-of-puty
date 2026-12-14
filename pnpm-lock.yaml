@@ -39,6 +39,40 @@ importers:
         specifier: ^5.6.0
         version: 5.9.3
 
+  apps/saas:
+    dependencies:
+      '@midia/core':
+        specifier: workspace:*
+        version: link:../../packages/core
+      '@midia/ui':
+        specifier: workspace:*
+        version: link:../../packages/ui
+      '@supabase/supabase-js':
+        specifier: ^2.45.0
+        version: 2.120.0
+      next:
+        specifier: ^15.0.0
+        version: 15.5.29(@types/node@22.20.8)(react-dom@19.3.1(react@19.3.1))(react@19.3.1)
+      react:
+        specifier: ^19.0.0
+        version: 19.3.1
+      react-dom:
+        specifier: ^19.0.0
+        version: 19.3.1(react@19.3.1)
+    devDependencies:
+      '@types/node':
+        specifier: ^22.0.0
+        version: 22.20.8
+      '@types/react':
+        specifier: ^19.0.0
+        version: 19.3.3
+      typescript:
+        specifier: ^5.6.0
+        version: 5.9.3
+      vitest:
+        specifier: ^2.1.0
+        version: 2.1.9(@types/node@22.20.8)
+
   packages/core:
     devDependencies:
       typescript:

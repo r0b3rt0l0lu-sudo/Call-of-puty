@@ -1,0 +1,39 @@
+"use client";
+import { useEffect, useState } from "react";
+import { useRouter } from "next/navigation";
+import { C, HABIT_SUGGESTIONS, QUESTION_SUGGESTIONS, SAAS_DEFAULT, TENT_NAMES, cleanConfig, type AppConfig } from "@midia/core";
+import { saveConfig, session } from "../../lib/account";
+
+const STEPS = ["Hábitos", "Preguntas", "Tentaciones", "Semana", "Idioma y gimnasio", "IA", "Listo"], TONES = ["cercano y directo", "suave y motivador", "exigente", "con humor"], LANGS = ["inglés", "alemán", "francés", "italiano", "portugués", "otro"], DAYS = ["D", "L", "M", "X", "J", "V", "S"];
+type Pair = [string, string];
+/** Lista editable: sugerencias marcables + añadir propios + quitar. */
+function PairList({ label, list, sugg, onChange }: { label: string; list: Pair[]; sugg: Pair[]; onChange: (l: Pair[]) => void }) {
+  const [t, setT] = useState(""); const has = (k: string) => list.some((x) => x[0] === k);
+  return <div><fieldset style={{ border: 0, padding: 0 }}><legend className="sub">Sugerencias</legend>{sugg.map(([k, l]) => <label key={k} className="row"><input type="checkbox" checked={has(k)} onChange={(e) => onChange(e.target.checked ? [...list, [k, l]] : list.filter((x) => x[0] !== k))} /><span className="box"><svg viewBox="0 0 24 24"><path d="M5 12.5l4.5 4.5L19 7.5" /></svg></span><span className="label">{l}</span></label>)}</fieldset>
+    <ul>{list.filter(([k]) => !sugg.some((s) => s[0] === k)).map(([k, l]) => <li key={k} className="row"><span className="label">{l}</span><button type="button" className="del" aria-label={`Quitar ${l}`} onClick={() => onChange(list.filter((x) => x[0] !== k))}>×</button></li>)}</ul>
+    <form className="add" onSubmit={(e) => { e.preventDefault(); const v = t.trim().slice(0, 80); if (v) { onChange([...list, ["c" + Date.now().toString(36), v]]); setT(""); } }}><input value={t} onChange={(e) => setT(e.target.value)} placeholder={`Añadir ${label}`} aria-label={`Añadir ${label}`} maxLength={80} /><button type="submit">Añadir</button></form></div>;
+}
+export default function Onboarding() {
+  const r = useRouter(), [i, setI] = useState(0), [cfg, setCfg] = useState<AppConfig>(C.onboarded ? C : SAAS_DEFAULT), [uid, setUid] = useState(""), [err, setErr] = useState(""), [busy, setBusy] = useState(false);
+  useEffect(() => { session().then((s) => s && setUid(s.id)); }, []);
+  const up = (p: Partial<AppConfig>) => setCfg((c) => ({ ...c, ...p }));
+  const finish = async () => { setBusy(true); setErr(""); try { await saveConfig(uid, cleanConfig({ ...cfg, onboarded: true })); r.replace("/"); } catch { setErr("No se pudo guardar. Inténtalo de nuevo."); setBusy(false); } };
+  const tent = cfg.pepis.filter((p) => p[0] !== "liar"), setTent = (l: [string, string][]) => up({ pepis: [...l.map(([k, t]) => [k, "•", t] as [string, string, string]), ...cfg.pepis.filter((p) => p[0] === "liar")] });
+  return <main><h1>Configura tu día</h1><p className="sub" role="status">Paso {i + 1} de {STEPS.length}: {STEPS[i]}</p>
+    <section className="card">
+      {i === 0 && <><h2>¿Qué hábitos quieres seguir?</h2><PairList label="hábito" list={cfg.habits} sugg={HABIT_SUGGESTIONS} onChange={(l) => up({ habits: l })} /></>}
+      {i === 1 && <><h2>Preguntas de cada noche (sí/no)</h2><PairList label="pregunta" list={cfg.questions} sugg={QUESTION_SUGGESTIONS} onChange={(l) => up({ questions: l })} /></>}
+      {i === 2 && <><h2>{cfg.tentName ?? "Tentaciones"}: lo que quieres evitar</h2>
+        <div className="add" style={{ flexWrap: "wrap" }} role="group" aria-label="Cómo llamarlas">{TENT_NAMES.map((n) => <button key={n} type="button" aria-pressed={cfg.tentName === n} onClick={() => up({ tentName: n })}>{n}</button>)}</div>
+        <PairList label="tentación" list={tent.map(([k, , l]) => [k, l] as Pair)} sugg={[]} onChange={setTent} /><p className="note" style={{ padding: "0 14px" }}>“Mentir” siempre está: tiene su propia promesa diaria.</p></>}
+      {i === 3 && <><h2>Áreas de tu semana</h2><PairList label="área" list={cfg.weekCats} sugg={SAAS_DEFAULT.weekCats} onChange={(l) => up({ weekCats: l })} /></>}
+      {i === 4 && <><h2>Idioma que quieres aprender</h2><div className="add" style={{ flexWrap: "wrap" }} role="group" aria-label="Idioma">{LANGS.map((l) => <button key={l} type="button" aria-pressed={cfg.lang?.name === l} onClick={() => up({ lang: { name: l } })}>{l}</button>)}</div>
+        <div className="hrs"><label>Etiqueta de agradecer<input value={cfg.thanksLabel} maxLength={40} onChange={(e) => up({ thanksLabel: e.target.value })} /></label></div>
+        <h2>Días de gimnasio</h2><div className="add" role="group" aria-label="Días de gimnasio">{DAYS.map((d, n) => <button key={n} type="button" aria-pressed={!!cfg.gymDays?.includes(n)} aria-label={["domingo", "lunes", "martes", "miércoles", "jueves", "viernes", "sábado"][n]} onClick={() => up({ gymDays: cfg.gymDays?.includes(n) ? cfg.gymDays.filter((x) => x !== n) : [...(cfg.gymDays ?? []), n] })}>{d}</button>)}</div></>}
+      {i === 5 && <><h2>Cómo quieres que te hable la IA</h2><div className="add" style={{ flexWrap: "wrap" }} role="group" aria-label="Tono">{TONES.map((t) => <button key={t} type="button" aria-pressed={cfg.ai?.tone === t} onClick={() => up({ ai: { tone: t } })}>{t}</button>)}</div>
+        <label className="row"><input type="checkbox" checked={cfg.features?.tutor !== false} onChange={(e) => up({ features: { ...cfg.features, tutor: e.target.checked } })} /><span className="box"><svg viewBox="0 0 24 24"><path d="M5 12.5l4.5 4.5L19 7.5" /></svg></span><span className="label">Tutor de idiomas</span></label>
+        <label className="row"><input type="checkbox" checked={cfg.features?.resumen !== false} onChange={(e) => up({ features: { ...cfg.features, resumen: e.target.checked } })} /><span className="box"><svg viewBox="0 0 24 24"><path d="M5 12.5l4.5 4.5L19 7.5" /></svg></span><span className="label">Resumen de hoy</span></label></>}
+      {i === 6 && <><h2>Todo listo</h2><ul style={{ padding: "0 14px" }}><li>{cfg.habits.length} hábitos · {cfg.questions.length} preguntas</li><li>{tent.length} tentaciones · {cfg.weekCats.length} áreas semanales</li><li>Idioma: {cfg.lang?.name} · IA: {cfg.ai?.tone}</li></ul><p className="sub">Podrás cambiarlo cuando quieras desde Ajustes.</p></>}
+      {err && <p className="msg" role="alert">{err}</p>}
+      <div className="add"><button type="button" disabled={i === 0} onClick={() => setI(i - 1)}>Atrás</button>{i < STEPS.length - 1 ? <button type="button" disabled={(i === 0 && !cfg.habits.length) || (i === 1 && !cfg.questions.length)} onClick={() => setI(i + 1)}>Siguiente</button> : <button type="button" disabled={busy || !uid} onClick={finish}>{busy ? "Guardando…" : "Empezar"}</button>}</div></section></main>;
+}
