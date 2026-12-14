@@ -83,3 +83,4 @@ body{background:transparent}html{background:var(--bg)}
 .wlog{list-style:none;margin:0;padding:0 12px 6px}.wlog li{display:grid;grid-template-columns:52px 1fr 52px;gap:8px;align-items:center;font-size:13px;min-height:28px}.wlog .bar{height:10px;border-radius:6px;background:var(--line);overflow:hidden}.wlog .bar i{display:block;height:100%;background:var(--accent);border-radius:6px;transition:width .4s}.wlog b{text-align:right}
 @media (prefers-reduced-motion:reduce){.wlog .bar i{transition:none}}
 .tabs{overflow-x:auto;scrollbar-width:none}.tabs a{flex:1 0 auto;padding:0 10px}
+@keyframes shk{0%,100%{transform:rotate(0)}25%{transform:rotate(-6deg)}75%{transform:rotate(6deg)}}.shake{animation:shk .25s 3}@media (prefers-reduced-motion:reduce){.shake{animation:none}}

@@ -196,3 +196,29 @@ describe("horas", () => {
   });
   it("weekLeft: lunes quedan 7 días", () => { const r = weekLeft(14, 0, "2026-01-05"); expect(r.left).toBe(14); expect(r.perDay).toBe(2); });
 });
+
+import { cleanStreak, falls, planPct, virtueAvg } from "../src";
+describe("historia", () => {
+  const days: any = { "2026-01-10": { pepi: { pepo: "ok" } }, "2026-01-09": { pepi: { pepo: "ok" } }, "2026-01-08": { pepi: { pepo: "fall" } }, "2026-01-07": { pepi: { pepo: "ok" } } };
+  it("cleanStreak corta en la caída; hoy sin dato no la rompe", () => {
+    expect(cleanStreak(days, "2026-01-10", "pepo")).toBe(2); expect(cleanStreak(days, "2026-01-11", "pepo")).toBe(2);
+    expect(cleanStreak({ "2026-01-10": { pepi: { pepo: "ok" } } } as any, "2026-01-11", "pepo")).toBe(1);
+    expect(falls(days, "2026-01-10", "pepo", 7)).toBe(1);
+  });
+  it("virtueAvg y planPct", () => {
+    expect(virtueAvg({ "2026-01-10": { v: { valentia: { s: 4 } } }, "2026-01-09": { v: { valentia: { s: 2 } } } } as any, "2026-01-10", "valentia").cur).toBe(3);
+    expect(planPct({ "2026-01-10": { planCalc: "si" }, "2026-01-09": { planCalc: "medias" } } as any, "2026-01-10")).toBe(75);
+  });
+});
+
+import { newAvatar, openChest, dayCoins, CHESTS, DUP } from "../src";
+describe("personaje", () => {
+  it("monedas del día: nota×10 + 2×hechos + 20 si nota≥9", () => {
+    const a: any = {}; ["q1"].forEach((q) => (a[q] = "si"));
+    expect(dayCoins({ habits: { h: true }, tasks: [{ text: "x", done: true }], answers: a } as any, ["h"], ["q1"])).toBe(100 + 4 + 20);
+  });
+  it("cofre: gasta coste, una repetida devuelve monedas", () => {
+    const r1 = openChest(newAvatar(), "comun", () => 0); expect(r1.av.spent).toBe(CHESTS.comun.cost); expect(r1.dup).toBe(false);
+    const r2 = openChest(r1.av, "comun", () => 0); expect(r2.dup).toBe(true); expect(r2.av.spent).toBe(2 * 100 - DUP[r2.item.r]);
+  });
+});

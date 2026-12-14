@@ -1,8 +1,8 @@
 "use client";
 import Link from "next/link";
 import { usePathname } from "next/navigation";
-const TABS = [["/", "Hoy", "☀️"], ["/semana", "Semana", "🗓️"], ["/calendario", "Calendario", "📅"], ["/rachas", "Rachas", "🔥"], ["/examenes", "Exámenes", "🎓"], ["/aleman", "Alemán", "🇩🇪"], ["/resumen", "Resumen", "📰"], ["/coach", "Coach", "🧠"], ["/ajustes", "Ajustes", "⚙️"]];
+const TABS = [["/", "Hoy", "☀️"], ["/semana", "Semana", "🗓️"], ["/calendario", "Calendario", "📅"], ["/coach", "Coach", "🧠"], ["/mas", "Más", "☰"]];
 export default function Nav() {
   const p = usePathname();
-  return <nav className="tabs" aria-label="Secciones">{TABS.map(([h, l, i]) => <Link key={h} href={h} aria-current={p === h ? "page" : undefined}><span aria-hidden>{i}</span>{l}</Link>)}</nav>;
+  return <nav className="tabs" aria-label="Secciones">{TABS.map(([h, l, i]) => <Link key={h} href={h} aria-current={p === h || (h === "/mas" && !TABS.some(([x]) => x !== "/" && x !== "/mas" && p.startsWith(x))  && p !== "/") ? "page" : undefined}><span aria-hidden>{i}</span>{l}</Link>)}</nav>;
 }
