@@ -2,6 +2,9 @@
 import { useEffect, useState } from "react";
 import { PERSONAL as C, addDays, catNota, copyGoals, fromIso, isoDate, mondayOf, weekNota, weekRank, type WGoal, type Week } from "@midia/core";
 import Link from "next/link";
+import PlanHoy from "../../components/PlanHoy";
+import EstudioSemana from "../../components/EstudioSemana";
+import { useDays } from "../../lib/useDays";
 import { loadCol, putDoc } from "../../lib/store";
 
 const CATS = C.weekCats.map(([k]) => k);
@@ -22,6 +25,8 @@ export default function Semana() {
   const today = isoDate(new Date()), [mon, setMon] = useState(mondayOf(today));
   const [weeks, setWeeks] = useState<Record<string, Week>>({}), [ready, setReady] = useState(false), [err, setErr] = useState("");
   useEffect(() => { loadCol("weeks").then(setWeeks).catch(() => setErr("No se pudieron cargar las semanas.")).finally(() => setReady(true)); }, []);
+  const { days, setDays } = useDays(), [exams, setExams] = useState<Record<string, any>>({}), [reto, setReto] = useState<string>();
+  useEffect(() => { loadCol("exams").then(setExams).catch(() => {}); loadCol("commweek").then((c) => setReto(c[addDays(mondayOf(today), -7)]?.reto)).catch(() => {}); }, []);
   const w = weeks[mon] ?? {}, past = mon < mondayOf(today), locked = past;
   const save = (next: Week) => { setWeeks((p) => ({ ...p, [mon]: next })); putDoc("weeks", mon, next).then(() => setErr(""), () => setErr("No se pudo guardar.")); };
   const setCat = (c: string, l: WGoal[]) => save({ ...w, cats: { ...w.cats, [c]: l } });
@@ -45,6 +50,8 @@ export default function Semana() {
     <section className="card"><h2>⚡ Objetivos disruptivos <span className="pill">{(w.big ?? []).length}/5</span></h2>
       <p className="sub">Hasta 5 metas grandes que rompen tu rutina esta semana.</p>
       <Goals title="disruptivos" list={w.big ?? []} locked={locked} onChange={(g) => save({ ...w, big: g.slice(0, 5) })} /></section>
+    {mon === mondayOf(today) && <PlanHoy days={days} setDays={setDays} weeks={weeks} reto={reto} exams={exams} />}
+    <EstudioSemana exams={exams} />
     <p className="status" role="status">{err}</p>
   </main>;
 }

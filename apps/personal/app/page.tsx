@@ -1,4 +1,5 @@
 "use client";
+import Horario from "../components/Horario";
 import { useCallback, useEffect, useRef, useState } from "react";
 import { PERSONAL as C, addDays, computeCarry, dayLocked, editWin, fromIso, habPts, hwOf, impOf, isoDate, makeEdit, notaOf, rankOf, taskPts, taskShare, type Day, type Days, type Task } from "@midia/core";
 import { Manana, Noche } from "../components/Rutinas";
@@ -10,6 +11,8 @@ const fmtN = (n: number) => n.toLocaleString("es-ES", { maximumFractionDigits: 1
 const useNow = () => { const [n, setN] = useState(() => new Date()); useEffect(() => { const t = setInterval(() => setN(new Date()), 30000); return () => clearInterval(t); }, []); return n; };
 
 export default function MiDia() {
+  const [mounted, setMounted] = useState(false);
+  useEffect(() => setMounted(true), []);
   const now = useNow(), today = isoDate(now), hour = now.getHours();
   const [current, setCurrent] = useState(today);
   useEffect(() => { const q = new URLSearchParams(location.search).get("d"); if (q && /^\d{4}-\d{2}-\d{2}$/.test(q)) setCurrent(q); }, []);
@@ -63,6 +66,8 @@ export default function MiDia() {
 
   const rankMsg = nota >= 9 ? "Lo has dado todo. Así se construye una vida." : nota >= 7.5 ? "Muy por encima de la media. Sigue así." : nota >= 6 ? "Vas por buen camino, un par más y es gran día." : nota >= 4 ? "Hay base. Mañana apunta a dos síes más." : nota >= 2 ? "Pasa. Lo importante es levantarse mañana." : "Todo gran cambio empieza con un primer sí.";
 
+  // La hora/fecha solo existen en el cliente: sin esto el HTML prerenderizado no coincide al hidratar (React #418).
+  if (!mounted) return <main aria-busy="true"><p>Cargando…</p></main>;
   return (
     <main>
       <div className="daybar">
@@ -88,6 +93,7 @@ export default function MiDia() {
       {unlocked && <div className="edit"><b>✏️ Corrigiendo ayer · hasta las 10:00</b><br />Motivo: {edits.filter((e) => e.on === today).map((e) => e.reason).join(" · ")}</div>}
       {!win && edits.length > 0 && <div className="edit"><b>✏️ Día corregido al día siguiente</b><ul>{edits.map((e, i) => <li key={i}>{e.reason}</li>)}</ul></div>}
 
+      <Horario date={current} />
       <Manana key={"m" + current} d={d} set={set} dis={dis} hour={hour} isToday={current === today} />
 
       <section className="card" aria-labelledby="h-h"><h2 id="h-h">Hábitos</h2>

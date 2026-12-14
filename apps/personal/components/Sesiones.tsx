@@ -7,6 +7,12 @@ type Pool = Record<string, Record<string, number>>;
 export default function Sesiones() {
   const today = isoDate(new Date()), [date, setDate] = useState(today), [all, setAll] = useState<Record<string, { list: Session[] }>>({});
   const [ex, setEx] = useState<Record<string, Exam>>({}), [err, setErr] = useState(""), [del, setDel] = useState("");
+  const [busy, setBusy] = useState(false);
+  const gen = async () => { setBusy(true); setErr(""); try {
+    const ctx = { hoy: today, examenes: Object.entries(ex).filter(([, e]) => e.date >= today).slice(0, 5).map(([id, e]) => ({ id, asignatura: e.subject, titulo: e.title, dias: Math.round((+new Date(e.date) - +new Date(today)) / 864e5), temas: (e.topics ?? []).map((t) => ({ nombre: t.name, min: Object.values(t.days ?? {}).reduce((a, b) => a + b, 0), color: t.color })) })) };
+    const r = await fetch("/api/ai/plan", { method: "POST", headers: { "content-type": "application/json" }, body: JSON.stringify({ kind: "sesiones", ctx }) }); const j = await r.json(); if (!r.ok) throw new Error(j.error ?? "Error de la IA.");
+    saveList([...list, ...j.sesiones.map((s: any) => ({ id: "s" + Math.random().toString(36).slice(2, 8), title: s.title, min: s.min, why: s.why, exam: ex[s.exam] ? s.exam : undefined, topic: s.topic || undefined, subj: ex[s.exam]?.subject }))]);
+  } catch (e) { setErr((e as Error).message); } finally { setBusy(false); } };
   const [f, setF] = useState({ title: "", min: 45, start: "", exam: "", topic: "", subj: "" });
   useEffect(() => { loadCol("sessions").then(setAll).catch(() => {}); loadCol("exams").then(setEx).catch(() => {}); }, []);
   const list = all[date]?.list ?? [], canDo = date === today || date === addDays(today, -1);
@@ -42,5 +48,6 @@ export default function Sesiones() {
       {f.exam ? <select value={f.topic} onChange={(e) => setF({ ...f, topic: e.target.value })} aria-label="Tema"><option value="">Sin tema</option>{topics.map((t) => <option key={t.name}>{t.name}</option>)}</select>
         : <input value={f.subj} onChange={(e) => setF({ ...f, subj: e.target.value })} placeholder="Asignatura (bolsa)" aria-label="Asignatura" maxLength={60} />}
       <button type="submit">Añadir</button></form>
+    <p style={{ padding: "0 12px" }}><button type="button" className="btn" onClick={gen} disabled={busy}>{busy ? "Pensando…" : "✨ Generar sesiones con IA"}</button></p>
     {err && <p className="msg" role="alert">{err}</p>}</section>;
 }
