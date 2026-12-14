@@ -84,3 +84,4 @@ body{background:transparent}html{background:var(--bg)}
 @media (prefers-reduced-motion:reduce){.wlog .bar i{transition:none}}
 .tabs{overflow-x:auto;scrollbar-width:none}.tabs a{flex:1 0 auto;padding:0 10px}
 @keyframes shk{0%,100%{transform:rotate(0)}25%{transform:rotate(-6deg)}75%{transform:rotate(6deg)}}.shake{animation:shk .25s 3}@media (prefers-reduced-motion:reduce){.shake{animation:none}}
+.btn:disabled,.add button:disabled{opacity:.5;cursor:not-allowed}

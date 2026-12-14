@@ -43,7 +43,7 @@ export default function Aleman() {
   if (!ready) return <main><p>Cargando…</p></main>;
   const B = ({ k, l }: { k: typeof tab; l: string }) => <button type="button" role="tab" aria-selected={tab === k} aria-pressed={tab === k} onClick={() => setTab(k)}>{l}</button>;
   return <main><h1>{cap(langName())}</h1>
-    <div className="add" role="tablist" aria-label={`Secciones de ${langName()}`}><B k="palabra" l="📅 Palabra" /><B k="test" l="📝 Test" /><B k="cuaderno" l="📒 Cuaderno" /><B k="asesor" l="🤖 Asesor" /></div>
+    <div className="add" style={{ flexWrap: "wrap" }} role="tablist" aria-label={`Secciones de ${langName()}`}><B k="palabra" l="📅 Palabra" /><B k="test" l="📝 Test" /><B k="cuaderno" l="📒 Cuaderno" /><B k="asesor" l="🤖 Asesor" /></div>
     {err && <p className="msg" role="alert">{err}</p>}
     {tab === "palabra" && <section className="card"><h2>Palabra del día</h2>
       <p style={{ padding: "0 12px" }}><button className="btn" disabled={busy} onClick={() => run(async () => { const j = await ai({ kind: "palabra", used }); await setWord(j.word); })}>{busy ? "Generando…" : word ? "Otra palabra" : "Generar palabras de hoy"}</button></p>

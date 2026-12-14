@@ -2,5 +2,10 @@
   "name": "mi-dia",
   "private": true,
   "packageManager": "pnpm@10.28.0",
-  "scripts": { "test": "pnpm -r test", "typecheck": "pnpm -r typecheck" }
+  "scripts": {
+    "test": "pnpm -r test",
+    "typecheck": "pnpm -r typecheck",
+    "e2e:personal": "node e2e/tour.mjs personal http://localhost:3100",
+    "e2e:saas": "node e2e/tour.mjs saas http://localhost:3200"
+  }
 }
