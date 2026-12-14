@@ -59,3 +59,10 @@ export const deleteDoc = async (col: string, id: string): Promise<void> => {
 /** Token de la sesión de Supabase (null en modo local o sin sesión). */
 export const getToken = async (): Promise<string | null> => (sb ? (await sb.auth.getSession()).data.session?.access_token ?? null : null);
 export const supabase = sb;
+
+/** Guardado por campo de un documento (weeks, commweek, studyplan, sessions, briefs, exams): cambia solo `path`; dos pestañas no se pisan. */
+export async function patchDoc(col: string, id: string, path: (string | number)[], value: unknown): Promise<void> {
+  const p = path.map(String);
+  if (sb) { const { error } = await sb.rpc("patch_doc", { p_table: col, p_key: id, p_path: p, p_value: value }); if (error) throw error; return; }
+  const k = `${col}:${id}`, cur = JSON.parse(localStorage.getItem(k) ?? "{}"); setIn(cur, p, value); localStorage.setItem(k, JSON.stringify(cur));
+}

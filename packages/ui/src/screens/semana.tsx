@@ -5,7 +5,7 @@ import Link from "next/link";
 import PlanHoy from "../components/PlanHoy";
 import EstudioSemana from "../components/EstudioSemana";
 import { useDays } from "../lib/useDays";
-import { loadCol, putDoc } from "../lib/store";
+import { loadCol, patchDoc } from "../lib/store";
 
 const CATS = catIds;
 const f = (n: number | null) => (n == null ? "–" : n.toLocaleString("es-ES", { maximumFractionDigits: 1 }));
@@ -28,12 +28,13 @@ export default function Semana() {
   const { days, setDays } = useDays(), [exams, setExams] = useState<Record<string, any>>({}), [reto, setReto] = useState<string>();
   useEffect(() => { loadCol("exams").then(setExams).catch(() => {}); loadCol("commweek").then((c) => setReto(c[addDays(mondayOf(today), -7)]?.reto)).catch(() => {}); }, []);
   const w = weeks[mon] ?? {}, past = mon < mondayOf(today), locked = past;
-  const save = (next: Week) => { setWeeks((p) => ({ ...p, [mon]: next })); putDoc("weeks", mon, next).then(() => setErr(""), () => setErr("No se pudo guardar.")); };
-  const setCat = (c: string, l: WGoal[]) => save({ ...w, cats: { ...w.cats, [c]: l } });
+  // Por campo: solo se escribe la ruta que cambia (una categoría, o los disruptivos).
+  const save = (next: Week, path: string[], value: unknown) => { setWeeks((p) => ({ ...p, [mon]: next })); patchDoc("weeks", mon, path, value).then(() => setErr(""), () => setErr("No se pudo guardar.")); };
+  const setCat = (c: string, l: WGoal[]) => save({ ...w, cats: { ...w.cats, [c]: l } }, ["cats", c], l);
   const prevMon = addDays(mon, -7), nota = weekNota(w, CATS), end = addDays(mon, 6);
   const sunday = new Date().getDay() === 0 && mon === mondayOf(today);
   if (!ready) return <main><p>Cargando…</p></main>;
-  const copyPrev = () => { const p = weeks[prevMon]; if (!p) return; save({ ...w, cats: Object.fromEntries(CATS.map((c) => [c, copyGoals(w.cats?.[c], p.cats?.[c])])) }); };
+  const copyPrev = () => { const p = weeks[prevMon]; if (!p) return; const cats = Object.fromEntries(CATS.map((c) => [c, copyGoals(w.cats?.[c], p.cats?.[c])])); save({ ...w, cats }, ["cats"], cats); };
   const fmt = (i: string) => fromIso(i).toLocaleDateString("es-ES", { day: "numeric", month: "short" });
   return <main>
     <div className="daybar"><button className="navbtn" onClick={() => setMon(prevMon)} aria-label="Semana anterior">‹</button>
@@ -49,7 +50,7 @@ export default function Semana() {
       <Goals title={l} list={w.cats?.[k] ?? []} locked={locked} onChange={(g) => setCat(k, g)} /></section>)}
     <section className="card"><h2>⚡ Objetivos disruptivos <span className="pill">{(w.big ?? []).length}/5</span></h2>
       <p className="sub">Hasta 5 metas grandes que rompen tu rutina esta semana.</p>
-      <Goals title="disruptivos" list={w.big ?? []} locked={locked} onChange={(g) => save({ ...w, big: g.slice(0, 5) })} /></section>
+      <Goals title="disruptivos" list={w.big ?? []} locked={locked} onChange={(g) => save({ ...w, big: g.slice(0, 5) }, ["big"], g.slice(0, 5))} /></section>
     {mon === mondayOf(today) && <PlanHoy days={days} setDays={setDays} weeks={weeks} reto={reto} exams={exams} />}
     <EstudioSemana exams={exams} />
     <p className="status" role="status">{err}</p>
