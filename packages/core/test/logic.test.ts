@@ -129,3 +129,19 @@ describe("importador", () => {
     expect(() => importExport("hola")).toThrow(); expect(() => importExport({ foo: 1 })).toThrow();
   });
 });
+
+import { liarCalc, planCalc } from "../src/logic/nota";
+describe("rutina de noche", () => {
+  it("liar: cae si lie o gossip = sí; necesita ambas", () => {
+    expect(liarCalc({ lie: "no" })).toBeNull();
+    expect(liarCalc({ lie: "no", gossip: "no" })).toBe("ok");
+    expect(liarCalc({ lie: "si", gossip: "no" })).toBe("fall");
+    expect(liarCalc({ lie: "no", gossip: "si" })).toBe("fall");
+  });
+  it("plan: si / medias / no / sin completar", () => {
+    expect(planCalc({ 0: true, 1: true }, 2)).toBe("si");
+    expect(planCalc({ 0: true, 1: false }, 2)).toBe("medias");
+    expect(planCalc({ 0: false, 1: false }, 2)).toBe("no");
+    expect(planCalc({ 0: true }, 2)).toBeNull();
+  });
+});

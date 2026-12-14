@@ -1,6 +1,7 @@
 "use client";
 import { useCallback, useEffect, useRef, useState } from "react";
 import { PERSONAL as C, addDays, computeCarry, dayLocked, editWin, fromIso, habPts, hwOf, impOf, isoDate, makeEdit, notaOf, rankOf, taskPts, taskShare, type Day, type Days, type Task } from "@midia/core";
+import { Manana, Noche } from "../components/Rutinas";
 import { loadDays, mode, patchDay, setIn } from "../lib/store";
 
 const HIDS = C.habits.map(([k]) => k), QIDS = C.questions.map(([k]) => k);
@@ -87,6 +88,8 @@ export default function MiDia() {
       {unlocked && <div className="edit"><b>✏️ Corrigiendo ayer · hasta las 10:00</b><br />Motivo: {edits.filter((e) => e.on === today).map((e) => e.reason).join(" · ")}</div>}
       {!win && edits.length > 0 && <div className="edit"><b>✏️ Día corregido al día siguiente</b><ul>{edits.map((e, i) => <li key={i}>{e.reason}</li>)}</ul></div>}
 
+      <Manana key={"m" + current} d={d} set={set} dis={dis} hour={hour} isToday={current === today} />
+
       <section className="card" aria-labelledby="h-h"><h2 id="h-h">Hábitos</h2>
         <p className="sub">Pulsa ★ para cambiar cuánto vale cada hábito en la nota (★★★ = 3×).</p>
         <ul>{C.habits.map(([k, l]) => { const w = hwOf(d, k), tot = HIDS.reduce((s, x) => s + hwOf(d, x), 0);
@@ -134,6 +137,7 @@ export default function MiDia() {
               <button aria-pressed={ans[k] === "si"} disabled={dis} onClick={() => answer(k, "si")}>Sí</button>
               <button className="no" aria-pressed={ans[k] === "no"} disabled={dis} onClick={() => answer(k, "no")}>No</button></span></li>))}</ul>
       </section>
+      <Noche key={"n" + current} d={d} set={set} dis={dis} hour={hour} isToday={current === today} />
       <p className="status" role="status">{status || (mode === "local" ? "Modo local (sin base de datos)" : "")}</p>
     </main>
   );

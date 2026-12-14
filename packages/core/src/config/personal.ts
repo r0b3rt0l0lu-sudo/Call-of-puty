@@ -6,4 +6,9 @@ export const PERSONAL = {
   moods: [[1, "😞", "Muy mal"], [2, "🙁", "Mal"], [3, "😐", "Normal"], [4, "🙂", "Bien"], [5, "😄", "Genial"]] as [number, string, string][],
   imps: { 1: { n: "Baja", s: "!" }, 2: { n: "Media", s: "!!" }, 3: { n: "Alta", s: "!!!" } } as Record<number, { n: string; s: string }>,
   glasses: 8,
+  pepis: [["pepo", "😤", "Ser muy duro"], ["food", "🍔", "Comer demasiado"], ["scroll", "📱", "Demasiado móvil"], ["xxx", "🔞", "XXX"], ["liar", "🤥", "Mentir"]] as [string, string, string][],
+  virtues: [["valentia", "Valentía"], ["disciplina", "Disciplina"], ["confianza", "Confianza"], ["resiliencia", "Resiliencia"], ["constancia", "Constancia"]] as [string, string][],
+  promises: [["lie", "¿Prometes no mentir hoy?"], ["gossip", "¿Prometes no hablar mal de nadie?"], ["tempt", "¿Prometes evitar tus tentaciones?"]] as [string, string][],
+  thanksLabel: "Da gracias a Dios",
+  goalsWindow: [6, 8] as [number, number],
 };
