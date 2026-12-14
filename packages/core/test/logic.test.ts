@@ -168,3 +168,18 @@ describe("coach", () => {
     expect(r.dias).toHaveLength(2); expect(r.dias[1].diario.length).toBe(600); expect(r.rachas.Deporte).toBe(2);
   });
 });
+
+import { addMinutes, daysLeft, examMin, nextExam, hoursFmt } from "../src/logic/exams";
+describe("exámenes", () => {
+  it("cuenta atrás y próximo examen", () => {
+    expect(daysLeft("2026-12-20", "2026-12-13")).toBe(7);
+    const ex = { a: { subject: "X", title: "a", date: "2026-12-01" }, b: { subject: "X", title: "b", date: "2026-12-30" }, c: { subject: "X", title: "c", date: "2026-12-15" } };
+    expect(nextExam(ex, "2026-12-13")![0]).toBe("c");
+  });
+  it("minutos: suma, resta sin bajar de 0, total", () => {
+    let t = addMinutes({ name: "t" }, "2026-12-13", 30); t = addMinutes(t, "2026-12-13", 15);
+    expect(t.days!["2026-12-13"]).toBe(45); expect(addMinutes(t, "2026-12-13", -60).days!["2026-12-13"]).toBe(0);
+    expect(examMin({ subject: "X", title: "t", date: "d", topics: [t, { name: "u", days: { a: 10 } }] })).toBe(55);
+    expect(hoursFmt(125)).toBe("2 h 05 min");
+  });
+});

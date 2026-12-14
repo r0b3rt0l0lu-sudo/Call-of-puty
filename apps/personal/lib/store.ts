@@ -51,3 +51,8 @@ export const putDoc = async (col: string, id: string, doc: unknown): Promise<voi
   localStorage.setItem(`${col === "days" ? "day" : col}:${id}`, JSON.stringify(doc));
 };
 export const isKv = (c: string) => KV.includes(c);
+
+export const deleteDoc = async (col: string, id: string): Promise<void> => {
+  if (sb) { const k = KEYCOL[col]; const { error } = await sb.from(k ? col : "kv").delete().eq(k ?? "key", k ? id : `${col}:${id}`); if (error) throw error; return; }
+  localStorage.removeItem(`${col === "days" ? "day" : col}:${id}`);
+};

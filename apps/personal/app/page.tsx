@@ -107,6 +107,11 @@ export default function MiDia() {
           {[1, 5, 10].map((n) => <button key={n} disabled={dis} onClick={() => setPages(pages + n)}>+{n}</button>)}</div>
       </section>
 
+      <section className="card" aria-labelledby="h-hr"><h2 id="h-hr">Horas</h2>
+        <div className="hrs">{([["et", "📚 Estudio (h)"], ["ep", "📚 Productivas (h)"]] as const).map(([k, l]) => (
+          <label key={k}>{l}<input type="number" min={0} max={24} step={0.25} inputMode="decimal" disabled={dis} value={(d.hours as any)?.[k] ?? ""} onChange={(e) => set(["hours", k], Math.min(24, Math.max(0, +e.target.value || 0)))} /></label>))}
+          <label>🇩🇪 Alemán (min)<input type="number" min={0} max={600} step={5} inputMode="numeric" disabled={dis} value={(d.hours as any)?.at != null ? Math.round((d.hours as any).at * 60) : ""} onChange={(e) => set(["hours", "at"], Math.min(600, Math.max(0, +e.target.value || 0)) / 60)} /></label></div></section>
+
       <section className="card" aria-labelledby="h-t"><h2 id="h-t">Tareas del día</h2>
         <p className="sub">Pulsa <b>!</b> para cambiar la importancia (alta 3×, media 2×, baja 1×).</p>
         <ul>{tasks.length ? tasks.map((t, i) => (

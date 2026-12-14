@@ -77,3 +77,5 @@ body{background:transparent}html{background:var(--bg)}
 .virt input,.goal-in input{width:calc(100% - 20px);margin:2px 10px 8px;padding:10px 12px;border-radius:12px;border:1px solid var(--line);background:var(--bg);min-height:44px}.goal-in{padding-bottom:6px}.goal-in .btn{margin:0 10px}
 .mini{display:block;margin:8px 10px 0;font-size:14px;color:var(--muted)}.mini textarea{width:100%;margin:4px 0 0;min-height:60px}
 .stretch{display:flex;align-items:center;gap:12px;padding:0 10px;flex-wrap:wrap}.stretch b{font-size:32px;font-variant-numeric:tabular-nums;color:var(--accent)}
+.hrs{display:grid;grid-template-columns:repeat(auto-fit,minmax(130px,1fr));gap:10px;padding:6px 12px 10px}.hrs label{display:flex;flex-direction:column;gap:4px;font-size:14px;color:var(--muted)}.hrs input{padding:8px 10px;border-radius:12px;border:1px solid var(--line);background:var(--bg);min-height:44px;font-size:18px;color:var(--ink)}
+.tabs a{font-size:11px}
