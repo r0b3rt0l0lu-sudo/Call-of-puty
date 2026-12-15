@@ -12,3 +12,4 @@ export * from "./logic/stocks";
 export * from "./config/runtime";
 export * from "./config/saas";
 export * from "./config/routines"; export * from "./logic/indicators";
+export * from "./config/profiles";

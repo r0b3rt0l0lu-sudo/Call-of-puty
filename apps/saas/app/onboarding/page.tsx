@@ -1,7 +1,7 @@
 "use client";
 import { useEffect, useState } from "react";
 import { useRouter } from "next/navigation";
-import { AM_STEPS, C, PM_STEPS, HABIT_SUGGESTIONS, QUESTION_SUGGESTIONS, SAAS_DEFAULT, TENT_NAMES, cleanConfig, type AppConfig } from "@midia/core";
+import { AM_STEPS, C, PROFILES, profileConfig, PM_STEPS, HABIT_SUGGESTIONS, QUESTION_SUGGESTIONS, SAAS_DEFAULT, TENT_NAMES, cleanConfig, type AppConfig } from "@midia/core";
 import { saveConfig, session } from "../../lib/account";
 
 const STEPS = ["Hábitos", "Preguntas", "Tentaciones", "Semana", "Idioma y gimnasio", "IA", "Rutinas", "Listo"], TONES = ["cercano y directo", "suave y motivador", "exigente", "con humor"], LANGS = ["inglés", "alemán", "francés", "italiano", "portugués", "otro"], DAYS = ["D", "L", "M", "X", "J", "V", "S"];
@@ -15,10 +15,13 @@ function PairList({ label, list, sugg, onChange }: { label: string; list: Pair[]
 }
 export default function Onboarding() {
   const r = useRouter(), [i, setI] = useState(0), [cfg, setCfg] = useState<AppConfig>(C.onboarded ? C : SAAS_DEFAULT), [uid, setUid] = useState(""), [err, setErr] = useState(""), [busy, setBusy] = useState(false);
+  const [picked, setPicked] = useState(!!C.onboarded);
   useEffect(() => { session().then((s) => s && setUid(s.id)); }, []);
   const up = (p: Partial<AppConfig>) => setCfg((c) => ({ ...c, ...p }));
   const finish = async () => { setBusy(true); setErr(""); try { await saveConfig(uid, cleanConfig({ ...cfg, onboarded: true })); r.replace("/"); } catch { setErr("No se pudo guardar. Inténtalo de nuevo."); setBusy(false); } };
   const tent = cfg.pepis.filter((p) => p[0] !== "liar"), setTent = (l: [string, string][]) => up({ pepis: [...l.map(([k, t]) => [k, "•", t] as [string, string, string]), ...cfg.pepis.filter((p) => p[0] === "liar")] });
+  if (!picked) return <main><h1>¿Cómo es tu día?</h1><p className="sub">Elige un punto de partida. Luego podrás cambiarlo todo.</p>
+    <section className="card"><ul style={{ listStyle: "none", margin: 0, padding: 12, display: "grid", gap: 8 }}>{PROFILES.map((p) => <li key={p.id}><button type="button" className="btn" style={{ width: "100%", minHeight: 56, textAlign: "left" }} onClick={() => { setCfg(profileConfig(p.id)); setPicked(true); }}><b>{p.emoji} {p.name}</b><br /><small>{p.desc}</small></button></li>)}</ul></section></main>;
   return <main><h1>Configura tu día</h1><p className="sub" role="status">Paso {i + 1} de {STEPS.length}: {STEPS[i]}</p>
     <section className="card">
       {i === 0 && <><h2>¿Qué hábitos quieres seguir?</h2><PairList label="hábito" list={cfg.habits} sugg={HABIT_SUGGESTIONS} onChange={(l) => up({ habits: l })} /></>}

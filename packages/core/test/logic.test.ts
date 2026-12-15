@@ -293,3 +293,12 @@ describe("indicadores nuevos", () => {
     expect(r.am).toEqual({ off: ["plan"], custom: [["a", "Meditar"]] }); expect(r.stretchMin).toBe(30); expect(stepOn(r.am, "plan")).toBe(false); expect(stepOn(r.pm, "auto")).toBe(true);
   });
 });
+
+import { PROFILES, profileConfig } from "../src";
+describe("perfiles de onboarding", () => {
+  it("cada perfil sobrevive al saneado y es coherente", () => {
+    for (const p of PROFILES) { const c = profileConfig(p.id); expect(c.habits.length).toBeGreaterThan(0); expect(c.habits.every(([k]) => c.weights[k] >= 1)).toBe(true);
+      const expected = (p.cfg.habits ?? c.habits).length; expect(c.habits.length).toBe(expected); expect(c.pepis.length).toBe((p.cfg.pepis ?? c.pepis).length); expect(c.virtues.length).toBe((p.cfg.virtues ?? c.virtues).length); }
+    expect(profileConfig("deportista").gymDays).toEqual([1, 2, 3, 4, 5]); expect(profileConfig("bienestar").routine?.pm?.off).toEqual(["review", "goalsReview"]);
+  });
+});
