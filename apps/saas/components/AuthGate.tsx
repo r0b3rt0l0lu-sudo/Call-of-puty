@@ -4,7 +4,7 @@ import { usePathname, useRouter } from "next/navigation";
 import { setConfig } from "@midia/core";
 import { loadConfig, session } from "../lib/account";
 
-const PUBLIC = ["/acceso"];
+const PUBLIC = ["/acceso", "/legal"];
 /** Puerta: sin sesión → /acceso; sin onboarding → /onboarding; con ambos carga la config del usuario ANTES de pintar nada. */
 export default function AuthGate({ children }: { children: React.ReactNode }) {
   const path = usePathname(), r = useRouter(), [ok, setOk] = useState(false);

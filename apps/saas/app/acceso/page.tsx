@@ -11,6 +11,7 @@ export default function Acceso() {
     setBusy(false); if (error) { setMsg(error.message); return; }
     if (mode === "up" && !data.session) { setMsg("Te hemos enviado un correo para confirmar la cuenta."); return; } r.replace("/"); };
   return <main><h1>{BRAND.name}</h1><section className="card"><h2>{mode === "in" ? "Entrar" : "Crear cuenta"}</h2>
+    <p className="sub"><a href="/legal">Privacidad y términos</a></p>
     <form onSubmit={go} className="add" style={{ flexDirection: "column" }}>
       <input type="email" required autoComplete="email" value={email} onChange={(e) => setEmail(e.target.value)} placeholder="Correo" aria-label="Correo" />
       <input type="password" required minLength={8} autoComplete={mode === "in" ? "current-password" : "new-password"} value={pw} onChange={(e) => setPw(e.target.value)} placeholder="Contraseña (mín. 8)" aria-label="Contraseña" />
