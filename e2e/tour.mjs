@@ -9,7 +9,9 @@ const routes = app === "personal"
 const b = await chromium.launch(), p = await (await b.newContext({ viewport: { width: 400, height: 860 } })).newPage(), errs = [];
 p.on("pageerror", (e) => errs.push(String(e))); p.on("console", (m) => m.type() === "error" && errs.push(m.text()));
 if (app === "saas") { // onboarding rápido en modo demo
-  await p.goto(base + "/"); await p.waitForURL("**/onboarding"); for (let i = 0; i < 6; i++) await p.getByRole("button", { name: "Siguiente" }).click(); await p.getByRole("button", { name: "Empezar" }).click(); await p.waitForURL(base + "/");
+  await p.goto(base + "/"); await p.waitForURL("**/onboarding"); for (let i = 0; i < 6; i++) await p.getByRole("button", { name: "Siguiente" }).click();
+  await p.getByLabel("Quitar ").count(); await p.getByLabel("Paso propio (mañana)").fill("Meditar"); await p.getByRole("button", { name: "Añadir" }).first().click(); await p.getByText("Autosugestión").first().click();
+  await p.getByRole("button", { name: "Siguiente" }).click(); await p.getByRole("button", { name: "Empezar" }).click(); await p.waitForURL(base + "/");
 }
 for (const r of routes) {
   await p.goto(base + r); await p.waitForSelector("h1", { timeout: 8000 }); await p.waitForTimeout(500);

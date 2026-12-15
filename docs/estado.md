@@ -13,8 +13,8 @@ Pestaña Estudio entera (planificador, voz Whisper, `planner/main`, `.st-row`, `
 - Exámenes: formato del original, tabla tema×día (solo edita hoy), comparativa, edición de título/subtítulo/fecha/tema. Renombrar un tema no actualiza sesiones antiguas que lo citaban por nombre.
 - Sesiones: se pueden editar; al editar una sesión hecha se quita su crédito y hay que volver a marcarla.
 - Acciones: gráfico con media de 50, revisiones guardadas, análisis educativo con IA. Sin gráficos comparativos entre acciones.
-- Indicadores hechos: pesa, libro, pasaporte, escudo, planta (con datos que ya registras). **No hechos:** hucha, luna y batería (necesitan campos nuevos: ahorro, sueño, minutos de pantalla).
-- SaaS: «Mentir» ya es opcional y existe borrado de cuenta. Las rutinas (pasos) siguen sin ser configurables más allá de hábitos/preguntas/tentaciones/virtudes/categorías.
+- Indicadores: los 8 hechos. Hucha, luna y batería se apuntan a mano en la tarjeta (campo `ind.{ahorro,sueno,pantalla}` del día; metas en `settings/indicators`). Sin interruptor para ocultar indicadores sueltos (la config `on` existe, falta la UI).
+- SaaS: «Mentir» opcional, borrado de cuenta y rutinas configurables (onboarding «Rutinas»: activar/desactivar pasos, hasta 6 pasos propios por rutina y minutos de estiramiento). Personal mantiene todos los pasos.
 
 ## Para poder vender la SaaS
 1. Proyecto Supabase real: aplicar `0001`–`0003`, activar confirmación de correo y configurar SMTP.

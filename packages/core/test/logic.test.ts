@@ -275,3 +275,21 @@ describe("acciones: series y revisiones", () => {
     expect(r[0].change).toBeNull(); expect(r[1].change).toBe(10); expect(r[1].pct).toBeCloseTo(10);
   });
 });
+
+import { cleanRoutines, cleanInd, savings, moonFill, batteryLevel, avg7, stepOn } from "../src";
+describe("indicadores nuevos", () => {
+  it("hucha: total, % y fecha estimada", () => {
+    const d: any = { "2026-01-01": { ind: { ahorro: 50 } }, "2026-01-05": { ind: { ahorro: 50 } } };
+    const s = savings(d, 500, "2026-01-10"); expect(s.total).toBe(100); expect(s.pct).toBeCloseTo(0.2); expect(s.eta).toBe("2026-02-19"); // 100€ en 10 días = 10 €/día → faltan 40 días
+    expect(savings({}, 500, "2026-01-10")).toEqual({ total: 0, pct: 0, eta: null }); expect(savings(d, 100, "2026-01-10").eta).toBe("2026-01-10");
+  });
+  it("luna, batería y media de 7 días", () => {
+    expect(moonFill(4, 8)).toBe(0.5); expect(moonFill(12, 8)).toBe(1); expect(batteryLevel(30, 120)).toBe(0.75); expect(batteryLevel(500, 120)).toBe(0);
+    expect(avg7({ "2026-01-10": { ind: { sueno: 8 } }, "2026-01-09": { ind: { sueno: 6 } } } as any, "2026-01-10", "sueno")).toBe(7);
+  });
+  it("cleanInd y cleanRoutines sanean la entrada", () => {
+    expect(cleanInd({ on: ["hucha", "zzz"], sueno: 99, pantalla: "" }).on).toEqual(["hucha"]); expect(cleanInd({ sueno: 99 }).sueno).toBe(14); expect(cleanInd({ pantalla: "" }).pantalla).toBe(120);
+    const r = cleanRoutines({ am: { off: ["plan", "nada"], custom: [["a", "Meditar"], ["a", "dup"], ["plan", "choca"], ["", "x"]] }, stretchMin: 99 });
+    expect(r.am).toEqual({ off: ["plan"], custom: [["a", "Meditar"]] }); expect(r.stretchMin).toBe(30); expect(stepOn(r.am, "plan")).toBe(false); expect(stepOn(r.pm, "auto")).toBe(true);
+  });
+});

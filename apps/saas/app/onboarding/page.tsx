@@ -1,10 +1,10 @@
 "use client";
 import { useEffect, useState } from "react";
 import { useRouter } from "next/navigation";
-import { C, HABIT_SUGGESTIONS, QUESTION_SUGGESTIONS, SAAS_DEFAULT, TENT_NAMES, cleanConfig, type AppConfig } from "@midia/core";
+import { AM_STEPS, C, PM_STEPS, HABIT_SUGGESTIONS, QUESTION_SUGGESTIONS, SAAS_DEFAULT, TENT_NAMES, cleanConfig, type AppConfig } from "@midia/core";
 import { saveConfig, session } from "../../lib/account";
 
-const STEPS = ["Hábitos", "Preguntas", "Tentaciones", "Semana", "Idioma y gimnasio", "IA", "Listo"], TONES = ["cercano y directo", "suave y motivador", "exigente", "con humor"], LANGS = ["inglés", "alemán", "francés", "italiano", "portugués", "otro"], DAYS = ["D", "L", "M", "X", "J", "V", "S"];
+const STEPS = ["Hábitos", "Preguntas", "Tentaciones", "Semana", "Idioma y gimnasio", "IA", "Rutinas", "Listo"], TONES = ["cercano y directo", "suave y motivador", "exigente", "con humor"], LANGS = ["inglés", "alemán", "francés", "italiano", "portugués", "otro"], DAYS = ["D", "L", "M", "X", "J", "V", "S"];
 type Pair = [string, string];
 /** Lista editable: sugerencias marcables + añadir propios + quitar. */
 function PairList({ label, list, sugg, onChange }: { label: string; list: Pair[]; sugg: Pair[]; onChange: (l: Pair[]) => void }) {
@@ -34,7 +34,15 @@ export default function Onboarding() {
       {i === 5 && <><h2>Cómo quieres que te hable la IA</h2><div className="add" style={{ flexWrap: "wrap" }} role="group" aria-label="Tono">{TONES.map((t) => <button key={t} type="button" aria-pressed={cfg.ai?.tone === t} onClick={() => up({ ai: { tone: t } })}>{t}</button>)}</div>
         <label className="row"><input type="checkbox" checked={cfg.features?.tutor !== false} onChange={(e) => up({ features: { ...cfg.features, tutor: e.target.checked } })} /><span className="box"><svg viewBox="0 0 24 24"><path d="M5 12.5l4.5 4.5L19 7.5" /></svg></span><span className="label">Tutor de idiomas</span></label>
         <label className="row"><input type="checkbox" checked={cfg.features?.resumen !== false} onChange={(e) => up({ features: { ...cfg.features, resumen: e.target.checked } })} /><span className="box"><svg viewBox="0 0 24 24"><path d="M5 12.5l4.5 4.5L19 7.5" /></svg></span><span className="label">Resumen de hoy</span></label></>}
-      {i === 6 && <><h2>Todo listo</h2><ul style={{ padding: "0 14px" }}><li>{cfg.habits.length} hábitos · {cfg.questions.length} preguntas</li><li>{tent.length} tentaciones · {cfg.weekCats.length} áreas semanales</li><li>Idioma: {cfg.lang?.name} · IA: {cfg.ai?.tone}</li></ul><p className="sub">Podrás cambiarlo cuando quieras desde Ajustes.</p></>}
+      {i === 6 && <><h2>Tus rutinas</h2><p className="sub">Elige qué pasos quieres en cada rutina y añade los tuyos.</p>
+        {(["am", "pm"] as const).map((r) => { const rc = cfg.routine?.[r] ?? {}, setR = (v: Partial<typeof rc>) => up({ routine: { ...cfg.routine, [r]: { ...rc, ...v } } });
+          return <fieldset key={r} style={{ border: 0, padding: "0 14px" }}><legend><b>{r === "am" ? "Mañana" : "Noche"}</b></legend>
+            {(r === "am" ? AM_STEPS : PM_STEPS).map(([k, l]) => <label key={k} className="row"><input type="checkbox" checked={!rc.off?.includes(k)} onChange={(e) => setR({ off: e.target.checked ? (rc.off ?? []).filter((x) => x !== k) : [...(rc.off ?? []), k] })} /><span className="box"><svg viewBox="0 0 24 24"><path d="M5 12.5l4.5 4.5L19 7.5" /></svg></span><span className="label">{l}</span></label>)}
+            {(rc.custom ?? []).map(([k, l]) => <div key={k} className="add"><span className="label" style={{ flex: 1 }}>{l}</span><button type="button" aria-label={`Quitar ${l}`} onClick={() => setR({ custom: (rc.custom ?? []).filter((c) => c[0] !== k) })}>✕</button></div>)}
+            <form className="add" onSubmit={(e) => { e.preventDefault(); const f = e.currentTarget, inp = f.elements.namedItem("n") as HTMLInputElement, t = inp.value.trim(); if (t && (rc.custom ?? []).length < 6) { setR({ custom: [...(rc.custom ?? []), ["c" + Date.now().toString(36), t.slice(0, 80)]] }); inp.value = ""; } }}>
+              <input name="n" maxLength={80} aria-label={`Paso propio (${r === "am" ? "mañana" : "noche"})`} placeholder="Añadir paso propio…" /><button type="submit">Añadir</button></form></fieldset>; })}
+        <div className="hrs"><label>Minutos de estiramiento<input type="number" min={1} max={30} inputMode="numeric" value={cfg.routine?.stretchMin ?? 5} onChange={(e) => up({ routine: { ...cfg.routine, stretchMin: Math.min(30, Math.max(1, +e.target.value || 5)) } })} /></label></div></>}
+      {i === 7 && <><h2>Todo listo</h2><ul style={{ padding: "0 14px" }}><li>{cfg.habits.length} hábitos · {cfg.questions.length} preguntas</li><li>{tent.length} tentaciones · {cfg.weekCats.length} áreas semanales</li><li>Idioma: {cfg.lang?.name} · IA: {cfg.ai?.tone}</li></ul><p className="sub">Podrás cambiarlo cuando quieras desde Ajustes.</p></>}
       {err && <p className="msg" role="alert">{err}</p>}
       <div className="add"><button type="button" disabled={i === 0} onClick={() => setI(i - 1)}>Atrás</button>{i < STEPS.length - 1 ? <button type="button" disabled={(i === 0 && !cfg.habits.length) || (i === 1 && !cfg.questions.length)} onClick={() => setI(i + 1)}>Siguiente</button> : <button type="button" disabled={busy || !uid} onClick={finish}>{busy ? "Guardando…" : "Empezar"}</button>}</div></section></main>;
 }
