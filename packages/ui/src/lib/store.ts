@@ -29,7 +29,7 @@ export { setIn };
 
 // Colecciones genéricas (weeks, exams, kv…): una fila/clave por documento.
 const KEYCOL: Record<string, string> = { days: "date", sessions: "date", briefs: "date", weeks: "monday", commweek: "monday", studyplan: "monday", exams: "id" };
-const KV = ["subjhours", "quad", "german", "coach", "settings", "avatar", "stocks", "motiv"];
+const KV = ["subjhours", "quad", "german", "coach", "settings", "avatar", "stocks", "motiv", "learner"];
 export const loadCol = async (col: string): Promise<Record<string, any>> => {
   if (sb) {
     const k = KEYCOL[col] ?? "key", t = KEYCOL[col] ? col : "kv";
