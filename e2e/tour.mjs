@@ -5,7 +5,7 @@ const { chromium } = createRequire(import.meta.url)(process.env.PLAYWRIGHT_PATH 
 const [app, base] = process.argv.slice(2), out = new URL("../docs/capturas/", import.meta.url).pathname;
 const routes = app === "personal"
   ? ["/", "/semana", "/calendario", "/rachas", "/coach", "/mas", "/historia", "/examenes", "/aleman", "/resumen", "/comunicacion", "/cuadrante", "/personaje", "/acciones", "/ajustes"]
-  : ["/", "/semana", "/calendario", "/coach", "/mas", "/rachas", "/historia", "/examenes", "/tutor", "/resumen", "/comunicacion", "/cuadrante", "/plan", "/ajustes"];
+  : ["/", "/semana", "/calendario", "/coach", "/mas", "/rachas", "/historia", "/examenes", "/tutor", "/resumen", "/foco", "/plan", "/ajustes"];
 const b = await chromium.launch(), p = await (await b.newContext({ viewport: { width: 400, height: 860 } })).newPage(), errs = [];
 p.on("pageerror", (e) => errs.push(String(e))); p.on("console", (m) => m.type() === "error" && errs.push(m.text()));
 if (app === "saas") { // onboarding rápido en modo demo

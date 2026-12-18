@@ -89,3 +89,7 @@ body{background:transparent}html{background:var(--bg)}
 
 .ind-in{padding:0 12px 12px}.ind-in summary{min-height:44px;display:flex;align-items:center;cursor:pointer}.ind-in fieldset label{display:inline-flex;gap:6px;align-items:center;min-height:44px;margin-right:10px;font-size:13px}.ind-g{display:grid;grid-template-columns:repeat(auto-fit,minmax(130px,1fr));gap:8px}.ind-g label{font-size:12px;color:var(--muted);display:grid;gap:2px}.ind-g input[type=number]{min-height:44px;width:100%}
 .practica{padding:4px 12px 10px}.practica .err{color:#D13B3B}
+
+/* iconos con volumen */
+.i3{display:block;filter:drop-shadow(0 2px 2px rgba(0,0,0,.25));transition:transform .18s ease}.tabs a[aria-current=page] .i3,.row:hover .i3{transform:translateY(-2px) scale(1.08)}.tabs a{gap:2px}
+@media (prefers-reduced-motion:reduce){.i3{transition:none}.tabs a[aria-current=page] .i3,.row:hover .i3{transform:none}}
