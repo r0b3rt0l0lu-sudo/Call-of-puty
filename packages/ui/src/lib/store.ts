@@ -4,7 +4,8 @@ import type { Day, Days } from "@midia/core";
 
 // Un solo punto de acceso a los datos. Con NEXT_PUBLIC_SUPABASE_URL va a Postgres (RPC patch_day = guardado por campo);
 // sin él, localStorage (modo local / pruebas).
-const url = process.env.NEXT_PUBLIC_SUPABASE_URL, key = process.env.NEXT_PUBLIC_SUPABASE_ANON_KEY;
+// Tolera una URL pegada con espacios, barra final o /rest/v1 (error típico que da "Invalid path specified in request URL").
+const url = process.env.NEXT_PUBLIC_SUPABASE_URL?.trim().replace(/\/(rest|auth)\/v1.*$/, "").replace(/\/+$/, ""), key = process.env.NEXT_PUBLIC_SUPABASE_ANON_KEY?.trim();
 const sb = url && key ? createClient(url, key) : null;
 export const mode = sb ? "supabase" : "local";
 
