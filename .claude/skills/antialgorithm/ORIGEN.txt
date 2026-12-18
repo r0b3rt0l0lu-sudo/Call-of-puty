@@ -1,0 +1,1 @@
+Fuente: https://github.com/mankidev/antialgorithm (v1.1.0, MIT), copiado sin cambios.
