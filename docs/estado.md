@@ -26,3 +26,7 @@ Pestaña Estudio entera (planificador, voz Whisper, `planner/main`, `.st-row`, `
 6. Probar la IA con clave real (ninguna respuesta de Claude se ha visto aquí: los prompts y el parseo de JSON están sin validar) y ajustar costes/límites.
 7. Rendimiento del fondo WebGL en Android y prueba de PWA instalada en dispositivo real; iconos definitivos.
 8. Google Calendar: crear cliente OAuth y verificar la app si se abre al público.
+
+## 3D y Play Store (última pasada)
+- Landing `/bienvenida`: rastros de luz en 3D con three.js (paralaje con el puntero, se «pintan» al marcar hábitos). Respaldo 2D si hay reduced-motion, ≤2 núcleos o sin WebGL. Verificado con WebGL por software; sin probar en un Android real.
+- Preparación TWA: iconos maskable, manifest, `assetlinks.json` por variables de entorno, `/eliminar-cuenta`, guía en `docs/play-store.md`. No hay `.aab` ni cuenta de Play; falta decidir facturación (ver guía).

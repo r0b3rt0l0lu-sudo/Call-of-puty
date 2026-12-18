@@ -1,0 +1,50 @@
+# Ritmia en Google Play (TWA)
+
+La app se publica como **Trusted Web Activity**: un envoltorio Android mínimo que abre la web de Ritmia a pantalla completa. No hay segunda base de código. Todo lo que se actualice en la web llega a la app sin pasar por revisión.
+
+## Ya hecho en el repo
+- `manifest.webmanifest`: `id`, iconos `any` y `maskable` (192/512), colores de la landing, categorías, atajos.
+- Iconos generados (rastros de luz sobre fondo oscuro): `apps/saas/public/icon-*.png`.
+- `/.well-known/assetlinks.json` (ruta dinámica). Devuelve `[]` hasta que definas en Vercel las variables `TWA_PACKAGE` y `TWA_SHA256` (varias huellas separadas por comas). La huella es pública, no es un secreto.
+- `/eliminar-cuenta`: URL pública de borrado de cuenta que Play exige. `/legal`: política de privacidad (borrador).
+
+## Lo que no puedo hacer yo (necesita tu cuenta, tus claves o un dominio)
+1. **Dominio HTTPS desplegado** (Vercel) con Supabase real. La TWA no funciona sobre localhost.
+2. **Cuenta de Play Console**: pago único (unos 25 USD) y verificación de identidad. Las cuentas personales nuevas suelen tener que pasar una **prueba cerrada con testers durante un periodo mínimo** antes de producción. Comprueba las cifras vigentes en la Play Console, cambian.
+3. **Clave de firma**: la creas tú. Recomendado: *Play App Signing* (Google guarda la clave final; tú solo la de subida). Guarda el `.keystore` y su contraseña fuera del repo.
+4. Compilar y firmar el `.aab` (necesita JDK y Android SDK, que no hay en este entorno).
+
+## Pasos
+1. Despliega `apps/saas` en Vercel. Comprueba que `https://TU_DOMINIO/manifest.webmanifest` y `/bienvenida` cargan.
+2. Instala Bubblewrap (`npm i -g @bubblewrap/cli`; pedirá JDK y SDK la primera vez) y ejecuta:
+   `bubblewrap init --manifest=https://TU_DOMINIO/manifest.webmanifest`
+   Elige un `packageId` propio (p. ej. `com.tudominio.ritmia`). Un `twa-manifest.json` equivalente:
+   ```json
+   {"host":"TU_DOMINIO","name":"Ritmia","launcherName":"Ritmia","packageId":"com.tudominio.ritmia",
+    "startUrl":"/","display":"standalone","orientation":"portrait","themeColor":"#0F0B14",
+    "backgroundColor":"#0F0B14","iconUrl":"https://TU_DOMINIO/icon-512.png",
+    "maskableIconUrl":"https://TU_DOMINIO/icon-maskable-512.png","enableNotifications":false}
+   ```
+3. `bubblewrap build` → genera `app-release-bundle.aab` y muestra la huella SHA-256 de tu clave.
+4. En Play Console, tras subir el `.aab`, copia la huella de **Firma de la app** (Play App Signing; es distinta de la de subida) y ponla en Vercel: `TWA_PACKAGE=<packageId>`, `TWA_SHA256=<huella>`. Redespliega. Verifica `https://TU_DOMINIO/.well-known/assetlinks.json`. Sin esto la app muestra una barra de navegador de Chrome.
+5. Prueba cerrada → producción.
+
+## Facturación: decisión pendiente (importante)
+Play exige **Google Play Billing** para vender suscripciones digitales *dentro* de una app distribuida por Play (comisión orientativa del 15 %). **Stripe dentro de la app no está permitido** salvo excepciones por región; revisa la política vigente. Opciones:
+- **A (recomendada para empezar):** publicar la app gratuita sin botón de pago dentro de la TWA (ocultar «Pasar a Pro» cuando se detecte la TWA) y cobrar solo en la web. Es lo más simple, pero revisa que la política de tu región lo permita.
+- **B:** integrar Play Billing con la Digital Goods API (soportada en TWA) y validar compras en servidor. Es un trabajo aparte; no está hecho.
+Mientras `BILLING_ENABLED` no sea `"true"`, la app no cobra nada y el problema no aplica.
+
+## Ficha de Play (borrador)
+- **Título:** Ritmia: hábitos y planificador
+- **Descripción corta (≤80):** Tu día, tus hábitos y tu nota diaria. Tú decides qué medir.
+- **Descripción larga:** Ritmia es tu planificador diario. Elige tus hábitos, dales peso y mira cómo se mueve tu nota de hoy. Rutinas de mañana y noche configurables, tareas, calendario, rachas, indicadores (sueño, ahorro, pantalla…) y, opcionalmente, un coach y un tutor con IA. Tus datos son tuyos: expórtalos en JSON o borra tu cuenta cuando quieras. Plan gratuito con límite mensual de IA.
+- **Categoría:** Productividad. **Clasificación de contenido:** cuestionario IARC; sin contenido sensible previsto.
+- **Capturas:** al menos 2 de móvil; las de `docs/capturas/` (400 px de ancho) sirven de base, conviene regenerarlas a 1080×1920.
+- **Política de privacidad:** `https://TU_DOMINIO/legal`. **Eliminar cuenta:** `https://TU_DOMINIO/eliminar-cuenta`.
+
+## Seguridad de los datos (respuestas según el comportamiento real)
+- Recopila: correo y contraseña (Supabase Auth); contenido del usuario (hábitos, tareas, diario, notas, ajustes). Cifrado en tránsito: sí. Borrado a petición: sí.
+- Se comparte con terceros (encargados): Supabase, Vercel y, solo al usar IA, Anthropic. Pagos: Stripe, cuando se active.
+- No hay publicidad, ni analítica de terceros, ni ubicación, ni contactos, ni cookies de seguimiento. Confirma esto de nuevo si añades algo.
+- Pendiente antes de publicar: rellenar el responsable en `/legal` y revisarlo con un abogado.
