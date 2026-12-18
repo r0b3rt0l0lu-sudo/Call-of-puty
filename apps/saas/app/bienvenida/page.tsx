@@ -1,32 +1,43 @@
 import Link from "next/link";
-import { BRAND, PROFILES } from "@midia/core";
+import { BRAND } from "@midia/core";
+import Demo from "./Demo";
 
-export const metadata = { title: `${BRAND.name}: tu día, tus hábitos, tu ritmo`, description: "Nota diaria de 0 a 10, rutinas de mañana y noche, estudio con IA que aprende de tus fallos y hábitos a tu medida." };
-const FEATURES: [string, string, string][] = [
-  ["📊", "Una nota cada día", "Hábitos con peso, preguntas de sí o no y tu ánimo se resumen en una nota de 0 a 10. Ves la tendencia, no solo casillas."],
-  ["🌅", "Rutinas a tu medida", "Mañana y noche con los pasos que tú elijas, más los que te inventes. Sin rutinas ajenas."],
-  ["🧠", "Estudio que aprende de ti", "Practica cada tema con preguntas centradas en tus lagunas. Cada acierto y cada fallo ajustan la siguiente tanda."],
-  ["🌱", "Indicadores que se mueven", "Planta, escudo, pesa, hucha, luna y batería: tu progreso a la vista, con animaciones suaves."],
-  ["🔒", "Tus datos, tuyos", "Exporta todo en JSON y borra tu cuenta cuando quieras. Sin publicidad ni venta de datos."],
-  ["📱", "En tu móvil", "Se instala como app desde el navegador y funciona con tema claro u oscuro."],
-];
-// Página pública de presentación. shortcut: textos y precio provisionales, sustituir por los definitivos al fijar nombre y plan Pro.
+export const metadata = { title: `${BRAND.name}: la nota de tu día`, description: "Una nota de 0 a 10 para cada día, rutinas que eliges tú y un estudio que vuelve sobre lo que fallas." };
+// shortcut: textos y precio provisionales, hasta fijar nombre definitivo y plan de pago.
 export default function Bienvenida() {
-  return <main style={{ maxWidth: 760, margin: "0 auto", padding: "24px 16px 96px" }}>
-    <header style={{ textAlign: "center", padding: "32px 0 16px" }}>
-      <p className="sub" style={{ letterSpacing: ".08em", textTransform: "uppercase" }}>{BRAND.name}</p>
-      <h1 style={{ fontSize: "clamp(32px, 8vw, 52px)", lineHeight: 1.1, margin: "8px 0 12px" }}>Tu día tiene nota.<br />Hazla subir.</h1>
-      <p style={{ fontSize: 18, maxWidth: 520, margin: "0 auto 20px" }}>Hábitos, rutinas y estudio en un solo sitio, con una IA que te conoce y no te agobia.</p>
-      <Link className="btn" href="/acceso" style={{ display: "inline-flex", alignItems: "center", minHeight: 48, padding: "0 24px", textDecoration: "none", fontWeight: 700 }}>Empezar gratis</Link>
-    </header>
-    <section aria-labelledby="f" className="card" style={{ padding: 16 }}><h2 id="f">Qué hace distinto</h2>
-      <ul style={{ listStyle: "none", margin: 0, padding: 0, display: "grid", gap: 14, gridTemplateColumns: "repeat(auto-fit,minmax(220px,1fr))" }}>
-        {FEATURES.map(([e, t, d]) => <li key={t}><h3 style={{ margin: "0 0 4px" }}><span aria-hidden>{e} </span>{t}</h3><p style={{ margin: 0 }}>{d}</p></li>)}</ul></section>
-    <section aria-labelledby="p" className="card" style={{ padding: 16, marginTop: 14 }}><h2 id="p">Empieza con tu perfil</h2>
-      <p className="sub">Elige un punto de partida y cámbialo todo después.</p>
-      <ul style={{ display: "flex", flexWrap: "wrap", gap: 8, listStyle: "none", margin: 0, padding: 0 }}>{PROFILES.map((p) => <li key={p.id} className="pill" style={{ padding: "8px 14px" }}>{p.emoji} {p.name}</li>)}</ul></section>
-    <section aria-labelledby="pr" className="card" style={{ padding: 16, marginTop: 14 }}><h2 id="pr">Gratis para empezar</h2>
-      <p>Hábitos, rutinas, notas y exámenes sin coste, con un cupo mensual de IA. El plan Pro (próximamente) amplía la IA y añade extras.</p></section>
-    <footer style={{ textAlign: "center", marginTop: 24 }} className="sub"><Link href="/legal">Privacidad y términos</Link> · <Link href="/acceso">Entrar</Link></footer>
-  </main>;
+  return <div className="lp">
+    <Demo />
+    <section className="lp-body lp-facts" aria-label="Cómo funciona">
+      <p>Cada hábito pesa lo que tú digas, de 1 a 3. Estudiar puede valer el triple que beber agua.</p>
+      <p>Hasta las diez de la mañana puedes volver a ayer y corregirlo, con el motivo por escrito. Pasadas las diez, ayer se queda como fue.</p>
+      <p>Los objetivos del día se escriben entre las seis y las ocho de la mañana. Después ya no.</p>
+      <p>Si estudias, cada tema tiene sus propias preguntas. Fallas una y vuelve. La aciertas dos veces seguidas y se da por resuelta.</p>
+      <p>Empiezas como estudiante, opositor, deportista, trabajador, desde el bienestar o en blanco, y cambias lo que no te sirva.</p>
+      <p>Es gratis con un cupo mensual de IA. El plan de pago todavía no existe.</p>
+      <Link className="lp-go" href="/acceso">Crear mi cuenta</Link>
+      <p className="lp-foot"><Link href="/legal">Privacidad y términos</Link> · <Link href="/acceso">Ya tengo cuenta</Link></p>
+    </section>
+    <style>{CSS}</style>
+  </div>;
 }
+const CSS = `
+.lp{position:fixed;inset:0;overflow:auto;z-index:5;background:#0F0B14;color:#EFE9F2;font-size:18px;line-height:1.5}
+.lp-demo{position:relative;min-height:100svh;display:grid;grid-template-columns:auto 1fr;overflow:hidden}
+.lp-trails{position:absolute;inset:0;width:100%;height:100%}
+.lp-trails path{fill:none;stroke:var(--c);stroke-linecap:round}
+.lp-glow{stroke-width:14;opacity:.0;transition:opacity .6s}.lp-core{stroke-width:3;opacity:.12;transition:opacity .6s}
+.lit .lp-glow{opacity:.55}.lit .lp-core{opacity:1}
+.lp-num{position:relative;margin:0;padding:12px 0 12px 10px;font-weight:800;font-size:clamp(120px,40vw,230px);line-height:.8;letter-spacing:-.04em;writing-mode:vertical-rl;transform:rotate(180deg);font-variant-numeric:tabular-nums;text-shadow:0 0 40px rgba(240,122,30,.35);color:#FFF6EA;align-self:end}
+.lp-body{position:relative;max-width:520px;padding:24px 20px 28px 12px;align-self:center}
+.lp-lead{font-size:22px;line-height:1.25;margin:0 0 18px;font-weight:600;background:rgba(15,11,20,.78);padding:8px 10px;display:inline-block}
+.lp-list{list-style:none;margin:0;padding:0;display:grid;gap:8px}
+.lp-list button{all:unset;box-sizing:border-box;width:100%;min-height:48px;display:flex;justify-content:space-between;align-items:center;gap:12px;padding:0 14px;border-left:6px solid var(--c);background:rgba(15,11,20,.72);cursor:pointer;color:#EFE9F2;font-size:18px}
+.lp-list button[aria-pressed=true]{background:color-mix(in srgb,var(--c) 28%,#0F0B14)}
+.lp-list button:focus-visible,.lp-go:focus-visible{outline:3px solid #fff;outline-offset:2px}
+.lp-list small{opacity:.85;font-size:14px;white-space:nowrap}
+.lp-facts{max-width:560px;margin:0 auto;padding:40px 20px 72px}
+.lp-facts p{margin:0 0 20px}
+.lp-go{display:inline-flex;align-items:center;min-height:52px;padding:0 26px;background:#F2A516;color:#1A1208;font-weight:800;text-decoration:none;font-size:18px}
+.lp-facts .lp-foot{margin-top:28px;font-size:15px;opacity:.85}.lp-foot a{color:inherit}
+@media (prefers-reduced-motion:reduce){.lp-glow,.lp-core{transition:none}}
+`;
