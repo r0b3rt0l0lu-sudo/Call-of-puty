@@ -1,5 +1,10 @@
 "use client";
-import { useState } from "react";
+import { useEffect, useState } from "react";
+import dynamic from "next/dynamic";
+
+// El 3D se carga aparte y solo si el equipo puede con él; si no, quedan las estelas 2D de siempre.
+const Trails3D = dynamic(() => import("./Trails3D"), { ssr: false });
+const can3d = () => { try { return !matchMedia("(prefers-reduced-motion: reduce)").matches && (navigator.hardwareConcurrency ?? 4) > 2 && !!document.createElement("canvas").getContext("webgl"); } catch { return false; } };
 
 // Exposición larga: cada hábito hecho deja su estela. La nota usa la misma fórmula de la app (puntos / máximo, con un decimal).
 const H: { id: string; t: string; w: number; c: string; d: string }[] = [
@@ -10,15 +15,17 @@ const H: { id: string; t: string; w: number; c: string; d: string }[] = [
   { id: "cuidado", t: "Cuidado personal", w: 1, c: "#FF9E7A", d: "M-20 440 C 80 400, 220 460, 300 400 S 400 380, 430 340" },
 ];
 export default function Demo() {
-  const [on, setOn] = useState<string[]>(["estudio", "agua"]);
+  const [on, setOn] = useState<string[]>(["estudio", "agua"]), [d3, setD3] = useState(false);
+  useEffect(() => setD3(can3d()), []);
   const all = H.reduce((a, h) => a + h.w, 0), pts = H.filter((h) => on.includes(h.id)).reduce((a, h) => a + h.w, 0), nota = Math.round((pts / all) * 100) / 10;
   const toggle = (id: string) => setOn((p) => (p.includes(id) ? p.filter((x) => x !== id) : [...p, id]));
   return <div className="lp-demo">
-    <svg className="lp-trails" viewBox="0 0 400 600" preserveAspectRatio="xMidYMid slice" aria-hidden>
+    {d3 && <Trails3D trails={H.map((h) => ({ id: h.id, c: h.c }))} on={on} />}
+    {!d3 && <svg className="lp-trails" viewBox="0 0 400 600" preserveAspectRatio="xMidYMid slice" aria-hidden>
       <defs><filter id="glow" x="-20%" y="-20%" width="140%" height="140%"><feGaussianBlur stdDeviation="5" /></filter></defs>
       {H.map((h) => { const lit = on.includes(h.id); return <g key={h.id} className={lit ? "lit" : ""} style={{ ["--c" as string]: h.c }}>
         <path d={h.d} className="lp-glow" filter="url(#glow)" /><path d={h.d} className="lp-core" /></g>; })}
-    </svg>
+    </svg>}
     <p className="lp-num" role="status" aria-label={`Nota de hoy: ${nota.toLocaleString("es-ES", { minimumFractionDigits: 1 })}`}>{nota.toLocaleString("es-ES", { minimumFractionDigits: 1 })}</p>
     <div className="lp-body">
       <p className="lp-lead">Marca lo que has hecho hoy y mira cómo se mueve la nota.</p>
