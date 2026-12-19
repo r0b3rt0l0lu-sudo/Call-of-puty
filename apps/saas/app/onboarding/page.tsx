@@ -1,6 +1,7 @@
 "use client";
 import { useEffect, useState } from "react";
 import { useRouter } from "next/navigation";
+import HabitPicker, { MIN_HABITS } from "@midia/ui/components/HabitPicker";
 import { AM_STEPS, C, PROFILES, profileConfig, PM_STEPS, HABIT_SUGGESTIONS, QUESTION_SUGGESTIONS, SAAS_DEFAULT, TENT_NAMES, cleanConfig, type AppConfig } from "@midia/core";
 import { saveConfig, session } from "../../lib/account";
 
@@ -24,7 +25,7 @@ export default function Onboarding() {
     <section className="card"><ul style={{ listStyle: "none", margin: 0, padding: 12, display: "grid", gap: 8 }}>{PROFILES.map((p) => <li key={p.id}><button type="button" className="btn" style={{ width: "100%", minHeight: 56, textAlign: "left" }} onClick={() => { setCfg(profileConfig(p.id)); setPicked(true); }}><b>{p.emoji} {p.name}</b><br /><small>{p.desc}</small></button></li>)}</ul></section></main>;
   return <main><h1>Configura tu día</h1><p className="sub" role="status">Paso {i + 1} de {STEPS.length}: {STEPS[i]}</p>
     <section className="card">
-      {i === 0 && <><h2>¿Qué hábitos quieres seguir?</h2><PairList label="hábito" list={cfg.habits} sugg={HABIT_SUGGESTIONS} onChange={(l) => up({ habits: l })} /></>}
+      {i === 0 && <><h2>¿Qué hábitos quieres seguir?</h2><HabitPicker habits={cfg.habits} icons={cfg.habitIcons} onChange={(c) => up(c)} /></>}
       {i === 1 && <><h2>Preguntas de cada noche (sí/no)</h2><PairList label="pregunta" list={cfg.questions} sugg={QUESTION_SUGGESTIONS} onChange={(l) => up({ questions: l })} /></>}
       {i === 2 && <><h2>{cfg.tentName ?? "Tentaciones"}: lo que quieres evitar</h2>
         <div className="add" style={{ flexWrap: "wrap" }} role="group" aria-label="Cómo llamarlas">{TENT_NAMES.map((n) => <button key={n} type="button" aria-pressed={cfg.tentName === n} onClick={() => up({ tentName: n })}>{n}</button>)}</div>
@@ -47,5 +48,5 @@ export default function Onboarding() {
         <div className="hrs"><label>Minutos de estiramiento<input type="number" min={1} max={30} inputMode="numeric" value={cfg.routine?.stretchMin ?? 5} onChange={(e) => up({ routine: { ...cfg.routine, stretchMin: Math.min(30, Math.max(1, +e.target.value || 5)) } })} /></label></div></>}
       {i === 7 && <><h2>Todo listo</h2><ul style={{ padding: "0 14px" }}><li>{cfg.habits.length} hábitos · {cfg.questions.length} preguntas</li><li>{tent.length} tentaciones · {cfg.weekCats.length} áreas semanales</li><li>Idioma: {cfg.lang?.name} · IA: {cfg.ai?.tone}</li></ul><p className="sub">Podrás cambiarlo cuando quieras desde Ajustes.</p></>}
       {err && <p className="msg" role="alert">{err}</p>}
-      <div className="add"><button type="button" disabled={i === 0} onClick={() => setI(i - 1)}>Atrás</button>{i < STEPS.length - 1 ? <button type="button" disabled={(i === 0 && !cfg.habits.length) || (i === 1 && !cfg.questions.length)} onClick={() => setI(i + 1)}>Siguiente</button> : <button type="button" disabled={busy || !uid} onClick={finish}>{busy ? "Guardando…" : "Empezar"}</button>}</div></section></main>;
+      <div className="add"><button type="button" disabled={i === 0} onClick={() => setI(i - 1)}>Atrás</button>{i < STEPS.length - 1 ? <button type="button" disabled={(i === 0 && cfg.habits.length < MIN_HABITS) || (i === 1 && !cfg.questions.length)} onClick={() => setI(i + 1)}>Siguiente</button> : <button type="button" disabled={busy || !uid} onClick={finish}>{busy ? "Guardando…" : "Empezar"}</button>}</div></section></main>;
 }

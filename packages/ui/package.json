@@ -6,6 +6,7 @@
   "./components/*": "./src/components/*.tsx",
   "./lib/*": "./src/lib/*.ts",
   "./styles.css": "./src/styles.css",
+  "./ritmia.css": "./src/ritmia.css",
   "./server/*": "./src/server/*.ts"
  },
  "scripts": {

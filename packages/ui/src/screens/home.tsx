@@ -3,7 +3,8 @@ import { langName, langIcon, tentName, cap } from "@midia/core";
 import Horario from "../components/Horario";
 import Indicadores from "../components/Indicadores";
 import { useCallback, useEffect, useRef, useState } from "react";
-import { habitIds, questionIds, C, addDays, computeCarry, dayLocked, editWin, fromIso, habPts, hwOf, impOf, isoDate, makeEdit, notaOf, rankOf, taskPts, taskShare, type Day, type Days, type Task } from "@midia/core";
+import Objeto3D from "../components/Objeto3D";
+import { iconFor, habitIds, questionIds, C, addDays, computeCarry, dayLocked, editWin, fromIso, habPts, hwOf, impOf, isoDate, makeEdit, notaOf, rankOf, taskPts, taskShare, type Day, type Days, type Task } from "@midia/core";
 import { Manana, Noche } from "../components/Rutinas";
 import { loadDays, mode, patchDay, setIn } from "../lib/store";
 
@@ -99,17 +100,14 @@ export default function MiDia() {
       <Manana key={"m" + current} d={d} set={set} dis={dis} hour={hour} isToday={current === today} />
 
       <section className="card" aria-labelledby="h-h"><h2 id="h-h">Hábitos</h2>
-        <p className="sub">Pulsa ★ para cambiar cuánto vale cada hábito en la nota (★★★ = 3×).</p>
+        <p className="sub">Toca un objeto para sumar. Pulsa ★ para cambiar cuánto vale cada hábito en la nota (★★★ = 3×).</p>
         {C.gymDays?.includes(fromIso(current).getDay()) && <p className="sub">🏋️ Hoy toca entrenar</p>}
-        <ul>{C.habits.map(([k, l]) => { const w = hwOf(d, k), tot = HIDS.reduce((s, x) => s + hwOf(d, x), 0);
-          return <li key={k}><label className="row"><input type="checkbox" checked={!!d.habits?.[k]} disabled={dis} onChange={(e) => setHabit(k, e.target.checked)} /><span className="box">{CHECK}</span>
-            <span className="label">{l}{d.saved?.[k] && <span className="tag">🛟 salvada</span>}</span>
-            <button type="button" className={"imp imp" + w} disabled={dis} onClick={(e) => { e.preventDefault(); cycleHw(k); }} aria-label={`${l}: peso ${w} de 3, ${Math.round((w / tot) * 100)}% de la nota de hábitos. Pulsa para cambiar`}>{"★".repeat(w)}<small>{Math.round((w / tot) * 100)}%</small></button></label></li>; })}</ul>
-        <div className="water-top"><span>💧 Agua</span><b>{water}/{C.glasses} vasos · {fmtN(water * 0.25)} l</b></div>
-        <div className="glasses">{Array.from({ length: C.glasses }, (_, i) => (
-          <button key={i} className={"glass" + (i < water ? " on" : "")} disabled={dis} onClick={() => setWater(i + 1 === water ? i : i + 1)} aria-label={`${i + 1} ${i ? "vasos" : "vaso"}`} aria-pressed={i < water}>
-            <svg viewBox="0 0 30 40" aria-hidden><clipPath id={"g" + i}><path d="M4 4H26L22.5 37H7.5Z" /></clipPath><g clipPath={`url(#g${i})`}><rect className="fill" x="0" y="12" width="30" height="28" fill="var(--water)" /></g>
-              <path d="M4 4H26L22.5 37H7.5Z" fill="none" stroke={i < water ? "#2B7BB9" : "var(--muted)"} strokeWidth="2" strokeLinejoin="round" /></svg></button>))}</div>
+        <div className="hgrid">{C.habits.map(([k, l]) => { const w = hwOf(d, k), tot = HIDS.reduce((s, x) => s + hwOf(d, x), 0), isW = k === "agua", done = !!d.habits?.[k], lvl = isW ? water / C.glasses : done ? 1 : 0;
+          const state = isW ? `${water} de ${C.glasses} vasos` : done ? "hecho" : "pendiente";
+          return <div key={k} className="hcell">
+            <button type="button" className="hobj" disabled={dis} aria-label={`${l}: ${state}. ${isW ? "Toca para sumar un vaso" : "Toca para marcar"}`} onClick={() => (isW ? setWater(water >= C.glasses ? 0 : water + 1) : setHabit(k, !done))}>
+              <Objeto3D kind={iconFor(k, l, C.habitIcons)} level={lvl} size={76} /><b>{l}</b><small className={lvl >= 1 ? "ok" : undefined}>{isW ? `${water}/${C.glasses} vasos · ${fmtN(water * 0.25)} l` : done ? "Hecho ✓" : "Pendiente"}{d.saved?.[k] ? " · 🛟" : ""}</small></button>
+            <button type="button" className="hstar" disabled={dis} onClick={() => cycleHw(k)} aria-label={`${l}: peso ${w} de 3, ${Math.round((w / tot) * 100)}% de la nota de hábitos. Pulsa para cambiar`}>{"★".repeat(w)}{"☆".repeat(3 - w)} {Math.round((w / tot) * 100)}%</button></div>; })}</div>
         <div className="water-top" style={{ marginTop: 8 }}><span>📖 Páginas leídas</span><b>{pages}</b></div>
         <div className="pg"><button disabled={dis} onClick={() => setPages(pages - 1)} aria-label="Restar una página">−</button>
           <input type="number" min={0} max={2000} value={pages} disabled={dis} onChange={(e) => setPages(+e.target.value)} aria-label="Páginas leídas hoy" />

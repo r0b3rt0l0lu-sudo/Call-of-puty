@@ -1,6 +1,7 @@
 // Tema: modo (auto/claro/oscuro) + preset de colores o color propio. Se guarda en localStorage y se aplica como variables CSS.
 export type Theme = { mode: "auto" | "light" | "dark"; preset: string; custom?: string };
 export const PRESETS: Record<string, { n: string; a: [string, string]; g: [[string, string, string], [string, string, string]] }> = {
+  cian: { n: "Cian eléctrico", a: ["#007EA7", "#00C2FF"], g: [["#7BEFFF", "#CFF6FF", "#9EEBFF"], ["#003E5C", "#007EA7", "#002E44"]] },
   teal: { n: "Verde agua", a: ["#0E6B64", "#4FC2B5"], g: [["#7FD6C8", "#F7D29A", "#A9B9F5"], ["#0F5C57", "#4A2F66", "#1B3F73"]] },
   violeta: { n: "Violeta", a: ["#5B3FC4", "#A793FF"], g: [["#C9B8FF", "#FFC6E0", "#9FD0FF"], ["#3B2A7A", "#6B2D5C", "#1D3A73"]] },
   atardecer: { n: "Atardecer", a: ["#B5391C", "#FF9A6B"], g: [["#FFB68A", "#FFE08A", "#F59CC1"], ["#7A2E1A", "#6B4A12", "#5C1F4A"]] },
@@ -8,9 +9,9 @@ export const PRESETS: Record<string, { n: string; a: [string, string]; g: [[stri
   oceano: { n: "Océano", a: ["#145C9E", "#6BB8FF"], g: [["#8FC8FF", "#BFEFE6", "#C2B8FF"], ["#123F73", "#0F5C57", "#3A2A7A"]] },
 };
 const hex = /^#[0-9a-fA-F]{6}$/;
-export const loadTheme = (): Theme => { try { return { mode: "auto", preset: "teal", ...JSON.parse(localStorage.getItem("theme") ?? "{}") }; } catch { return { mode: "auto", preset: "teal" }; } };
+export const loadTheme = (): Theme => { try { return { mode: "auto", preset: "cian", ...JSON.parse(localStorage.getItem("theme") ?? "{}") }; } catch { return { mode: "auto", preset: "cian" }; } };
 export function applyTheme(t: Theme) {
-  const r = document.documentElement, dark = t.mode === "dark" || (t.mode === "auto" && matchMedia("(prefers-color-scheme: dark)").matches), p = PRESETS[t.preset] ?? PRESETS.teal;
+  const r = document.documentElement, dark = t.mode === "dark" || (t.mode === "auto" && matchMedia("(prefers-color-scheme: dark)").matches), p = PRESETS[t.preset] ?? PRESETS.cian;
   if (t.mode === "auto") r.removeAttribute("data-theme"); else r.setAttribute("data-theme", t.mode);
   const acc = t.custom && hex.test(t.custom) ? t.custom : p.a[dark ? 1 : 0], g = p.g[dark ? 1 : 0];
   r.style.setProperty("--accent", acc); r.style.setProperty("--accent-soft", `color-mix(in srgb, ${acc} ${dark ? 22 : 18}%, ${dark ? "#10181C" : "#ffffff"})`);
