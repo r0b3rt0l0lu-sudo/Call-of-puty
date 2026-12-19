@@ -55,7 +55,15 @@ input:checked+.box{background:var(--accent);box-shadow:inset 0 -2px 0 rgba(0,0,0
 body{padding-bottom:calc(88px + env(safe-area-inset-bottom))}
 
 /* Objeto 3D */
-.ob{display:inline-block;line-height:0}
+.ob{display:inline-block;line-height:0;perspective:340px}
+.ob svg{transform:rotateX(var(--rx,0deg)) rotateY(var(--ry,0deg));transition:transform .2s ease-out;transform-style:preserve-3d;animation:obFloat 4.2s ease-in-out infinite,obTurn 7s ease-in-out infinite;animation-delay:var(--dl,0s)}
+button:active .ob svg{scale:.9}
+@keyframes obFloat{50%{translate:0 -5px}}
+@keyframes obTurn{0%,100%{rotate:y -14deg}50%{rotate:y 14deg}}
+.ob .wave{animation:obWave 2.4s linear infinite}
+@keyframes obWave{to{transform:translateX(-60px)}}
+.ob .stream{animation:obStream .9s linear infinite}
+@keyframes obStream{from{opacity:.9}50%{opacity:.35}to{opacity:.9}}
 .ob .body,.ob .shad{transform-box:fill-box;transform-origin:50% 100%}
 .ob.pA .body{animation:liftA .44s cubic-bezier(.16,1,.3,1)}.ob.pB .body{animation:liftB .44s cubic-bezier(.16,1,.3,1)}
 .ob.pA .shad{animation:shadA .42s ease}.ob.pB .shad{animation:shadB .42s ease}
@@ -85,7 +93,7 @@ body{padding-bottom:calc(88px + env(safe-area-inset-bottom))}
 .pick button{display:flex;flex-direction:column;align-items:center;gap:2px;border:0;border-radius:18px;background:transparent;padding:6px 2px;min-height:44px;color:var(--ink);font-size:12px;font-weight:500;text-align:center;box-shadow:inset 0 0 0 2px transparent;transition:box-shadow .15s,background .15s}
 .pick button[aria-pressed=true]{background:var(--pri-c);box-shadow:inset 0 0 0 2px var(--accent)}
 .hsel{display:flex;align-items:center;gap:8px;padding:6px 8px}.hsel input[type=text]{flex:1;min-width:0;min-height:44px;border-radius:22px;border:0;padding:0 16px;background:var(--s-high);color:var(--ink)}
-@media(prefers-reduced-motion:reduce){.ob *,.tabs .bub{animation:none!important}.ob .lvl{transition:none}}
+@media(prefers-reduced-motion:reduce){.ob,.ob *,.tabs .bub{animation:none!important}.ob svg{transform:none!important}.ob .lvl{transition:none}}
 
 /* Entrada de pantalla: sube 28px, desenfoca y se aclara. */
 @keyframes scrIn{from{opacity:0;transform:translateY(28px);filter:blur(8px)}to{opacity:1;transform:none;filter:none}}

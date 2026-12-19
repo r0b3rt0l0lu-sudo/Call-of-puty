@@ -9,10 +9,13 @@ export default function Objeto3D({ kind, level, size = 84 }: { kind: string; lev
   const img = kind.startsWith("img:") ? kind.slice(4) : null, sh = SHAPES[kind] ?? SHAPES.estrella, sand = kind === "reloj";
   const fy = Math.round((8 + (1 - lv) * 86) * 10) / 10, w = size, h = Math.round(size * 1.12);
   const cls = "ob" + (pulse ? (pulse % 2 ? " pA" : " pB") : "") + (burst ? (burst % 2 ? " bA" : " bB") : "");
-  return <span className={cls} aria-hidden style={{ width: w, height: h }}>
+  const tilt = (e: React.PointerEvent<HTMLSpanElement>) => { const r = e.currentTarget.getBoundingClientRect(), x = (e.clientX - r.left) / r.width - .5, y = (e.clientY - r.top) / r.height - .5; e.currentTarget.style.setProperty("--ry", `${(x * 40).toFixed(1)}deg`); e.currentTarget.style.setProperty("--rx", `${(-y * 30).toFixed(1)}deg`); };
+  const flat = (e: React.PointerEvent<HTMLSpanElement>) => { e.currentTarget.style.removeProperty("--rx"); e.currentTarget.style.removeProperty("--ry"); };
+  const dl = (uid.length * 37 % 40) / 10;
+  return <span className={cls} aria-hidden style={{ width: w, height: h, ["--dl" as string]: `-${dl}s` }} onPointerMove={tilt} onPointerLeave={flat} onPointerUp={flat}>
     <svg viewBox="0 0 100 112" width={w} height={h} style={{ overflow: "visible" }}>
       <defs>
-        {!img && <><clipPath id={uid + "f"}><path d={sh.d} /></clipPath><clipPath id={uid + "e"}><path d={sh.d} transform="translate(0 5)" /></clipPath></>}
+        {!img && <><clipPath id={uid + "f"}><path d={sh.d} /></clipPath><clipPath id={uid + "e"}><path d={sh.d} transform="translate(1.2 7)" /></clipPath></>}
         <clipPath id={uid + "m"}><rect x="0" y={fy} width="100" height="130" /></clipPath>
         <linearGradient id={uid + "ge"} x1="0" y1="0" x2=".7" y2="1"><stop offset="0" stopColor="#F2FEFF" /><stop offset="1" stopColor="#B5DCE6" /></linearGradient>
         <linearGradient id={uid + "gf"} x1="0" y1="0" x2=".6" y2="1"><stop offset="0" stopColor="#3FD6FF" /><stop offset=".45" stopColor="#00A3D9" /><stop offset="1" stopColor="#0085B3" /></linearGradient>
@@ -25,15 +28,18 @@ export default function Objeto3D({ kind, level, size = 84 }: { kind: string; lev
           <image href={img} x="8" y="8" width="84" height="84" opacity=".35" style={{ filter: "grayscale(1)" }} />
           <g clipPath={`url(#${uid}m)`} className="lvl"><image href={img} x="8" y="8" width="84" height="84" /></g>
         </> : <>
-          <path d={sh.d} transform="translate(0 5)" fill="#7FA9B6" />
-          {!sand && <g clipPath={`url(#${uid}e)`}><g className="lvl" style={{ transform: `translateY(${fy + 5}px)` }}><rect x="0" y="0" width="100" height="130" fill="#003E5C" /></g></g>}
+          {[7, 6, 5, 4, 3, 2, 1].map((i) => <path key={i} d={sh.d} transform={`translate(${i * .35} ${i})`} fill={`hsl(197 ${28 + (7 - i) * 3}% ${38 + (7 - i) * 3.2}%)`} />)}
+          {!sand && <g clipPath={`url(#${uid}e)`}><g className="lvl" style={{ transform: `translateY(${fy + 7}px)` }}><rect x="0" y="0" width="100" height="130" fill="#003E5C" /></g></g>}
           <path d={sh.d} fill={`url(#${uid}ge)`} />
           <g clipPath={`url(#${uid}f)`}>
             {sand ? <g>
               <rect className="lvl" x="0" y="16" width="100" height="34" fill={`url(#${uid}gf)`} style={{ transformBox: "view-box", transformOrigin: "50px 50px", transform: `scaleY(${1 - lv})` }} />
               <rect className="lvl" x="0" y="50" width="100" height="34" fill={`url(#${uid}gf)`} style={{ transformBox: "view-box", transformOrigin: "50px 84px", transform: `scaleY(${lv})` }} />
-            </g> : <g className="lvl" style={{ transform: `translateY(${fy}px)` }}><g className="slosh"><rect x="-20" y="0" width="140" height="130" fill={`url(#${uid}gf)`} /><rect x="-20" y="0" width="140" height="3" fill="#9EEBFF" /></g></g>}
+            </g> : <g className="lvl" style={{ transform: `translateY(${fy}px)` }}><g className="slosh"><rect x="-20" y="0" width="140" height="130" fill={`url(#${uid}gf)`} /><rect x="-20" y="0" width="140" height="3" fill="#9EEBFF" />{lv > 0 && lv < 1 && <g className="wave"><path d="M-60 0 q15 -5 30 0 t30 0 t30 0 t30 0 t30 0 t30 0 t30 0 t30 0 t30 0 v6 h-270z" fill="#6FE3FF" opacity=".8" transform="translate(0 -3)" /></g>}</g></g>}
+            {sand && lv > 0 && lv < 1 && <rect className="stream" x="49" y="46" width="2" height="36" fill="#7BEFFF" />}
             <rect x="0" y="0" width="100" height="100" fill={`url(#${uid}gl)`} />
+            <path d={sh.d} transform="translate(2.6 2.6)" fill="none" stroke="#fff" strokeOpacity=".7" strokeWidth="4" />
+            <path d={sh.d} transform="translate(-2.4 -2.6)" fill="none" stroke="#001F2E" strokeOpacity=".28" strokeWidth="4" />
           </g>
           {sh.caps && <g><path d={sh.caps} transform="translate(0 4)" fill="#001F2E" /><path d={sh.caps} fill="#003E5C" /></g>}
           <path d={sh.detail || "M0 0"} fill="none" stroke="#001F2E" strokeOpacity=".3" strokeWidth={sh.dw ?? 3} strokeLinecap="round" strokeLinejoin="round" />
