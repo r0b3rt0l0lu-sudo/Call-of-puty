@@ -1,5 +1,5 @@
 -- Mi día · esquema base. JSONB por día/semana; tablas normales para métricas, uso de IA y suscripción.
-create table profiles (user_id uuid primary key references auth.users on delete cascade, config jsonb not null default '{}', locale text not null default 'es', plan text not null default 'free');
+create table profiles (user_id uuid primary key references auth.users on delete cascade, config jsonb not null default '{}', locale text not null default 'es');
 create table days      (user_id uuid references auth.users on delete cascade, date date, data jsonb not null default '{}', rev int not null default 0, updated_at timestamptz not null default now(), primary key (user_id, date));
 create table weeks     (user_id uuid references auth.users on delete cascade, monday date, data jsonb not null default '{}', updated_at timestamptz default now(), primary key (user_id, monday));
 create table commweek  (user_id uuid references auth.users on delete cascade, monday date, data jsonb not null default '{}', updated_at timestamptz default now(), primary key (user_id, monday));

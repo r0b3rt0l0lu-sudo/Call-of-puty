@@ -9,11 +9,20 @@ const url = process.env.NEXT_PUBLIC_SUPABASE_URL?.trim().replace(/\/(rest|auth)\
 const sb = url && key ? createClient(url, key) : null;
 export const mode = sb ? "supabase" : "local";
 
+// Supabase corta cada consulta en 1000 filas: se pide por páginas (ordenadas, para que no se repitan ni se salten filas).
+const PAGE = 1000;
+export async function all(q: () => any): Promise<any[]> {
+  const out: any[] = [];
+  for (let from = 0; ; from += PAGE) {
+    const { data, error } = await q().range(from, from + PAGE - 1); if (error) throw error;
+    out.push(...(data ?? [])); if ((data?.length ?? 0) < PAGE) return out;
+  }
+}
+
 export async function loadDays(): Promise<Days> {
   if (sb) {
-    const { data, error } = await sb.from("days").select("date,data");
-    if (error) throw error;
-    return Object.fromEntries((data ?? []).map((r: any) => [r.date, r.data]));
+    const data = await all(() => sb.from("days").select("date,data").order("date"));
+    return Object.fromEntries(data.map((r: any) => [r.date, r.data]));
   }
   const out: Days = {};
   for (let i = 0; i < localStorage.length; i++) { const k = localStorage.key(i)!; if (k.startsWith("day:")) out[k.slice(4)] = JSON.parse(localStorage.getItem(k)!); }
@@ -34,9 +43,8 @@ const KV = ["subjhours", "quad", "german", "coach", "settings", "avatar", "stock
 export const loadCol = async (col: string): Promise<Record<string, any>> => {
   if (sb) {
     const k = KEYCOL[col] ?? "key", t = KEYCOL[col] ? col : "kv";
-    let q = sb.from(t).select(`${k},data`); if (t === "kv") q = q.like("key", col + ":%") ;
-    const { data, error } = await q; if (error) throw error;
-    return Object.fromEntries((data ?? []).map((r: any) => [String(r[k]).replace(col + ":", ""), r.data]));
+    const data = await all(() => { const q = sb.from(t).select(`${k},data`).order(k); return t === "kv" ? q.like("key", col + ":%") : q; });
+    return Object.fromEntries(data.map((r: any) => [String(r[k]).replace(col + ":", ""), r.data]));
   }
   const out: Record<string, any> = {}, pre = `${col === "days" ? "day" : col}:`;
   for (let i = 0; i < localStorage.length; i++) { const k = localStorage.key(i)!; if (k.startsWith(pre)) out[k.slice(pre.length)] = JSON.parse(localStorage.getItem(k)!); }
