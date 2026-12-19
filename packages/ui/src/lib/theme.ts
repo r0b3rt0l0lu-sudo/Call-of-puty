@@ -12,7 +12,7 @@ const hex = /^#[0-9a-fA-F]{6}$/;
 export const loadTheme = (): Theme => { try { return { mode: "auto", preset: "cian", ...JSON.parse(localStorage.getItem("theme") ?? "{}") }; } catch { return { mode: "auto", preset: "cian" }; } };
 export function applyTheme(t: Theme) {
   const r = document.documentElement, dark = t.mode === "dark" || (t.mode === "auto" && matchMedia("(prefers-color-scheme: dark)").matches), p = PRESETS[t.preset] ?? PRESETS.cian;
-  if (t.mode === "auto") r.removeAttribute("data-theme"); else r.setAttribute("data-theme", t.mode);
+  r.setAttribute("data-theme", dark ? "dark" : "light");
   const acc = t.custom && hex.test(t.custom) ? t.custom : p.a[dark ? 1 : 0], g = p.g[dark ? 1 : 0];
   r.style.setProperty("--accent", acc); r.style.setProperty("--accent-soft", `color-mix(in srgb, ${acc} ${dark ? 22 : 18}%, ${dark ? "#10181C" : "#ffffff"})`);
   // texto sobre el acento: blanco o negro según luminancia

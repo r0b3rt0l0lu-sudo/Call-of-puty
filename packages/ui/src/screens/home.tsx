@@ -1,5 +1,6 @@
 "use client";
 import { langName, langIcon, tentName, cap , goalStep } from "@midia/core";
+import Link from "next/link";
 import Horario from "../components/Horario";
 import Indicadores from "../components/Indicadores";
 import { useCallback, useEffect, useRef, useState } from "react";
@@ -55,7 +56,7 @@ export default function MiDia() {
   const rel = diff === 0 ? "Hoy" : diff === 1 ? "Mañana" : diff === -1 ? "Ayer" : fromIso(current).toLocaleDateString("es-ES", { weekday: "long" }).replace(/^./, (c) => c.toUpperCase());
   const edits = d.edits ?? [], win = editWin(current, today, hour), unlocked = win && edits.some((e) => e.on === today);
   const shift = (n: number) => setCurrent(addDays(current, n));
-  const dis = locked;
+  const dis = locked, META = 8, yd = days[addDays(current, -1)] ? notaOf(days[addDays(current, -1)], HIDS, QIDS) : null;
 
   const setHabit = (k: string, v: boolean) => { if (dis) return; set(["habits", k], v); if (k === "agua") set(["water"], v ? C.glasses : Math.min(water, C.glasses - 1)); };
   const setCount = (k: string, n: number, v: number) => { if (dis) return; set(["counts", k], v); set(["habits", k], v >= n); };
@@ -74,20 +75,19 @@ export default function MiDia() {
   if (!mounted) return <main aria-busy="true"><p>Cargando…</p></main>;
   return (
     <main>
-      <div className="daybar">
-        <button className="navbtn" onClick={() => shift(-1)} aria-label="Día anterior">‹</button>
-        <div className="date"><h1>{rel}</h1><p>{fromIso(current).toLocaleDateString("es-ES", { weekday: "long", day: "numeric", month: "long" })}</p>
-          {diff !== 0 && <button className="link" onClick={() => setCurrent(today)}>Volver a hoy</button>}</div>
-        <button className="navbtn" onClick={() => shift(1)} aria-label="Día siguiente">›</button>
-      </div>
+      <header className="dh">
+        <div className="dh-t"><h1 className="hl">{rel}</h1>
+          <p className="lb dh-d"><button className="ib dh-n" onClick={() => shift(-1)} aria-label="Día anterior">‹</button>{fromIso(current).toLocaleDateString("es-ES", { weekday: "long", day: "numeric", month: "long" }).replace(/^./, (c) => c.toUpperCase())}<button className="ib dh-n" onClick={() => shift(1)} aria-label="Día siguiente">›</button>
+            {diff !== 0 && <button className="b b-text dh-b" onClick={() => setCurrent(today)}>Volver a hoy</button>}</p></div>
+        <Link className="ib" href="/foco" aria-label="Foco"><svg width="24" height="24" viewBox="0 0 24 24" fill="none" stroke="currentColor" strokeWidth="2" strokeLinecap="round" strokeLinejoin="round" aria-hidden><circle cx="12" cy="13.5" r="7" /><path d="M12 10v3.5l2.2 1.5M9.5 3h5M12 3v3.5" /></svg></Link>
+        <Link className="ib" href="/mas" aria-label="Más y perfil"><svg width="24" height="24" viewBox="0 0 24 24" fill="none" stroke="currentColor" strokeWidth="2" strokeLinecap="round" strokeLinejoin="round" aria-hidden><circle cx="12" cy="8" r="4" /><path d="M4.5 20c.8-3.6 3.8-5.5 7.5-5.5s6.7 1.9 7.5 5.5" /></svg></Link>
+      </header>
 
-      <div className="score tilt" aria-live="polite">
-        <div className="num">{fmtN(nota)}<small>/10</small></div>
-        <div><strong>{rankOf(nota)}</strong><span style={{ color: "var(--muted)", fontSize: 15 }}>{rankMsg}</span>
-          <em>{fmtN(Math.round((hPts + tPts + si) * 10) / 10)} de {all} puntos: hábitos {fmtN(Math.round(hPts * 10) / 10)}/{HIDS.length}, tareas {fmtN(Math.round(tPts * 10) / 10)}/{tasks.length} (según importancia), preguntas {si}/{QIDS.length}</em></div>
-      </div>
-      <div className="bar" aria-hidden><div style={{ width: total ? (done / total) * 100 + "%" : 0 }} /></div>
-      <p style={{ color: "var(--muted)", margin: "0 0 4px" }}>{done} de {total} hechas</p>
+      <section className="dn" aria-live="polite" aria-label={`Nota ${fmtN(nota)} de 10. ${rankOf(nota)}`}>
+        <div className="dn-r"><span className="num3d" key={nota}>{fmtN(nota)}</span><div><p className="hl" style={{ font: "600 24px/28px var(--font-rf), Roboto, sans-serif" }}>/10</p><p className="lb">Nota de {diff === 0 ? "hoy" : "este día"} · meta {fmtN(META)}</p></div></div>
+        <div className="dn-s">{[["Hábitos", HIDS.map((k) => (d.habits?.[k] ? 1 : 0)) , HIDS.length], ["Tareas", tasks.map((t) => (t.done ? 1 : 0)), tasks.length], ["Preguntas", QIDS.map((k) => (ans[k] === "si" ? 1 : 0)), QIDS.length]].filter(([, , n]) => (n as number) > 0).map(([l, v, n]) => <div key={l as string} style={{ flex: n as number }}><div className="strip" aria-hidden>{(v as number[]).map((x, i) => <i key={i}><b style={{ width: x ? "100%" : 0 }} /></i>)}</div><p className="lb">{l as string} {(v as number[]).reduce((a, x) => a + x, 0)}/{n as number}</p></div>)}</div>
+        <div className="dn-f"><p className="lb"><b>{done}</b> de {total} completas · {rankOf(nota)}</p>{yd != null && <span className={"chip " + (nota - yd >= 0 ? "ok" : "warn")}>{nota - yd >= 0 ? "↑" : "↓"} {fmtN(Math.abs(Math.round((nota - yd) * 10) / 10))} que ayer</span>}</div>
+      </section>
 
       {locked && !win && <p className="lock">🔒 Día cerrado: solo lectura</p>}
       {win && !unlocked && (
@@ -100,16 +100,15 @@ export default function MiDia() {
       <Horario date={current} />
       <Manana key={"m" + current} d={d} set={set} dis={dis} hour={hour} isToday={current === today} />
 
-      <section className="card" aria-labelledby="h-h"><h2 id="h-h">Hábitos</h2>
-        <p className="sub">Toca un objeto para sumar. Pulsa ★ para cambiar cuánto vale cada hábito en la nota (★★★ = 3×).</p>
+      <section className="panel hp" aria-labelledby="h-h"><div className="hp-h"><div><h2 className="ti" id="h-h">Hábitos</h2><p className="lb">Toca un objeto para sumar</p></div><Link className="b b-text" href="/ajustes">Editar</Link></div>
         {C.gymDays?.includes(fromIso(current).getDay()) && <p className="sub">🏋️ Hoy toca entrenar</p>}
         <div className="hgrid">{C.habits.map(([k, l]) => { const w = hwOf(d, k), tot = HIDS.reduce((s, x) => s + hwOf(d, x), 0), isW = k === "agua", g = isW ? undefined : C.habitGoals?.[k], cnt = Math.min(g?.n ?? 0, +(d as any).counts?.[k] || 0), done = !!d.habits?.[k], lvl = isW ? water / C.glasses : g ? cnt / g.n : done ? 1 : 0;
           const state = isW ? `${water} de ${C.glasses} vasos` : g ? `${cnt} de ${g.n} ${g.unit}` : done ? "hecho" : "pendiente";
           return <div key={k} className="hcell">
             <button type="button" className="hobj" disabled={dis} aria-label={`${l}: ${state}. ${isW ? "Toca para sumar un vaso" : g ? `Toca para sumar ${goalStep(g.n)}` : "Toca para marcar"}`} onClick={() => (isW ? setWater(water >= C.glasses ? 0 : water + 1) : g ? setCount(k, g.n, cnt >= g.n ? 0 : Math.min(g.n, cnt + goalStep(g.n))) : setHabit(k, !done))}>
               <Objeto3D kind={iconFor(k, l, C.habitIcons)} level={lvl} size={76} /><b>{l}</b><small className={lvl >= 1 ? "ok" : undefined}>{isW ? `${water}/${C.glasses} vasos · ${fmtN(water * 0.25)} l` : g ? `${cnt}/${g.n} ${g.unit}` : done ? "Hecho ✓" : "Pendiente"}{d.saved?.[k] ? " · 🛟" : ""}</small></button>
-            <button type="button" className="hstar" disabled={dis} onClick={() => cycleHw(k)} aria-label={`${l}: peso ${w} de 3, ${Math.round((w / tot) * 100)}% de la nota de hábitos. Pulsa para cambiar`}>{"★".repeat(w)}{"☆".repeat(3 - w)} {Math.round((w / tot) * 100)}%</button></div>; })}</div>
-        <div className="water-top" style={{ marginTop: 8 }}><span>📖 Páginas leídas</span><b>{pages}</b></div>
+            <button type="button" className="hstar" disabled={dis} onClick={() => cycleHw(k)} aria-label={`${l}: peso ${w} de 3, ${Math.round((w / tot) * 100)}% de la nota de hábitos. Pulsa para cambiar`}>{"★".repeat(w)}{"☆".repeat(3 - w)}</button></div>; })}</div>
+        </section><section className="card"><div className="water-top"><span>📖 Páginas leídas</span><b>{pages}</b></div>
         <div className="pg"><button disabled={dis} onClick={() => setPages(pages - 1)} aria-label="Restar una página">−</button>
           <input type="number" min={0} max={2000} value={pages} disabled={dis} onChange={(e) => setPages(+e.target.value)} aria-label="Páginas leídas hoy" />
           {[1, 5, 10].map((n) => <button key={n} disabled={dis} onClick={() => setPages(pages + n)}>+{n}</button>)}</div>

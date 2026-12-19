@@ -83,11 +83,11 @@ button:active .ob svg{scale:.9}
 
 /* Cuadrícula de hábitos (Hoy) y selector */
 .hgrid{display:grid;grid-template-columns:repeat(3,1fr);gap:6px 4px;padding:4px 8px 10px}
-.hcell{display:flex;flex-direction:column;align-items:center;gap:2px;text-align:center}
+.hcell{display:flex;flex-direction:column;align-items:center;gap:2px;text-align:center;position:relative}
 .hobj{width:100%;border:0;background:transparent;border-radius:20px;padding:6px 2px 4px;display:flex;flex-direction:column;align-items:center;gap:4px;color:var(--ink);min-height:44px}
 .hobj:hover{background:color-mix(in srgb,var(--ink) 5%,transparent)}.hobj:active{background:color-mix(in srgb,var(--ink) 10%,transparent)}
 .hobj b{font-weight:600;font-size:14px;line-height:1.15;word-break:break-word}.hobj small{font-size:12px;color:var(--muted)}.hobj small.ok{color:#0B7A45;font-weight:600}
-.hstar{min-width:44px;min-height:32px;border:0;background:none;color:var(--on-pri-c);font-weight:700;font-size:12px;letter-spacing:1px;border-radius:12px}
+.hstar{position:absolute;left:0;top:0;z-index:2;min-width:44px;min-height:30px;font-size:11px!important;border:0;background:none;color:var(--on-pri-c);font-weight:700;font-size:12px;letter-spacing:1px;border-radius:12px}
 .hstar:hover{background:var(--pri-c)}
 .pick{display:grid;grid-template-columns:repeat(auto-fill,minmax(84px,1fr));gap:6px;padding:4px 8px 10px}
 .pick button{display:flex;flex-direction:column;align-items:center;gap:2px;border:0;border-radius:18px;background:transparent;padding:6px 2px;min-height:44px;color:var(--ink);font-size:12px;font-weight:500;text-align:center;box-shadow:inset 0 0 0 2px transparent;transition:box-shadow .15s,background .15s}
@@ -99,3 +99,23 @@ button:active .ob svg{scale:.9}
 @keyframes scrIn{from{opacity:0;transform:translateY(28px);filter:blur(8px)}to{opacity:1;transform:none;filter:none}}
 main{animation:scrIn .42s cubic-bezier(.2,.8,.2,1) both}
 @media (prefers-reduced-motion:reduce){main{animation:none}}
+
+/* ===== Pantallas con el diseño ===== */
+.r2 main{background:none;padding:12px 16px 120px;max-width:520px}
+.r2 .dh{display:flex;align-items:flex-start;gap:0;padding:8px 0 4px}
+.r2 .dh-t{flex:1;min-width:0}
+.r2 .dh-d{display:flex;align-items:center;flex-wrap:wrap}
+.r2 .dh-n{width:32px;height:32px;font-size:20px;border-radius:16px}
+.r2 .dh-b{min-height:32px}
+.r2 .dn{padding:4px 0 8px}
+.r2 .dn-r{display:flex;align-items:flex-start;gap:10px;padding:10px 0 6px}
+.r2 .dn-r .hl{margin-top:30px}
+.r2 .dn-r .lb{margin-top:4px}
+.r2 .dn-s{display:flex;gap:14px;margin-top:8px}
+.r2 .dn-s .lb{margin-top:6px}
+.r2 .dn-f{display:flex;justify-content:space-between;align-items:center;margin-top:12px}
+.r2 .hp{padding:20px 12px 12px;margin:12px 0}
+.r2 .hp-h{display:flex;justify-content:space-between;align-items:flex-start;padding:0 8px}
+.r2 .hobj b{font:600 15px/20px var(--font-rf),Roboto,sans-serif}
+.r2 .hobj small{font:400 13px/18px var(--font-rf),Roboto,sans-serif;color:var(--on-var)}
+.r2 .hobj small.ok{color:var(--ok-tx)}
