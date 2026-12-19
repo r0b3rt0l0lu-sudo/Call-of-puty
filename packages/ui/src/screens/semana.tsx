@@ -1,12 +1,31 @@
 "use client";
 import { useEffect, useState } from "react";
-import { catIds, C, addDays, catNota, copyGoals, fromIso, isoDate, mondayOf, weekNota, weekRank, type WGoal, type Week } from "@midia/core";
+import { catIds, habitIds, questionIds, notaOf, C, addDays, catNota, copyGoals, fromIso, isoDate, mondayOf, weekNota, weekRank, type WGoal, type Week } from "@midia/core";
 import PlanHoy from "../components/PlanHoy";
 import EstudioSemana from "../components/EstudioSemana";
 import { useDays } from "../lib/useDays";
 import { loadCol, patchDoc } from "../lib/store";
 
-const CATS = catIds;
+const CATS = catIds, META = 8;
+const DN = ["L", "M", "X", "J", "V", "S", "D"];
+/** Barras de la nota diaria con línea de meta, y la lista día a día con el más flojo y el mejor. */
+function Dias({ days, mon }: { days: Record<string, any>; mon: string }) {
+  const rows = Array.from({ length: 7 }, (_, i) => { const d = addDays(mon, i), x = days[d]; return { d, i, n: x ? notaOf(x, habitIds, questionIds) : null }; }), ok = rows.filter((r) => r.n != null) as { d: string; i: number; n: number }[];
+  if (!ok.length) return null;
+  const avg = ok.reduce((a, r) => a + r.n, 0) / ok.length, lo = ok.length > 1 ? Math.min(...ok.map((r) => r.n)) : null, hi = Math.max(...ok.map((r) => r.n)), H = 140;
+  return <section className="card"><h2>Media de la semana</h2>
+    <div className="score"><div className="num">{f(avg)}<small>/10</small></div><div style={{ paddingLeft: 12 }}><strong>{ok.length} {ok.length === 1 ? "día" : "días"} con datos</strong><em>Meta diaria: {f(META)}</em></div></div>
+    <svg viewBox={`0 0 280 ${H + 24}`} role="img" aria-label={`Nota por día. ${rows.map((r) => `${DN[r.i]}: ${f(r.n)}`).join(", ")}`} style={{ width: "100%", maxWidth: 420 }}>
+      <defs><linearGradient id="wbar" x1="0" x2="0" y1="0" y2="1"><stop offset="0" stopColor="#7BEFFF" /><stop offset="1" stopColor="#007EA7" /></linearGradient></defs>
+      <line x1="0" x2="280" y1={H - H * META / 10} y2={H - H * META / 10} stroke="currentColor" strokeDasharray="4 4" opacity=".5" />
+      {rows.map((r) => { const h = r.n == null ? 0 : Math.max(4, H * r.n / 10), x = r.i * 40 + 8; return <g key={r.d}>
+        <rect x={x} y={H - h} width="24" height={h} rx="8" fill="url(#wbar)" /><rect x={x + 3} y={H - h + 2} width="5" height={Math.max(0, h - 6)} rx="2.5" fill="#fff" opacity=".35" />
+        <text x={x + 12} y={H + 16} textAnchor="middle" fontSize="12" fill="currentColor">{DN[r.i]}</text></g>; })}
+    </svg>
+    <ul className="dd">{rows.map((r) => <li key={r.d}><span>{fromIso(r.d).toLocaleDateString("es-ES", { weekday: "long", day: "numeric" })}</span><b>{f(r.n)}</b>
+      {r.n != null && r.n === lo && r.n !== hi && <em className="pill">Más flojo</em>}{r.n != null && r.n === hi && ok.length > 1 && <em className="pill">Mejor</em>}</li>)}</ul>
+    <style>{`.dd{list-style:none;padding:0;margin:8px 0 0}.dd li{display:flex;gap:8px;align-items:center;min-height:44px;border-top:1px solid color-mix(in srgb,currentColor 12%,transparent)}.dd span{flex:1;text-transform:capitalize}`}</style></section>;
+}
 const f = (n: number | null) => (n == null ? "–" : n.toLocaleString("es-ES", { maximumFractionDigits: 1 }));
 
 function Goals({ title, list, locked, onChange }: { title: string; list: WGoal[]; locked: boolean; onChange: (l: WGoal[]) => void }) {
@@ -41,6 +60,7 @@ export default function Semana() {
       <button className="navbtn" onClick={() => setMon(addDays(mon, 7))} aria-label="Semana siguiente">›</button></div>
     <div className="score tilt" aria-live="polite"><div className="num">{f(nota)}<small>/10</small></div><div><strong>{nota == null ? "Sin objetivos aún" : weekRank(nota)}</strong>
       <em>Media de las categorías con objetivos</em></div></div>
+    <Dias days={days as any} mon={mon} />
     {sunday && <p className="msg">Es domingo: prepara los objetivos de la semana siguiente. <button className="link" onClick={() => setMon(addDays(mon, 7))}>Preparar la semana del {fmt(addDays(mon, 7))}</button></p>}
     {locked && <p className="lock">🔒 Semana pasada: solo lectura</p>}
     {!locked && weeks[prevMon] && <p><button className="btn" onClick={copyPrev}>📋 Copiar de la semana anterior</button></p>}
