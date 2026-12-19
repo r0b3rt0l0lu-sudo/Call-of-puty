@@ -4,7 +4,7 @@ import { ICON_AREAS, ICON_DEFAULTS, iconFor, type AppConfig } from "@midia/core"
 import Objeto3D from "./Objeto3D";
 // Elegir hábitos: mínimo 3, sin máximo. Se parte del catálogo de 35 objetos o se crea uno propio (nombre + icono del catálogo o imagen subida).
 export const MIN_HABITS = 3;
-type Cfg = Pick<AppConfig, "habits" | "habitIcons">;
+type Cfg = Pick<AppConfig, "habits" | "habitIcons" | "habitGoals">;
 const slug = () => "h" + Math.random().toString(36).slice(2, 9);
 /** Reduce la imagen subida a 96×96 PNG (cabe de sobra en el límite de 16 KB). */
 async function shrink(f: File): Promise<string | null> {
@@ -13,9 +13,10 @@ async function shrink(f: File): Promise<string | null> {
   const x = c.getContext("2d")!, s = Math.min(bmp.width, bmp.height); x.drawImage(bmp, (bmp.width - s) / 2, (bmp.height - s) / 2, s, s, 0, 0, 96, 96);
   const u = c.toDataURL("image/png"); return u.length <= 15000 ? "img:" + u : "img:" + c.toDataURL("image/webp", 0.8);
 }
-export default function HabitPicker({ habits, icons = {}, onChange }: { habits: [string, string][]; icons?: Record<string, string>; onChange: (c: Cfg) => void }) {
+export default function HabitPicker({ habits, icons = {}, goals = {}, onChange }: { habits: [string, string][]; icons?: Record<string, string>; goals?: Record<string, { n: number; unit: string }>; onChange: (c: Cfg) => void }) {
   const [name, setName] = useState(""), [icon, setIcon] = useState("estrella"), [err, setErr] = useState(""), [editing, setEditing] = useState<string | null>(null);
-  const has = (id: string) => habits.some(([k]) => k === id), set = (h: [string, string][], ic: Record<string, string>) => onChange({ habits: h, habitIcons: ic });
+  const has = (id: string) => habits.some(([k]) => k === id), set = (h: [string, string][], ic: Record<string, string>, g = goals) => onChange({ habits: h, habitIcons: ic, habitGoals: g });
+  const setGoal = (id: string, n: number, unit: string) => { const { [id]: _, ...rest } = goals; set(habits, icons, n >= 2 ? { ...rest, [id]: { n: Math.min(999, n), unit } } : rest); };
   const toggle = (kind: string) => { const [id, l] = ICON_DEFAULTS[kind]; if (has(id)) { const { [id]: _, ...rest } = icons; set(habits.filter(([k]) => k !== id), rest); } else set([...habits, [id, l]], { ...icons, [id]: kind }); };
   const add = () => { const l = name.trim().slice(0, 80); if (!l) return; const id = slug(); set([...habits, [id, l]], { ...icons, [id]: icon }); setName(""); setIcon("estrella"); };
   const upload = async (f?: File, id?: string) => { if (!f) return; setErr(""); const u = await shrink(f).catch(() => null); if (!u) return setErr("Usa una imagen PNG, JPG o WebP de menos de 4 MB."); id ? set(habits, { ...icons, [id]: u }) : setIcon(u); };
@@ -34,7 +35,9 @@ export default function HabitPicker({ habits, icons = {}, onChange }: { habits: 
       <ul>{habits.map(([id, l]) => <li key={id} className="hsel">
         <button type="button" className="hobj" style={{ width: 56 }} aria-label={`Cambiar icono de ${l}`} onClick={() => setEditing(editing === id ? null : id)}><Objeto3D kind={iconFor(id, l, icons)} level={1} size={36} /></button>
         <input type="text" value={l} maxLength={80} aria-label={`Nombre de ${id}`} onChange={(e) => set(habits.map(([k, v]) => (k === id ? [k, e.target.value] : [k, v])), icons)} />
-        <button type="button" className="del" aria-label={`Quitar ${l}`} onClick={() => { const { [id]: _, ...rest } = icons; set(habits.filter(([k]) => k !== id), rest); }}>×</button>
+        <button type="button" className="del" aria-label={`Quitar ${l}`} onClick={() => { const { [id]: _, ...rest } = icons, { [id]: __, ...g } = goals; set(habits.filter(([k]) => k !== id), rest, g); }}>×</button>
+        <span className="row" style={{ width: "100%", gap: 6 }}><input type="number" inputMode="numeric" min={2} max={999} style={{ width: 84 }} placeholder="Meta" aria-label={`Meta numérica de ${l} (vacío: hecho o no hecho)`} value={goals[id]?.n ?? ""} onChange={(e) => setGoal(id, +e.target.value, goals[id]?.unit ?? "")} />
+          <input type="text" maxLength={12} style={{ flex: 1 }} placeholder="Unidad (min, páginas…)" aria-label={`Unidad de ${l}`} disabled={!goals[id]} value={goals[id]?.unit ?? ""} onChange={(e) => setGoal(id, goals[id].n, e.target.value)} /></span>
         {editing === id && <div className="pick" style={{ position: "static", width: "100%" }}>{ICON_AREAS.flatMap(([, k]) => k).map((k) => <button key={k} type="button" aria-pressed={iconFor(id, l, icons) === k} aria-label={`Icono ${k}`} onClick={() => { set(habits, { ...icons, [id]: k }); setEditing(null); }}><Objeto3D kind={k} level={0.7} size={36} /></button>)}
           <label className="btn" style={{ display: "inline-flex", alignItems: "center", cursor: "pointer" }}>Subir imagen<input type="file" accept="image/png,image/jpeg,image/webp" hidden onChange={(e) => upload(e.target.files?.[0], id)} /></label></div>}
       </li>)}</ul></>}
