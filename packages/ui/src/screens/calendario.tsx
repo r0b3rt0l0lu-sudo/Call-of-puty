@@ -27,7 +27,7 @@ export default function Calendario() {
     <header className="dh"><div className="dh-t"><h1 className="hl">{first.toLocaleDateString("es-ES", { month: "long", year: "numeric" }).replace(/^./, (c) => c.toUpperCase())}</h1>
       <p className="lb">{avg == null ? "Sin días registrados" : `Media ${avg.toLocaleString("es-ES")}/10 · ${vals.length} días`}</p></div>
       <button className="ib" onClick={() => shift(-1)} aria-label="Mes anterior">{ar("m15 5-7 7 7 7")}</button><button className="ib" onClick={() => shift(1)} aria-label="Mes siguiente">{ar("m9 5 7 7-7 7")}</button></header>
-    <section className="panel cl" role="grid" aria-label="Calendario del mes">
+    <section className="panel cl" role="group" aria-label="Calendario del mes">
       {["L", "M", "X", "J", "V", "S", "D"].map((d) => <b key={d} className="lb" style={{ textAlign: "center" }}>{d}</b>)}
       {cells.map((iso, i) => { if (!iso) return <i key={i} />; const x = nm(iso), isT = iso === today, isS = iso === sel;
         return <button key={iso} type="button" className={"cl-d" + (isT ? " t" : "") + (isS ? " s" : "")} aria-label={fromIso(iso).toLocaleDateString("es-ES", { day: "numeric", month: "long" })} aria-pressed={isS} onClick={() => setPick(iso)}><span>{+iso.slice(8)}</span>
