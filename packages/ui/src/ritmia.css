@@ -166,3 +166,26 @@ html[data-rm=on] .ob svg{transform:none!important}
 .r2 .ar-s button{min-height:36px;padding:0 12px;border:0;border-radius:18px;background:var(--s-high);color:var(--on-var);font:500 13px var(--font-rf),Roboto,sans-serif;cursor:pointer}
 .r2 .ar-s button[aria-pressed=true]{background:var(--pri-c);color:var(--on-pri-c);font-weight:700}
 .r2 .ar.danger b{color:var(--err-tx)}
+
+/* ===== Clases antiguas con los tokens del diseño (pantallas aún sin maquetar a mano) ===== */
+.r2 main>h1{font:700 22px/28px var(--font-rf),Roboto,sans-serif;font-variation-settings:"wdth" 112;letter-spacing:-.01em;margin:8px 0 12px;color:var(--on)}
+.r2 main h2{font:600 16px/22px var(--font-rf),Roboto,sans-serif;color:var(--on)}
+.r2 .card{background:linear-gradient(175deg,#FFFFFF 0%,#F2FEFF 100%);border:0;border-radius:20px;box-shadow:var(--e1);color:var(--on)}
+:root[data-theme=dark] .r2 .card{background:linear-gradient(175deg,#00384F 0%,#00283A 100%)}
+.r2 .sub,.r2 .note,.r2 .empty{font:400 13px/18px var(--font-rf),Roboto,sans-serif;color:var(--on-var)}
+.r2 .btn,.r2 main button.btn,.r2 .add button[type=submit]{display:inline-flex;align-items:center;justify-content:center;gap:8px;min-height:48px;padding:0 24px;border:0;border-radius:24px;cursor:pointer;font:600 15px/1 var(--font-rf),Roboto,sans-serif;text-decoration:none;color:var(--on-pri);background:linear-gradient(180deg,#0096C7 0%,#007EA7 55%,#00668A 100%);box-shadow:0 1px 0 rgba(255,255,255,.25) inset,0 -2px 0 rgba(0,0,0,.18) inset,var(--e1)}
+:root[data-theme=dark] .r2 .btn,:root[data-theme=dark] .r2 .add button[type=submit]{background:linear-gradient(180deg,#7BEFFF 0%,#00C2FF 60%,#00A8E0 100%)}
+.r2 .btn:active{transform:translateY(1px)}
+.r2 .btn:disabled{background:var(--off-bg);color:var(--off-tx);box-shadow:none}
+.r2 input[type=text],.r2 input[type=number],.r2 input[type=email],.r2 input[type=password],.r2 input[type=date],.r2 input:not([type]),.r2 select,.r2 textarea{min-height:48px;padding:0 16px;border-radius:24px;border:0;background:var(--s-high);color:var(--on);font:400 16px var(--font-rf),Roboto,sans-serif}
+.r2 textarea{padding:12px 16px;border-radius:20px}
+.r2 input:focus,.r2 select:focus,.r2 textarea:focus{outline:none;box-shadow:inset 0 0 0 2px var(--pri)}
+.r2 input::placeholder,.r2 textarea::placeholder{color:var(--on-var)}
+.r2 .pill{background:var(--s-high);color:var(--on-var);border-radius:8px;font:500 13px/1 var(--font-rf),Roboto,sans-serif}
+.r2 .msg{font:400 14px/20px var(--font-rf),Roboto,sans-serif}
+.r2 a{color:var(--link)}
+.r2 .add button[aria-pressed]{min-height:44px;border-radius:22px;border:0;background:var(--s-high);color:var(--on-var);font:600 14px var(--font-rf),Roboto,sans-serif}
+.r2 .add button[aria-pressed=true]{background:var(--pri-c);color:var(--on-pri-c)}
+.r2 .link{color:var(--link);background:none;border:0;font-weight:600;min-height:44px}
+.r2 .add{display:flex;gap:8px;flex-wrap:wrap;align-items:center}
+.r2 .add input,.r2 .add select{min-width:0;flex:1 1 120px;padding:0 14px}
