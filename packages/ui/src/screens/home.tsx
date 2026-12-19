@@ -100,7 +100,7 @@ export default function MiDia() {
       <Horario date={current} />
       <Manana key={"m" + current} d={d} set={set} dis={dis} hour={hour} isToday={current === today} />
 
-      <section className="panel hp" aria-labelledby="h-h"><div className="hp-h"><div><h2 className="ti" id="h-h">Hábitos</h2><p className="lb">Toca un objeto para sumar</p></div><Link className="b b-text" href="/ajustes">Editar</Link></div>
+      <section className="panel hp" aria-labelledby="h-h"><div className="hp-h"><div><h2 className="ti" id="h-h">Hábitos</h2><p className="lb">Toca un objeto para sumar</p></div><Link className="b b-text" href={C.onboarded ? "/onboarding" : "/ajustes"}>Editar</Link></div>
         {C.gymDays?.includes(fromIso(current).getDay()) && <p className="sub">🏋️ Hoy toca entrenar</p>}
         <div className="hgrid">{C.habits.map(([k, l]) => { const w = hwOf(d, k), tot = HIDS.reduce((s, x) => s + hwOf(d, x), 0), isW = k === "agua", g = isW ? undefined : C.habitGoals?.[k], cnt = Math.min(g?.n ?? 0, +(d as any).counts?.[k] || 0), done = !!d.habits?.[k], lvl = isW ? water / C.glasses : g ? cnt / g.n : done ? 1 : 0;
           const state = isW ? `${water} de ${C.glasses} vasos` : g ? `${cnt} de ${g.n} ${g.unit}` : done ? "hecho" : "pendiente";

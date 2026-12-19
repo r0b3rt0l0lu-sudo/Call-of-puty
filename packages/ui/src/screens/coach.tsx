@@ -1,32 +1,41 @@
 "use client";
 import { apiFetch } from "../lib/api";
-import { useEffect, useState } from "react";
+import { useEffect, useRef, useState } from "react";
 import { C, coachData, isoDate } from "@midia/core";
 import Objeto3D from "../components/Objeto3D";
 import { useDays } from "../lib/useDays";
 import { loadCol, putDoc } from "../lib/store";
 
+type Msg = { role: "user" | "assistant"; content: string };
+const IDEAS = ["¿Qué hábito me cuesta más?", "Planifica mi mañana", "Analiza mi semana"];
 export default function Coach() {
-  const { days, ready } = useDays(); const [text, setText] = useState(""), [at, setAt] = useState(""), [busy, setBusy] = useState(false), [err, setErr] = useState("");
-  useEffect(() => { loadCol("coach").then((c) => { if (c.latest) { setText(c.latest.text); setAt(c.latest.at); } }).catch(() => {}); }, []);
-  const run = async () => {
-    setBusy(true); setErr("");
+  const { days, ready } = useDays(); const [msgs, setMsgs] = useState<Msg[]>([]), [at, setAt] = useState(""), [txt, setTxt] = useState(""), [busy, setBusy] = useState(false), [err, setErr] = useState("");
+  const end = useRef<HTMLDivElement>(null);
+  useEffect(() => { loadCol("coach").then((c) => { if (c.chat?.msgs) { setMsgs(c.chat.msgs); setAt(c.chat.at); } else if (c.latest) { setMsgs([{ role: "assistant", content: c.latest.text }]); setAt(c.latest.at); } }).catch(() => {}); }, []);
+  useEffect(() => { end.current?.scrollIntoView({ block: "end" }); }, [msgs, busy]);
+  const send = async (t: string) => {
+    t = t.trim(); if (!t || busy) return;
+    const next: Msg[] = [...msgs, { role: "user", content: t.slice(0, 800) }]; setMsgs(next); setTxt(""); setBusy(true); setErr("");
     try {
       const data = coachData(days, isoDate(new Date()), C.habits, C.questions.map(([k]) => k));
-      const r = await apiFetch("/api/ai/coach", { method: "POST", headers: { "content-type": "application/json" }, body: JSON.stringify({ data }) });
+      const r = await apiFetch("/api/ai/coach", { method: "POST", headers: { "content-type": "application/json" }, body: JSON.stringify({ data, messages: next }) });
       const j = await r.json(); if (!r.ok) throw new Error(j.error ?? "Error de la IA.");
-      const now = new Date().toISOString(); setText(j.text); setAt(now); await putDoc("coach", "latest", { text: j.text, at: now });
+      const all: Msg[] = [...next, { role: "assistant" as const, content: j.text }].slice(-30), now = new Date().toISOString(); setMsgs(all); setAt(now); await putDoc("coach", "chat", { msgs: all, at: now });
     } catch (e) { setErr((e as Error).message); } finally { setBusy(false); }
   };
   return <main className="co">
-    <header className="dh" style={{ alignItems: "center", gap: 12 }}><Objeto3D kind="bocadillo" level={1} size={44} /><div className="dh-t"><h1 className="hl" style={{ fontSize: 20 }}>Coach</h1><p className="lb">Lee tus hábitos y tus últimos 7 días</p></div></header>
+    <header className="dh" style={{ alignItems: "center", gap: 12 }}><Objeto3D kind="bocadillo" level={1} size={44} /><div className="dh-t"><h1 className="hl" style={{ fontSize: 20 }}>Coach</h1><p className="lb">Lee tus hábitos y tus últimos 7 días</p></div>
+      {msgs.length > 0 && <button className="ib" aria-label="Nueva conversación" onClick={() => { setMsgs([]); putDoc("coach", "chat", { msgs: [], at: "" }).catch(() => {}); }}><svg width="24" height="24" viewBox="0 0 24 24" fill="none" stroke="currentColor" strokeWidth="2" strokeLinecap="round" strokeLinejoin="round" aria-hidden><path d="M12 20h9M16.5 3.5a2.1 2.1 0 0 1 3 3L7 19l-4 1 1-4Z" /></svg></button>}</header>
     <div className="co-m" aria-live="polite">
       {at && <p className="lb" style={{ textAlign: "center" }}>{new Date(at).toLocaleString("es-ES", { weekday: "short", day: "numeric", hour: "2-digit", minute: "2-digit" })}</p>}
-      <div className="msg ai">{text ? <span style={{ whiteSpace: "pre-wrap" }}>{text}</span> : "Hola. Puedo mirar tus últimos 7 días y decirte qué hacer mañana. Pídemelo cuando quieras."}</div>
-      {busy && <div className="msg me">Analiza mi semana</div>}
+      {!msgs.length && <div className="msg ai">Hola. Puedo mirar tus últimos 7 días y decirte qué hacer. Pregúntame lo que quieras.</div>}
+      {msgs.map((m, i) => <div key={i} className={"msg " + (m.role === "user" ? "me" : "ai")} style={{ whiteSpace: "pre-wrap" }}>{m.content}</div>)}
       {busy && <div className="msg ai"><span className="dots"><i /><i /><i /></span></div>}
       {err && <div className="msg ai" role="alert" style={{ background: "var(--err-c)", color: "var(--err-tx)" }}>{err}</div>}
+      <div ref={end} />
     </div>
-    <div className="co-c"><button className="b b-out" style={{ minHeight: 40 }} onClick={run} disabled={busy || !ready}>{busy ? "Analizando…" : "Analizar mi semana"}</button></div>
+    <div className="co-c">{IDEAS.map((i) => <button key={i} className="b b-out" style={{ minHeight: 40, whiteSpace: "nowrap" }} disabled={busy || !ready} onClick={() => send(i)}>{i}</button>)}</div>
+    <form className="co-f" onSubmit={(e) => { e.preventDefault(); send(txt); }}><input className="field" value={txt} onChange={(e) => setTxt(e.target.value)} maxLength={800} placeholder="Escribe al coach" aria-label="Mensaje para el coach" disabled={busy || !ready} />
+      <button type="submit" className="b b-fill ib" style={{ width: 52, minHeight: 52 }} disabled={busy || !txt.trim()} aria-label="Enviar"><svg width="22" height="22" viewBox="0 0 24 24" fill="currentColor" aria-hidden><path d="M3 20.5 21 12 3 3.5l2.5 7.7L14 12l-8.5.8z" /></svg></button></form>
   </main>;
 }

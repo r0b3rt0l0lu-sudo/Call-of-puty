@@ -189,3 +189,8 @@ html[data-rm=on] .ob svg{transform:none!important}
 .r2 .link{color:var(--link);background:none;border:0;font-weight:600;min-height:44px}
 .r2 .add{display:flex;gap:8px;flex-wrap:wrap;align-items:center}
 .r2 .add input,.r2 .add select{min-width:0;flex:1 1 120px;padding:0 14px}
+.r2 .co-f{position:sticky;bottom:92px;display:flex;gap:8px;padding:6px 0 4px;background:linear-gradient(180deg,transparent,var(--bg2) 40%)}
+.r2 .co-f .field{flex:1}
+.r2 .co-c{bottom:150px}
+.r2 .msg.me{align-self:flex-end;background:var(--pri);color:var(--on-pri)}
+.r2 .co{padding-bottom:210px}
