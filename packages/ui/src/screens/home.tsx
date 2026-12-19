@@ -24,7 +24,7 @@ export default function MiDia() {
   const [ready, setReady] = useState(false);
   const [status, setStatus] = useState("");
   const [reason, setReason] = useState("");
-  const [newTask, setNewTask] = useState(""), [newImp, setNewImp] = useState("2");
+  const [adding, setAdding] = useState(false), [newTask, setNewTask] = useState(""), [newImp, setNewImp] = useState("2");
   const jt = useRef<ReturnType<typeof setTimeout>>(undefined);
   const d: Day = days[current] ?? {};
   const locked = dayLocked(current, today, hour, d);
@@ -121,19 +121,20 @@ export default function MiDia() {
 
       <Indicadores days={days} today={today} onSet={set} />
 
-      <section className="card" aria-labelledby="h-t"><h2 id="h-t">Tareas del día</h2>
-        <p className="sub">Pulsa <b>!</b> para cambiar la importancia (alta 3×, media 2×, baja 1×).</p>
-        <ul>{tasks.length ? tasks.map((t, i) => (
-          <li key={i}><label className="row"><input type="checkbox" checked={t.done} disabled={dis} onChange={(e) => upTask(i, { done: e.target.checked })} /><span className="box">{CHECK}</span>
-            <span className="label">{t.text}{t.from && <span className="tag">↪ de {fromIso(t.from).toLocaleDateString("es-ES", { weekday: "short", day: "numeric" })}</span>}</span>
-            <button type="button" className={"imp imp" + impOf(t)} disabled={dis} onClick={(e) => { e.preventDefault(); upTask(i, { imp: (impOf(t) % 3 + 1) as 1 | 2 | 3 }); }} aria-label={`Importancia ${C.imps[impOf(t)].n} de ${t.text}. Pulsa para cambiar`}>{C.imps[impOf(t)].s}<small>{taskShare(tasks, t)}%</small></button>
-            {!dis && <button type="button" className="del" onClick={(e) => { e.preventDefault(); set(["tasks"], tasks.filter((_, j) => j !== i)); }} aria-label={`Borrar ${t.text}`}>×</button>}</label></li>))
-          : <p className="empty">No hay tareas para este día.</p>}</ul>
-        {!dis && <form className="add" onSubmit={(e) => { e.preventDefault(); addTask(); }}>
-          <input value={newTask} onChange={(e) => setNewTask(e.target.value)} placeholder="Añadir tarea" aria-label="Nueva tarea" maxLength={200} />
-          <select value={newImp} onChange={(e) => setNewImp(e.target.value)} aria-label="Importancia de la nueva tarea" style={{ flex: "none", maxWidth: 110 }}><option value="1">! Baja</option><option value="2">!! Media</option><option value="3">!!! Alta</option></select>
-          <button type="submit">Añadir</button></form>}
-      </section>
+      <div className="tk-h"><h2 className="ti" id="h-t">Tareas</h2><span className="lb">{tasks.filter((t) => t.done).length} de {tasks.length}</span></div>
+      <div className="group" aria-labelledby="h-t">{tasks.length ? tasks.map((t, i) => (
+        <div key={i} className="li">
+          <button type="button" role="checkbox" aria-checked={t.done} className={"cb" + (t.done ? " on" : "")} disabled={dis} onClick={() => upTask(i, { done: !t.done })} aria-label={`${t.text}: ${t.done ? "hecha" : "pendiente"}`}><span>{CHECK}</span></button>
+          <div style={{ flex: 1, minWidth: 0, opacity: t.done ? .6 : 1 }}><p className="bd" style={{ textDecoration: t.done ? "line-through" : "none" }}>{t.text}</p>
+            {t.from && <p className="lb">↪ de {fromIso(t.from).toLocaleDateString("es-ES", { weekday: "short", day: "numeric" })}</p>}</div>
+          <button type="button" className={"chip " + (impOf(t) === 3 ? "err" : impOf(t) === 2 ? "warn" : "")} disabled={dis} onClick={() => upTask(i, { imp: (impOf(t) % 3 + 1) as 1 | 2 | 3 })} style={{ border: 0, cursor: "pointer", minHeight: 32 }} aria-label={`Importancia ${C.imps[impOf(t)].n} de ${t.text}, ${taskShare(tasks, t)}% de las tareas. Pulsa para cambiar`}>{C.imps[impOf(t)].n} · {taskShare(tasks, t)}%</button>
+          {!dis && <button type="button" className="ib" onClick={() => set(["tasks"], tasks.filter((_, j) => j !== i))} aria-label={`Borrar ${t.text}`} style={{ width: 40, height: 40 }}>×</button>}</div>))
+        : <p className="li pad lb">No hay tareas para este día.</p>}</div>
+      {!dis && adding && <form className="panel tk-f" onSubmit={(e) => { e.preventDefault(); addTask(); if (newTask.trim()) setAdding(false); }}>
+        <input className="field" autoFocus value={newTask} onChange={(e) => setNewTask(e.target.value)} placeholder="Nueva tarea" aria-label="Nueva tarea" maxLength={200} />
+        <div style={{ display: "flex", gap: 8 }}><select className="field" value={newImp} onChange={(e) => setNewImp(e.target.value)} aria-label="Importancia de la nueva tarea"><option value="1">Baja</option><option value="2">Media</option><option value="3">Alta</option></select>
+          <button type="submit" className="b b-fill">Guardar</button><button type="button" className="b b-text" onClick={() => setAdding(false)}>Cancelar</button></div></form>}
+      {!dis && !adding && <button type="button" className="fab" onClick={() => setAdding(true)}><svg width="24" height="24" viewBox="0 0 24 24" fill="none" stroke="currentColor" strokeWidth="2.2" strokeLinecap="round" aria-hidden><path d="M12 5v14M5 12h14" /></svg>Añadir</button>}
 
       <section className="card tilt" aria-labelledby="h-j"><h2 id="h-j">Diario de la noche</h2>
         <textarea value={(d.journal as string) ?? ""} disabled={dis} maxLength={3000} onChange={(e) => onJournal(e.target.value)} placeholder={dis ? "No escribiste nada este día." : "Hoy…"} aria-labelledby="h-j" />

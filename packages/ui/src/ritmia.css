@@ -152,3 +152,17 @@ main{animation:scrIn .42s cubic-bezier(.2,.8,.2,1) both}
 .r2 .seg button[aria-pressed=true]{background:var(--pri-c);color:var(--on-pri-c)}
 .r2 .fo-b{position:sticky;bottom:92px;display:flex;gap:12px;margin-top:18px}
 .r2{min-height:100svh}
+.r2 .tk-h{display:flex;justify-content:space-between;align-items:baseline;margin:22px 4px 8px}
+.r2 .tk-f{padding:14px;display:grid;gap:10px;margin-top:12px}
+.r2 .fab{position:fixed;right:max(16px,calc(50% - 244px));bottom:96px;z-index:20}
+.r2 .li>.ib{color:var(--on-var)}
+html[data-rm=on] *,html[data-rm=on] *::before,html[data-rm=on] *::after{animation:none!important;transition:none!important}
+html[data-rm=on] .ob svg{transform:none!important}
+.r2 .ar{display:flex;align-items:center;gap:16px;min-height:64px;padding:8px 16px;width:100%;text-align:left;border:0;background:none;color:inherit;font:inherit;cursor:pointer;text-decoration:none}
+.r2 .ar svg.ic{flex:none;color:var(--on-var)}
+.r2 .ar-t{flex:1;min-width:0}
+.r2 .ar-t b{display:block;font:500 16px/22px var(--font-rf),Roboto,sans-serif}
+.r2 .ar-s{display:flex;gap:6px;flex-wrap:wrap}
+.r2 .ar-s button{min-height:36px;padding:0 12px;border:0;border-radius:18px;background:var(--s-high);color:var(--on-var);font:500 13px var(--font-rf),Roboto,sans-serif;cursor:pointer}
+.r2 .ar-s button[aria-pressed=true]{background:var(--pri-c);color:var(--on-pri-c);font-weight:700}
+.r2 .ar.danger b{color:var(--err-tx)}
