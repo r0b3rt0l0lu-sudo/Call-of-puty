@@ -14,7 +14,7 @@
   font-variant-numeric:tabular-nums;-webkit-font-smoothing:antialiased;box-sizing:border-box;
   background:linear-gradient(180deg,var(--bg) 0%,var(--bg2) 100%);
 }
-.r2 :root[data-theme=dark] .r2{
+:root[data-theme=dark] .r2{
   --bg:#001F2E;--bg2:#001F2E;
   --s-low:#00283A;--s:#002E44;--s-high:#00384F;--s-top:#00435D;
   --on:#E6FCFF;--on-var:#9ED8E6;--outline:#4F8FA3;--outline-var:#0B4A60;
@@ -133,7 +133,7 @@
 .r2 .obj-btn:hover{background:color-mix(in srgb,var(--on) 5%,transparent)}
 .r2 .obj-btn:active{background:color-mix(in srgb,var(--on) 10%,transparent)}
 .r2 :focus-visible,.r2 .is-focus{outline:3px solid #007EA7;outline-offset:2px}
-.r2 :root[data-theme=dark] .r2 :focus-visible,:root[data-theme=dark] .r2 .is-focus{outline-color:#7BEFFF}
+:root[data-theme=dark] .r2 :focus-visible,:root[data-theme=dark] .r2 .is-focus{outline-color:#7BEFFF}
 .r2 .vh{position:absolute;width:1px;height:1px;overflow:hidden;clip:rect(0 0 0 0);white-space:nowrap}
 .r2 .scroll{overflow-y:auto;scrollbar-width:thin;scrollbar-color:var(--outline-var) transparent}
 @keyframes numA{from{transform:translateY(6px);opacity:.4} }
@@ -160,7 +160,7 @@
   radial-gradient(120% 55% at 105% -5%,rgba(0,194,255,.28) 0%,rgba(0,194,255,0) 60%),
   radial-gradient(90% 45% at -10% 105%,rgba(123,239,255,.45) 0%,rgba(123,239,255,0) 62%),
   linear-gradient(180deg,#F2FEFF 0%,#E6FCFF 45%,#CFF6FF 100%)}
-.r2 :root[data-theme=dark] .r2:not(.bare){background:
+:root[data-theme=dark] .r2:not(.bare){background:
   radial-gradient(120% 55% at 105% -5%,rgba(0,126,167,.45) 0%,rgba(0,126,167,0) 60%),
   radial-gradient(90% 45% at -10% 105%,rgba(0,194,255,.16) 0%,rgba(0,194,255,0) 62%),
   linear-gradient(180deg,#00283A 0%,#001F2E 55%,#00141F 100%)}

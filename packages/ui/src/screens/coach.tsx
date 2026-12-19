@@ -2,6 +2,7 @@
 import { apiFetch } from "../lib/api";
 import { useEffect, useState } from "react";
 import { C, coachData, isoDate } from "@midia/core";
+import Objeto3D from "../components/Objeto3D";
 import { useDays } from "../lib/useDays";
 import { loadCol, putDoc } from "../lib/store";
 
@@ -17,9 +18,15 @@ export default function Coach() {
       const now = new Date().toISOString(); setText(j.text); setAt(now); await putDoc("coach", "latest", { text: j.text, at: now });
     } catch (e) { setErr((e as Error).message); } finally { setBusy(false); }
   };
-  return <main><h1>Coach</h1>
-    <section className="card"><p className="sub">Analiza tus últimos 7 días y te dice qué hacer mañana.</p>
-      <p style={{ padding: "0 12px" }}><button className="btn" onClick={run} disabled={busy || !ready}>{busy ? "Analizando…" : "Analizar mi semana"}</button></p>
-      {err && <p className="msg" role="alert">{err}</p>}
-      {text && <div style={{ padding: "0 14px 10px", whiteSpace: "pre-wrap" }}>{text}{at && <p className="note">{new Date(at).toLocaleString("es-ES")}</p>}</div>}</section></main>;
+  return <main className="co">
+    <header className="dh" style={{ alignItems: "center", gap: 12 }}><Objeto3D kind="bocadillo" level={1} size={44} /><div className="dh-t"><h1 className="hl" style={{ fontSize: 20 }}>Coach</h1><p className="lb">Lee tus hábitos y tus últimos 7 días</p></div></header>
+    <div className="co-m" aria-live="polite">
+      {at && <p className="lb" style={{ textAlign: "center" }}>{new Date(at).toLocaleString("es-ES", { weekday: "short", day: "numeric", hour: "2-digit", minute: "2-digit" })}</p>}
+      <div className="msg ai">{text ? <span style={{ whiteSpace: "pre-wrap" }}>{text}</span> : "Hola. Puedo mirar tus últimos 7 días y decirte qué hacer mañana. Pídemelo cuando quieras."}</div>
+      {busy && <div className="msg me">Analiza mi semana</div>}
+      {busy && <div className="msg ai"><span className="dots"><i /><i /><i /></span></div>}
+      {err && <div className="msg ai" role="alert" style={{ background: "var(--err-c)", color: "var(--err-tx)" }}>{err}</div>}
+    </div>
+    <div className="co-c"><button className="b b-out" style={{ minHeight: 40 }} onClick={run} disabled={busy || !ready}>{busy ? "Analizando…" : "Analizar mi semana"}</button></div>
+  </main>;
 }

@@ -13,12 +13,16 @@ export default function Demo() {
   const all = H.reduce((a, h) => a + h.w, 0), pts = H.filter((h) => on.includes(h.id)).reduce((a, h) => a + h.w, 0), nota = (Math.round((pts / all) * 100) / 10).toLocaleString("es-ES", { minimumFractionDigits: 1 });
   const toggle = (id: string) => setOn((p) => (p.includes(id) ? p.filter((x) => x !== id) : [...p, id]));
   return <section className="lp-demo">
-    <h1>Cada hábito se llena al cumplirlo.</h1>
-    <p className="lp-sub">Suma vasos, minutos o sesiones tocando el objeto. Al final del día tienes una nota de 0 a 10.</p>
-    <p className="lp-num" role="status" aria-label={`Nota de hoy: ${nota}`}>{nota}</p>
     <ul className="lp-grid">{H.map((h, i) => <li key={h.id} style={{ ["--d" as string]: `${i * -0.7}s` }}>
-      <button type="button" aria-pressed={on.includes(h.id)} aria-label={`${h.t}: ${on.includes(h.id) ? "hecho" : "pendiente"}`} onClick={() => toggle(h.id)}><Objeto3D kind={h.k} level={on.includes(h.id) ? 1 : 0} size={96} /><span>{h.t}</span></button></li>)}</ul>
-    <p><Link className="lp-go" href="/acceso">Crear mi cuenta</Link></p>
-    <p className="lp-foot"><Link href="/acceso">Ya tengo cuenta</Link> · <Link href="/legal">Privacidad y términos</Link></p>
+      <button type="button" aria-pressed={on.includes(h.id)} aria-label={`${h.t}: ${on.includes(h.id) ? "hecho" : "pendiente"}`} onClick={() => toggle(h.id)}><Objeto3D kind={h.k} level={on.includes(h.id) ? 1 : 0} size={88} /></button></li>)}</ul>
+    <div className="lp-tx">
+      <p className="lp-br">Ritmia</p>
+      <h1>Cada hábito se llena al cumplirlo.</h1>
+      <p className="lp-sub">Suma vasos, minutos o sesiones tocando el objeto. Al final del día tienes una nota de 0 a 10.</p>
+      <p className="lp-num" role="status" aria-label={`Nota de la demo: ${nota}`}>Nota de la demo: <b>{nota}</b></p>
+      <Link className="lp-go" href="/acceso">Crear mi cuenta</Link>
+      <p style={{ textAlign: "center" }}><Link className="lp-ya" href="/acceso">Ya tengo cuenta</Link></p>
+      <p className="lp-foot">Al continuar aceptas las <Link href="/legal">condiciones</Link> y la <Link href="/legal">política de privacidad</Link>.</p>
+    </div>
   </section>;
 }

@@ -1,13 +1,14 @@
 "use client";
 import { useEffect, useRef, useState } from "react";
-import { isoDate } from "@midia/core";
+import { C, isoDate } from "@midia/core";
 import { useDays } from "../lib/useDays";
 import { patchDay } from "../lib/store";
+import Link from "next/link";
 import Objeto3D from "../components/Objeto3D";
 // Temporizador de foco (pomodoro). Al terminar un bloque suma sus minutos a hoy en `foco.min`; el contador no depende de la red.
 const OPTS = [15, 25, 50];
 export default function Foco() {
-  const { days, ready, setDays } = useDays(), today = isoDate(new Date()), [mins, setMins] = useState(25), [left, setLeft] = useState(25 * 60), [on, setOn] = useState(false), [err, setErr] = useState("");
+  const { days, ready, setDays } = useDays(), today = isoDate(new Date()), [mins, setMins] = useState(25), [left, setLeft] = useState(25 * 60), [on, setOn] = useState(false), [err, setErr] = useState(""), [topic, setTopic] = useState(C.habits[0]?.[1] ?? "");
   const end = useRef(0), total: number = (days[today] as any)?.foco?.min ?? 0;
   useEffect(() => { if (!on) return; const t = setInterval(() => { const r = Math.max(0, Math.round((end.current - Date.now()) / 1000)); setLeft(r); if (r === 0) done(); }, 250); return () => clearInterval(t); });
   useEffect(() => { document.title = on ? `${Math.floor(left / 60)}:${String(left % 60).padStart(2, "0")} · Foco` : "Foco"; }, [on, left]);
@@ -19,16 +20,15 @@ export default function Foco() {
   const start = () => { end.current = Date.now() + left * 1000; setOn(true); }, pick = (m: number) => { setMins(m); setLeft(m * 60); setOn(false); };
   if (!ready) return <main><p>Cargando…</p></main>;
   const p = 1 - left / (mins * 60), fm = (m: number) => (m >= 60 ? `${Math.floor(m / 60)} h ${m % 60} min` : `${m} min`), ses: number = (days[today] as any)?.foco?.n ?? 0;
-  return <main className="foco"><h1>Foco</h1>
-    <section className="card focard">
-      <p className="chip">{on ? "En marcha" : left < mins * 60 ? "En pausa" : "Lista para empezar"}</p>
-      <div className="fobj"><Objeto3D kind="reloj" level={p} size={170} /></div>
-      <div role="timer" aria-live="off" className="fotime">{Math.floor(left / 60)}:{String(left % 60).padStart(2, "0")}</div>
-      <div className="seg" role="group" aria-label="Duración del bloque">{OPTS.map((m) => <button key={m} disabled={on} aria-pressed={m === mins} onClick={() => pick(m)}>{m === mins ? "✓ " : ""}{m} min</button>)}</div>
-      <div style={{ display: "flex", justifyContent: "center", gap: 10 }}>
-        <button className="btn" onClick={() => pick(mins)} aria-label="Reiniciar">↺</button>
-        {on ? <button className="btn" onClick={() => setOn(false)}>Pausar</button> : <button className="btn fogo" onClick={start}>▶ {left < mins * 60 ? "Seguir" : "Empezar"}</button>}</div>
-    </section>
-    <p className="sub" style={{ textAlign: "center" }}>Hoy: <b>{ses} {ses === 1 ? "sesión" : "sesiones"} · {fm(total)}</b></p>{err && <p className="msg" role="alert">{err}</p>}
-    <style>{`.focard{text-align:center}.fobj{display:flex;justify-content:center}.fotime{font-size:64px;font-weight:800;font-variant-numeric:tabular-nums;letter-spacing:-2px;text-shadow:0 1px 0 #fff,0 3px 0 color-mix(in srgb,var(--accent) 35%,transparent),0 8px 14px rgba(0,60,100,.25)}.chip{display:inline-block;padding:4px 12px;border-radius:99px;background:color-mix(in srgb,var(--accent) 14%,transparent);font-weight:600;margin:0 0 12px}.seg{display:inline-flex;gap:4px;padding:4px;border-radius:99px;background:color-mix(in srgb,var(--accent) 10%,transparent);margin:10px 0}.seg button{min-height:44px;padding:0 16px;border-radius:99px;border:0;background:transparent;font:inherit;font-weight:600;color:inherit;cursor:pointer}.seg button[aria-pressed=true]{background:var(--accent);color:#fff}.fogo{min-width:150px}`}</style></main>;
+  return <main className="foco">
+    <header className="dh" style={{ alignItems: "center" }}><Link className="ib" href="/mas" aria-label="Cerrar"><svg width="24" height="24" viewBox="0 0 24 24" fill="none" stroke="currentColor" strokeWidth="2" strokeLinecap="round" aria-hidden><path d="M6 6l12 12M18 6 6 18" /></svg></Link><h1 className="ti" style={{ flex: 1, textAlign: "center" }}>Foco</h1><span style={{ width: 48 }} /></header>
+    <div className="fo-t"><label className="chip pri fo-sel">Estudiar · <select value={topic} onChange={(e) => setTopic(e.target.value)} aria-label="Qué vas a hacer en este bloque">{C.habits.map(([k, l]) => <option key={k} value={l}>{l}</option>)}</select></label></div>
+    <div className="fobj"><Objeto3D kind="reloj" level={p} size={230} /></div>
+    <div role="timer" aria-live="off" className="num3d fotime">{Math.floor(left / 60)}:{String(left % 60).padStart(2, "0")}</div>
+    <p style={{ textAlign: "center", margin: "6px 0 0" }}><span className="chip">{on ? "En marcha" : left < mins * 60 ? "En pausa" : "Lista para empezar"}</span></p>
+    <div className="seg" role="group" aria-label="Duración del bloque">{OPTS.map((m) => <button key={m} disabled={on} aria-pressed={m === mins} onClick={() => pick(m)}>{m === mins ? "✓ " : ""}{m} min</button>)}</div>
+    <p className="lb" style={{ textAlign: "center" }}>Hoy: <b>{ses} {ses === 1 ? "sesión" : "sesiones"} · {fm(total)}</b></p>{err && <p className="msg" role="alert">{err}</p>}
+    <div className="fo-b"><button className="b b-tonal ib" style={{ width: 56, minHeight: 56, borderRadius: 18 }} onClick={() => pick(mins)} aria-label="Reiniciar">↺</button>
+      {on ? <button className="b b-fill" style={{ flex: 1, minHeight: 56 }} onClick={() => setOn(false)}>❚❚ Pausar</button> : <button className="b b-fill" style={{ flex: 1, minHeight: 56 }} onClick={start}>▶ {left < mins * 60 ? "Seguir" : "Empezar"}</button>}</div>
+  </main>;
 }
