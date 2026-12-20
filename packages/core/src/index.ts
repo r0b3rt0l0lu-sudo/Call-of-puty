@@ -16,3 +16,4 @@ export * from "./config/profiles";
 export * from "./config/icons";
 export * from "./config/goals"; export * from "./config/setup";
 export * from "./logic/learner"; export * from "./logic/patron"; export * from "./logic/cierre";
+export * from "./logic/revision";

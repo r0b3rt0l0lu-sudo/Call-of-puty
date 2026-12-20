@@ -1,6 +1,8 @@
 "use client";
 import { useEffect, useMemo, useState } from "react";
-import { catIds, habitIds, questionIds, notaOf, C, addDays, catNota, copyGoals, patronFlojo, fromIso, isoDate, mondayOf, weekNota, weekRank, type WGoal, type Week } from "@midia/core";
+import { REVIEW_MODES, type Rev, catIds, habitIds, questionIds, notaOf, C, addDays, catNota, copyGoals, patronFlojo, fromIso, isoDate, mondayOf, weekNota, weekRank, type WGoal, type Week } from "@midia/core";
+import Goals from "../components/Goals";
+import Link from "next/link";
 import PlanHoy from "../components/PlanHoy";
 import EstudioSemana from "../components/EstudioSemana";
 import { useDays } from "../lib/useDays";
@@ -41,17 +43,6 @@ function Dias({ days, mon, today }: { days: Record<string, any>; mon: string; to
   </>;
 }
 
-function Goals({ title, list, locked, onChange }: { title: string; list: WGoal[]; locked: boolean; onChange: (l: WGoal[]) => void }) {
-  const [t, setT] = useState("");
-  return <div>
-    <ul>{list.map((g, i) => <li key={i}><label className="row"><input type="checkbox" checked={!!g.done} disabled={locked} onChange={(e) => onChange(list.map((x, j) => (j === i ? { ...x, done: e.target.checked } : x)))} />
-      <span className="box"><svg viewBox="0 0 24 24"><path d="M5 12.5l4.5 4.5L19 7.5" /></svg></span><span className="label">{g.text}</span>
-      {!locked && <button type="button" className="del" aria-label={`Borrar ${g.text}`} onClick={(e) => { e.preventDefault(); onChange(list.filter((_, j) => j !== i)); }}>×</button>}</label></li>)}</ul>
-    {!locked && <form className="add" onSubmit={(e) => { e.preventDefault(); const v = t.trim(); if (v) { onChange([...list, { text: v.slice(0, 140), done: false }]); setT(""); } }}>
-      <input value={t} onChange={(e) => setT(e.target.value)} maxLength={140} placeholder="Añadir objetivo" aria-label={`Nuevo objetivo: ${title}`} /><button type="submit">Añadir</button></form>}
-  </div>;
-}
-
 export default function Semana() {
   const today = isoDate(new Date()), [mon, setMon] = useState(mondayOf(today));
   const [weeks, setWeeks] = useState<Record<string, Week>>({}), [ready, setReady] = useState(false), [err, setErr] = useState("");
@@ -75,11 +66,13 @@ export default function Semana() {
     {pat && <section className="panel sec" aria-label="Patrón detectado"><p className="lb">Patrón de las últimas 8 semanas</p><p className="ti">Los {DIAS_PL[pat.dow]} te cuesta «{labelOf(pat.id)}»: {pat.miss} de {pat.total} veces no.</p><p className="lb">Prueba a ponerlo el día antes o a bajar la meta ese día. Mejor un hábito pequeño que cumples que uno entero que se cae.</p></section>}
     <Dias days={days as any} mon={mon} today={today} />
     <h2 className="ti" style={{ margin: "22px 4px 8px" }}>Objetivos de la semana {nota != null && <span className="chip pri" style={{ marginLeft: 6 }}>{f(nota)} · {weekRank(nota)}</span>}</h2>
-    {sunday && <p className="msg">Es domingo: prepara los objetivos de la semana siguiente. <button className="link" onClick={() => setMon(addDays(mon, 7))}>Preparar la semana del {fmt(addDays(mon, 7))}</button></p>}
+    {sunday && <p className="msg">Es domingo: prepara los objetivos de la semana siguiente. <Link href="/revision" className="link">Hacer la revisión semanal</Link> · <button className="link" onClick={() => setMon(addDays(mon, 7))}>Preparar la semana del {fmt(addDays(mon, 7))}</button></p>}
     {locked && <p className="lock">🔒 Semana pasada: solo lectura</p>}
     {!locked && weeks[prevMon] && <p><button className="btn" onClick={copyPrev}>📋 Copiar de la semana anterior</button></p>}
     {C.weekCats.map(([k, l]) => <section key={k} className="card"><h2>{l} <span className="pill">{f(catNota(w.cats?.[k]))}</span></h2>
       <Goals title={l} list={w.cats?.[k] ?? []} locked={locked} onChange={(g) => setCat(k, g)} /></section>)}
+    {REVIEW_MODES.map(([k, l]) => (w.rev as Rev | undefined)?.[k]?.length ? <section key={k} className="card"><h2>🔁 De tu revisión · {l}</h2>
+      <Goals title={l} list={(w.rev as Rev)[k]!} locked={locked} onChange={(g) => save({ ...w, rev: { ...(w.rev as Rev), [k]: g } }, ["rev"], { ...(w.rev as Rev), [k]: g })} /></section> : null)}
     <section className="card"><h2>⚡ Objetivos disruptivos <span className="pill">{(w.big ?? []).length}/5</span></h2>
       <p className="sub">Hasta 5 metas grandes que rompen tu rutina esta semana.</p>
       <Goals title="disruptivos" list={w.big ?? []} locked={locked} onChange={(g) => save({ ...w, big: g.slice(0, 5) }, ["big"], g.slice(0, 5))} /></section>

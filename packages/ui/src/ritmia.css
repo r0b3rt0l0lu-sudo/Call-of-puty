@@ -261,3 +261,34 @@ body,:root[data-theme=dark] body{background:transparent!important}
 .r2 .tabs.is-refracting,.r2 .dh .ib.lab.is-refracting{background:var(--glass-refract)}
 .r2{--glass-refract:rgba(255,255,255,.34)}
 :root[data-theme=dark] .r2{--glass-refract:rgba(5,42,64,.4)}
+
+/* Rejilla de hábitos de la semana */
+.hg{padding:14px 14px 10px}
+.hg-s{overflow-x:auto;margin-top:8px}
+.hg table{width:100%;border-collapse:separate;border-spacing:0 4px;min-width:300px}
+.hg th[scope=row]{text-align:left;font:500 14px/18px var(--font-rf),Roboto,sans-serif;padding-right:8px;max-width:130px}
+.hg thead th{font:600 12px/16px var(--font-rf),Roboto,sans-serif;opacity:.75;padding-bottom:2px}
+.hg thead th.t{opacity:1;color:var(--pri,#005F94)}
+.hg td{text-align:center;width:34px;height:34px;font:700 15px/1 var(--font-rf),Roboto,sans-serif;border-radius:10px}
+.hg td.y{background:var(--pri,#005F94);color:#fff}
+.hg td.x{background:rgba(0,95,148,.1);box-shadow:inset 0 0 0 1.5px currentColor;opacity:.8}
+.hg td.z{opacity:.35}
+.hg td.n,.hg th.n{width:44px;font:600 13px/1 var(--font-rf),Roboto,sans-serif;opacity:.85}
+.sr{position:absolute;width:1px;height:1px;overflow:hidden;clip:rect(0 0 0 0);white-space:nowrap}
+.hg td{position:relative}
+.rt{border:0;padding:0;margin:8px 0}
+.rt-r{display:flex;justify-content:space-between;align-items:center;gap:8px;padding:4px 0}
+.rt-b{min-width:44px;min-height:44px;border-radius:12px;border:1.5px solid currentColor;background:transparent;color:inherit;font:600 15px/1 var(--font-rf),Roboto,sans-serif;margin-left:2px}
+.rt-b.on{background:var(--pri,#005F94);color:#fff;border-color:transparent}
+@keyframes lg-fl{50%{transform:translateY(-6px) rotate(-1.5deg)}}
+.logo3d.fl{animation:lg-fl 5s ease-in-out infinite}
+@media (prefers-reduced-motion:reduce){.logo3d.fl{animation:none}}
+html[data-rm=on] .logo3d.fl{animation:none}
+.rv-t{display:flex;gap:8px;margin:6px 0 12px;flex-wrap:wrap}
+.rv-t .chip{min-height:44px;padding:0 16px;cursor:pointer}
+.rv-f{display:block;margin:12px 0 0;font:500 15px/21px var(--font-rf),Roboto,sans-serif}
+.rv-f textarea{display:block;width:100%;margin-top:6px;padding:10px 12px;border-radius:14px;border:1.5px solid color-mix(in srgb,currentColor 35%,transparent);background:color-mix(in srgb,currentColor 6%,transparent);color:inherit;font:400 16px/22px var(--font-rf),Roboto,sans-serif;resize:vertical}
+.rt-r.col{flex-direction:column;align-items:stretch;gap:2px}
+.rt-n{display:flex;gap:6px}.rt-n .rt-b{flex:1;margin:0}
+.rt-r>span:last-child{white-space:nowrap;flex-shrink:0}
+.hg-s{position:relative}.hg th{position:relative}.hg table{table-layout:auto}

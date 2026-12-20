@@ -1,0 +1,52 @@
+"use client";
+import { useEffect, useState } from "react";
+import { C, COMM_CRITERIA, REVIEW_MODES, addDays, catIds, fromIso, habitIds, isoDate, mondayOf, notaOf, questionIds, reviewMonday, weekNota, type Rev, type WeekReview, type ReviewMode, type WGoal, type Week } from "@midia/core";
+import Goals from "../components/Goals";
+import HabitGrid from "../components/HabitGrid";
+import { useDays } from "../lib/useDays";
+import { loadCol, patchDoc } from "../lib/store";
+
+const fmt = (d: string) => fromIso(d).toLocaleDateString("es-ES", { day: "numeric", month: "short" });
+const TXT: Record<ReviewMode, [string, string, string]> = {
+  trabajo: ["¿Qué ha ido bien en el trabajo?", "¿Qué ha salido mal y por qué?", "Objetivos de trabajo para la semana que viene"],
+  estudio: ["¿Qué has avanzado en el estudio?", "¿Qué ha salido mal o has dejado sin ver?", "Objetivos de estudio para la semana que viene"],
+  comunicacion: ["¿Qué conversaciones o cargas comunicativas has tenido? (reuniones, discusiones, mensajes difíciles…)", "¿Qué podrías haber hecho mejor?", "Objetivos de comunicación para la semana que viene"],
+};
+
+/** Rendición de cuentas semanal: rejilla de hábitos, tres revisiones (trabajo, estudio, comunicación) y objetivos de la semana siguiente, disruptivos incluidos. */
+export default function Revision() {
+  const today = isoDate(new Date()), mon = reviewMonday(today), next = addDays(mon, 7), end = addDays(mon, 6) < today ? addDays(mon, 6) : today;
+  const { days, ready } = useDays(), [weeks, setWeeks] = useState<Record<string, Week>>({}), [exams, setExams] = useState<Record<string, any>>({}), [mode, setMode] = useState<ReviewMode>("trabajo"), [err, setErr] = useState(""), [saved, setSaved] = useState(false);
+  useEffect(() => { loadCol("weeks").then(setWeeks).catch(() => setErr("No se pudieron cargar las semanas.")); loadCol("exams").then(setExams).catch(() => {}); }, []);
+  if (!ready) return <main><p>Cargando…</p></main>;
+  const w = weeks[mon] ?? {}, nw = weeks[next] ?? {}, rv = (w.review ?? {}) as Partial<Record<ReviewMode, WeekReview>>, rev = (nw.rev ?? {}) as Rev;
+  const student = Object.keys(exams).length > 0 || C.habits.some(([k, l]) => /estud|oposi|repaso|examen/i.test(k + l));
+  const modes = REVIEW_MODES.filter(([k]) => k !== "estudio" || student), cur = modes.some(([k]) => k === mode) ? mode : "trabajo";
+  const put = (wk: string, cur: Week, key: string, value: unknown) => { setWeeks((p) => ({ ...p, [wk]: { ...cur, [key]: value } })); setSaved(false); return patchDoc("weeks", wk, [key], value).then(() => setSaved(true)).catch(() => setErr("No se pudo guardar.")); };
+  const setRv = (m: ReviewMode, patch: Partial<WeekReview>) => put(mon, w, "review", { ...rv, [m]: { ...rv[m], ...patch } });
+  const setObj = (m: ReviewMode, g: WGoal[]) => put(next, nw, "rev", { ...rev, [m]: g.slice(0, 5) });
+  const r = rv[cur] ?? {}, rows = Array.from({ length: 7 }, (_, i) => days[addDays(mon, i)]).filter(Boolean), notas = rows.map((x) => notaOf(x, habitIds, questionIds)), avg = notas.length ? Math.round((notas.reduce((a, b) => a + b, 0) / notas.length) * 10) / 10 : null;
+  const horas = Math.round(rows.reduce((a, x) => a + (+(x as any).hours?.et || 0), 0) * 10) / 10, wn = weekNota(w, catIds);
+  const area = (k: "bien" | "mal" | "notas" | "cargas", label: string) => <label className="rv-f">{label}<textarea key={cur + k} rows={3} maxLength={1200} defaultValue={(r as any)[k] ?? ""} onBlur={(e) => e.target.value !== ((r as any)[k] ?? "") && setRv(cur, { [k]: e.target.value })} /></label>;
+  return <main>
+    <header className="dh"><div className="dh-t"><h1 className="hl">Revisión semanal</h1><p className="lb">Semana del {fmt(mon)} al {fmt(addDays(mon, 6))}</p></div></header>
+    <HabitGrid days={days} end={end} title="Tus hábitos esta semana" />
+    <p className="lb" style={{ margin: "10px 4px" }}>{avg == null ? "Sin días con datos." : `Nota media ${avg.toLocaleString("es-ES")}/10 en ${notas.length} días.`}{wn != null && ` Objetivos de la semana: ${wn.toLocaleString("es-ES")}/10.`}</p>
+    <div className="rv-t" role="group" aria-label="Tipo de revisión">{modes.map(([k, l]) => <button key={k} type="button" className={"chip" + (k === cur ? " pri" : "")} aria-pressed={k === cur} onClick={() => setMode(k)} style={{ minHeight: 44 }}>{l}</button>)}</div>
+    <section className="panel sec" aria-label={"Revisión de " + REVIEW_MODES.find(([k]) => k === cur)![1]}>
+      {cur === "estudio" && <p className="lb">Has registrado {horas.toLocaleString("es-ES")} h de estudio esta semana.</p>}
+      {cur === "comunicacion" ? <>{area("cargas", TXT.comunicacion[0])}
+        <fieldset className="rt"><legend className="lb">Evalúate de 1 (mal) a 5 (muy bien)</legend>
+          {COMM_CRITERIA.map(([k, l]) => <div key={k} className="rt-r col" role="radiogroup" aria-label={l}><span>{l}</span><span className="rt-n">{[1, 2, 3, 4, 5].map((n) => <button key={n} type="button" role="radio" aria-checked={r.ratings?.[k] === n} aria-label={`${l}: ${n}`} className={"rt-b" + (r.ratings?.[k] === n ? " on" : "")} onClick={() => setRv(cur, { ratings: { ...r.ratings, [k]: n } })}>{n}</button>)}</span></div>)}</fieldset>
+        <div className="rt-r"><span id="fl">Metidas de pata esta semana</span><span><button type="button" className="rt-b" aria-label="Una menos" onClick={() => setRv(cur, { fallos: Math.max(0, (r.fallos ?? 0) - 1) })}>−</button><b aria-labelledby="fl" style={{ margin: "0 10px" }}>{r.fallos ?? 0}</b><button type="button" className="rt-b" aria-label="Una más" onClick={() => setRv(cur, { fallos: Math.min(99, (r.fallos ?? 0) + 1) })}>+</button></span></div>
+        {area("mal", TXT.comunicacion[1])}</> : <>{area("bien", TXT[cur][0])}{area("mal", TXT[cur][1])}</>}
+      {area("notas", "Cuéntalo con tus palabras: ¿cómo te ha ido la semana?")}
+    </section>
+    <h2 className="ti" style={{ margin: "18px 4px 8px" }}>{TXT[cur][2]} <span className="lb">(semana del {fmt(next)}, máx. 5)</span></h2>
+    <section className="panel sec"><Goals title={REVIEW_MODES.find(([k]) => k === cur)![1]} list={rev[cur] ?? []} locked={false} onChange={(g) => setObj(cur, g)} /></section>
+    <h2 className="ti" style={{ margin: "18px 4px 8px" }}>⚡ Objetivos disruptivos <span className="lb">(máx. 5)</span></h2>
+    <section className="panel sec"><p className="lb">Cosas que rompen tu rutina para salir del torbellino de hábitos: la semana que viene voy a… El plan de hoy y el Coach las tendrán en cuenta.</p>
+      <Goals title="disruptivos" list={nw.big ?? []} locked={false} onChange={(g) => put(next, nw, "big", g.slice(0, 5))} /></section>
+    <p className="status" role="status">{err || (saved ? "Guardado." : "")}</p>
+  </main>;
+}

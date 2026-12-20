@@ -2,22 +2,22 @@
 import { useState } from "react";
 import { useRouter } from "next/navigation";
 import { BRAND } from "@midia/core";
-import Objeto3D from "@midia/ui/components/Objeto3D";
+import Logo3D from "@midia/ui/components/Logo3D";
 import { supabase } from "@midia/ui/lib/store";
 
 const ES: [RegExp, string][] = [[/invalid login/i, "Correo o contraseña incorrectos."], [/already registered|already been registered/i, "Ese correo ya tiene cuenta. Prueba a entrar."], [/rate limit|too many/i, "Demasiados intentos. Espera un minuto."], [/email not confirmed/i, "Falta confirmar el correo: mira tu bandeja de entrada."], [/password/i, "La contraseña necesita al menos 8 caracteres."]];
 const es = (m: string) => ES.find(([r]) => r.test(m))?.[1] ?? "No se pudo completar. Inténtalo de nuevo.";
 
-/** El vaso se llena con lo que escribes: es lo primero que llenas en la app, y la misma idea que los hábitos de dentro. */
+/** Logo en 3D azul sobre el fondo oscuro: marca primero, formulario de dos campos después. */
 export default function Acceso() {
   const r = useRouter(), [mode, setMode] = useState<"in" | "up">("in"), [email, setEmail] = useState(""), [pw, setPw] = useState(""), [see, setSee] = useState(false), [msg, setMsg] = useState(""), [busy, setBusy] = useState(false);
-  const okMail = /^\S+@\S+\.\S+$/.test(email), level = (okMail ? 0.4 : email ? 0.1 : 0) + Math.min(pw.length / 8, 1) * 0.6, up = mode === "up";
+  const up = mode === "up";
   const go = async (e: React.FormEvent) => { e.preventDefault(); if (!supabase) { r.replace("/"); return; } setBusy(true); setMsg("");
     const { data, error } = up ? await supabase.auth.signUp({ email, password: pw }) : await supabase.auth.signInWithPassword({ email, password: pw });
     setBusy(false); if (error) { setMsg(es(error.message)); return; }
     if (up && !data.session) { setMsg("Te hemos enviado un correo para confirmar la cuenta."); return; } r.replace("/"); };
   return <div className="ac"><main>
-    <div className="ac-v"><Objeto3D kind="vaso" level={level} size={132} /></div>
+    <div className="ac-v"><Logo3D size={170} /></div>
     <p className="ac-n">{BRAND.name}</p>
     <h1>{up ? "Crea tu cuenta" : "Hola otra vez"}</h1>
     <p className="ac-s">{up ? "Son dos campos. Lo demás lo ajustas ya dentro, poco a poco." : "Tus hábitos siguen como los dejaste."}</p>

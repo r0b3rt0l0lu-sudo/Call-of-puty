@@ -1,7 +1,7 @@
 "use client";
 import { apiFetch } from "../lib/api";
 import { useState } from "react";
-import { addDays, daysLeft, isoDate, mondayOf, type Days, type Week } from "@midia/core";
+import { addDays, daysLeft, isoDate, mondayOf, pendingRev, type Rev, type Days, type Week } from "@midia/core";
 import { patchDay } from "../lib/store";
 
 type Item = { cat: string; text: string; why?: string; done?: boolean };
@@ -10,7 +10,7 @@ export default function PlanHoy({ days, setDays, weeks, reto, exams }: { days: D
   const today = isoDate(new Date()), plan = (days[today] as any)?.wplan as { at?: string; by?: string; items: Item[] } | undefined, [busy, setBusy] = useState(false), [err, setErr] = useState("");
   const write = (p: object) => { setDays((d) => ({ ...d, [today]: { ...d[today], wplan: p } })); return patchDay(today, days[today] ?? {}, ["wplan"], p).catch(() => setErr("No se pudo guardar.")); };
   const gen = async () => { setBusy(true); setErr(""); try {
-    const w = weeks[mondayOf(today)] ?? {}, ctx = { hoy: today, objetivos: Object.fromEntries(Object.entries(w.cats ?? {}).map(([c, l]) => [c, (l as any[]).filter((g) => !g.done).map((g) => g.text)])), disruptivos: (w.big ?? []).filter((g) => !g.done).map((g) => g.text), reto,
+    const w = weeks[mondayOf(today)] ?? {}, ctx = { hoy: today, objetivos: Object.fromEntries(Object.entries(w.cats ?? {}).map(([c, l]) => [c, (l as any[]).filter((g) => !g.done).map((g) => g.text)])), revision: pendingRev(w.rev as Rev), disruptivos: (w.big ?? []).filter((g) => !g.done).map((g) => g.text), reto,
       examenes: Object.values(exams).filter((e: any) => e.date >= today).slice(0, 4).map((e: any) => ({ asignatura: e.subject, titulo: e.title, dias: daysLeft(e.date, today) })) };
     const r = await apiFetch("/api/ai/plan", { method: "POST", headers: { "content-type": "application/json" }, body: JSON.stringify({ kind: "dia", ctx }) }); const j = await r.json(); if (!r.ok) throw new Error(j.error ?? "Error de la IA.");
     await write({ at: new Date().toISOString(), by: "ia", items: j.items });

@@ -1,0 +1,30 @@
+import { addDays, fromIso } from "../dates";
+import type { Days } from "../types";
+import type { WGoal } from "./week";
+
+export type GridRow = { id: string; cells: (boolean | null)[]; done: number; total: number };
+/** Rejilla hábito × día de los n días que terminan en `end`. null = ese día no tiene datos (no es lo mismo que «no hecho»). */
+export function habitGrid(days: Days, habitIds: string[], end: string, n = 7): { dates: string[]; rows: GridRow[] } {
+  const dates = Array.from({ length: n }, (_, i) => addDays(end, i - n + 1));
+  const rows = habitIds.map((id) => {
+    const cells = dates.map((d) => (days[d] ? !!days[d].habits?.[id] : null));
+    return { id, cells, done: cells.filter((c) => c === true).length, total: cells.filter((c) => c != null).length };
+  });
+  return { dates, rows };
+}
+
+/** Semana que se revisa: la actual de viernes a domingo; el resto de días, la que acaba de terminar. */
+export function reviewMonday(today: string): string {
+  const dow = (fromIso(today).getDay() + 6) % 7, mon = addDays(today, -dow);
+  return dow >= 4 ? mon : addDays(mon, -7);
+}
+
+export const REVIEW_MODES = [["trabajo", "Trabajo"], ["estudio", "Estudio"], ["comunicacion", "Comunicación"]] as const;
+export type ReviewMode = (typeof REVIEW_MODES)[number][0];
+export const COMM_CRITERIA: [string, string][] = [["escucha", "Escuchar sin interrumpir"], ["claridad", "Claridad al explicar"], ["empatia", "Empatía"], ["tono", "Tono y calma"], ["asertividad", "Decir lo que pienso"], ["cumplir", "Cumplir lo prometido"]];
+export type WeekReview = { bien?: string; mal?: string; notas?: string; cargas?: string; ratings?: Record<string, number>; fallos?: number };
+/** Objetivos de la semana siguiente que salen de la revisión (más los disruptivos, que ya viven en `big`). */
+export type Rev = Partial<Record<ReviewMode, WGoal[]>>;
+
+/** Lo que la IA necesita: objetivos de la revisión sin cumplir, para el plan y el Coach. */
+export const pendingRev = (rev?: Rev) => Object.fromEntries(Object.entries(rev ?? {}).map(([k, l]) => [k, (l ?? []).filter((g) => !g.done).map((g) => g.text)]).filter(([, l]) => (l as string[]).length));

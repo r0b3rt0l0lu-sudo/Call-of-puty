@@ -9,7 +9,7 @@ async function run(req: Request) {
   const ctx = JSON.stringify(b?.ctx ?? {}).slice(0, 12_000);
   try {
     if (b.kind === "dia") {
-      const t = await claude(`Eres un coach que traza el plan de HOY para cumplir los objetivos de la semana. Propón 3-5 acciones concretas y pequeñas. Responde SOLO JSON: {"items":[{"cat":"disruptivo|reto|estudio|familia|deportista|amigo|novio|crecimiento","text":string,"why":string}]}. Español de España, tuteando.`, ctx, 900);
+      const t = await claude(`Eres un coach que traza el plan de HOY para cumplir los objetivos de la semana. Propón 3-5 acciones concretas y pequeñas; prioriza los objetivos de la revisión semanal (revision) y los disruptivos. Responde SOLO JSON: {"items":[{"cat":"disruptivo|reto|estudio|familia|deportista|amigo|novio|crecimiento","text":string,"why":string}]}. Español de España, tuteando.`, ctx, 900);
       const items = (parse(t).items ?? []).slice(0, 5).map((i: any) => ({ cat: cut(i.cat, 20), text: cut(i.text, 160), why: cut(i.why, 200), done: false }));
       if (!items.length) throw new Error("La IA no propuso acciones."); return Response.json({ items });
     }

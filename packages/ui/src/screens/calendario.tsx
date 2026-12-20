@@ -5,6 +5,7 @@ import { loadCol } from "../lib/store";
 import DatosEstudio from "../components/DatosEstudio";
 import Link from "next/link";
 import { habitIds, questionIds, C, addDays, fromIso, heatLevel, isoDate, notaOf } from "@midia/core";
+import HabitGrid from "../components/HabitGrid";
 import HorasCal from "../components/HorasCal";
 import Sesiones from "../components/Sesiones";
 import { useDays } from "../lib/useDays";
@@ -27,6 +28,8 @@ export default function Calendario() {
     <header className="dh"><div className="dh-t"><h1 className="hl">{first.toLocaleDateString("es-ES", { month: "long", year: "numeric" }).replace(/^./, (c) => c.toUpperCase())}</h1>
       <p className="lb">{avg == null ? "Sin días registrados" : `Media ${avg.toLocaleString("es-ES")}/10 · ${vals.length} días`}</p></div>
       <button className="ib" onClick={() => shift(-1)} aria-label="Mes anterior">{ar("m15 5-7 7 7 7")}</button><button className="ib" onClick={() => shift(1)} aria-label="Mes siguiente">{ar("m9 5 7 7-7 7")}</button></header>
+    <HabitGrid days={days} end={today} />
+    <p><Link className="b b-tonal" href="/revision">Hacer la revisión semanal</Link></p>
     <section className="panel cl" role="group" aria-label="Calendario del mes">
       {["L", "M", "X", "J", "V", "S", "D"].map((d) => <b key={d} className="lb" style={{ textAlign: "center" }}>{d}</b>)}
       {cells.map((iso, i) => { if (!iso) return <i key={i} />; const x = nm(iso), isT = iso === today, isS = iso === sel;
