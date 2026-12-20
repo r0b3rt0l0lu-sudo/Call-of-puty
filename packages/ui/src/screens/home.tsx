@@ -105,7 +105,7 @@ export default function MiDia({ extra }: { extra?: React.ReactNode } = {}) {
       <Manana key={"m" + current} d={d} set={set} dis={dis} hour={hour} isToday={current === today} />
 
       <section className="panel hp" aria-labelledby="h-h"><div className="hp-h"><div><h2 className="ti" id="h-h">Hábitos</h2><p className="lb">Toca un objeto para sumar</p></div><Link className="b b-text" href={C.onboarded ? "/onboarding?paso=0" : "/ajustes"}>Editar</Link></div>
-        {C.gymDays?.includes(fromIso(current).getDay()) && <p className="sub">🏋️ Hoy toca entrenar</p>}
+        {C.gymDays?.includes(fromIso(current).getDay()) && <p className="sub">Hoy toca entrenar</p>}
         <div className="hgrid">{C.habits.map(([k, l]) => { const w = hwOf(d, k), tot = HIDS.reduce((s, x) => s + hwOf(d, x), 0), isW = k === "agua", g = isW ? undefined : C.habitGoals?.[k], cnt = Math.min(g?.n ?? 0, +(d as any).counts?.[k] || 0), done = !!d.habits?.[k], lvl = isW ? water / C.glasses : g ? cnt / g.n : done ? 1 : 0;
           const state = isW ? `${water} de ${C.glasses} vasos` : g ? `${cnt} de ${g.n} ${g.unit}` : done ? "hecho" : "pendiente";
           return <div key={k} className="hcell">
@@ -113,16 +113,16 @@ export default function MiDia({ extra }: { extra?: React.ReactNode } = {}) {
               <Objeto3D kind={iconFor(k, l, C.habitIcons)} level={lvl} size={76} /><b>{l}</b><small className={lvl >= 1 ? "ok" : undefined}>{isW ? `${water}/${C.glasses} vasos · ${fmtN(water * 0.25)} l` : g ? `${cnt}/${g.n} ${g.unit}` : done ? "Hecho ✓" : "Pendiente"}{d.saved?.[k] ? " · 🛟" : ""}</small></button>
             {!isW && !g && C.habitMin?.[k] && !dis && (done && (d as any).mins?.[k] ? <small className="hmin ok">Versión mínima ✓</small> : !done && <button type="button" className="hmin" onClick={() => { set(["habits", k], true); set(["mins", k], true); }} aria-label={`${l}: marcar solo la versión mínima, ${C.habitMin[k]}`}>Mínimo: {C.habitMin[k]}</button>)}
             <button type="button" className="hstar" disabled={dis} onClick={() => cycleHw(k)} aria-label={`${l}: peso ${w} de 3, ${Math.round((w / tot) * 100)}% de la nota de hábitos. Pulsa para cambiar`}>{"★".repeat(w)}{"☆".repeat(3 - w)}</button></div>; })}</div>
-        </section><section className="panel sec"><div className="water-top"><h2 className="ti">📖 Páginas leídas</h2><b className="ti">{pages}</b></div>
+        </section><section className="panel sec"><div className="water-top"><h2 className="ti">Páginas leídas</h2><b className="ti">{pages}</b></div>
         <div className="pg"><button disabled={dis} onClick={() => setPages(pages - 1)} aria-label="Restar una página">−</button>
           <input type="number" min={0} max={2000} value={pages} disabled={dis} onChange={(e) => setPages(+e.target.value)} aria-label="Páginas leídas hoy" />
           {[1, 5, 10].map((n) => <button key={n} disabled={dis} onClick={() => setPages(pages + n)}>+{n}</button>)}</div>
       </section>
 
       <section className="panel sec" aria-labelledby="h-hr"><h2 className="ti" id="h-hr">Horas</h2>
-        <div className="hrs">{([["et", "📚 Estudio (h)"], ["ep", "📚 Productivas (h)"]] as const).map(([k, l]) => (
+        <div className="hrs">{([["et", "Estudio (h)"], ["ep", "Productivas (h)"]] as const).map(([k, l]) => (
           <label key={k}>{l}<input type="number" min={0} max={24} step={0.25} inputMode="decimal" disabled={dis} value={(d.hours as any)?.[k] ?? ""} onChange={(e) => set(["hours", k], Math.min(24, Math.max(0, +e.target.value || 0)))} /></label>))}
-          <label>{langIcon()} {cap(langName())} (min)<input type="number" min={0} max={600} step={5} inputMode="numeric" disabled={dis} value={(d.hours as any)?.at != null ? Math.round((d.hours as any).at * 60) : ""} onChange={(e) => set(["hours", "at"], Math.min(600, Math.max(0, +e.target.value || 0)) / 60)} /></label></div></section>
+          <label>{cap(langName())} (min)<input type="number" min={0} max={600} step={5} inputMode="numeric" disabled={dis} value={(d.hours as any)?.at != null ? Math.round((d.hours as any).at * 60) : ""} onChange={(e) => set(["hours", "at"], Math.min(600, Math.max(0, +e.target.value || 0)) / 60)} /></label></div></section>
 
       <Indicadores days={days} today={today} onSet={set} />
 
