@@ -7,7 +7,7 @@ import type { Guard } from "@midia/ui/server/guard";
 export const LIMITS = { free: +(process.env.AI_LIMIT_FREE ?? 10), pro: +(process.env.AI_LIMIT_PRO ?? 300) };
 const month = () => new Date().toISOString().slice(0, 7);
 const j = (error: string, status: number) => Response.json({ error }, { status });
-/** Comprueba sesión y cupo de IA; ejecuta la ruta con el tono del usuario; cuenta el uso solo si salió bien. */
+/** Comprueba sesión y cupo de IA; ejecuta la ruta con el tono del usuario; reserva el uso antes y lo devuelve si falla. */
 export const guard: Guard = async (req, kind, fn) => {
   const url = process.env.NEXT_PUBLIC_SUPABASE_URL?.trim().replace(/\/(rest|auth)\/v1.*$/, "").replace(/\/+$/, ""), sk = process.env.SUPABASE_SERVICE_ROLE_KEY?.trim();
   if (!url || !sk) { // modo demo local: sin Supabase no hay cuentas ni cupo; en producción se rechaza
@@ -16,11 +16,16 @@ export const guard: Guard = async (req, kind, fn) => {
   const token = (req.headers.get("authorization") ?? "").replace(/^Bearer /, ""); if (!token) return j("Inicia sesión.", 401);
   const sb = createClient(url, sk, { auth: { persistSession: false } });
   const { data: u } = await sb.auth.getUser(token); const uid = u.user?.id; if (!uid) return j("Sesión no válida.", 401);
-  const [{ data: sub }, { data: usage }, { data: prof }] = await Promise.all([
-    sb.from("subscriptions").select("status").eq("user_id", uid).maybeSingle(), sb.from("ai_usage").select("count").eq("user_id", uid).eq("month", month()), sb.from("profiles").select("config").eq("user_id", uid).maybeSingle()]);
-  const pro = sub?.status === "active" || sub?.status === "trialing", used = (usage ?? []).reduce((a, r: any) => a + r.count, 0), limit = pro ? LIMITS.pro : LIMITS.free;
-  if (used >= limit) return j(pro ? "Has alcanzado tu límite de IA de este mes." : `Has usado tus ${limit} usos de IA gratis de este mes. Pásate a Pro para tener más.`, 429);
-  const res = await reqCtx.run({ tone: prof?.config ? cleanConfig(prof.config).ai?.tone : undefined }, fn);
-  if (res.ok) await sb.rpc("bump_ai_usage", { p_user: uid, p_month: month(), p_kind: kind });
+  const [{ data: sub }, { data: prof }] = await Promise.all([
+    sb.from("subscriptions").select("status").eq("user_id", uid).maybeSingle(), sb.from("profiles").select("config").eq("user_id", uid).maybeSingle()]);
+  const pro = sub?.status === "active" || sub?.status === "trialing", limit = pro ? LIMITS.pro : LIMITS.free;
+  // reserva atómica del cupo antes de llamar a Claude; se devuelve si la llamada falla
+  const { data: ok, error } = await sb.rpc("reserve_ai", { p_user: uid, p_month: month(), p_kind: kind, p_limit: limit });
+  if (error) return j("No se pudo comprobar tu cupo de IA.", 503);
+  if (!ok) return j(pro ? "Has alcanzado tu límite de IA de este mes." : `Has usado tus ${limit} usos de IA gratis de este mes. Pásate a Pro para tener más.`, 429);
+  const refund = () => sb.rpc("refund_ai", { p_user: uid, p_month: month(), p_kind: kind });
+  let res: Response;
+  try { res = await reqCtx.run({ tone: prof?.config ? cleanConfig(prof.config).ai?.tone : undefined }, fn); } catch (e) { await refund(); throw e; }
+  if (!res.ok) await refund();
   return res;
 };
