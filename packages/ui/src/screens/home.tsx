@@ -79,8 +79,8 @@ export default function MiDia({ extra }: { extra?: React.ReactNode } = {}) {
         <div className="dh-t"><h1 className="hl">{rel}</h1>
           <p className="lb dh-d"><button className="ib dh-n" onClick={() => shift(-1)} aria-label="Día anterior">‹</button>{fromIso(current).toLocaleDateString("es-ES", { weekday: "long", day: "numeric", month: "long" }).replace(/^./, (c) => c.toUpperCase())}<button className="ib dh-n" onClick={() => shift(1)} aria-label="Día siguiente">›</button>
             {diff !== 0 && <button className="b b-text dh-b" onClick={() => setCurrent(today)}>Volver a hoy</button>}</p></div>
-        <Link className="ib lab" href="/foco"><svg width="24" height="24" viewBox="0 0 24 24" fill="none" stroke="currentColor" strokeWidth="2" strokeLinecap="round" strokeLinejoin="round" aria-hidden><circle cx="12" cy="13.5" r="7" /><path d="M12 10v3.5l2.2 1.5M9.5 3h5M12 3v3.5" /></svg>Foco</Link>
-        <Link className="ib lab" href="/ajustes"><svg width="24" height="24" viewBox="0 0 24 24" fill="none" stroke="currentColor" strokeWidth="2" strokeLinecap="round" strokeLinejoin="round" aria-hidden><circle cx="12" cy="8" r="4" /><path d="M4.5 20c.8-3.6 3.8-5.5 7.5-5.5s6.7 1.9 7.5 5.5" /></svg>Ajustes</Link>
+        <Link className="ib lab" data-refract href="/foco"><svg width="24" height="24" viewBox="0 0 24 24" fill="none" stroke="currentColor" strokeWidth="2" strokeLinecap="round" strokeLinejoin="round" aria-hidden><circle cx="12" cy="13.5" r="7" /><path d="M12 10v3.5l2.2 1.5M9.5 3h5M12 3v3.5" /></svg>Foco</Link>
+        <Link className="ib lab" data-refract href="/ajustes"><svg width="24" height="24" viewBox="0 0 24 24" fill="none" stroke="currentColor" strokeWidth="2" strokeLinecap="round" strokeLinejoin="round" aria-hidden><circle cx="12" cy="8" r="4" /><path d="M4.5 20c.8-3.6 3.8-5.5 7.5-5.5s6.7 1.9 7.5 5.5" /></svg>Ajustes</Link>
       </header>
 
       <section className="dn" aria-live="polite" aria-label={`Nota ${fmtN(nota)} de 10. ${rankOf(nota)}`}>

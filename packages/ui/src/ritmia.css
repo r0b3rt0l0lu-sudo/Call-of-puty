@@ -257,3 +257,7 @@ body,:root[data-theme=dark] body{background:transparent!important}
 .r2{background:radial-gradient(110% 50% at 100% 0%,rgba(255,255,255,.55),transparent 60%),linear-gradient(180deg,var(--bg) 0%,var(--bg2) 100%) fixed!important}
 :root[data-theme=dark] html,:root[data-theme=dark]{background:#000C14}
 :root[data-theme=dark] .r2{background:radial-gradient(110% 45% at 100% 0%,rgba(0,126,167,.38),transparent 60%),linear-gradient(180deg,var(--bg) 0%,var(--bg2) 100%) fixed!important}
+/* Refracción: con el fondo curvándose el tinte baja para que se note */
+.r2 .tabs.is-refracting,.r2 .dh .ib.lab.is-refracting{background:var(--glass-refract)}
+.r2{--glass-refract:rgba(255,255,255,.34)}
+:root[data-theme=dark] .r2{--glass-refract:rgba(5,42,64,.4)}

@@ -16,7 +16,7 @@ export default function Nav() {
   const cur = TABS.findIndex(([h]) => h === p) >= 0 ? TABS.findIndex(([h]) => h === p) : TABS.some(([h]) => h !== "/" && h !== "/mas" && p.startsWith(h)) ? TABS.findIndex(([h]) => p.startsWith(h) && h !== "/") : p === "/" ? 0 : 4;
   useEffect(() => { if (prev.current !== null && prev.current !== cur) setAnim((a) => ({ dx: (prev.current! - cur) * ((ref.current?.offsetWidth ?? 400) / 5), k: a.k + 1 })); prev.current = cur; }, [cur]);
   if (["/acceso", "/legal", "/bienvenida", "/eliminar-cuenta", "/onboarding"].includes(p)) return null; // pantallas previas a la app: sin barra de secciones
-  return <nav ref={ref} className="tabs" aria-label="Secciones">
+  return <nav ref={ref} className="tabs" data-refract="0.8" data-refract-bezel="14" aria-label="Secciones">
     <span key={anim.k} className={"bub" + (anim.k ? " slide" : "")} style={{ ["--i" as any]: cur, ["--dx" as any]: anim.dx + "px" }} aria-hidden />
     {TABS.map(([h, l, d], i) => <Link key={h} href={h} aria-current={i === cur ? "page" : undefined}><span className="pill"><svg width="24" height="24" viewBox="0 0 24 24" fill={i === cur ? "currentColor" : "none"} stroke="currentColor" strokeWidth="2" strokeLinecap="round" strokeLinejoin="round" aria-hidden><path d={d} /></svg></span>{l}</Link>)}
   </nav>;
