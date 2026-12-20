@@ -8,10 +8,11 @@ const routes = app === "personal"
   : ["/", "/semana", "/calendario", "/coach", "/mas", "/rachas", "/historia", "/examenes", "/tutor", "/resumen", "/foco", "/plan", "/ajustes"];
 const b = await chromium.launch(), p = await (await b.newContext({ viewport: { width: 400, height: 860 } })).newPage(), errs = [];
 p.on("pageerror", (e) => errs.push(String(e))); p.on("console", (m) => m.type() === "error" && errs.push(m.text()));
-if (app === "saas") { // onboarding rápido en modo demo
-  await p.goto(base + "/"); await p.waitForURL("**/onboarding"); await p.getByRole("button", { name: /Opositor/ }).click(); for (let i = 0; i < 6; i++) await p.getByRole("button", { name: "Siguiente", exact: true }).click();
-  await p.getByLabel("Quitar ").count(); await p.getByLabel("Paso propio (mañana)").fill("Meditar"); await p.getByRole("button", { name: "Añadir" }).first().click(); await p.getByText("Autosugestión").first().click();
-  await p.getByRole("button", { name: "Siguiente", exact: true }).click(); await p.getByRole("button", { name: "Empezar" }).click(); await p.waitForURL(base + "/");
+if (app === "saas") { // entrada corta en modo demo: perfil + Empezar (2 clics), y un ajuste diferido desde Hoy
+  await p.goto(base + "/"); await p.waitForURL("**/onboarding"); await p.getByRole("button", { name: /Opositor/ }).click(); await p.getByRole("button", { name: "Empezar" }).click(); await p.waitForURL(base + "/");
+  await p.getByRole("button", { name: "Ahora no" }).waitFor(); await p.getByRole("link", { name: "Ajustar ahora" }).click(); await p.waitForURL("**/onboarding?paso=1");
+  await p.getByLabel("Añadir pregunta").fill("¿Has paseado?"); await p.getByRole("button", { name: "Añadir" }).first().click(); await p.getByRole("button", { name: "Guardar" }).click(); await p.waitForURL(base + "/");
+  await p.getByText("Tus rutinas de mañana y noche").waitFor();
 }
 for (const r of routes) {
   await p.goto(base + r); await p.waitForSelector("h1", { timeout: 8000 }); await p.waitForTimeout(500);

@@ -2,6 +2,7 @@ import type { AppConfig } from "./runtime";
 import { cleanRoutines } from "./routines";
 import { cleanIcons } from "./icons";
 import { cleanGoals } from "./goals";
+import { cleanSetup } from "./setup";
 // Preset NEUTRO de la versión SaaS: nada personal. El onboarding lo reemplaza y el usuario puede editarlo todo.
 export const TENT_NAMES = ["Tentaciones", "Tropiezos", "Gremlins", "Fugas", "Dragones"]; // propuestas para el antiguo "pepis" (elegible en el onboarding)
 export const HABIT_SUGGESTIONS: [string, string][] = [["ejercicio", "Ejercicio"], ["estudio", "Estudio o trabajo profundo"], ["lectura", "Lectura"], ["agua", "Beber agua"], ["cuidado", "Cuidado personal"], ["meditacion", "Meditar"], ["sueno", "Dormir bien"], ["idioma", "Practicar un idioma"], ["social", "Hablar con alguien querido"]];
@@ -29,5 +30,5 @@ export function cleanConfig(x: any): AppConfig {
   const weights = Object.fromEntries(habits.map(([k]) => [k, Math.min(3, Math.max(1, Math.round(+x?.weights?.[k] || 2)))]));
   return { ...SAAS_DEFAULT, habits, weights, questions: pairs(x?.questions, SAAS_DEFAULT.questions, 15), pepis, virtues: pairs(x?.virtues, SAAS_DEFAULT.virtues, 7), weekCats: pairs(x?.weekCats, SAAS_DEFAULT.weekCats, 8),
     thanksLabel: String(x?.thanksLabel ?? "Agradecer").slice(0, 40) || "Agradecer", lang: { name: String(x?.lang?.name ?? "inglés").slice(0, 30) || "inglés" }, ai: { tone: String(x?.ai?.tone ?? SAAS_DEFAULT.ai!.tone).slice(0, 80) },
-    gymDays: (Array.isArray(x?.gymDays) ? x.gymDays : []).map(Number).filter((d: number) => d >= 0 && d <= 6).slice(0, 7), tentName: String(x?.tentName ?? "Tentaciones").slice(0, 30), features: { tutor: x?.features?.tutor !== false, resumen: x?.features?.resumen !== false }, onboarded: !!x?.onboarded, habitGoals: cleanGoals(x?.habitGoals, habits.map(([k]) => k)), habitIcons: cleanIcons(x?.habitIcons, habits.map(([k]) => k)), routine: cleanRoutines(x?.routine) };
+    gymDays: (Array.isArray(x?.gymDays) ? x.gymDays : []).map(Number).filter((d: number) => d >= 0 && d <= 6).slice(0, 7), tentName: String(x?.tentName ?? "Tentaciones").slice(0, 30), features: { tutor: x?.features?.tutor !== false, resumen: x?.features?.resumen !== false }, onboarded: !!x?.onboarded, setup: cleanSetup(x?.setup), habitGoals: cleanGoals(x?.habitGoals, habits.map(([k]) => k)), habitIcons: cleanIcons(x?.habitIcons, habits.map(([k]) => k)), routine: cleanRoutines(x?.routine) };
 }

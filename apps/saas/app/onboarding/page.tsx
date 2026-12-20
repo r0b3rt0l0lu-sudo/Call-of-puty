@@ -2,7 +2,7 @@
 import { useEffect, useState } from "react";
 import { useRouter } from "next/navigation";
 import HabitPicker, { MIN_HABITS } from "@midia/ui/components/HabitPicker";
-import { AM_STEPS, C, PROFILES, profileConfig, PM_STEPS, HABIT_SUGGESTIONS, QUESTION_SUGGESTIONS, SAAS_DEFAULT, TENT_NAMES, cleanConfig, type AppConfig } from "@midia/core";
+import { AM_STEPS, C, PROFILES, profileConfig, PM_STEPS, HABIT_SUGGESTIONS, QUESTION_SUGGESTIONS, SAAS_DEFAULT, SETUP_STEPS, TENT_NAMES, cleanConfig, newSetup, type AppConfig } from "@midia/core";
 import { saveConfig, session } from "../../lib/account";
 
 const STEPS = ["Hábitos", "Preguntas", "Tentaciones", "Semana", "Idioma y gimnasio", "IA", "Rutinas", "Listo"], TONES = ["cercano y directo", "suave y motivador", "exigente", "con humor"], LANGS = ["inglés", "alemán", "francés", "italiano", "portugués", "otro"], DAYS = ["D", "L", "M", "X", "J", "V", "S"];
@@ -16,14 +16,18 @@ function PairList({ label, list, sugg, onChange }: { label: string; list: Pair[]
 }
 export default function Onboarding() {
   const r = useRouter(), [i, setI] = useState(0), [cfg, setCfg] = useState<AppConfig>(C.onboarded ? C : SAAS_DEFAULT), [uid, setUid] = useState(""), [err, setErr] = useState(""), [busy, setBusy] = useState(false);
-  const [picked, setPicked] = useState(!!C.onboarded);
-  useEffect(() => { session().then((s) => s && setUid(s.id)); }, []);
+  const [picked, setPicked] = useState(!!C.onboarded), [only, setOnly] = useState<number | null>(null);
+  useEffect(() => { session().then((s) => s && setUid(s.id)); const p = new URLSearchParams(location.search).get("paso"); if (p != null && +p >= 0 && +p < STEPS.length) { setOnly(+p); setI(+p); } }, []);
   const up = (p: Partial<AppConfig>) => setCfg((c) => ({ ...c, ...p }));
-  const finish = async () => { setBusy(true); setErr(""); try { await saveConfig(uid, cleanConfig({ ...cfg, onboarded: true })); r.replace("/"); } catch { setErr("No se pudo guardar. Inténtalo de nuevo."); setBusy(false); } };
+  const finish = async () => { setBusy(true); setErr(""); try {
+    // entrada corta: lo demás llega como "siguiente paso" en Hoy; el asistente completo lo da todo por hecho
+    const prev = cfg.setup ?? (C.onboarded ? undefined : newSetup()), st = SETUP_STEPS.find((p) => p.step === only);
+    const setup = !prev ? undefined : only == null ? { ...prev, done: SETUP_STEPS.map((p) => p.id) } : st ? { ...prev, done: [...new Set([...prev.done, st.id])] } : prev;
+    await saveConfig(uid, cleanConfig({ ...cfg, onboarded: true, setup })); r.replace("/"); } catch { setErr("No se pudo guardar. Inténtalo de nuevo."); setBusy(false); } };
   const tent = cfg.pepis.filter((p) => p[0] !== "liar"), setTent = (l: [string, string][]) => up({ pepis: [...l.map(([k, t]) => [k, "•", t] as [string, string, string]), ...cfg.pepis.filter((p) => p[0] === "liar")] });
   if (!picked) return <main><h1>¿Cómo es tu día?</h1><p className="sub">Elige un punto de partida. Luego podrás cambiarlo todo.</p>
-    <section className="card"><ul style={{ listStyle: "none", margin: 0, padding: 12, display: "grid", gap: 8 }}>{PROFILES.map((p) => <li key={p.id}><button type="button" className="b b-tonal" style={{ width: "100%", minHeight: 64, justifyContent: "flex-start", textAlign: "left", flexDirection: "column", alignItems: "flex-start", gap: 2, padding: "10px 16px", height: "auto" }} onClick={() => { setCfg(profileConfig(p.id)); setPicked(true); }}><b>{p.emoji} {p.name}</b><br /><small>{p.desc}</small></button></li>)}</ul></section></main>;
-  return <main><h1>Configura tu día</h1><p className="sub" role="status">Paso {i + 1} de {STEPS.length}: {STEPS[i]}</p>
+    <section className="card"><ul style={{ listStyle: "none", margin: 0, padding: 12, display: "grid", gap: 8 }}>{PROFILES.map((p) => <li key={p.id}><button type="button" className="b b-tonal" style={{ width: "100%", minHeight: 64, justifyContent: "flex-start", textAlign: "left", flexDirection: "column", alignItems: "flex-start", gap: 2, padding: "10px 16px", height: "auto" }} onClick={() => { setCfg(profileConfig(p.id)); setPicked(true); setOnly(0); setI(0); }}><b>{p.emoji} {p.name}</b><br /><small>{p.desc}</small></button></li>)}</ul></section></main>;
+  return <main><h1>{only === 0 && !C.onboarded ? "Tus hábitos" : only != null ? STEPS[i] : "Configura tu día"}</h1><p className="sub" role="status">{only === 0 && !C.onboarded ? "Ya hemos marcado los de tu perfil. Quita o añade los que quieras; podrás cambiarlos cuando quieras." : only != null ? "Un solo ajuste; vuelves a Hoy al guardar." : `Paso ${i + 1} de ${STEPS.length}: ${STEPS[i]}`}</p>
     <section className="card">
       {i === 0 && <><h2>¿Qué hábitos quieres seguir?</h2><HabitPicker habits={cfg.habits} icons={cfg.habitIcons} goals={cfg.habitGoals} onChange={(c) => up(c)} /></>}
       {i === 1 && <><h2>Preguntas de cada noche (sí/no)</h2><PairList label="pregunta" list={cfg.questions} sugg={QUESTION_SUGGESTIONS} onChange={(l) => up({ questions: l })} /></>}
@@ -48,5 +52,6 @@ export default function Onboarding() {
         <div className="hrs"><label>Minutos de estiramiento<input type="number" min={1} max={30} inputMode="numeric" value={cfg.routine?.stretchMin ?? 5} onChange={(e) => up({ routine: { ...cfg.routine, stretchMin: Math.min(30, Math.max(1, +e.target.value || 5)) } })} /></label></div></>}
       {i === 7 && <><h2>Todo listo</h2><ul style={{ padding: "0 14px" }}><li>{cfg.habits.length} hábitos · {cfg.questions.length} preguntas</li><li>{tent.length} tentaciones · {cfg.weekCats.length} áreas semanales</li><li>Idioma: {cfg.lang?.name} · IA: {cfg.ai?.tone}</li></ul><p className="sub">Podrás cambiarlo cuando quieras desde Ajustes.</p></>}
       {err && <p className="msg" role="alert">{err}</p>}
-      <div className="add"><button type="button" disabled={i === 0} onClick={() => setI(i - 1)}>Atrás</button>{i < STEPS.length - 1 ? <button type="button" disabled={(i === 0 && cfg.habits.length < MIN_HABITS) || (i === 1 && !cfg.questions.length)} onClick={() => setI(i + 1)}>Siguiente</button> : <button type="button" disabled={busy || !uid} onClick={finish}>{busy ? "Guardando…" : "Empezar"}</button>}</div></section></main>;
+      {only != null ? <div className="add" style={{ position: "sticky", bottom: 12, padding: "0 0 4px", zIndex: 2 }}><button type="button" className="b b-fill" disabled={busy || !uid || (i === 0 && cfg.habits.length < MIN_HABITS) || (i === 1 && !cfg.questions.length)} onClick={finish}>{busy ? "Guardando…" : C.onboarded ? "Guardar" : "Empezar"}</button>{C.onboarded && <button type="button" onClick={() => r.replace("/")}>Cancelar</button>}</div> :
+      <div className="add"><button type="button" disabled={i === 0} onClick={() => setI(i - 1)}>Atrás</button>{i < STEPS.length - 1 ? <button type="button" disabled={(i === 0 && cfg.habits.length < MIN_HABITS) || (i === 1 && !cfg.questions.length)} onClick={() => setI(i + 1)}>Siguiente</button> : <button type="button" disabled={busy || !uid} onClick={finish}>{busy ? "Guardando…" : "Empezar"}</button>}</div>}</section></main>;
 }

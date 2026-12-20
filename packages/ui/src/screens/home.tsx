@@ -14,7 +14,7 @@ const CHECK = <svg viewBox="0 0 24 24"><path d="M5 12.5l4.5 4.5L19 7.5" /></svg>
 const fmtN = (n: number) => n.toLocaleString("es-ES", { maximumFractionDigits: 1 });
 const useNow = () => { const [n, setN] = useState(() => new Date()); useEffect(() => { const t = setInterval(() => setN(new Date()), 30000); return () => clearInterval(t); }, []); return n; };
 
-export default function MiDia() {
+export default function MiDia({ extra }: { extra?: React.ReactNode } = {}) {
   const [mounted, setMounted] = useState(false);
   useEffect(() => setMounted(true), []);
   const now = useNow(), today = isoDate(now), hour = now.getHours();
@@ -99,9 +99,10 @@ export default function MiDia() {
       {!win && edits.length > 0 && <div className="edit"><b>✏️ Día corregido al día siguiente</b><ul>{edits.map((e, i) => <li key={i}>{e.reason}</li>)}</ul></div>}
 
       <Horario date={current} />
+      {extra}
       <Manana key={"m" + current} d={d} set={set} dis={dis} hour={hour} isToday={current === today} />
 
-      <section className="panel hp" aria-labelledby="h-h"><div className="hp-h"><div><h2 className="ti" id="h-h">Hábitos</h2><p className="lb">Toca un objeto para sumar</p></div><Link className="b b-text" href={C.onboarded ? "/onboarding" : "/ajustes"}>Editar</Link></div>
+      <section className="panel hp" aria-labelledby="h-h"><div className="hp-h"><div><h2 className="ti" id="h-h">Hábitos</h2><p className="lb">Toca un objeto para sumar</p></div><Link className="b b-text" href={C.onboarded ? "/onboarding?paso=0" : "/ajustes"}>Editar</Link></div>
         {C.gymDays?.includes(fromIso(current).getDay()) && <p className="sub">🏋️ Hoy toca entrenar</p>}
         <div className="hgrid">{C.habits.map(([k, l]) => { const w = hwOf(d, k), tot = HIDS.reduce((s, x) => s + hwOf(d, x), 0), isW = k === "agua", g = isW ? undefined : C.habitGoals?.[k], cnt = Math.min(g?.n ?? 0, +(d as any).counts?.[k] || 0), done = !!d.habits?.[k], lvl = isW ? water / C.glasses : g ? cnt / g.n : done ? 1 : 0;
           const state = isW ? `${water} de ${C.glasses} vasos` : g ? `${cnt} de ${g.n} ${g.unit}` : done ? "hecho" : "pendiente";

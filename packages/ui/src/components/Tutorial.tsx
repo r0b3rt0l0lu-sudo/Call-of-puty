@@ -1,0 +1,14 @@
+const T: [string, string][] = [
+  ["Hoy: lo que haces cada día", "Toca un objeto de «Hábitos» para sumar: se llena poco a poco. La nota de arriba (0 a 10) sube con hábitos, tareas y preguntas. Cada ★ marca cuánto pesa ese hábito en la nota."],
+  ["Hábitos con meta (vasos, minutos…)", "Si le pones una meta, cada toque suma una parte y el objeto se llena al llegar. Se cambia en «Editar», dentro de Hábitos."],
+  ["Tareas, rutinas y diario", "«Añadir» crea una tarea del día. Las rutinas son listas de pasos para la mañana y la noche. El diario es para escribir cómo ha ido; el emoji de ánimo cuenta para tus rachas."],
+  ["Semana y Calendario", "Semana te enseña la nota de cada día y avisa si un hábito se te cae siempre el mismo día. Calendario marca estudio, entreno y planes de cada fecha."],
+  ["Rachas y Foco", "Rachas cuenta los días seguidos que llegas a tu meta. Foco es un reloj de arena para estudiar o trabajar sin móvil: 15, 25 o 50 minutos."],
+  ["Coach", "Un chat que conoce tus últimos días. Pregúntale qué mejorar o cómo organizar la semana. Tiene un límite mensual de mensajes."],
+  ["Cambiar la app a tu gusto", "No hace falta configurarlo todo hoy: en Hoy irá saliendo un ajuste cada vez. Todos están también en «Personaliza» (más abajo) para hacerlos cuando quieras."],
+  ["Tus datos", "«Exportar» descarga todo en un archivo. Nada se pierde si cambias de móvil: inicia sesión y estará ahí."],
+];
+/** Ayuda breve y plegable; cada entrada explica para qué sirve una parte de la app. */
+export default function Tutorial() {
+  return <><p className="lb" style={{ margin: "18px 4px 8px" }}>Tutorial</p><div className="group">{T.map(([t, d]) => <details key={t} className="ar" style={{ display: "block", padding: "12px 16px" }}><summary style={{ minHeight: 44, display: "flex", alignItems: "center", cursor: "pointer", fontWeight: 600, justifyContent: "space-between", gap: 8 }}>{t}<span aria-hidden>▾</span></summary><p className="lb" style={{ margin: "0 0 8px" }}>{d}</p></details>)}</div></>;
+}

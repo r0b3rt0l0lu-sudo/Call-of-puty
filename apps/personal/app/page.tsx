@@ -1,2 +1,3 @@
 "use client";
-export { default } from "@midia/ui/screens/home";
+import Home from "@midia/ui/screens/home";
+export default function Page() { return <Home />; }

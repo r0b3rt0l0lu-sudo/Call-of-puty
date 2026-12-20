@@ -5,6 +5,7 @@ import GlassSwitch from "../components/GlassSwitch";
 import { COLLECTIONS, importExport } from "@midia/core";
 import { loadCol, putDoc } from "../lib/store";
 import { PRESETS, loadTheme, saveTheme, type Theme } from "../lib/theme";
+import Tutorial from "../components/Tutorial";
 export default function Ajustes({ top, bottom }: { top?: React.ReactNode; bottom?: React.ReactNode } = {}) {
   const [msg, setMsg] = useState<string[]>([]), [th, setTh] = useState<Theme>({ mode: "auto", preset: "teal" });
   useEffect(() => setTh(loadTheme()), []);
@@ -24,6 +25,7 @@ export default function Ajustes({ top, bottom }: { top?: React.ReactNode; bottom
   };
   return <main><header className="dh" style={{ alignItems: "center" }}><Link className="ib" href="/mas" aria-label="Volver a Más"><svg width="24" height="24" viewBox="0 0 24 24" fill="none" stroke="currentColor" strokeWidth="2" strokeLinecap="round" strokeLinejoin="round" aria-hidden><path d="M19 12H5M11 6l-6 6 6 6" /></svg></Link><h1 className="hl" style={{ flex: 1 }}>Ajustes</h1></header>
     {top}
+    <Tutorial />
     <p className="lb" style={{ margin: "18px 4px 8px" }}>Apariencia</p>
     <div className="group">
       <div className="ar"><svg className="ic" width="24" height="24" viewBox="0 0 24 24" fill="none" stroke="currentColor" strokeWidth="2" strokeLinecap="round" strokeLinejoin="round" aria-hidden><path d="M12 3a9 9 0 1 0 9 9 7 7 0 0 1-9-9Z" /></svg><div className="ar-t"><b>Tema</b><div className="ar-s" role="group" aria-label="Modo">{([["auto", "Automático"], ["light", "Claro"], ["dark", "Oscuro"]] as const).map(([k, l]) => <button key={k} type="button" aria-pressed={th.mode === k} onClick={() => up({ mode: k })}>{l}</button>)}</div></div></div>
