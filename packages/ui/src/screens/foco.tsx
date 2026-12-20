@@ -26,7 +26,7 @@ export default function Foco() {
     <div className="fobj"><Objeto3D kind="reloj" level={p} size={230} /></div>
     <div role="timer" aria-live="off" className="num3d fotime">{Math.floor(left / 60)}:{String(left % 60).padStart(2, "0")}</div>
     <p style={{ textAlign: "center", margin: "6px 0 0" }}><span className="chip">{on ? "En marcha" : left < mins * 60 ? "En pausa" : "Lista para empezar"}</span></p>
-    <div className="seg" role="group" aria-label="Duración del bloque">{OPTS.map((m) => <button key={m} disabled={on} aria-pressed={m === mins} onClick={() => pick(m)}>{m === mins ? "✓ " : ""}{m} min</button>)}</div>
+    <div className="seg fseg" role="group" aria-label="Duración del bloque">{OPTS.map((m) => <button key={m} disabled={on} aria-pressed={m === mins} onClick={() => pick(m)}>{m === mins ? "✓ " : ""}{m} min</button>)}</div>
     <p className="lb" style={{ textAlign: "center" }}>Hoy: <b>{ses} {ses === 1 ? "sesión" : "sesiones"} · {fm(total)}</b></p>{err && <p className="msg" role="alert">{err}</p>}
     <div className="fo-b"><button className="b b-tonal ib" style={{ width: 56, minHeight: 56, borderRadius: 18 }} onClick={() => pick(mins)} aria-label="Reiniciar">↺</button>
       {on ? <button className="b b-fill" style={{ flex: 1, minHeight: 56 }} onClick={() => setOn(false)}>❚❚ Pausar</button> : <button className="b b-fill" style={{ flex: 1, minHeight: 56 }} onClick={start}>▶ {left < mins * 60 ? "Seguir" : "Empezar"}</button>}</div>
