@@ -206,3 +206,15 @@ html[data-rm=on] .ob svg{transform:none!important}
 .r2 .ind figure{margin:0;display:flex;flex-direction:column;align-items:center;gap:4px;text-align:center}
 .r2 .ind figcaption{font-size:12px;line-height:16px}
 .r2 .ind-in{padding:0 16px 14px}
+
+/* Horas, Rutinas, Páginas, Diario con el panel del diseño */
+.r2 .sec{padding:16px}
+.r2 .sec .water-top{display:flex;align-items:center;justify-content:space-between;margin-bottom:8px}
+.r2 .sec .fold{background:none;border:0;padding:0;display:flex;align-items:center;gap:10px;width:100%;min-height:44px;color:inherit;font:inherit;text-align:left}
+.r2 .sec .fold h2{flex:1;margin:0}
+.r2 .sec .steps h3{font:600 14px/20px var(--font-rf),Roboto,sans-serif;color:var(--on-surface-variant,inherit);margin:14px 0 6px}
+.r2 .sec .bar{margin:8px 0 0!important}
+.r2 .sec .pg button,.r2 .sec .mood button{border-radius:999px}
+.r2 .panel.sec{margin:0 0 12px}
+.r2 .panel.sec .pg,.r2 .panel.sec .hrs{padding:0}
+.r2 .sec .water-top{padding:0}.r2 .panel.sec h2{margin-top:0}

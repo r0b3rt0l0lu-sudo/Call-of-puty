@@ -108,13 +108,13 @@ export default function MiDia() {
             <button type="button" className="hobj" disabled={dis} aria-label={`${l}: ${state}. ${isW ? "Toca para sumar un vaso" : g ? `Toca para sumar ${goalStep(g.n)}` : "Toca para marcar"}`} onClick={() => (isW ? setWater(water >= C.glasses ? 0 : water + 1) : g ? setCount(k, g.n, cnt >= g.n ? 0 : Math.min(g.n, cnt + goalStep(g.n))) : setHabit(k, !done))}>
               <Objeto3D kind={iconFor(k, l, C.habitIcons)} level={lvl} size={76} /><b>{l}</b><small className={lvl >= 1 ? "ok" : undefined}>{isW ? `${water}/${C.glasses} vasos · ${fmtN(water * 0.25)} l` : g ? `${cnt}/${g.n} ${g.unit}` : done ? "Hecho ✓" : "Pendiente"}{d.saved?.[k] ? " · 🛟" : ""}</small></button>
             <button type="button" className="hstar" disabled={dis} onClick={() => cycleHw(k)} aria-label={`${l}: peso ${w} de 3, ${Math.round((w / tot) * 100)}% de la nota de hábitos. Pulsa para cambiar`}>{"★".repeat(w)}{"☆".repeat(3 - w)}</button></div>; })}</div>
-        </section><section className="card"><div className="water-top"><span>📖 Páginas leídas</span><b>{pages}</b></div>
+        </section><section className="panel sec"><div className="water-top"><h2 className="ti">📖 Páginas leídas</h2><b className="ti">{pages}</b></div>
         <div className="pg"><button disabled={dis} onClick={() => setPages(pages - 1)} aria-label="Restar una página">−</button>
           <input type="number" min={0} max={2000} value={pages} disabled={dis} onChange={(e) => setPages(+e.target.value)} aria-label="Páginas leídas hoy" />
           {[1, 5, 10].map((n) => <button key={n} disabled={dis} onClick={() => setPages(pages + n)}>+{n}</button>)}</div>
       </section>
 
-      <section className="card" aria-labelledby="h-hr"><h2 id="h-hr">Horas</h2>
+      <section className="panel sec" aria-labelledby="h-hr"><h2 className="ti" id="h-hr">Horas</h2>
         <div className="hrs">{([["et", "📚 Estudio (h)"], ["ep", "📚 Productivas (h)"]] as const).map(([k, l]) => (
           <label key={k}>{l}<input type="number" min={0} max={24} step={0.25} inputMode="decimal" disabled={dis} value={(d.hours as any)?.[k] ?? ""} onChange={(e) => set(["hours", k], Math.min(24, Math.max(0, +e.target.value || 0)))} /></label>))}
           <label>{langIcon()} {cap(langName())} (min)<input type="number" min={0} max={600} step={5} inputMode="numeric" disabled={dis} value={(d.hours as any)?.at != null ? Math.round((d.hours as any).at * 60) : ""} onChange={(e) => set(["hours", "at"], Math.min(600, Math.max(0, +e.target.value || 0)) / 60)} /></label></div></section>
@@ -136,10 +136,10 @@ export default function MiDia() {
           <button type="submit" className="b b-fill">Guardar</button><button type="button" className="b b-text" onClick={() => setAdding(false)}>Cancelar</button></div></form>}
       {!dis && !adding && <button type="button" className="fab" onClick={() => setAdding(true)}><svg width="24" height="24" viewBox="0 0 24 24" fill="none" stroke="currentColor" strokeWidth="2.2" strokeLinecap="round" aria-hidden><path d="M12 5v14M5 12h14" /></svg>Añadir</button>}
 
-      <section className="card tilt" aria-labelledby="h-j"><h2 id="h-j">Diario de la noche</h2>
+      <section className="panel sec" aria-labelledby="h-j"><h2 className="ti" id="h-j">Diario de la noche</h2>
         <textarea value={(d.journal as string) ?? ""} disabled={dis} maxLength={3000} onChange={(e) => onJournal(e.target.value)} placeholder={dis ? "No escribiste nada este día." : "Hoy…"} aria-labelledby="h-j" />
         <p className="note">{((d.journal as string) ?? "").length ? `${((d.journal as string) ?? "").length} / 3000` : ""}</p>
-        <h2 id="h-m" style={{ fontSize: 17 }}>¿Cómo te has sentido hoy?</h2>
+        <h2 className="ti" id="h-m" style={{ marginTop: 12 }}>¿Cómo te has sentido hoy?</h2>
         <div className="mood" role="radiogroup" aria-labelledby="h-m">{C.moods.map(([v, e, l]) => (
           <button key={v} role="radio" aria-checked={mood === v} disabled={dis} onClick={() => set(["mood"], mood === v ? 0 : v)}><span>{e}</span>{l}</button>))}</div>
       </section>

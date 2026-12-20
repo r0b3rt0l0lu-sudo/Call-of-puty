@@ -13,7 +13,7 @@ const Check = ({ on, dis, onChange, children }: { on: boolean; dis: boolean; onC
   <label className="row"><input type="checkbox" checked={on} disabled={dis} onChange={(e) => onChange(e.target.checked)} /><span className="box"><svg viewBox="0 0 24 24"><path d="M5 12.5l4.5 4.5L19 7.5" /></svg></span><span className="label">{children}</span></label>;
 const Fold = ({ title, done, total, open, children }: { title: string; done: number; total: number; open: boolean; children: React.ReactNode }) => {
   const [o, setO] = useState(open);
-  return <section className="card"><button className="fold" aria-expanded={o} onClick={() => setO(!o)}><h2>{title}</h2><span className="pill">{done}/{total}</span><span aria-hidden>{o ? "▾" : "▸"}</span></button>
+  return <section className="panel sec"><button className="fold" aria-expanded={o} onClick={() => setO(!o)}><h2 className="ti">{title}</h2><span className="chip pri">{done}/{total}</span><span aria-hidden>{o ? "▾" : "▸"}</span></button>
     <div className="bar" style={{ margin: "0 14px" }} aria-hidden><div style={{ width: (total ? (done / total) * 100 : 0) + "%" }} /></div>{o && <div className="steps">{children}</div>}</section>;
 };
 const YN = ({ v, dis, onChange, q }: { v?: string; dis: boolean; onChange: (v: string) => void; q: string }) =>
