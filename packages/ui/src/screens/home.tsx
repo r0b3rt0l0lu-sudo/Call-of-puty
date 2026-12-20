@@ -5,7 +5,7 @@ import Horario from "../components/Horario";
 import Indicadores from "../components/Indicadores";
 import { useCallback, useEffect, useRef, useState } from "react";
 import Objeto3D from "../components/Objeto3D";
-import { iconFor, habitIds, questionIds, C, addDays, computeCarry, dayLocked, editWin, fromIso, habPts, hwOf, impOf, isoDate, makeEdit, notaOf, rankOf, taskPts, taskShare, type Day, type Days, type Task } from "@midia/core";
+import { cierreDia, iconFor, habitIds, questionIds, C, addDays, computeCarry, dayLocked, editWin, fromIso, habPts, hwOf, impOf, isoDate, makeEdit, notaOf, rankOf, taskPts, taskShare, type Day, type Days, type Task } from "@midia/core";
 import { Manana, Noche } from "../components/Rutinas";
 import { loadDays, mode, patchDay, setIn } from "../lib/store";
 
@@ -100,6 +100,8 @@ export default function MiDia({ extra }: { extra?: React.ReactNode } = {}) {
 
       <Horario date={current} />
       {extra}
+      {current === today && hour >= 20 && (() => { const c = cierreDia(d, C.habits, (k) => hwOf(d, k)); return <section className="panel sec" aria-labelledby="cd-t"><p className="lb">Cierre del día</p><h2 className="ti" id="cd-t">{c.hechos} de {c.total} hábitos hechos</h2>
+        <p className="lb" style={{ margin: "4px 0 0" }}>{c.mejor ? `Lo que más pesó: ${c.mejor}.` : "Hoy no se llenó ningún hábito."} {c.manana ? `Mañana empieza por ${c.manana}.` : "No te queda nada pendiente."}</p></section>; })()}
       <Manana key={"m" + current} d={d} set={set} dis={dis} hour={hour} isToday={current === today} />
 
       <section className="panel hp" aria-labelledby="h-h"><div className="hp-h"><div><h2 className="ti" id="h-h">Hábitos</h2><p className="lb">Toca un objeto para sumar</p></div><Link className="b b-text" href={C.onboarded ? "/onboarding?paso=0" : "/ajustes"}>Editar</Link></div>
