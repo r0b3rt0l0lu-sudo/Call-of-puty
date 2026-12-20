@@ -1,5 +1,5 @@
 import { PERSONAL } from "./personal";
-export type AppConfig = typeof PERSONAL & { lang?: { name: string }; ai?: { tone: string }; gymDays?: number[]; tentName?: string; features?: Record<string, boolean>; habitIcons?: Record<string, string>; habitGoals?: Record<string, import("./goals").HabitGoal>; onboarded?: boolean; setup?: import("./setup").Setup; routine?: import("./routines").Routines };
+export type AppConfig = typeof PERSONAL & { lang?: { name: string }; ai?: { tone: string }; gymDays?: number[]; tentName?: string; features?: Record<string, boolean>; habitIcons?: Record<string, string>; habitGoals?: Record<string, import("./goals").HabitGoal>; habitMin?: Record<string, string>; onboarded?: boolean; setup?: import("./setup").Setup; routine?: import("./routines").Routines };
 /** Configuración viva de la app. En personal es el preset fijo; en la SaaS se sustituye por la del usuario (setConfig) antes de pintar. */
 export const C: AppConfig = { ...PERSONAL };
 /** Listas de ids con identidad estable: se mutan en sitio para que los `const H = habitIds` de nivel de módulo sigan vigentes. */

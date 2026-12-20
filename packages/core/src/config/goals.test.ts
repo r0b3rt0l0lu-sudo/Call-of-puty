@@ -7,3 +7,8 @@ describe("metas de hábito", () => {
   });
   it("el paso crece con la meta", () => { expect([goalStep(8), goalStep(30), goalStep(200)]).toEqual([1, 5, 10]); });
 });
+
+import { cleanMins } from "./goals";
+describe("cleanMins", () => {
+  it("solo ids existentes, sin vacíos y acotado", () => expect(cleanMins({ a: " 5 min ", b: "x", c: "" }, ["a", "c"])).toEqual({ a: "5 min" }));
+});
