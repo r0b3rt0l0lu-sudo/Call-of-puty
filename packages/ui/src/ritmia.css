@@ -200,3 +200,9 @@ html[data-rm=on] .ob svg{transform:none!important}
 .r2 .yn .seg button[aria-pressed=true]{background:var(--pri-c);color:var(--on-pri-c)}
 .r2 .yn .seg button.no[aria-pressed=true]{background:var(--err-c);color:var(--err-tx)}
 .r2 .fseg{border:0;overflow:visible}
+
+/* Indicadores con objetos 3D */
+.r2 .ind{display:grid;grid-template-columns:repeat(auto-fit,minmax(88px,1fr));gap:8px;padding:8px 12px 12px}
+.r2 .ind figure{margin:0;display:flex;flex-direction:column;align-items:center;gap:4px;text-align:center}
+.r2 .ind figcaption{font-size:12px;line-height:16px}
+.r2 .ind-in{padding:0 16px 14px}
