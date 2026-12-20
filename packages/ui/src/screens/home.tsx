@@ -87,6 +87,7 @@ export default function MiDia() {
         <div className="dn-r"><span className="num3d" key={nota}>{fmtN(nota)}</span><div><p className="hl" style={{ font: "600 24px/28px var(--font-rf), Roboto, sans-serif" }}>/10</p><p className="lb">Nota de {diff === 0 ? "hoy" : "este día"} · meta {fmtN(META)}</p></div></div>
         <div className="dn-s">{[["Hábitos", HIDS.map((k) => (d.habits?.[k] ? 1 : 0)) , HIDS.length], ["Tareas", tasks.map((t) => (t.done ? 1 : 0)), tasks.length], ["Preguntas", QIDS.map((k) => (ans[k] === "si" ? 1 : 0)), QIDS.length]].filter(([, , n]) => (n as number) > 0).map(([l, v, n]) => <div key={l as string} style={{ flex: n as number }}><div className="strip" aria-hidden>{(v as number[]).map((x, i) => <i key={i}><b style={{ width: x ? "100%" : 0 }} /></i>)}</div><p className="lb">{l as string} {(v as number[]).reduce((a, x) => a + x, 0)}/{n as number}</p></div>)}</div>
         <div className="dn-f"><p className="lb"><b>{done}</b> de {total} completas · {rankOf(nota)}</p>{yd != null && <span className={"chip " + (nota - yd >= 0 ? "ok" : "warn")}>{nota - yd >= 0 ? "↑" : "↓"} {fmtN(Math.abs(Math.round((nota - yd) * 10) / 10))} que ayer</span>}</div>
+        {done === 0 && !dis && <p className="lb" style={{ marginTop: 8 }}>Empieza tocando un objeto de Hábitos, más abajo: cada toque lo llena un poco.</p>}
       </section>
 
       {locked && !win && <p className="lock">🔒 Día cerrado: solo lectura</p>}

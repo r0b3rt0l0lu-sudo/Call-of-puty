@@ -28,7 +28,7 @@ export function Manana({ d, set, dis, hour, isToday }: P) {
   const prom = (k: string) => g(d, "routine", "am", "promise", k);
   const st = steps("am", { plan: !!am.plan?.trim(), brief: !!am.brief, goals: goals.length > 0, promise: C.promises.every(([k]) => prom(k) !== undefined) }, d);
   const saveGoals = () => { const t = draft.map((x) => x.trim()).filter(Boolean).slice(0, 3); if (t.length) set(["goals"], t.map((x) => ({ t: x.slice(0, 140), d: false }))); };
-  return <Fold title="Rutina de la mañana" done={st.done} total={st.total} open={isToday && hour < 14}>
+  return <Fold title="Rutina de la mañana" done={st.done} total={st.total} open={false}>
     {st.on("plan") && <><h3>{st.num("plan")} · ¿Cómo quieres que sea el día?</h3>
     <textarea defaultValue={am.plan ?? ""} disabled={dis} maxLength={2000} aria-label="Plan del día" placeholder="Escribe tu plan y cómo quieres sentirte…" onBlur={(e) => set(["routine", "am", "plan"], e.target.value)} /></>}
     {st.on("brief") && <><h3>{st.num("brief")} · Resumen diario</h3>

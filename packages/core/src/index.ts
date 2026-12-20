@@ -15,4 +15,4 @@ export * from "./config/routines"; export * from "./logic/indicators";
 export * from "./config/profiles";
 export * from "./config/icons";
 export * from "./config/goals";
-export * from "./logic/learner";
+export * from "./logic/learner"; export * from "./logic/patron";
