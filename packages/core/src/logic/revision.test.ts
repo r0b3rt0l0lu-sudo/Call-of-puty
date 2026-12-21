@@ -1,5 +1,5 @@
 import { describe, expect, it } from "vitest";
-import { habitGrid, pendingRev, reviewMonday } from "./revision";
+import { ratingAvg, habitGrid, pendingRev, reviewMonday } from "./revision";
 
 describe("revision", () => {
   it("rejilla: null sin datos, hecho/no hecho", () => {
@@ -13,4 +13,5 @@ describe("revision", () => {
     expect(reviewMonday("2026-12-16")).toBe("2026-12-07"); // miércoles → la anterior
   });
   it("pendientes", () => expect(pendingRev({ trabajo: [{ text: "a" }, { text: "b", done: true }], estudio: [] })).toEqual({ trabajo: ["a"] }));
+  it("media de notas", () => { expect(ratingAvg({ ratings: { a: 4, b: 5 } })).toBe(4.5); expect(ratingAvg({})).toBeNull(); });
 });

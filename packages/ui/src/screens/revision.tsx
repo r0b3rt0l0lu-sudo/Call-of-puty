@@ -1,6 +1,6 @@
 "use client";
 import { useEffect, useState } from "react";
-import { C, COMM_CRITERIA, REVIEW_MODES, addDays, catIds, fromIso, habitIds, isoDate, mondayOf, notaOf, questionIds, reviewMonday, weekNota, type Rev, type WeekReview, type ReviewMode, type WGoal, type Week } from "@midia/core";
+import { C, COMM_CRITERIA, REVIEW_MODES, ratingAvg, addDays, catIds, fromIso, habitIds, isoDate, mondayOf, notaOf, questionIds, reviewMonday, weekNota, type Rev, type WeekReview, type ReviewMode, type WGoal, type Week } from "@midia/core";
 import Goals from "../components/Goals";
 import HabitGrid from "../components/HabitGrid";
 import { useDays } from "../lib/useDays";
@@ -25,6 +25,7 @@ export default function Revision() {
   const put = (wk: string, cur: Week, key: string, value: unknown) => { setWeeks((p) => ({ ...p, [wk]: { ...cur, [key]: value } })); setSaved(false); return patchDoc("weeks", wk, [key], value).then(() => setSaved(true)).catch(() => setErr("No se pudo guardar.")); };
   const setRv = (m: ReviewMode, patch: Partial<WeekReview>) => put(mon, w, "review", { ...rv, [m]: { ...rv[m], ...patch } });
   const setObj = (m: ReviewMode, g: WGoal[]) => put(next, nw, "rev", { ...rev, [m]: g.slice(0, 5) });
+  const past = Object.entries(weeks).filter(([m, x]) => m !== mon && x.review).map(([m, x]) => [m, x.review as Partial<Record<ReviewMode, WeekReview>>] as const).sort((a, b) => (a[0] < b[0] ? 1 : -1)).slice(0, 12);
   const r = rv[cur] ?? {}, rows = Array.from({ length: 7 }, (_, i) => days[addDays(mon, i)]).filter(Boolean), notas = rows.map((x) => notaOf(x, habitIds, questionIds)), avg = notas.length ? Math.round((notas.reduce((a, b) => a + b, 0) / notas.length) * 10) / 10 : null;
   const horas = Math.round(rows.reduce((a, x) => a + (+(x as any).hours?.et || 0), 0) * 10) / 10, wn = weekNota(w, catIds);
   const area = (k: "bien" | "mal" | "notas" | "cargas", label: string) => <label className="rv-f">{label}<textarea key={cur + k} rows={3} maxLength={1200} defaultValue={(r as any)[k] ?? ""} onBlur={(e) => e.target.value !== ((r as any)[k] ?? "") && setRv(cur, { [k]: e.target.value })} /></label>;
@@ -47,6 +48,9 @@ export default function Revision() {
     <h2 className="ti" style={{ margin: "18px 4px 8px" }}>⚡ Objetivos disruptivos <span className="lb">(máx. 5)</span></h2>
     <section className="panel sec"><p className="lb">Cosas que rompen tu rutina para salir del torbellino de hábitos: la semana que viene voy a… El plan de hoy y el Coach las tendrán en cuenta.</p>
       <Goals title="disruptivos" list={nw.big ?? []} locked={false} onChange={(g) => put(next, nw, "big", g.slice(0, 5))} /></section>
+    {past.length > 0 && <><h2 className="ti" style={{ margin: "22px 4px 8px" }}>Revisiones anteriores</h2>
+      <div className="group">{past.map(([m, rr]) => { const ra = ratingAvg(rr.comunicacion); return <details key={m} className="li pad" style={{ display: "block" }}><summary style={{ minHeight: 44, cursor: "pointer" }}><b>Semana del {fmt(m)}</b>{ra != null && <span className="chip" style={{ marginLeft: 8 }}>Comunicación {ra.toLocaleString("es-ES")}/5</span>}</summary>
+        {REVIEW_MODES.map(([k, l]) => { const x = rr[k]; const t = [x?.bien, x?.mal, x?.notas, x?.cargas].filter(Boolean); return t.length ? <div key={k}><p className="lb" style={{ marginTop: 8 }}>{l}</p>{t.map((z, i) => <p key={i} style={{ whiteSpace: "pre-wrap" }}>{z}</p>)}</div> : null; })}</details>; })}</div></>}
     <p className="status" role="status">{err || (saved ? "Guardado." : "")}</p>
   </main>;
 }

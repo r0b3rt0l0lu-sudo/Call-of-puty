@@ -28,3 +28,6 @@ export type Rev = Partial<Record<ReviewMode, WGoal[]>>;
 
 /** Lo que la IA necesita: objetivos de la revisión sin cumplir, para el plan y el Coach. */
 export const pendingRev = (rev?: Rev) => Object.fromEntries(Object.entries(rev ?? {}).map(([k, l]) => [k, (l ?? []).filter((g) => !g.done).map((g) => g.text)]).filter(([, l]) => (l as string[]).length));
+
+/** Media de las notas de comunicación (1–5) de una revisión; null si no puntuó ninguna. */
+export const ratingAvg = (r?: WeekReview) => { const v = Object.values(r?.ratings ?? {}); return v.length ? Math.round((v.reduce((a, b) => a + b, 0) / v.length) * 10) / 10 : null; };
