@@ -1,4 +1,4 @@
-import webpush from "web-push";
+import * as webpush from "web-push";
 import { recordatorio } from "@midia/core";
 import { sbAdmin } from "../../../../lib/sbAdmin";
 export const runtime = "nodejs";
