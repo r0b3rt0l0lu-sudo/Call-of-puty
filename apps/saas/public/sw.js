@@ -8,3 +8,7 @@ self.addEventListener("fetch", (e) => {
   if (u.pathname.startsWith("/_next/static/")) { e.respondWith(caches.match(r).then((m) => m || fetch(r).then((x) => { const y = x.clone(); caches.open(C).then((c) => c.put(r, y)); return x; }))); return; }
   e.respondWith(fetch(r).then((x) => { const y = x.clone(); caches.open(C).then((c) => c.put(r, y)); return x; }).catch(() => caches.match(r).then((m) => m || caches.match("/"))));
 });
+
+// Avisos push: muestran el texto que manda el servidor y abren la pantalla indicada al tocarlos.
+self.addEventListener("push", (e) => { let d = {}; try { d = e.data.json(); } catch {} e.waitUntil(self.registration.showNotification(d.title || "Ritmia", { body: d.body || "", icon: "/icon-192.png", badge: "/icon-192.png", data: { url: d.url || "/" } })); });
+self.addEventListener("notificationclick", (e) => { e.notification.close(); const u = e.notification.data?.url || "/"; e.waitUntil(clients.matchAll({ type: "window", includeUncontrolled: true }).then((l) => { const w = l.find((c) => "focus" in c); return w ? (w.navigate(u), w.focus()) : clients.openWindow(u); })); });
