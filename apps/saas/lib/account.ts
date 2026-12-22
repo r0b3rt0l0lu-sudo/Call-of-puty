@@ -15,7 +15,8 @@ export async function loadConfig(uid: string): Promise<AppConfig | null> {
   let raw: unknown;
   if (!supabase) raw = JSON.parse(localStorage.getItem("cfg") ?? "null");
   else {
-    const { data, error } = await supabase.from("profiles").select("config").eq("user_id", uid).maybeSingle();
+    const off = !navigator.onLine; // sin red ni se intenta: la consulta tarda varios segundos en fallar
+    const { data, error } = off ? { data: null, error: new Error("offline") } : await supabase.from("profiles").select("config").eq("user_id", uid).maybeSingle();
     if (error) { raw = JSON.parse(localStorage.getItem("midia:cfg") ?? "null"); if (!raw) throw error; } // sin red: la última config guardada en el móvil
     else { raw = data?.config; if (raw) localStorage.setItem("midia:cfg", JSON.stringify(raw)); }
   }

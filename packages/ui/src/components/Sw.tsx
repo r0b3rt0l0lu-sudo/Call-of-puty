@@ -7,10 +7,14 @@ export default function Sw() {
   useEffect(() => {
     if (!window.isSecureContext || !("serviceWorker" in navigator)) return;
     // La primera visita carga los archivos antes de que el service worker mande: se guardan a mano para que la app abra sin conexión desde la segunda apertura.
-    navigator.serviceWorker.register("/sw.js").then(() => navigator.serviceWorker.ready).then(async () => {
+    let t: ReturnType<typeof setInterval>;
+    navigator.serviceWorker.register("/sw.js").then(() => navigator.serviceWorker.ready).then(async (reg) => {
+      const warm = () => reg.active?.postMessage("warm"); warm(); t = setInterval(warm, 3_600_000); // al abrir y cada hora mientras esté abierta
+      (reg as any).periodicSync?.register("midia-warm", { minInterval: 3_600_000 }).catch(() => {}); // con la app cerrada, solo Chrome instalado
       const urls = performance.getEntriesByType("resource").map((r) => r.name).filter((u) => u.startsWith(location.origin + "/_next/static/")), c = await caches.open("midia-v1");
       await Promise.all(urls.map((u) => c.match(u).then(async (m) => { if (!m) await c.add(u); })));
     }).catch(() => {});
+    return () => clearInterval(t);
   }, []);
   const [on, setOn] = useState(true), [n, setN] = useState(0);
   useEffect(() => {

@@ -8,3 +8,18 @@ self.addEventListener("fetch", (e) => {
   if (u.pathname.startsWith("/_next/static/")) { e.respondWith(caches.match(r).then((m) => m || fetch(r).then((x) => { const y = x.clone(); caches.open(C).then((c) => c.put(r, y)); return x; }))); return; }
   e.respondWith(fetch(r).then((x) => { const y = x.clone(); caches.open(C).then((c) => c.put(r, y)); return x; }).catch(() => caches.match(r).then((m) => m || caches.match("/"))));
 });
+
+// Precarga: descarga cada pantalla y los archivos que enlaza, para que la app abra entera sin conexión. La pide la página al abrirse y cada hora, y Chrome (si lo permite) con la app cerrada.
+const ROUTES = ["/", "/semana", "/calendario", "/revision", "/coach", "/mas", "/ajustes", "/foco", "/rachas", "/historia", "/examenes", "/resumen", "/tutor", "/plan", "/aleman", "/comunicacion", "/cuadrante", "/personaje", "/acciones"];
+async function warm() {
+  const c = await caches.open(C);
+  for (const p of ROUTES) {
+    try {
+      const r = await fetch(p, { credentials: "same-origin" }); if (!r.ok || r.redirected) continue; // 404 (ruta de la otra app) o redirección al login: no se guarda
+      await c.put(p, r.clone());
+      for (const u of new Set([...(await r.text()).matchAll(/(?:src|href)="(\/_next\/static\/[^"]+)"/g)].map((m) => m[1]))) if (!(await c.match(u))) await c.add(u).catch(() => {});
+    } catch {}
+  }
+}
+self.addEventListener("message", (e) => { if (e.data === "warm") e.waitUntil(warm()); });
+self.addEventListener("periodicsync", (e) => { if (e.tag === "midia-warm") e.waitUntil(warm()); });
