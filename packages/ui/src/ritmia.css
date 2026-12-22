@@ -316,8 +316,8 @@ html[data-rm=on] .logo3d.fl{animation:none}
 .cs-t .foto canvas{object-fit:contain;padding:4px}
 .cs-t button[aria-pressed=true]{color:#fff;font-weight:700}
 .cs-t button[aria-pressed=true] span{box-shadow:0 0 0 2px #101317,0 0 0 4px #fff}
-.cs-p{display:flex;justify-content:space-between;padding:4px 14px}
-.cs-p button{width:48px;height:48px;padding:6px;border:0;background:none;border-radius:50%}
+.cs-p{display:flex;gap:6px;overflow-x:auto;padding:4px 14px;scrollbar-width:none}
+.cs-p button{flex:none;width:48px;height:48px;padding:6px;border:0;background:none;border-radius:50%}
 .cs-p i{display:block;width:36px;height:36px;border-radius:50%;box-shadow:inset 0 0 0 1px rgba(255,255,255,.25)}
 .cs-p button[aria-pressed=true] i{box-shadow:0 0 0 3px #101317,0 0 0 5px #fff}
 .cs-f{display:flex;margin:6px 20px;padding:3px;border-radius:14px;background:#20252C}
