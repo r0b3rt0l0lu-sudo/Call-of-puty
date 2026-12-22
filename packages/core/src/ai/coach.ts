@@ -1,6 +1,8 @@
 import { addDays } from "../dates";
 import { notaOf } from "../logic/nota";
+import { habitGrid } from "../logic/revision";
 import { currentStreak } from "../logic/streaks";
+import type { Week, WGoal } from "../logic/week";
 import type { Days } from "../types";
 
 /** Resumen compacto de los últimos 7 días para el Coach (lo único que se envía a la IA). */
@@ -20,3 +22,17 @@ export function coachData(days: Days, today: string, habits: [string, string][],
 }
 export const COACH_SYSTEM = "Eres un coach cercano y directo. Responde SIEMPRE en español de España, tuteando, en ≤170 palabras, con este formato exacto: ✅ va bien · ⚠️ falla · 🎯 para mañana (UNA sola acción concreta) · 💬 una frase final. Usa solo los datos dados; si hay `semana_que_viene` (objetivos de su revisión semanal y objetivos disruptivos), tenlos en cuenta en el 🎯; si faltan, dilo.";
 export const coachPrompt = (data: unknown) => `Datos de mis últimos días (JSON):\n${JSON.stringify(data)}\n\nAnaliza mi semana.`;
+
+/** Análisis de la IA de una semana; se guarda en el documento de esa semana, en `ia`. */
+export type WeekIA = { at: string; resumen: string; bien: string[]; mejorar: { que: string; dato: string; accion: string }[] };
+/** Lo que se envía para analizar una semana: sus días, la constancia por hábito frente a la semana anterior, los objetivos y lo escrito en la revisión. */
+export function weekData(days: Days, week: Week | undefined, mon: string, today: string, habits: [string, string][], questions: string[]) {
+  const sun = addDays(mon, 6), ids = habits.map(([k]) => k), now = habitGrid(days, ids, sun).rows, prev = habitGrid(days, ids, addDays(mon, -1)).rows;
+  const goals = (l: unknown) => (Array.isArray(l) ? (l as WGoal[]).map((g) => `${g.done ? "hecho" : "sin hacer"}: ${g.text}`) : []);
+  const byKey = (o: unknown) => Object.fromEntries(Object.entries((o ?? {}) as Record<string, unknown>).map(([k, l]) => [k, goals(l)]).filter(([, l]) => l.length));
+  return {
+    semana: { desde: mon, hasta: sun, hoy: today }, dias: coachData(days, sun, habits, questions).dias,
+    habitos: habits.map(([, l], i) => ({ habito: l, esta_semana: `${now[i].done}/${now[i].total}`, semana_anterior: `${prev[i].done}/${prev[i].total}` })),
+    objetivos: { ...byKey(week?.cats), ...byKey(week?.rev), disruptivos: goals(week?.big) }, revision: week?.review ?? null,
+  };
+}

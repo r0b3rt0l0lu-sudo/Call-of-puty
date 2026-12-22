@@ -160,12 +160,18 @@ describe("semana", () => {
   it("rangos", () => { expect(weekRank(7.5)).toContain("Gran"); expect(weekRank(0)).toContain("arranque"); });
 });
 
-import { coachData } from "../src/ai/coach";
+import { coachData, weekData } from "../src/ai/coach";
 describe("coach", () => {
   it("resume solo días con datos y calcula rachas", () => {
     const hb: [string, string][] = [["deporte", "Deporte"]];
     const r = coachData({ "2026-12-13": { habits: { deporte: true }, journal: "x".repeat(900) }, "2026-12-12": { habits: { deporte: true } } }, "2026-12-13", hb, []);
     expect(r.dias).toHaveLength(2); expect(r.dias[1].diario.length).toBe(600); expect(r.rachas.Deporte).toBe(2);
+  });
+  it("semana: solo sus días, comparada con la anterior y con los objetivos marcados", () => {
+    const d = { habits: { deporte: true } }, r = weekData({ "2026-12-13": d, "2026-12-14": d, "2026-12-15": { habits: {} }, "2026-12-21": d }, { cats: { reto: [{ text: "Correr", done: true }] }, big: [{ text: "Viajar" }], review: { trabajo: { bien: "ok" } } }, "2026-12-14", "2026-12-18", [["deporte", "Deporte"]], []);
+    expect(r.dias.map((x) => x.fecha)).toEqual(["2026-12-14", "2026-12-15"]);
+    expect(r.habitos).toEqual([{ habito: "Deporte", esta_semana: "1/2", semana_anterior: "1/1" }]);
+    expect(r.objetivos).toEqual({ reto: ["hecho: Correr"], disruptivos: ["sin hacer: Viajar"] }); expect(r.revision).toEqual({ trabajo: { bien: "ok" } });
   });
 });
 
