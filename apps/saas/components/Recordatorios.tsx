@@ -26,5 +26,6 @@ export default function Recordatorios() {
   };
   return <><p className="lb" style={{ margin: "18px 4px 8px" }}>Avisos</p><div className="group">
     <button className="ar" onClick={toggle} disabled={busy} role="switch" aria-checked={on}><span className="label" style={{ flex: 1, textAlign: "left" }}>Recordatorios por la tarde y revisión del domingo</span><span className="lb">{on ? "Activados" : "Desactivados"}</span></button></div>
+    {on && <div className="group"><button className="ar" disabled={busy} onClick={async () => { setBusy(true); setMsg(""); try { const r = await apiFetch("/api/push/test", { method: "POST" }); setMsg(r.ok ? "Enviado. Debería llegarte en unos segundos." : (await r.json().catch(() => ({}))).error ?? "No se pudo enviar."); } catch { setMsg("No se pudo enviar."); } finally { setBusy(false); } }}><span className="label" style={{ flex: 1, textAlign: "left" }}>Enviar aviso de prueba</span></button></div>}
     {msg && <p className="msg" role="alert">{msg}</p>}</>;
 }
