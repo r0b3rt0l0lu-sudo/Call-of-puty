@@ -31,3 +31,16 @@ export const pendingRev = (rev?: Rev) => Object.fromEntries(Object.entries(rev ?
 
 /** Media de las notas de comunicación (1–5) de una revisión; null si no puntuó ninguna. */
 export const ratingAvg = (r?: WeekReview) => { const v = Object.values(r?.ratings ?? {}); return v.length ? Math.round((v.reduce((a, b) => a + b, 0) / v.length) * 10) / 10 : null; };
+
+export type WeekCard = { dates: string[]; rows: (GridRow & { label: string })[]; done: number; total: number; pct: number };
+/** Datos de la imagen para compartir: solo nombres y marcas de los hábitos elegidos. Los días sin datos no cuentan en el total. */
+export function weekCard(days: Days, habits: [string, string][], end: string): WeekCard {
+  const { dates, rows } = habitGrid(days, habits.map(([k]) => k), end), sum = (k: "done" | "total") => rows.reduce((a, r) => a + r[k], 0), done = sum("done"), total = sum("total");
+  return { dates, rows: rows.map((r, i) => ({ ...r, label: habits[i][1] })), done, total, pct: total ? Math.round((done / total) * 100) : 0 };
+}
+/** Tramos seguidos de días cumplidos: [primer día, cuántos]. */
+export function runs(cells: (boolean | null)[]): [number, number][] {
+  const out: [number, number][] = [];
+  cells.forEach((c, i) => { if (!c) return; if (cells[i - 1]) out[out.length - 1][1]++; else out.push([i, 1]); });
+  return out;
+}
