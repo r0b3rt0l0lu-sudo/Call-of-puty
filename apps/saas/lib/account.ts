@@ -12,7 +12,11 @@ export async function session(): Promise<Session> {
 export async function loadConfig(uid: string): Promise<AppConfig | null> {
   let raw: unknown;
   if (!supabase) raw = JSON.parse(localStorage.getItem("cfg") ?? "null");
-  else { const { data } = await supabase.from("profiles").select("config").eq("user_id", uid).maybeSingle(); raw = data?.config; }
+  else {
+    const { data, error } = await supabase.from("profiles").select("config").eq("user_id", uid).maybeSingle();
+    if (error) { raw = JSON.parse(localStorage.getItem("midia:cfg") ?? "null"); if (!raw) throw error; } // sin red: la última config guardada en el móvil
+    else { raw = data?.config; if (raw) localStorage.setItem("midia:cfg", JSON.stringify(raw)); }
+  }
   return raw && Object.keys(raw as object).length ? cleanConfig(raw) : null;
 }
 export async function saveConfig(uid: string, cfg: AppConfig): Promise<void> {
