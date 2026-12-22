@@ -1,8 +1,8 @@
 import { C, habitGrid, fromIso, type Days } from "@midia/core";
 
 /** Hábito × día de los últimos 7 días: de un vistazo qué se cumplió. ✓ hecho · ✕ no hecho · · sin datos (no cuenta). */
-export default function HabitGrid({ days, end, title = "Últimos 7 días" }: { days: Days; end: string; title?: string }) {
-  const { dates, rows } = habitGrid(days, C.habits.map(([k]) => k), end), label = (id: string) => C.habits.find(([k]) => k === id)?.[1] ?? id;
+export default function HabitGrid({ days, end, title = "Últimos 7 días", habits = C.habits }: { days: Days; end: string; title?: string; habits?: [string, string][] }) {
+  const { dates, rows } = habitGrid(days, habits.map(([k]) => k), end), label = (id: string) => habits.find(([k]) => k === id)?.[1] ?? id;
   const dn = (d: string) => fromIso(d).toLocaleDateString("es-ES", { weekday: "narrow" }).toUpperCase(), long = (d: string) => fromIso(d).toLocaleDateString("es-ES", { weekday: "long", day: "numeric" });
   if (!rows.length) return null;
   return <section className="panel hg"><h2 className="ti">{title}</h2>

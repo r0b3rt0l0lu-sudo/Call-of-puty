@@ -1,2 +1,3 @@
 "use client";
-export { default } from "@midia/ui/screens/revision";
+import Revision from "@midia/ui/screens/revision";
+export default function Page() { return <Revision />; }

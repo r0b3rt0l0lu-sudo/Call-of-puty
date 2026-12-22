@@ -10,6 +10,7 @@ export default function Legal() {
     <p>Tu correo y contraseña (gestionados por Supabase Auth) y lo que escribes en la app: hábitos, tareas, diario, notas, horas y ajustes. No vendemos tus datos ni los usamos para publicidad.</p>
     <h2>Con quién se comparten</h2>
     <ul><li>Supabase: base de datos y autenticación.</li><li>Vercel: alojamiento de la web.</li><li>Anthropic (Claude): solo cuando usas una función de IA; se envía el texto necesario para esa respuesta, desde nuestro servidor, nunca con tu clave.</li><li>Stripe: pagos, cuando se active el plan Pro. No vemos tu tarjeta.</li></ul>
+    <p>Si creas un enlace para compartir tu rejilla, quien lo tenga verá los nombres de tus hábitos y si los cumpliste en los últimos 7 días, hasta que dejes de compartir.</p>
     <h2>Tus derechos</h2>
     <p>Puedes exportar todos tus datos en JSON y borrar tu cuenta con todos sus datos desde Ajustes. Para otras solicitudes (acceso, rectificación, oposición) escribe al contacto del responsable.</p>
     <h2>Cookies</h2>
