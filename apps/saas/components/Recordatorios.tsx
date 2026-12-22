@@ -21,8 +21,8 @@ export default function Recordatorios() {
       if ((await Notification.requestPermission()) !== "granted") { setMsg("Los avisos están bloqueados en este navegador. Actívalos en los permisos del sitio."); return; }
       const s = await reg.pushManager.subscribe({ userVisibleOnly: true, applicationServerKey: key(KEY!) });
       const r = await apiFetch("/api/push/subscribe", { method: "POST", headers: { "content-type": "application/json" }, body: JSON.stringify({ sub: s.toJSON() }) });
-      if (!r.ok) { await s.unsubscribe(); throw new Error(); } setOn(true);
-    } catch { setMsg("No se pudo cambiar el aviso. Inténtalo de nuevo."); } finally { setBusy(false); }
+      if (!r.ok) { await s.unsubscribe(); throw new Error("servidor " + r.status + ": " + ((await r.json().catch(() => ({}))).error ?? "")); } setOn(true);
+    } catch (e) { setMsg("No se pudo cambiar el aviso (" + ((e as Error).message || (e as Error).name) + ")."); } finally { setBusy(false); }
   };
   return <><p className="lb" style={{ margin: "18px 4px 8px" }}>Avisos</p><div className="group">
     <button className="ar" onClick={toggle} disabled={busy} role="switch" aria-checked={on}><span className="label" style={{ flex: 1, textAlign: "left" }}>Recordatorios por la tarde y revisión del domingo</span><span className="lb">{on ? "Activados" : "Desactivados"}</span></button></div>
