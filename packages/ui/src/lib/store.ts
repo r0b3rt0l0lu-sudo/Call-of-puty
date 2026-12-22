@@ -1,6 +1,6 @@
 "use client";
 import { createClient } from "@supabase/supabase-js";
-import { applyOps, type Day, type Days, type Op } from "@midia/core";
+import { applyOps, pushOp, type Day, type Days, type Op } from "@midia/core";
 
 // Un solo punto de acceso a los datos. Con NEXT_PUBLIC_SUPABASE_URL va a Postgres (RPC patch_day = guardado por campo);
 // sin él, localStorage (modo local / pruebas).
@@ -16,8 +16,6 @@ const rd = <T,>(k: string, d: T): T => { try { return JSON.parse(localStorage.ge
 const wr = (k: string, v: unknown) => { try { localStorage.setItem(k, JSON.stringify(v)); } catch { /* disco lleno: se sigue sin copia */ } };
 const isNet = (e: any) => !navigator.onLine || /fetch|network|load failed/i.test(String(e?.message ?? e));
 const queue = () => rd<Op[]>(QK, []);
-const notify = () => window.dispatchEvent(new Event("midia-queue"));
-export const pending = () => (typeof localStorage === "undefined" ? 0 : queue().length);
 let flushing: Promise<void> | null = null;
 /** Reenvía en orden lo pendiente; se para en cuanto vuelve a fallar la red. Un cambio que el servidor rechaza se aparta en midia:dead para no bloquear la cola. */
 export const flush = (): Promise<void> => {
@@ -27,13 +25,13 @@ export const flush = (): Promise<void> => {
 async function run() {
   for (let q = queue(); q.length && navigator.onLine; q = queue()) {
     try { await exec(q[0]); } catch (e) { if (isNet(e)) return; wr("midia:dead", [...rd<Op[]>("midia:dead", []), q[0]]); }
-    wr(QK, queue().slice(1)); notify();
+    wr(QK, queue().slice(1));
   }
 }
 async function write(op: Op) {
   if (queue().length) await flush();
   if (!queue().length && navigator.onLine) { try { await exec(op); return; } catch (e) { if (!isNet(e)) throw e; } }
-  wr(QK, [...queue(), op]); notify();
+  wr(QK, pushOp(queue(), op));
 }
 if (sb && typeof window !== "undefined") {
   window.addEventListener("online", () => { flush(); }); flush();

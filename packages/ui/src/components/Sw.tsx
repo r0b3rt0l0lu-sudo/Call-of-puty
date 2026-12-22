@@ -1,8 +1,8 @@
 "use client";
 import { useEffect, useState } from "react";
-import { mode, pending } from "../lib/store";
+import { mode } from "../lib/store";
 
-/** Registra el service worker y avisa cuando no hay conexión o quedan cambios por enviar. */
+/** Registra el service worker y muestra una marca mínima mientras no hay conexión. */
 export default function Sw() {
   useEffect(() => {
     if (!window.isSecureContext || !("serviceWorker" in navigator)) return;
@@ -16,13 +16,12 @@ export default function Sw() {
     }).catch(() => {});
     return () => clearInterval(t);
   }, []);
-  const [on, setOn] = useState(true), [n, setN] = useState(0);
+  const [on, setOn] = useState(true);
   useEffect(() => {
-    const u = () => { setOn(navigator.onLine); setN(pending()); }; u();
-    ["online", "offline", "midia-queue"].forEach((e) => window.addEventListener(e, u));
-    return () => ["online", "offline", "midia-queue"].forEach((e) => window.removeEventListener(e, u));
+    const u = () => setOn(navigator.onLine); u();
+    ["online", "offline"].forEach((e) => window.addEventListener(e, u));
+    return () => ["online", "offline"].forEach((e) => window.removeEventListener(e, u));
   }, []);
-  if (mode !== "supabase" || (on && !n)) return null;
-  return <p className="msg" role="status" style={{ position: "fixed", top: 8, left: 8, right: 8, zIndex: 50, margin: 0, textAlign: "center" }}>
-    {on ? `Enviando ${n} ${n === 1 ? "cambio" : "cambios"}…` : `Sin conexión${n ? ` · ${n} ${n === 1 ? "cambio" : "cambios"} por enviar` : ""}. Tus cambios se guardan en el móvil.`}</p>;
+  if (mode !== "supabase" || on) return null;
+  return <p role="status" style={{ position: "fixed", top: 6, left: "50%", transform: "translateX(-50%)", zIndex: 50, margin: 0, padding: "2px 12px", borderRadius: 99, background: "#00182A", color: "#fff", font: "500 12px/20px system-ui, sans-serif", pointerEvents: "none" }}>Sin conexión</p>;
 }

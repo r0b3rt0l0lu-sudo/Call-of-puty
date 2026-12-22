@@ -14,3 +14,8 @@ export function applyOps(rec: Record<string, any>, col: string, ops: Op[]): Reco
   }
   return out;
 }
+
+/** Clave de «mismo destino»: dos cambios con la misma clave se pisan, así que solo cuenta el último. */
+const keyOf = (op: Op) => (op.f === "patchDay" ? ["d", op.a[0], ...op.a[1]] : op.f === "patchDoc" ? ["p", op.a[0], op.a[1], ...op.a[2]] : ["x", op.a[0], op.a[1]]).join("\u0000");
+/** Añade un cambio a la cola quitando antes los anteriores que apuntan a lo mismo (marcar y desmarcar deja uno solo). */
+export const pushOp = (q: Op[], op: Op): Op[] => { const k = keyOf(op); return [...q.filter((x) => keyOf(x) !== k), op]; };
