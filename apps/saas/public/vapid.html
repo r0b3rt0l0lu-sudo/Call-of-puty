@@ -1,0 +1,16 @@
+<!DOCTYPE html>
+<html lang="es"><head><meta charset="utf-8"><meta name="viewport" content="width=device-width,initial-scale=1"><meta name="robots" content="noindex"><title>Claves de avisos</title>
+<style>body{font:16px/1.5 system-ui,sans-serif;max-width:640px;margin:24px auto;padding:0 16px;color:#00182A}button{min-height:48px;padding:0 20px;font:600 16px system-ui;border-radius:12px;border:0;background:#005F94;color:#fff;cursor:pointer}textarea{width:100%;font:14px/1.4 ui-monospace,monospace;padding:10px;border:1.5px solid #00182A;border-radius:10px;box-sizing:border-box}label{display:block;margin-top:16px;font-weight:600}.w{background:#FFF1D6;padding:10px 12px;border-radius:10px}</style></head>
+<body><h1>Claves para los avisos</h1>
+<p class="w">Las claves se crean aquí, en tu navegador. No se envían a ningún sitio. Copia cada una a Vercel y cierra la página. Después, borra este archivo del proyecto.</p>
+<p><button id="g" type="button">Generar claves</button></p>
+<label for="pub">NEXT_PUBLIC_VAPID_PUBLIC_KEY (la pública)</label><textarea id="pub" rows="3" readonly></textarea>
+<label for="prv">VAPID_PRIVATE_KEY (la privada: solo en Vercel, nunca en el chat)</label><textarea id="prv" rows="2" readonly></textarea>
+<script>
+const b64 = (u) => btoa(String.fromCharCode(...u)).replace(/\+/g, "-").replace(/\//g, "_").replace(/=+$/, "");
+const un = (s) => Uint8Array.from(atob(s.replace(/-/g, "+").replace(/_/g, "/")), (c) => c.charCodeAt(0));
+document.getElementById("g").onclick = async () => {
+  const k = await crypto.subtle.generateKey({ name: "ECDSA", namedCurve: "P-256" }, true, ["sign"]), j = await crypto.subtle.exportKey("jwk", k.privateKey);
+  document.getElementById("pub").value = b64(new Uint8Array([4, ...un(j.x), ...un(j.y)])); document.getElementById("prv").value = j.d;
+};
+</script></body></html>
