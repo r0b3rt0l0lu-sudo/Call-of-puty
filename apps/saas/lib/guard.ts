@@ -9,7 +9,7 @@ const month = () => new Date().toISOString().slice(0, 7);
 const j = (error: string, status: number) => Response.json({ error }, { status });
 /** Comprueba sesión y cupo de IA; ejecuta la ruta con el tono del usuario; reserva el uso antes y lo devuelve si falla. */
 export const guard: Guard = async (req, kind, fn) => {
-  const url = process.env.NEXT_PUBLIC_SUPABASE_URL?.trim().replace(/\/(rest|auth)\/v1.*$/, "").replace(/\/+$/, ""), sk = process.env.SUPABASE_SERVICE_ROLE_KEY?.trim();
+  const url = process.env.NEXT_PUBLIC_SUPABASE_URL?.trim().replace(/\/(rest|auth)\/v1.*$/, "").replace(/\/+$/, ""), sk = process.env.SUPABASE_SERVICE_ROLE_KEY?.replace(/[\s"']+/g, "");
   if (!url || !sk) { // modo demo local: sin Supabase no hay cuentas ni cupo; en producción se rechaza
     return process.env.NODE_ENV === "production" ? j("Servidor sin configurar.", 503) : fn();
   }

@@ -4,7 +4,7 @@ const j = (error: string, status: number) => Response.json({ error }, { status }
 // Devuelve el id o el motivo del fallo (para distinguir «sin sesión» de «clave del servidor mal puesta»).
 async function who(req: Request, sb: NonNullable<ReturnType<typeof sbAdmin>>): Promise<{ uid?: string; why?: string }> {
   const t = (req.headers.get("authorization") ?? "").replace(/^Bearer /, ""); if (!t) return { why: "no llegó la sesión" };
-  const { data, error } = await sb.auth.getUser(t); return data.user ? { uid: data.user.id } : { why: "Supabase rechaza la comprobación: " + (error?.message ?? "sin usuario") };
+  const { data, error } = await sb.auth.getUser(t); return data.user ? { uid: data.user.id } : { why: error ? `Supabase rechaza la comprobación (${error.name}${"status" in error ? " " + error.status : ""})` : "sesión caducada" };
 }
 // Alta de un dispositivo para los avisos.
 export async function POST(req: Request) {
