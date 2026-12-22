@@ -292,3 +292,49 @@ html[data-rm=on] .logo3d.fl{animation:none}
 .rt-n{display:flex;gap:6px}.rt-n .rt-b{flex:1;margin:0}
 .rt-r>span:last-child{white-space:nowrap;flex-shrink:0}
 .hg-s{position:relative}.hg th{position:relative}.hg table{table-layout:auto}
+
+/* Compartir mi semana: panel oscuro neutro para que manden los colores de la plantilla */
+.cs-open{margin:10px 0 4px;width:100%}
+.cs{width:100%;height:100dvh;max-width:480px;max-height:none;margin:0 auto;padding:0;border:0;background:#101317;color:#F4F6F8;font:500 15px/20px var(--font-rf),Roboto,sans-serif;overflow:hidden}
+.cs[open]{display:flex;flex-direction:column}
+.cs::backdrop{background:rgba(0,0,0,.7)}
+.cs button{font:inherit;color:inherit;cursor:pointer;-webkit-tap-highlight-color:transparent}
+.cs :focus-visible{outline:3px solid #7BEFFF;outline-offset:2px}
+.cs header{display:flex;align-items:center;justify-content:space-between;padding:calc(6px + env(safe-area-inset-top)) 8px 6px 20px}
+.cs header h2{margin:0;font:650 17px/24px var(--font-rf),Roboto,sans-serif;color:inherit}
+.cs-x{width:48px;height:48px;display:grid;place-items:center;border:0;border-radius:50%;background:none}
+.cs-v{flex:1 0 180px;display:grid;place-items:center;padding:4px 20px 12px;position:relative}
+.cs-v canvas{position:absolute;inset:4px 20px 12px;margin:auto;max-width:calc(100% - 40px);max-height:calc(100% - 16px);border-radius:14px}
+.cs-v p{color:#B4BCC6;text-align:center}
+.cs .foto{background:linear-gradient(160deg,#4B6A78,#8A6F5C 55%,#2C3138)}
+.cs-v.foto canvas{border-radius:0}
+.cs-o{flex:0 1 auto;min-height:0;max-height:52dvh;overflow-y:auto}
+.cs-t{display:flex;gap:4px;overflow-x:auto;padding:10px 14px 6px;scrollbar-width:none}
+.cs-t button{flex:none;width:72px;padding:4px;border:0;border-radius:14px;background:none;font-size:13px;line-height:18px;color:#B4BCC6}
+.cs-t span{display:grid;place-items:center;height:84px;margin-bottom:4px;border-radius:10px;overflow:hidden;background:#20252C}
+.cs-t canvas{width:100%;height:100%;object-fit:cover;object-position:50% 40%}
+.cs-t .foto canvas{object-fit:contain;padding:4px}
+.cs-t button[aria-pressed=true]{color:#fff;font-weight:700}
+.cs-t button[aria-pressed=true] span{box-shadow:0 0 0 2px #101317,0 0 0 4px #fff}
+.cs-p{display:flex;justify-content:space-between;padding:4px 14px}
+.cs-p button{width:48px;height:48px;padding:6px;border:0;background:none;border-radius:50%}
+.cs-p i{display:block;width:36px;height:36px;border-radius:50%;box-shadow:inset 0 0 0 1px rgba(255,255,255,.25)}
+.cs-p button[aria-pressed=true] i{box-shadow:0 0 0 3px #101317,0 0 0 5px #fff}
+.cs-f{display:flex;margin:6px 20px;padding:3px;border-radius:14px;background:#20252C}
+.cs-f button{flex:1;min-height:44px;border:0;border-radius:11px;background:none;color:#B4BCC6}
+.cs-f button[aria-pressed=true]{background:#3A424C;color:#fff}
+.cs details{margin:0 20px}
+.cs summary{min-height:44px;display:flex;align-items:center;cursor:pointer;color:#D5DBE2}
+.cs summary::after{content:"";width:8px;height:8px;margin:-4px 4px 0 auto;border:solid currentColor;border-width:0 2px 2px 0;transform:rotate(45deg)}
+.cs details[open] summary::after{transform:rotate(225deg);margin-top:4px}
+.cs details p{margin:0 0 8px;color:#B4BCC6;font-size:14px}
+.cs-h{display:flex;flex-wrap:wrap;gap:8px;padding-bottom:10px}
+.cs-h button{min-height:44px;padding:0 14px;border:1.5px solid #59636F;border-radius:12px;background:none;color:#D5DBE2;text-align:left}
+.cs-h button[aria-pressed=true]{background:#F4F6F8;border-color:#F4F6F8;color:#101317}
+.cs-h button:disabled{opacity:.45;cursor:default}
+.cs footer{flex:none;padding:6px 20px calc(14px + env(safe-area-inset-bottom))}
+.cs footer p{margin:0;min-height:20px;font-size:14px;color:#D5DBE2;text-align:center}
+.cs footer div{display:flex;gap:10px;margin-top:6px}
+.cs-b{flex:1;min-height:52px;border:0;border-radius:16px;background:#2A3038}
+.cs .cs-b.pri{flex:2;background:#F4F6F8;color:#101317;font-weight:700}
+.cs-b:active{transform:scale(.98)}.cs-b:disabled{opacity:.5}

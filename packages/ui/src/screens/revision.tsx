@@ -14,7 +14,7 @@ const TXT: Record<ReviewMode, [string, string, string]> = {
 };
 
 /** Rendición de cuentas semanal: rejilla de hábitos, tres revisiones (trabajo, estudio, comunicación) y objetivos de la semana siguiente, disruptivos incluidos. */
-export default function Revision({ share }: { share?: React.ReactNode } = {}) {
+export default function Revision() {
   const today = isoDate(new Date()), mon = reviewMonday(today), next = addDays(mon, 7), end = addDays(mon, 6) < today ? addDays(mon, 6) : today;
   const { days, ready } = useDays(), [weeks, setWeeks] = useState<Record<string, Week>>({}), [exams, setExams] = useState<Record<string, any>>({}), [mode, setMode] = useState<ReviewMode>("trabajo"), [err, setErr] = useState(""), [saved, setSaved] = useState(false);
   useEffect(() => { loadCol("weeks").then(setWeeks).catch(() => setErr("No se pudieron cargar las semanas.")); loadCol("exams").then(setExams).catch(() => {}); }, []);
@@ -31,7 +31,7 @@ export default function Revision({ share }: { share?: React.ReactNode } = {}) {
   const area = (k: "bien" | "mal" | "notas" | "cargas", label: string) => <label className="rv-f">{label}<textarea key={cur + k} rows={3} maxLength={1200} defaultValue={(r as any)[k] ?? ""} onBlur={(e) => e.target.value !== ((r as any)[k] ?? "") && setRv(cur, { [k]: e.target.value })} /></label>;
   return <main>
     <header className="dh"><div className="dh-t"><h1 className="hl">Revisión semanal</h1><p className="lb">Semana del {fmt(mon)} al {fmt(addDays(mon, 6))}</p></div></header>
-    <HabitGrid days={days} end={end} title="Tus hábitos esta semana" />{share}
+    <HabitGrid days={days} end={end} title="Tus hábitos esta semana" />
     <p className="lb" style={{ margin: "10px 4px" }}>{avg == null ? "Sin días con datos." : `Nota media ${avg.toLocaleString("es-ES")}/10 en ${notas.length} días.`}{wn != null && ` Objetivos de la semana: ${wn.toLocaleString("es-ES")}/10.`}</p>
     <div className="rv-t" role="group" aria-label="Tipo de revisión">{modes.map(([k, l]) => <button key={k} type="button" className={"chip" + (k === cur ? " pri" : "")} aria-pressed={k === cur} onClick={() => setMode(k)} style={{ minHeight: 44 }}>{l}</button>)}</div>
     <section className="panel sec" aria-label={"Revisión de " + REVIEW_MODES.find(([k]) => k === cur)![1]}>

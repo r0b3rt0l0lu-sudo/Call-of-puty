@@ -9,7 +9,7 @@ const PUBLIC = ["/acceso", "/legal", "/bienvenida", "/eliminar-cuenta"];
 export default function AuthGate({ children }: { children: React.ReactNode }) {
   const path = usePathname(), r = useRouter(), [ok, setOk] = useState(false), [bad, setBad] = useState(false);
   useEffect(() => { let off = false; (async () => {
-    if (path === "/legal" || path === "/bienvenida" || path === "/eliminar-cuenta" || path.startsWith("/r/")) { setOk(true); return; } // informativas: las ve cualquiera, con o sin sesión
+    if (path === "/legal" || path === "/bienvenida" || path === "/eliminar-cuenta") { setOk(true); return; } // informativas: las ve cualquiera, con o sin sesión
     const s = await session(); if (off) return;
     if (!s) { setOk(PUBLIC.includes(path)); if (!PUBLIC.includes(path)) r.replace("/acceso"); return; }
     const cfg = await loadConfig(s.id).catch(() => undefined); if (off) return;
