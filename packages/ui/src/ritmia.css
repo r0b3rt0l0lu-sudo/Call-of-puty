@@ -338,3 +338,10 @@ html[data-rm=on] .logo3d.fl{animation:none}
 .cs-b{flex:1;min-height:52px;border:0;border-radius:16px;background:#2A3038}
 .cs .cs-b.pri{flex:2;background:#F4F6F8;color:#101317;font-weight:700}
 .cs-b:active{transform:scale(.98)}.cs-b:disabled{opacity:.5}
+/* Análisis de la semana */
+.ia>*+*{margin-top:14px}.ia h3{margin:0;font-size:16px;line-height:22px;font-weight:600}
+.ia .ia-r{font-size:20px;line-height:28px;font-weight:500;text-wrap:pretty}
+.ia-m{list-style:none;padding:0;margin-bottom:0}.ia-m li{padding:14px 0;border-top:1px solid var(--line)}.ia-m p{margin:4px 0 0}
+.ia-m .ia-a{margin-top:10px;padding:10px 12px;border-radius:12px;background:var(--pri-c);color:var(--on-pri-c)}
+.ia-b{list-style:none;padding:0;margin:6px 0 0}.r2 .ia>.lb{margin-top:12px}.ia-b li+li{margin-top:6px}
+.ia .b{width:100%}
