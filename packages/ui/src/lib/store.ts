@@ -101,6 +101,11 @@ export const deleteDoc = async (col: string, id: string): Promise<void> => {
 /** Token de la sesión de Supabase (null en modo local o sin sesión). */
 export const getToken = async (): Promise<string | null> => (sb ? (await sb.auth.getSession()).data.session?.access_token ?? null : null);
 export const supabase = sb;
+/** Usuario de la sesión guardada en el móvil, sin tocar la red: con el token caducado y sin conexión getSession() devuelve null aunque sigas dentro. */
+export const localUser = (): { id: string; email: string } | null => {
+  const k = Object.keys(localStorage).find((x) => /^sb-.+-auth-token$/.test(x)); const u = k ? rd<any>(k, null)?.user : null;
+  return u?.id ? { id: u.id, email: u.email ?? "" } : null;
+};
 
 /** Guardado por campo de un documento (weeks, commweek, studyplan, sessions, briefs, exams): cambia solo `path`; dos pestañas no se pisan. */
 export async function patchDoc(col: string, id: string, path: (string | number)[], value: unknown): Promise<void> {

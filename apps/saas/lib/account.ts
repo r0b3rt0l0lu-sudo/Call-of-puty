@@ -1,13 +1,15 @@
 "use client";
 import { SAAS_DEFAULT, cleanConfig, setConfig, type AppConfig } from "@midia/core";
-import { supabase } from "@midia/ui/lib/store";
+import { localUser, supabase } from "@midia/ui/lib/store";
 
 /** Sin Supabase configurado la SaaS funciona en modo demo local (localStorage), solo para desarrollo y pruebas. */
 export const demo = !supabase;
 export type Session = { id: string; email: string } | null;
 export async function session(): Promise<Session> {
   if (!supabase) return { id: "demo", email: "demo@local" };
-  const { data } = await supabase.auth.getSession(); const u = data.session?.user; return u ? { id: u.id, email: u.email ?? "" } : null;
+  const { data, error } = await supabase.auth.getSession(); const u = data.session?.user;
+  if (u) return { id: u.id, email: u.email ?? "" };
+  return !navigator.onLine || error ? localUser() : null; // sin red el token caducado no se puede renovar: se sigue con la sesión guardada
 }
 export async function loadConfig(uid: string): Promise<AppConfig | null> {
   let raw: unknown;
