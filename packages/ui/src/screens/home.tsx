@@ -5,6 +5,8 @@ import Horario from "../components/Horario";
 import Indicadores from "../components/Indicadores";
 import { useCallback, useEffect, useRef, useState } from "react";
 import Objeto3D from "../components/Objeto3D";
+import Cara from "../components/Cara";
+import { sinEmoji } from "../lib/texto";
 import { cierreDia, iconFor, habitIds, questionIds, C, addDays, computeCarry, dayLocked, editWin, fromIso, habPts, hwOf, impOf, isoDate, makeEdit, notaOf, rankOf, taskPts, taskShare, type Day, type Days, type Task } from "@midia/core";
 import { Manana, Noche } from "../components/Rutinas";
 import { loadDays, mode, patchDay, setIn } from "../lib/store";
@@ -58,7 +60,7 @@ export default function MiDia({ extra }: { extra?: React.ReactNode } = {}) {
   const shift = (n: number) => setCurrent(addDays(current, n));
   const dis = locked, META = 8, yd = days[addDays(current, -1)] ? notaOf(days[addDays(current, -1)], HIDS, QIDS) : null;
 
-  const setHabit = (k: string, v: boolean) => { if (dis) return; set(["habits", k], v); if (!v) set(["mins", k], false); if (k === "agua") set(["water"], v ? C.glasses : Math.min(water, C.glasses - 1)); };
+  const setHabit = (k: string, v: boolean) => { if (dis) return; if (v) navigator.vibrate?.(12); set(["habits", k], v); if (!v) set(["mins", k], false); if (k === "agua") set(["water"], v ? C.glasses : Math.min(water, C.glasses - 1)); };
   const setCount = (k: string, n: number, v: number) => { if (dis) return; set(["counts", k], v); set(["habits", k], v >= n); };
   const setWater = (n: number) => { if (dis) return; const w = Math.max(0, Math.min(C.glasses, n)); set(["water"], w); set(["habits", "agua"], w >= C.glasses); };
   const setPages = (n: number) => { if (dis) return; const p = Math.max(0, Math.min(2000, Math.round(n) || 0)); set(["pages"], p); if (p > 0) set(["habits", "lectura"], true); };
@@ -77,43 +79,44 @@ export default function MiDia({ extra }: { extra?: React.ReactNode } = {}) {
     <main>
       <header className="dh">
         <div className="dh-t"><h1 className="hl">{rel}</h1>
-          <p className="lb dh-d"><button className="ib dh-n" onClick={() => shift(-1)} aria-label="Día anterior">‹</button>{fromIso(current).toLocaleDateString("es-ES", { weekday: "long", day: "numeric", month: "long" }).replace(/^./, (c) => c.toUpperCase())}<button className="ib dh-n" onClick={() => shift(1)} aria-label="Día siguiente">›</button>
-            {diff !== 0 && <button className="b b-text dh-b" onClick={() => setCurrent(today)}>Volver a hoy</button>}</p></div>
-        <Link className="ib lab" data-refract href="/foco"><svg width="24" height="24" viewBox="0 0 24 24" fill="none" stroke="currentColor" strokeWidth="2" strokeLinecap="round" strokeLinejoin="round" aria-hidden><circle cx="12" cy="13.5" r="7" /><path d="M12 10v3.5l2.2 1.5M9.5 3h5M12 3v3.5" /></svg>Foco</Link>
-        <Link className="ib lab" data-refract href="/ajustes"><svg width="24" height="24" viewBox="0 0 24 24" fill="none" stroke="currentColor" strokeWidth="2" strokeLinecap="round" strokeLinejoin="round" aria-hidden><circle cx="12" cy="8" r="4" /><path d="M4.5 20c.8-3.6 3.8-5.5 7.5-5.5s6.7 1.9 7.5 5.5" /></svg>Ajustes</Link>
+          <p className="lb dh-d"><button className="ib dh-n" onClick={() => shift(-1)} aria-label="Día anterior"><svg width="20" height="20" viewBox="0 0 24 24" fill="none" stroke="currentColor" strokeWidth="2.4" strokeLinecap="round" strokeLinejoin="round" aria-hidden><path d="m14 6-6 6 6 6" /></svg></button>{fromIso(current).toLocaleDateString("es-ES", { weekday: "long", day: "numeric", month: "short" }).replace(/^./, (c) => c.toUpperCase())}<button className="ib dh-n" onClick={() => shift(1)} aria-label="Día siguiente"><svg width="20" height="20" viewBox="0 0 24 24" fill="none" stroke="currentColor" strokeWidth="2.4" strokeLinecap="round" strokeLinejoin="round" aria-hidden><path d="m10 6 6 6-6 6" /></svg></button>
+            {diff !== 0 && <button className="b b-text" onClick={() => setCurrent(today)}>Volver a hoy</button>}</p></div>
+        <Link className="ib" aria-label="Foco" href="/foco"><svg width="24" height="24" viewBox="0 0 24 24" fill="none" stroke="currentColor" strokeWidth="2" strokeLinecap="round" strokeLinejoin="round" aria-hidden><circle cx="12" cy="13.5" r="7" /><path d="M12 10v3.5l2.2 1.5M9.5 3h5M12 3v3.5" /></svg></Link>
+        <Link className="ib" aria-label="Ajustes" href="/ajustes"><svg width="24" height="24" viewBox="0 0 24 24" fill="none" stroke="currentColor" strokeWidth="2" strokeLinecap="round" strokeLinejoin="round" aria-hidden><circle cx="12" cy="8" r="4" /><path d="M4.5 20c.8-3.6 3.8-5.5 7.5-5.5s6.7 1.9 7.5 5.5" /></svg></Link>
       </header>
 
-      <section className="dn" aria-live="polite" aria-label={`Nota ${fmtN(nota)} de 10. ${rankOf(nota)}`}>
-        <div className="dn-r"><span className="num3d" key={nota}>{fmtN(nota)}</span><div><p className="hl" style={{ font: "600 24px/28px var(--font-rf), Roboto, sans-serif" }}>/10</p><p className="lb">Nota de {diff === 0 ? "hoy" : "este día"} · meta {fmtN(META)}</p></div></div>
-        <div className="dn-s">{[["Hábitos", HIDS.map((k) => (d.habits?.[k] ? 1 : 0)) , HIDS.length], ["Tareas", tasks.map((t) => (t.done ? 1 : 0)), tasks.length], ["Preguntas", QIDS.map((k) => (ans[k] === "si" ? 1 : 0)), QIDS.length]].filter(([, , n]) => (n as number) > 0).map(([l, v, n]) => <div key={l as string} style={{ flex: n as number }}><div className="strip" aria-hidden>{(v as number[]).map((x, i) => <i key={i}><b style={{ width: x ? "100%" : 0 }} /></i>)}</div><p className="lb">{l as string} {(v as number[]).reduce((a, x) => a + x, 0)}/{n as number}</p></div>)}</div>
-        <div className="dn-f"><p className="lb"><b>{done}</b> de {total} completas · {rankOf(nota)}</p>{yd != null && <span className={"chip " + (nota - yd >= 0 ? "ok" : "warn")}>{nota - yd >= 0 ? "↑" : "↓"} {fmtN(Math.abs(Math.round((nota - yd) * 10) / 10))} que ayer</span>}</div>
-        {done === 0 && !dis && <p className="lb" style={{ marginTop: 8 }}>Empieza tocando un objeto de Hábitos, más abajo: cada toque lo llena un poco.</p>}
+      <section className="dn" aria-live="polite" aria-label={`Nota ${fmtN(nota)} de 10. ${sinEmoji(rankOf(nota))}`}>
+        <div className="dn-r"><span className="dn-n" style={{ ["--lv" as string]: nota * 10 + "%" }}>{fmtN(nota)}</span><p className="lb"><b>de 10</b>meta {fmtN(META)}</p></div>
+        <div className="dn-s">{[["Hábitos", HIDS.map((k) => (d.habits?.[k] ? 1 : 0)) , HIDS.length], ["Tareas", tasks.map((t) => (t.done ? 1 : 0)), tasks.length], ["Preguntas", QIDS.map((k) => (ans[k] === "si" ? 1 : 0)), QIDS.length]].filter(([, , n]) => (n as number) > 0).map(([l, v, n]) => <div key={l as string} style={{ flex: n as number }}><div className="strip" aria-hidden>{(v as number[]).map((x, i) => <i key={i}><b className={x ? "on" : undefined} /></i>)}</div><p className="lb">{l as string} {(v as number[]).reduce((a, x) => a + x, 0)}/{n as number}</p></div>)}</div>
+        <div className="dn-f"><p className="lb">{done === 0 && !dis ? "Toca un hábito para llenarlo" : <><b>{done}</b> de {total} completas · {sinEmoji(rankOf(nota))}</>}</p>{yd != null && <span className={"chip " + (nota - yd >= 0 ? "ok" : "warn")}>{fmtN(Math.abs(Math.round((nota - yd) * 10) / 10))} {nota - yd >= 0 ? "más" : "menos"} que ayer</span>}</div>
       </section>
 
-      {locked && !win && <p className="lock">🔒 Día cerrado: solo lectura</p>}
+      {locked && !win && <p className="lock">Día cerrado: solo lectura</p>}
       {win && !unlocked && (
-        <div className="edit"><b>✏️ Puedes corregir ayer hasta las 10:00</b><br />Escribe por qué lo corriges; el motivo se guarda con el día.
+        <div className="edit"><b>Puedes corregir ayer hasta las 10:00</b><br />Escribe por qué lo corriges; el motivo se guarda con el día.
           <textarea value={reason} onChange={(e) => setReason(e.target.value)} maxLength={300} placeholder="Ej.: anoche me dormí sin marcar los hábitos" aria-label="Motivo de la corrección" />
           <button className="btn" onClick={unlock}>Desbloquear ayer</button></div>)}
-      {unlocked && <div className="edit"><b>✏️ Corrigiendo ayer · hasta las 10:00</b><br />Motivo: {edits.filter((e) => e.on === today).map((e) => e.reason).join(" · ")}</div>}
-      {!win && edits.length > 0 && <div className="edit"><b>✏️ Día corregido al día siguiente</b><ul>{edits.map((e, i) => <li key={i}>{e.reason}</li>)}</ul></div>}
+      {unlocked && <div className="edit"><b>Corrigiendo ayer · hasta las 10:00</b><br />Motivo: {edits.filter((e) => e.on === today).map((e) => e.reason).join(" · ")}</div>}
+      {!win && edits.length > 0 && <div className="edit"><b>Día corregido al día siguiente</b><ul>{edits.map((e, i) => <li key={i}>{e.reason}</li>)}</ul></div>}
 
+      <section aria-labelledby="h-h"><div className="hp-h"><div><h2 className="ti" id="h-h">Hábitos</h2></div><Link className="b b-text" href={C.onboarded ? "/onboarding?paso=0" : "/ajustes"}>Editar</Link></div>
+        {C.gymDays?.includes(fromIso(current).getDay()) && <p className="sub">Hoy toca entrenar</p>}
+        <div className={"hgrid" + (HIDS.length > 6 ? " tres" : "")}>{C.habits.map(([k, l]) => { const w = hwOf(d, k), tot = HIDS.reduce((s, x) => s + hwOf(d, x), 0), isW = k === "agua", g = isW ? undefined : C.habitGoals?.[k], cnt = Math.min(g?.n ?? 0, +(d as any).counts?.[k] || 0), done = !!d.habits?.[k], lvl = isW ? water / C.glasses : g ? cnt / g.n : done ? 1 : 0;
+          const state = isW ? `${water} de ${C.glasses} vasos` : g ? `${cnt} de ${g.n} ${g.unit}` : done ? "hecho" : "pendiente";
+          return <div key={k} className={"hcell" + (lvl >= 1 ? " on" : "")}>
+            <button type="button" className="hobj" disabled={dis} aria-label={`${l}: ${state}. ${isW ? "Toca para sumar un vaso" : g ? `Toca para sumar ${goalStep(g.n)}` : "Toca para marcar"}`} onClick={() => (isW ? setWater(water >= C.glasses ? 0 : water + 1) : g ? setCount(k, g.n, cnt >= g.n ? 0 : Math.min(g.n, cnt + goalStep(g.n))) : setHabit(k, !done))}>
+              <Objeto3D kind={iconFor(k, l, C.habitIcons)} level={lvl} size={HIDS.length > 6 ? 92 : 124} inv={lvl >= 1} /><b>{l}</b><small>{isW ? `${water}/${C.glasses} vasos · ${fmtN(water * 0.25)} l` : g ? `${cnt}/${g.n} ${g.unit}` : done ? "Hecho" : "Pendiente"}{d.saved?.[k] ? " · salvado" : ""}</small></button>
+            {!isW && !g && C.habitMin?.[k] && !dis && (done && (d as any).mins?.[k] ? <small className="hmin">Versión mínima</small> : !done && <button type="button" className="hmin" onClick={() => { set(["habits", k], true); set(["mins", k], true); }} aria-label={`${l}: marcar solo la versión mínima, ${C.habitMin[k]}`}>Mínimo: {C.habitMin[k]}</button>)}
+            <button type="button" className="hstar" disabled={dis} onClick={() => cycleHw(k)} aria-label={`${l}: peso ${w} de 3, ${Math.round((w / tot) * 100)}% de la nota de hábitos. Pulsa para cambiar`}>{[1, 2, 3].map((n) => <i key={n} className={n <= w ? "on" : undefined} />)}</button>
+            <span className={"sw" + (lvl >= 1 ? " on" : "")} style={{ ["--p" as string]: lvl }} aria-hidden><i /></span></div>; })}</div>
+        </section>
       <Horario date={current} />
       {extra}
       {current === today && hour >= 20 && (() => { const c = cierreDia(d, C.habits, (k) => hwOf(d, k)); return <section className="panel sec" aria-labelledby="cd-t"><p className="lb">Cierre del día</p><h2 className="ti" id="cd-t">{c.hechos} de {c.total} hábitos hechos</h2>
         <p className="lb" style={{ margin: "4px 0 0" }}>{c.mejor ? `Lo que más pesó: ${c.mejor}.` : "Hoy no se llenó ningún hábito."} {c.manana ? `Mañana empieza por ${c.manana}.` : "No te queda nada pendiente."}</p></section>; })()}
       <Manana key={"m" + current} d={d} set={set} dis={dis} hour={hour} isToday={current === today} />
 
-      <section className="panel hp" aria-labelledby="h-h"><div className="hp-h"><div><h2 className="ti" id="h-h">Hábitos</h2><p className="lb">Toca un objeto para sumar</p></div><Link className="b b-text" href={C.onboarded ? "/onboarding?paso=0" : "/ajustes"}>Editar</Link></div>
-        {C.gymDays?.includes(fromIso(current).getDay()) && <p className="sub">Hoy toca entrenar</p>}
-        <div className="hgrid">{C.habits.map(([k, l]) => { const w = hwOf(d, k), tot = HIDS.reduce((s, x) => s + hwOf(d, x), 0), isW = k === "agua", g = isW ? undefined : C.habitGoals?.[k], cnt = Math.min(g?.n ?? 0, +(d as any).counts?.[k] || 0), done = !!d.habits?.[k], lvl = isW ? water / C.glasses : g ? cnt / g.n : done ? 1 : 0;
-          const state = isW ? `${water} de ${C.glasses} vasos` : g ? `${cnt} de ${g.n} ${g.unit}` : done ? "hecho" : "pendiente";
-          return <div key={k} className="hcell">
-            <button type="button" className="hobj" disabled={dis} aria-label={`${l}: ${state}. ${isW ? "Toca para sumar un vaso" : g ? `Toca para sumar ${goalStep(g.n)}` : "Toca para marcar"}`} onClick={() => (isW ? setWater(water >= C.glasses ? 0 : water + 1) : g ? setCount(k, g.n, cnt >= g.n ? 0 : Math.min(g.n, cnt + goalStep(g.n))) : setHabit(k, !done))}>
-              <Objeto3D kind={iconFor(k, l, C.habitIcons)} level={lvl} size={76} /><b>{l}</b><small className={lvl >= 1 ? "ok" : undefined}>{isW ? `${water}/${C.glasses} vasos · ${fmtN(water * 0.25)} l` : g ? `${cnt}/${g.n} ${g.unit}` : done ? "Hecho ✓" : "Pendiente"}{d.saved?.[k] ? " · 🛟" : ""}</small></button>
-            {!isW && !g && C.habitMin?.[k] && !dis && (done && (d as any).mins?.[k] ? <small className="hmin ok">Versión mínima ✓</small> : !done && <button type="button" className="hmin" onClick={() => { set(["habits", k], true); set(["mins", k], true); }} aria-label={`${l}: marcar solo la versión mínima, ${C.habitMin[k]}`}>Mínimo: {C.habitMin[k]}</button>)}
-            <button type="button" className="hstar" disabled={dis} onClick={() => cycleHw(k)} aria-label={`${l}: peso ${w} de 3, ${Math.round((w / tot) * 100)}% de la nota de hábitos. Pulsa para cambiar`}>{"★".repeat(w)}{"☆".repeat(3 - w)}</button></div>; })}</div>
-        </section><section className="panel sec"><div className="water-top"><h2 className="ti">Páginas leídas</h2><b className="ti">{pages}</b></div>
+      <section className="panel sec"><div className="water-top"><h2 className="ti">Páginas leídas</h2><b className="ti">{pages}</b></div>
         <div className="pg"><button disabled={dis} onClick={() => setPages(pages - 1)} aria-label="Restar una página">−</button>
           <input type="number" min={0} max={2000} value={pages} disabled={dis} onChange={(e) => setPages(+e.target.value)} aria-label="Páginas leídas hoy" />
           {[1, 5, 10].map((n) => <button key={n} disabled={dis} onClick={() => setPages(pages + n)}>+{n}</button>)}</div>
@@ -126,27 +129,26 @@ export default function MiDia({ extra }: { extra?: React.ReactNode } = {}) {
 
       <Indicadores days={days} today={today} onSet={set} />
 
-      <div className="tk-h"><h2 className="ti" id="h-t">Tareas</h2><span className="lb">{tasks.filter((t) => t.done).length} de {tasks.length}</span></div>
+      <div className="tk-h"><h2 className="ti" id="h-t">Tareas</h2><span className="lb" style={{ flex: 1 }}>{tasks.filter((t) => t.done).length} de {tasks.length}</span>{!dis && !adding && <button type="button" className="b" onClick={() => setAdding(true)}>Añadir</button>}</div>
       <div className="group" aria-labelledby="h-t">{tasks.length ? tasks.map((t, i) => (
         <div key={i} className="li">
           <button type="button" role="checkbox" aria-checked={t.done} className={"cb" + (t.done ? " on" : "")} disabled={dis} onClick={() => upTask(i, { done: !t.done })} aria-label={`${t.text}: ${t.done ? "hecha" : "pendiente"}`}><span>{CHECK}</span></button>
           <div style={{ flex: 1, minWidth: 0, opacity: t.done ? .6 : 1 }}><p className="bd" style={{ textDecoration: t.done ? "line-through" : "none" }}>{t.text}</p>
-            {t.from && <p className="lb">↪ de {fromIso(t.from).toLocaleDateString("es-ES", { weekday: "short", day: "numeric" })}</p>}</div>
-          <button type="button" className={"chip " + (impOf(t) === 3 ? "err" : impOf(t) === 2 ? "warn" : "")} disabled={dis} onClick={() => upTask(i, { imp: (impOf(t) % 3 + 1) as 1 | 2 | 3 })} style={{ border: 0, cursor: "pointer", minHeight: 32 }} aria-label={`Importancia ${C.imps[impOf(t)].n} de ${t.text}, ${taskShare(tasks, t)}% de las tareas. Pulsa para cambiar`}>{C.imps[impOf(t)].n} · {taskShare(tasks, t)}%</button>
-          {!dis && <button type="button" className="ib" onClick={() => set(["tasks"], tasks.filter((_, j) => j !== i))} aria-label={`Borrar ${t.text}`} style={{ width: 40, height: 40 }}>×</button>}</div>))
+            {t.from && <p className="lb">Viene del {fromIso(t.from).toLocaleDateString("es-ES", { weekday: "short", day: "numeric" })}</p>}</div>
+          <button type="button" className={"chip " + (impOf(t) === 3 ? "err" : impOf(t) === 2 ? "warn" : "")} disabled={dis} onClick={() => upTask(i, { imp: (impOf(t) % 3 + 1) as 1 | 2 | 3 })} aria-label={`Importancia ${C.imps[impOf(t)].n} de ${t.text}, ${taskShare(tasks, t)}% de las tareas. Pulsa para cambiar`}>{C.imps[impOf(t)].n} · {taskShare(tasks, t)}%</button>
+          {!dis && <button type="button" className="ib" onClick={() => set(["tasks"], tasks.filter((_, j) => j !== i))} aria-label={`Borrar ${t.text}`}>×</button>}</div>))
         : <p className="li pad lb">No hay tareas para este día.</p>}</div>
       {!dis && adding && <form className="panel tk-f" onSubmit={(e) => { e.preventDefault(); addTask(); if (newTask.trim()) setAdding(false); }}>
         <input className="field" autoFocus value={newTask} onChange={(e) => setNewTask(e.target.value)} placeholder="Nueva tarea" aria-label="Nueva tarea" maxLength={200} />
-        <div style={{ display: "flex", gap: 8 }}><select className="field" value={newImp} onChange={(e) => setNewImp(e.target.value)} aria-label="Importancia de la nueva tarea"><option value="1">Baja</option><option value="2">Media</option><option value="3">Alta</option></select>
+        <div><select className="field" value={newImp} onChange={(e) => setNewImp(e.target.value)} aria-label="Importancia de la nueva tarea"><option value="1">Baja</option><option value="2">Media</option><option value="3">Alta</option></select>
           <button type="submit" className="b b-fill">Guardar</button><button type="button" className="b b-text" onClick={() => setAdding(false)}>Cancelar</button></div></form>}
-      {!dis && !adding && <button type="button" className="fab" onClick={() => setAdding(true)}><svg width="24" height="24" viewBox="0 0 24 24" fill="none" stroke="currentColor" strokeWidth="2.2" strokeLinecap="round" aria-hidden><path d="M12 5v14M5 12h14" /></svg>Añadir</button>}
 
       <section className="panel sec" aria-labelledby="h-j"><h2 className="ti" id="h-j">Diario de la noche</h2>
         <textarea value={(d.journal as string) ?? ""} disabled={dis} maxLength={3000} onChange={(e) => onJournal(e.target.value)} placeholder={dis ? "No escribiste nada este día." : "Hoy…"} aria-labelledby="h-j" />
         <p className="note">{((d.journal as string) ?? "").length ? `${((d.journal as string) ?? "").length} / 3000` : ""}</p>
-        <h2 className="ti" id="h-m" style={{ marginTop: 12 }}>¿Cómo te has sentido hoy?</h2>
-        <div className="mood" role="radiogroup" aria-labelledby="h-m">{C.moods.map(([v, e, l]) => (
-          <button key={v} role="radio" aria-checked={mood === v} disabled={dis} onClick={() => set(["mood"], mood === v ? 0 : v)}><span>{e}</span>{l}</button>))}</div>
+        <h2 className="ti" id="h-m">¿Cómo te has sentido hoy?</h2>
+        <div className="mood" role="radiogroup" aria-labelledby="h-m">{C.moods.map(([v, , l]) => (
+          <button key={v} role="radio" aria-checked={mood === v} disabled={dis} onClick={() => set(["mood"], mood === v ? 0 : v)}><Cara v={v} />{l}</button>))}</div>
       </section>
 
       <section className="card" aria-labelledby="h-q"><h2 id="h-q">Preguntas del día</h2>

@@ -3,7 +3,7 @@ import { BRAND } from "@midia/core";
 export const metadata = { title: `Privacidad y términos · ${BRAND.name}` };
 // BORRADOR técnico: describe lo que la app hace de verdad. Debe revisarlo un abogado y rellenar el responsable antes de vender.
 export default function Legal() {
-  return <main style={{ maxWidth: 680, margin: "0 auto", padding: 16, lineHeight: 1.55 }}>
+  return <main>
     <h1>Privacidad y términos</h1>
     <p className="sub">Borrador pendiente de revisión legal. Responsable del tratamiento: [PENDIENTE: nombre, NIF y contacto].</p>
     <h2>Qué datos guardamos</h2>

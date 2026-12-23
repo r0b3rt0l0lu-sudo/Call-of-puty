@@ -25,18 +25,18 @@ export default function Coach() {
     } catch (e) { setErr((e as Error).message); } finally { setBusy(false); }
   };
   return <main className="co">
-    <header className="dh" style={{ alignItems: "center", gap: 12 }}><Objeto3D kind="bocadillo" level={1} size={44} /><div className="dh-t"><h1 className="hl" style={{ fontSize: 20 }}>Coach</h1><p className="lb">Lee tus hábitos y tus últimos 7 días</p></div>
+    <header className="dh" style={{ gap: 12 }}><Objeto3D kind="bocadillo" level={1} size={52} inv /><div className="dh-t"><h1 className="hl">Coach</h1><p className="lb">Lee tus hábitos y tus últimos 7 días</p></div>
       {msgs.length > 0 && <button className="ib" aria-label="Nueva conversación" onClick={() => { setMsgs([]); putDoc("coach", "chat", { msgs: [], at: "" }).catch(() => {}); }}><svg width="24" height="24" viewBox="0 0 24 24" fill="none" stroke="currentColor" strokeWidth="2" strokeLinecap="round" strokeLinejoin="round" aria-hidden><path d="M12 20h9M16.5 3.5a2.1 2.1 0 0 1 3 3L7 19l-4 1 1-4Z" /></svg></button>}</header>
     <div className="co-m" aria-live="polite">
       {at && <p className="lb" style={{ textAlign: "center" }}>{new Date(at).toLocaleString("es-ES", { weekday: "short", day: "numeric", hour: "2-digit", minute: "2-digit" })}</p>}
       {!msgs.length && <div className="msg ai">Hola. Puedo mirar tus últimos 7 días y decirte qué hacer. Pregúntame lo que quieras.</div>}
       {msgs.map((m, i) => <div key={i} className={"msg " + (m.role === "user" ? "me" : "ai")} style={{ whiteSpace: "pre-wrap" }}>{m.content}</div>)}
       {busy && <div className="msg ai"><span className="dots"><i /><i /><i /></span></div>}
-      {err && <div className="msg ai" role="alert" style={{ background: "var(--err-c)", color: "var(--err-tx)" }}>{err}</div>}
+      {err && <div className="msg ai" role="alert">{err}</div>}
       <div ref={end} />
     </div>
-    <div className="co-c">{IDEAS.map((i) => <button key={i} className="b b-out" style={{ minHeight: 40, whiteSpace: "nowrap" }} disabled={busy || !ready} onClick={() => send(i)}>{i}</button>)}</div>
+    <div className="co-c">{IDEAS.map((i) => <button key={i} className="b b-out" disabled={busy || !ready} onClick={() => send(i)}>{i}</button>)}</div>
     <form className="co-f" onSubmit={(e) => { e.preventDefault(); send(txt); }}><input className="field" value={txt} onChange={(e) => setTxt(e.target.value)} maxLength={800} placeholder="Escribe al coach" aria-label="Mensaje para el coach" disabled={busy || !ready} />
-      <button type="submit" className="b b-fill ib" style={{ width: 52, minHeight: 52 }} disabled={busy || !txt.trim()} aria-label="Enviar"><svg width="22" height="22" viewBox="0 0 24 24" fill="currentColor" aria-hidden><path d="M3 20.5 21 12 3 3.5l2.5 7.7L14 12l-8.5.8z" /></svg></button></form>
+      <button type="submit" className="ib b-fill" style={{ width: 52, height: 52 }} disabled={busy || !txt.trim()} aria-label="Enviar"><svg width="22" height="22" viewBox="0 0 24 24" fill="currentColor" aria-hidden><path d="M3 20.5 21 12 3 3.5l2.5 7.7L14 12l-8.5.8z" /></svg></button></form>
   </main>;
 }

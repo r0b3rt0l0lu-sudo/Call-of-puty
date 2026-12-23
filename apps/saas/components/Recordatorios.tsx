@@ -24,7 +24,7 @@ export default function Recordatorios() {
       if (!r.ok) { await s.unsubscribe(); throw new Error("servidor " + r.status + ": " + ((await r.json().catch(() => ({}))).error ?? "")); } setOn(true);
     } catch (e) { setMsg("No se pudo cambiar el aviso (" + ((e as Error).message || (e as Error).name) + ")."); } finally { setBusy(false); }
   };
-  return <><p className="lb" style={{ margin: "18px 4px 8px" }}>Avisos</p><div className="group">
-    <button className="ar" onClick={toggle} disabled={busy} role="switch" aria-checked={on}><span className="label" style={{ flex: 1, textAlign: "left" }}>Recordatorios por la tarde y revisión del domingo</span><span className="lb">{on ? "Activados" : "Desactivados"}</span></button></div>
+  return <><p className="lb">Avisos</p><div className="group">
+    <button className="ar" onClick={toggle} disabled={busy} role="switch" aria-checked={on}><span className="label" style={{ flex: 1, textAlign: "left" }}>Recordatorios por la tarde y revisión del domingo</span><span className={"sw" + (on ? " on" : "")} style={{ ["--p" as string]: on ? 1 : 0 }} aria-hidden><i /></span></button></div>
     {msg && <p className="msg" role="alert">{msg}</p>}</>;
 }

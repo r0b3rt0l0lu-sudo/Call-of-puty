@@ -1,6 +1,7 @@
 "use client";
 import { langName, langIcon, tentName, cap } from "@midia/core";
 import { useEffect, useRef, useState } from "react";
+import { sinEmoji } from "../lib/texto";
 import { C, liarCalc, planCalc, stepOn, type Day } from "@midia/core";
 const cust = (r: "am" | "pm") => C.routine?.[r]?.custom ?? [];
 /** Pasos activos y numeración consecutiva: los desactivados (SaaS) ni se muestran ni cuentan. */
@@ -13,8 +14,8 @@ const Check = ({ on, dis, onChange, children }: { on: boolean; dis: boolean; onC
   <label className="row"><input type="checkbox" checked={on} disabled={dis} onChange={(e) => onChange(e.target.checked)} /><span className="box"><svg viewBox="0 0 24 24"><path d="M5 12.5l4.5 4.5L19 7.5" /></svg></span><span className="label">{children}</span></label>;
 const Fold = ({ title, done, total, open, children }: { title: string; done: number; total: number; open: boolean; children: React.ReactNode }) => {
   const [o, setO] = useState(open);
-  return <section className="panel sec"><button className="fold" aria-expanded={o} onClick={() => setO(!o)}><h2 className="ti">{title}</h2><span className="chip pri">{done}/{total}</span><span aria-hidden>{o ? "▾" : "▸"}</span></button>
-    <div className="bar" style={{ margin: "0 14px" }} aria-hidden><div style={{ width: (total ? (done / total) * 100 : 0) + "%" }} /></div>{o && <div className="steps">{children}</div>}</section>;
+  return <section className="panel sec"><button className="fold" aria-expanded={o} onClick={() => setO(!o)}><h2 className="ti">{title}</h2><span className="chip pri">{done}/{total}</span><svg width="24" height="24" viewBox="0 0 24 24" fill="none" stroke="currentColor" strokeWidth="2" strokeLinecap="round" strokeLinejoin="round" aria-hidden><path d="m6 9 6 6 6-6" /></svg></button>
+    <div className="bar" aria-hidden><div style={{ width: (total ? (done / total) * 100 : 0) + "%" }} /></div>{o && <div className="steps">{children}</div>}</section>;
 };
 const YN = ({ v, dis, onChange, q }: { v?: string; dis: boolean; onChange: (v: string) => void; q: string }) =>
   <div className="yn"><span className="label">{q}</span><span className="seg" role="group" aria-label={q}>
@@ -62,15 +63,15 @@ export function Noche({ d, set, dis, hour, isToday }: P) {
     {st.on("auto") && <><h3>{st.num("auto")} · Autosugestión</h3><Check on={!!pm.auto} dis={dis} onChange={(v) => set(["routine", "pm", "auto"], v)}>He leído mis frases de autosugestión</Check></>}
     {st.on("review") && <><h3>{st.num("review")} · Repaso del plan de la mañana</h3>
     {lines.length ? lines.map((l, i) => <div key={i} className="yn"><span className="label">{l}</span><span className="seg" role="group" aria-label={l}>
-      <button aria-pressed={rev[i] === true} disabled={dis} onClick={() => set(["routine", "pm", "review", String(i)], true)}>✅</button>
-      <button className="no" aria-pressed={rev[i] === false} disabled={dis} onClick={() => set(["routine", "pm", "review", String(i)], false)}>❌</button></span></div>)
+      <button aria-pressed={rev[i] === true} disabled={dis} onClick={() => set(["routine", "pm", "review", String(i)], true)}>Sí</button>
+      <button className="no" aria-pressed={rev[i] === false} disabled={dis} onClick={() => set(["routine", "pm", "review", String(i)], false)}>No</button></span></div>)
       : <div className="yn"><span className="label">¿Ha ido el día como querías?</span><span className="seg" role="group" aria-label="Valoración del día">
         {[["si", "Sí"], ["medias", "A medias"], ["no", "No"]].map(([k, l]) => <button key={k} aria-pressed={d.planCalc === k} disabled={dis} onClick={() => set(["planCalc"], k)}>{l}</button>)}</span></div>}
     <label className="mini">Comunicación · lo que salió bien<textarea defaultValue={g(d, "comm", "win") ?? ""} disabled={dis} maxLength={300} onBlur={(e) => set(["comm", "win"], e.target.value)} /></label>
     <label className="mini">Comunicación · lo que falló<textarea defaultValue={g(d, "comm", "fail") ?? ""} disabled={dis} maxLength={300} onBlur={(e) => set(["comm", "fail"], e.target.value)} /></label></>}
     {st.on("pepis") && <><h3>{st.num("pepis")} · {tentName()}</h3>
-    {C.pepis.map(([k, e, l]) => { const v = k === "liar" ? liar : pepi[k];
-      return <div key={k} className="yn"><span className="label">{e} {l}{k === "liar" && !liar && <small className="sub"> · responde abajo</small>}</span>
+    {C.pepis.map(([k, , l]) => { const v = k === "liar" ? liar : pepi[k];
+      return <div key={k} className="yn"><span className="label">{sinEmoji(l)}{k === "liar" && !liar && <small className="sub"> · responde abajo</small>}</span>
         <span className="seg" role="group" aria-label={l}><button aria-pressed={v === "ok"} disabled={dis || k === "liar"} onClick={() => set(["pepi", k], "ok")}>OK</button>
           <button className="no" aria-pressed={v === "fall"} disabled={dis || k === "liar"} onClick={() => set(["pepi", k], "fall")}>Caí</button></span></div>; })}
     {hasLiar && <><YN q="¿Has mentido hoy?" v={g(d, "liar", "lie")} dis={dis} onChange={(v) => set(["liar", "lie"], v)} />
