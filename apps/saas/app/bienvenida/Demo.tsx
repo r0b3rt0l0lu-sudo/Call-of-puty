@@ -14,7 +14,7 @@ export default function Demo() {
   const toggle = (id: string) => setOn((p) => (p.includes(id) ? p.filter((x) => x !== id) : [...p, id]));
   return <section>
     <ul className="hgrid tres">{H.map((h) => { const si = on.includes(h.id); return <li key={h.id} className={"hcell" + (si ? " on" : "")}>
-      <button type="button" className="hobj" aria-pressed={on.includes(h.id)} aria-label={`${h.t}: ${on.includes(h.id) ? "hecho" : "pendiente"}`} onClick={() => toggle(h.id)}><Objeto3D kind={h.k} level={si ? 1 : 0.12} size={96} inv={si} /><b>{h.t}</b></button>
+      <button type="button" className="hobj" aria-pressed={on.includes(h.id)} aria-label={`${h.t}: ${on.includes(h.id) ? "hecho" : "pendiente"}`} onClick={() => toggle(h.id)}><Objeto3D kind={h.k} level={si ? 1 : 0.12} size={96} /><b>{h.t}</b></button>
       <span className={"sw" + (si ? " on" : "")} style={{ ["--p" as string]: si ? 1 : 0 }} aria-hidden><i /></span></li>; })}</ul>
     <div>
       <p className="lp-br">Ritmia</p>

@@ -25,11 +25,11 @@ export default function HabitPicker({ habits, icons = {}, goals = {}, mins = {},
   return <div>
     <p className="sub" role="status">{ok ? `${habits.length} hábitos elegidos. Puedes añadir todos los que quieras.` : `Elige al menos ${MIN_HABITS} (llevas ${habits.length}). No hay máximo.`}</p>
     {ICON_AREAS.map(([area, kinds]) => <section key={area}><h3>{area}</h3>
-      <div className="pick">{kinds.map((k) => <button key={k} type="button" aria-pressed={has(ICON_DEFAULTS[k][0])} onClick={() => toggle(k)}><Objeto3D kind={k} level={has(ICON_DEFAULTS[k][0]) ? 1 : 0.35} size={72} inv={has(ICON_DEFAULTS[k][0])} />{ICON_DEFAULTS[k][1]}</button>)}</div></section>)}
+      <div className="pick">{kinds.map((k) => <button key={k} type="button" aria-pressed={has(ICON_DEFAULTS[k][0])} onClick={() => toggle(k)}><Objeto3D kind={k} level={has(ICON_DEFAULTS[k][0]) ? 1 : 0.35} size={72} />{ICON_DEFAULTS[k][1]}</button>)}</div></section>)}
     <h3>Crear el mío</h3>
     <div className="hsel"><Objeto3D kind={icon} level={0.7} size={56} /><input type="text" value={name} maxLength={80} placeholder="Nombre del hábito" aria-label="Nombre del hábito propio" onChange={(e) => setName(e.target.value)} onKeyDown={(e) => e.key === "Enter" && add()} /><button type="button" className="btn" disabled={!name.trim()} onClick={add}>Añadir</button></div>
     <details><summary style={{ minHeight: 44, display: "flex", alignItems: "center", cursor: "pointer" }}>Elegir icono o subir el mío</summary>
-      <div className="pick">{ICON_AREAS.flatMap(([, k]) => k).map((k) => <button key={k} type="button" aria-pressed={icon === k} aria-label={`Icono ${k}`} onClick={() => setIcon(k)}><Objeto3D kind={k} level={icon === k ? 1 : 0.5} size={52} inv={icon === k} /></button>)}</div>
+      <div className="pick">{ICON_AREAS.flatMap(([, k]) => k).map((k) => <button key={k} type="button" aria-pressed={icon === k} aria-label={`Icono ${k}`} onClick={() => setIcon(k)}><Objeto3D kind={k} level={icon === k ? 1 : 0.5} size={52} /></button>)}</div>
       <label className="btn" style={{ display: "inline-flex", alignItems: "center", cursor: "pointer" }}>Subir imagen<input type="file" accept="image/png,image/jpeg,image/webp" hidden onChange={(e) => upload(e.target.files?.[0])} /></label></details>
     {err && <p className="msg" role="alert" >{err}</p>}
     {habits.length > 0 && <><h3>Mis hábitos ({habits.length})</h3>
@@ -40,7 +40,7 @@ export default function HabitPicker({ habits, icons = {}, goals = {}, mins = {},
         <span className="row" style={{ width: "100%", gap: 6 }}><input type="number" inputMode="numeric" min={2} max={999} style={{ width: 84 }} placeholder="Meta" aria-label={`Meta numérica de ${l} (vacío: hecho o no hecho)`} value={goals[id]?.n ?? ""} onChange={(e) => setGoal(id, +e.target.value, goals[id]?.unit ?? "")} />
           <input type="text" maxLength={12} style={{ flex: 1 }} placeholder="Unidad (min, páginas…)" aria-label={`Unidad de ${l}`} disabled={!goals[id]} value={goals[id]?.unit ?? ""} onChange={(e) => setGoal(id, goals[id].n, e.target.value)} /></span>
         <input type="text" maxLength={30} style={{ width: "100%" }} placeholder="Versión mínima: si no llegas, ¿qué cuenta? (p. ej. 5 minutos)" aria-label={`Versión mínima de ${l}`} disabled={!!goals[id]} value={mins[id] ?? ""} onChange={(e) => setMin(id, e.target.value)} />
-        {editing === id && <div className="pick" style={{ width: "100%" }}>{ICON_AREAS.flatMap(([, k]) => k).map((k) => <button key={k} type="button" aria-pressed={iconFor(id, l, icons) === k} aria-label={`Icono ${k}`} onClick={() => { set(habits, { ...icons, [id]: k }); setEditing(null); }}><Objeto3D kind={k} level={iconFor(id, l, icons) === k ? 1 : 0.5} size={52} inv={iconFor(id, l, icons) === k} /></button>)}
+        {editing === id && <div className="pick" style={{ width: "100%" }}>{ICON_AREAS.flatMap(([, k]) => k).map((k) => <button key={k} type="button" aria-pressed={iconFor(id, l, icons) === k} aria-label={`Icono ${k}`} onClick={() => { set(habits, { ...icons, [id]: k }); setEditing(null); }}><Objeto3D kind={k} level={iconFor(id, l, icons) === k ? 1 : 0.5} size={52} /></button>)}
           <label className="btn" style={{ display: "inline-flex", alignItems: "center", cursor: "pointer" }}>Subir imagen<input type="file" accept="image/png,image/jpeg,image/webp" hidden onChange={(e) => upload(e.target.files?.[0], id)} /></label></div>}
       </li>)}</ul></>}
   </div>;

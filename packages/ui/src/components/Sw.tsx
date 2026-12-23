@@ -23,5 +23,5 @@ export default function Sw() {
     return () => ["online", "offline"].forEach((e) => window.removeEventListener(e, u));
   }, []);
   if (mode !== "supabase" || on) return null;
-  return <p role="status" style={{ position: "fixed", top: 6, left: "50%", transform: "translateX(-50%)", zIndex: 50, margin: 0, padding: "2px 0", borderRadius: 99, background: "#000F4D", color: "#fff", font: "500 12px/20px system-ui, sans-serif", pointerEvents: "none" }}>Sin conexión</p>;
+  return <p role="status" style={{ position: "fixed", top: 6, left: "50%", transform: "translateX(-50%)", zIndex: 50, margin: 0, padding: "2px 0", borderRadius: 99, background: "#00182A", color: "#fff", font: "500 12px/20px system-ui, sans-serif", pointerEvents: "none" }}>Sin conexión</p>;
 }

@@ -23,11 +23,11 @@ export default function Foco() {
   return <main className="foco">
     <header className="dh"><Link className="ib" href="/mas" aria-label="Cerrar"><svg width="24" height="24" viewBox="0 0 24 24" fill="none" stroke="currentColor" strokeWidth="2" strokeLinecap="round" aria-hidden><path d="M6 6l12 12M18 6 6 18" /></svg></Link><h1 className="ti" style={{ flex: 1, textAlign: "center" }}>Foco</h1><span style={{ width: 48 }} /></header>
     <div className="fo-t"><label className="chip fo-sel">Estudiar · <select value={topic} onChange={(e) => setTopic(e.target.value)} aria-label="Qué vas a hacer en este bloque">{C.habits.map(([k, l]) => <option key={k} value={l}>{l}</option>)}</select></label></div>
-    <div className="fobj"><Objeto3D kind="reloj" level={p} size={230} inv /></div>
+    <div className="fobj"><Objeto3D kind="reloj" level={p} size={230} /></div>
     <div role="timer" aria-live="off" className="num3d fotime">{Math.floor(left / 60)}:{String(left % 60).padStart(2, "0")}</div>
-    <p style={{ textAlign: "center", margin: "6px 0 0" }}><span className="chip">{on ? "En marcha" : left < mins * 60 ? "En pausa" : "Lista para empezar"}</span></p>
+    <p style={{ textAlign: "center", margin: "6px 0 0" }}><span className="lb">{on ? "En marcha" : left < mins * 60 ? "En pausa" : ""}</span></p>
     <div className="seg" role="group" aria-label="Duración del bloque">{OPTS.map((m) => <button key={m} disabled={on} aria-pressed={m === mins} onClick={() => pick(m)}>{m} min</button>)}</div>
-    <p className="lb" style={{ textAlign: "center" }}>Hoy: <b>{ses} {ses === 1 ? "sesión" : "sesiones"} · {fm(total)}</b></p>{err && <p className="msg" role="alert">{err}</p>}
+    <p className="lb" style={{ textAlign: "center" }}>{ses ? <>Hoy llevas <b>{fm(total)}</b> en {ses} {ses === 1 ? "bloque" : "bloques"}</> : "Hoy todavía no has hecho ningún bloque"}</p>{err && <p className="msg" role="alert">{err}</p>}
     <div className="fo-b"><button className="ib b-tonal" style={{ width: 56, height: 56 }} onClick={() => pick(mins)} aria-label="Reiniciar"><svg width="24" height="24" viewBox="0 0 24 24" fill="none" stroke="currentColor" strokeWidth="2.2" strokeLinecap="round" strokeLinejoin="round" aria-hidden><path d="M5 4v5h5M5.5 9A8 8 0 1 1 4 13" /></svg></button>
       {on ? <button className="b b-fill" style={{ flex: 1, minHeight: 56 }} onClick={() => setOn(false)}>Pausar</button> : <button className="b b-fill" style={{ flex: 1, minHeight: 56 }} onClick={start}>{left < mins * 60 ? "Seguir" : "Empezar"}</button>}</div>
   </main>;

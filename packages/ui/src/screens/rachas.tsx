@@ -12,7 +12,7 @@ export default function Rachas() {
   const mon = mondayOf(today), pct = top.next ? Math.min(100, Math.round((top.c / top.next) * 100)) : 100;
   return <main>
     <header className="dh"><Link className="ib" href="/mas" aria-label="Volver a Más"><svg width="24" height="24" viewBox="0 0 24 24" fill="none" stroke="currentColor" strokeWidth="2" strokeLinecap="round" strokeLinejoin="round" aria-hidden><path d="M19 12H5M11 6l-6 6 6 6" /></svg></Link><h1 className="hl" style={{ flex: 1 }}>Rachas</h1></header>
-    <section className="rc-hero"><Objeto3D kind={iconFor(top.k, top.l, C.habitIcons)} level={top.next ? top.c / top.next : 1} size={150} inv />
+    <section className="rc-hero"><Objeto3D kind={iconFor(top.k, top.l, C.habitIcons)} level={top.next ? top.c / top.next : 1} size={150} />
       <div><p style={{ margin: 0 }}><span className="num3d" style={{ fontSize: 116 }}>{top.c}</span> <span className="hl" style={{ fontSize: 20 }}>{top.c === 1 ? "día" : "días"}</span></p>
         <p className="ti">{top.l}, sin fallar</p><p className="lb">Mejor racha: {top.b} {top.b === 1 ? "día" : "días"}</p></div></section>
     <section className="panel-lo"><p className="ti" style={{ display: "flex", justifyContent: "space-between" }}><span>{top.next ? `Próxima meta: ${top.next} días` : "Todas las metas cumplidas"}</span>{top.next > 0 && <span className="lb">faltan {top.next - top.c}</span>}</p>

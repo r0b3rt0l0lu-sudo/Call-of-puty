@@ -31,7 +31,7 @@ export default function Examenes() {
   const subjects = [...new Set([...Object.values(ex).map((e) => e.subject), ...Object.keys(pool)])];
   const bagMin = (s: string) => Object.values(pool[s] ?? {}).reduce((a, b) => a + b, 0);
   return <main><h1>Exámenes</h1>
-    <section className="card"><h2>Nuevo examen</h2><form className="add" onSubmit={add}>
+    <section className="card"><h2>{list.length ? "Nuevo examen" : "Apunta tu primer examen"}</h2><form className="add" onSubmit={add}>
       <input value={f.subject} onChange={(e) => setF({ ...f, subject: e.target.value })} placeholder="Asignatura" aria-label="Asignatura" maxLength={60} list="subjs" /><datalist id="subjs">{subjects.map((s) => <option key={s} value={s} />)}</datalist>
       <input value={f.title} onChange={(e) => setF({ ...f, title: e.target.value })} placeholder="Título" aria-label="Título" maxLength={80} />
       <input value={f.sub} onChange={(e) => setF({ ...f, sub: e.target.value })} placeholder="Subtítulo (opcional)" aria-label="Subtítulo" maxLength={80} />
@@ -43,7 +43,6 @@ export default function Examenes() {
       return <section className="card" aria-labelledby="cmp-t"><h2 id="cmp-t">Comparativa</h2>
         <h3>Por examen</h3><ul>{list.map(([id, e]) => <li key={id} style={{ padding: "2px 0" }}><small>{e.subject} · {e.title}</small><div className="bar" role="img" aria-label={`${hoursFmt(examMin(e))}`} style={{ margin: "2px 0" }}><div style={{ width: `${(examMin(e) / mx) * 100}%` }} /></div></li>)}</ul>
         <h3>Últimos 14 días (todos los exámenes)</h3><div role="img" aria-label={`Minutos por día, máximo ${mp}`} style={{ display: "flex", alignItems: "flex-end", gap: 2, height: 56 }}>{per.map((v, i) => <i key={i} style={{ flex: 1, height: `${Math.max(2, (v / mp) * 100)}%`, background: "var(--pri)", opacity: v ? 1 : 0.2, borderRadius: 2 }} />)}</div></section>; })()}
-    {list.length === 0 && <p className="empty">Aún no hay exámenes.</p>}
     {list.map(([id, e]) => { const dl = daysLeft(e.date, today), past = dl < 0, max = Math.max(1, ...(e.topics ?? []).map(topicMin));
       return <section key={id} className="card" style={{ opacity: past ? .7 : 1 }}>
         <button className="fold" aria-expanded={open === id} onClick={() => setOpen(open === id ? "" : id)}><h2>{e.subject} · {e.title}{e.sub ? <small> · {e.sub}</small> : null}</h2>

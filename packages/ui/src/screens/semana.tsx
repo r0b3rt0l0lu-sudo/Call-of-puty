@@ -33,12 +33,12 @@ function Dias({ days, mon, today }: { days: Record<string, any>; mon: string; to
         {r.n != null && <text x={x} y={r.n >= 2 ? y + 24 : y - 7} fill={r.n >= 2 ? (r.d === today ? "var(--s-high)" : "var(--on-pri)") : "var(--on)"}>{f(r.n)}</text>}
         <text x={x} y={TOP + H + 20} fill={r.d === today ? "var(--on)" : "var(--on-var)"}>{DN[r.i]}</text></g>; })}
     </svg><p className="lb" style={{ textAlign: "center" }}>La línea marca tu meta: {f(META)}</p></section>
-    <h2 className="ti">Día a día</h2>
-    <div className="group">{rows.map((r) => { const hb = habitIds.filter((k) => r.x?.habits?.[k]).length, t = r.x?.tasks ?? []; return <div key={r.d} className="li pad">
+    {ok.length > 0 && <><h2 className="ti">Día a día</h2>
+    <div className="group">{ok.map((r) => { const hb = habitIds.filter((k) => r.x?.habits?.[k]).length, t = r.x?.tasks ?? []; return <div key={r.d} className="li pad">
       <div style={{ flex: 1 }}><p className="ti">{fromIso(r.d).toLocaleDateString("es-ES", { weekday: "long", day: "numeric" }).replace(/^./, (c) => c.toUpperCase())}
         {r.n != null && r.n === lo && r.n !== hi && <span className="chip warn" style={{ marginLeft: 8 }}>Más flojo</span>}{r.n != null && r.n === hi && ok.length > 1 && <span className="chip ok" style={{ marginLeft: 8 }}>Mejor</span>}{r.d === today && <span className="chip" style={{ marginLeft: 8 }}>Hoy</span>}</p>
-        <p className="lb">{r.x ? `Hábitos ${hb}/${habitIds.length} · Tareas ${t.filter((z: any) => z.done).length}/${t.length}` : "Sin datos"}</p></div>
-      <b className="hl" style={{ fontSize: 24 }}>{f(r.n)}</b></div>; })}</div>
+        <p className="lb">{hb} de {habitIds.length} hábitos{t.length > 0 && `, ${t.filter((z: any) => z.done).length} de ${t.length} tareas`}</p></div>
+      <b className="hl" style={{ fontSize: 24 }}>{f(r.n)}</b></div>; })}</div></>}
   </>;
 }
 
@@ -68,11 +68,11 @@ export default function Semana() {
     {sunday && <p className="msg">Es domingo: prepara los objetivos de la semana siguiente. <Link href="/revision" className="link">Hacer la revisión semanal</Link> · <button className="link" onClick={() => setMon(addDays(mon, 7))}>Preparar la semana del {fmt(addDays(mon, 7))}</button></p>}
     {locked && <p className="lock">Semana pasada: solo lectura</p>}
     {!locked && weeks[prevMon] && <p><button className="btn" onClick={copyPrev}>Copiar de la semana anterior</button></p>}
-    {C.weekCats.map(([k, l]) => <section key={k} className="card"><h2>{sinEmoji(l)} <span className="pill">{f(catNota(w.cats?.[k]))}</span></h2>
-      <Goals title={l} list={w.cats?.[k] ?? []} locked={locked} onChange={(g) => setCat(k, g)} /></section>)}
+    <div className="group areas">{C.weekCats.map(([k, l]) => <section key={k}><h2>{sinEmoji(l)}{catNota(w.cats?.[k]) != null && <span className="lb">{f(catNota(w.cats?.[k]))} de 10</span>}</h2>
+      <Goals title={l} list={w.cats?.[k] ?? []} locked={locked} onChange={(g) => setCat(k, g)} /></section>)}</div>
     {REVIEW_MODES.map(([k, l]) => (w.rev as Rev | undefined)?.[k]?.length ? <section key={k} className="card"><h2>De tu revisión · {l}</h2>
       <Goals title={l} list={(w.rev as Rev)[k]!} locked={locked} onChange={(g) => save({ ...w, rev: { ...(w.rev as Rev), [k]: g } }, ["rev"], { ...(w.rev as Rev), [k]: g })} /></section> : null)}
-    <section className="card"><h2>Objetivos disruptivos <span className="pill">{(w.big ?? []).length}/5</span></h2>
+    <section className="card"><h2>Objetivos disruptivos</h2>
       <p className="sub">Hasta 5 metas grandes que rompen tu rutina esta semana.</p>
       <Goals title="disruptivos" list={w.big ?? []} locked={locked} onChange={(g) => save({ ...w, big: g.slice(0, 5) }, ["big"], g.slice(0, 5))} /></section>
     {mon === mondayOf(today) && <PlanHoy days={days} setDays={setDays} weeks={weeks} reto={reto} exams={exams} />}
