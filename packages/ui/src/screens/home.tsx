@@ -8,10 +8,11 @@ import Objeto3D from "../components/Objeto3D";
 import Partes from "../components/Partes";
 import Cara from "../components/Cara";
 import { sinEmoji } from "../lib/texto";
-import { PARTES, cierreDia, iconFor, habitIds, questionIds, C, addDays, computeCarry, dayLocked, editWin, fromIso, habPts, hwOf, impOf, isoDate, makeEdit, notaOf, rankOf, taskPts, taskShare, type Day, type Days, type Task } from "@midia/core";
+import { PARTES, detalleDe, entrenosDe, habitoEntreno, hechoDe, hm, juntos, cierreDia, iconFor, habitIds, questionIds, C, addDays, computeCarry, dayLocked, editWin, fromIso, habPts, hwOf, impOf, isoDate, makeEdit, notaOf, rankOf, taskPts, taskShare, type Day, type Days, type Task } from "@midia/core";
 import { Manana, Noche, Tarde, hechosAm, hechosMd, hechosPm } from "../components/Rutinas";
 import Cristal from "../components/Cristal";
 import Mes, { CalNav } from "../components/Mes";
+import EntrenoHoy from "../components/EntrenoHoy";
 import SiNo from "../components/SiNo";
 import { loadDays, mode, patchDay, setIn } from "../lib/store";
 
@@ -20,13 +21,13 @@ const HIDS = habitIds, QIDS = questionIds;
 type Parte = (typeof PARTES)[number][0];
 /** Las partes que ha elegido el usuario, en su orden; todas si no ha elegido. */
 const mias = () => (C.partes ? C.partes.map((k) => PARTES.find(([x]) => x === k)!) : [...PARTES]), tiene = (k: string) => !C.partes || C.partes.includes(k);
-const enUrl = () => mias().find(([k]) => k === new URLSearchParams(location.search).get("p"))?.[0];
-/** Sin ?p=, Hoy abre lo que toca a esta hora: la rutina pendiente por la mañana, por la tarde o por la noche y, si no, los hábitos. Quien empieza ve primero los hábitos. */
-const toca = (days: Days, iso: string, today: string, hour: number): Parte => {
+const enUrl = () => mias().find(([k]) => (k !== "entreno" || C.entrenos?.length) && k === new URLSearchParams(location.search).get("p"))?.[0];
+/** Sin ?p=, Hoy abre lo que toca a esta hora: el entreno, desde una hora antes; la rutina pendiente por la mañana, por la tarde o por la noche y, si no, los hábitos. Quien empieza ve primero los hábitos. */
+const toca = (days: Days, iso: string, today: string, hour: number, min: number): Parte => {
   if (iso !== today || !Object.keys(days).some((k) => k < today)) return "habitos";
   const falta = (l: [string, boolean][]) => l.some(([, ok]) => !ok), d = days[today] ?? {};
-  const { am, pm } = C.horas ?? { am: 5, pm: 20 };
-  return tiene("manana") && hour >= am && hour < am + 7 && falta(hechosAm(d)) ? "manana" : tiene("tarde") && hour >= 13 && hour < pm && falta(hechosMd(d)) ? "tarde" : tiene("noche") && hour >= pm && falta(hechosPm(d)) ? "noche" : "habitos";
+  const { am, pm } = C.horas ?? { am: 5, pm: 20 }, m = hour * 60 + min;
+  return tiene("entreno") && entrenosDe(C, today, d).some((x) => x.de != null && m >= x.de - 60 && m < x.a! && !hechoDe(d, HIDS, x.id)) ? "entreno" : tiene("manana") && hour >= am && hour < am + 7 && falta(hechosAm(d)) ? "manana" : tiene("tarde") && hour >= 13 && hour < pm && falta(hechosMd(d)) ? "tarde" : tiene("noche") && hour >= pm && falta(hechosPm(d)) ? "noche" : "habitos";
 };
 const CHECK = <svg viewBox="0 0 24 24"><path d="M5 12.5l4.5 4.5L19 7.5" /></svg>;
 const fmtN = (n: number) => n.toLocaleString("es-ES", { maximumFractionDigits: 1 });
@@ -55,7 +56,7 @@ export default function MiDia({ extra }: { extra?: React.ReactNode } = {}) {
     patchDay(iso, days[iso] ?? {}, path, value).then(() => setStatus(""), () => setStatus(ud("No se ha podido guardar el cambio. Inténtelo de nuevo.", "No se pudo guardar el cambio. Inténtalo de nuevo.")));
   }, [current, days]);
 
-  useEffect(() => { loadDays().then((x) => { const q = new URLSearchParams(location.search).get("d"); inicio.current = toca(x, q ?? today, today, hour); setParte(enUrl() ?? inicio.current); setDays(x); setReady(true); }, () => { setStatus("No se pudieron cargar los datos."); setReady(true); }); }, []);
+  useEffect(() => { loadDays().then((x) => { const q = new URLSearchParams(location.search).get("d"); inicio.current = toca(x, q ?? today, today, hour, now.getMinutes()); setParte(enUrl() ?? inicio.current); setDays(x); setReady(true); }, () => { setStatus("No se pudieron cargar los datos."); setReady(true); }); }, []);
 
   useEffect(() => { const f = () => { if (location.pathname === "/") abre(enUrl() ?? inicio.current); }; addEventListener("popstate", f); return () => removeEventListener("popstate", f); });
 
@@ -79,7 +80,7 @@ export default function MiDia({ extra }: { extra?: React.ReactNode } = {}) {
   const shift = (n: number) => setCurrent(addDays(current, n));
   const lee = HIDS.includes("lectura"), dis = locked, META = C.meta ?? 8, tres = C.rejilla ? C.rejilla === "compacta" : HIDS.length > 6, yd = days[addDays(current, -1)] ? notaOf(days[addDays(current, -1)], HIDS, QIDS) : null;
 
-  const setHabit = (k: string, v: boolean) => { if (dis) return; if (v) navigator.vibrate?.(12); set(["habits", k], v); if (!v) set(["mins", k], false); if (k === "agua") set(["water"], v ? C.glasses : Math.min(water, C.glasses - 1)); };
+  const setHabit = (k: string, v: boolean, porPartes = false) => { if (dis) return; if (!porPartes && d.entrenos && k === habitoEntreno(HIDS)) set(["entrenos"], {}); if (v) navigator.vibrate?.(12); set(["habits", k], v); if (!v) set(["mins", k], false); if (k === "agua") set(["water"], v ? C.glasses : Math.min(water, C.glasses - 1)); };
   const setCount = (k: string, n: number, v: number) => { if (dis) return; set(["counts", k], v); set(["habits", k], v >= n); };
   const setWater = (n: number) => { if (dis) return; const w = Math.max(0, Math.min(C.glasses, n)); set(["water"], w); set(["habits", "agua"], w >= C.glasses); };
   const setPages = (n: number) => { if (dis) return; const p = Math.max(0, Math.min(2000, Math.round(n) || 0)); set(["pages"], p); if (p > 0) set(["habits", "lectura"], true); };
@@ -90,10 +91,14 @@ export default function MiDia({ extra }: { extra?: React.ReactNode } = {}) {
   const unlock = () => { const e = makeEdit(reason, today, Date.now()); if (!e) { setStatus(ud("Escriba el motivo para poder corregir.", "Escribe el motivo para poder corregir.")); return; } set(["edits"], [...edits, e]); setReason(""); setStatus(""); };
   const onJournal = (v: string) => { setDays((p) => { const n = structuredClone(p); setIn(n[current] ??= {}, ["journal"], v); return n; }); clearTimeout(jt.current); jt.current = setTimeout(() => patchDay(current, d, ["journal"], v).catch(() => setStatus("No se pudo guardar el diario.")), 700); };
 
+  // El entreno del día: el hábito de ejercicio toma su nombre y su objeto, y se da por hecho cuando lo están todos
+  const plan = entrenosDe(C, current, d), gid = habitoEntreno(HIDS), hecho = (id: string) => hechoDe(d, HIDS, id), eh = plan.filter((x) => hecho(x.id)).length;
+  const marcaEntreno = (id: string) => { if (dis) return; const m = Object.fromEntries(plan.map((x) => [x.id, x.id === id ? !hecho(id) : hecho(x.id)])), todo = plan.every((x) => m[x.id]), g = gid && C.habitGoals?.[gid]; set(["entrenos"], m);
+    if (gid && todo !== !!d.habits?.[gid]) { if (g) setCount(gid, g.n, todo ? g.n : 0); else setHabit(gid, todo, true); } else if (m[id]) navigator.vibrate?.(12); };
   const media = (l: number[]) => (l.length ? l.reduce((a, x) => a + x, 0) / l.length : 0), am = hechosAm(d), md = hechosMd(d), pm = hechosPm(d), bin = (l: unknown[]) => media(l.map((x) => (x ? 1 : 0)));
-  const nivel: Record<Parte, number> = { habitos: bin(HIDS.map((k) => d.habits?.[k])), manana: bin(am.map(([, ok]) => ok)), tarde: bin(md.map(([, ok]) => ok)), tareas: bin(tasks.map((t) => t.done)), registro: bin([...(lee ? [pages] : []), ...(C.features?.horas !== false ? [d.hours?.et] : []), ...(C.features?.tutor !== false ? [d.hours?.at] : [])]), diario: bin([(d.journal as string)?.trim(), mood, ...QIDS.map((k) => ans[k])]), noche: bin(pm.map(([, ok]) => ok)) };
+  const nivel: Record<Parte, number> = { habitos: bin(HIDS.map((k) => d.habits?.[k])), manana: bin(am.map(([, ok]) => ok)), tarde: bin(md.map(([, ok]) => ok)), entreno: plan.length ? eh / plan.length : 0, tareas: bin(tasks.map((t) => t.done)), registro: bin([...(lee ? [pages] : []), ...(C.features?.horas !== false ? [d.hours?.et] : []), ...(C.features?.tutor !== false ? [d.hours?.at] : [])]), diario: bin([(d.journal as string)?.trim(), mood, ...QIDS.map((k) => ans[k])]), noche: bin(pm.map(([, ok]) => ok)) };
   const partes = [...mias(), ...(tasks.length && !tiene("tareas") ? PARTES.filter(([k]) => k === "tareas") : [])].filter(([k]) => // las tareas ocultas vuelven mientras quede alguna: cuentan en la nota
-    (k !== "manana" || am.length) && (k !== "tarde" || md.length) && (k !== "noche" || pm.length));
+    (k !== "entreno" || plan.length) && (k !== "manana" || am.length) && (k !== "tarde" || md.length) && (k !== "noche" || pm.length));
 
   // La hora/fecha solo existen en el cliente: sin esto el HTML prerenderizado no coincide al hidratar (React #418).
   if (!mounted || !ready) return <main aria-busy="true"><p>Cargando…</p></main>;
@@ -107,7 +112,7 @@ export default function MiDia({ extra }: { extra?: React.ReactNode } = {}) {
         <Link className="ib" aria-label="Ajustes" href="/ajustes"><svg width="24" height="24" viewBox="0 0 24 24" fill="none" stroke="currentColor" strokeWidth="2" strokeLinecap="round" strokeLinejoin="round" aria-hidden><circle cx="12" cy="8" r="4" /><path d="M4.5 20c.8-3.6 3.8-5.5 7.5-5.5s6.7 1.9 7.5 5.5" /></svg></Link>
       </header>
 
-      <Partes label="Partes del día" partes={partes.map(([k, o, l]) => [k, o, l, nivel[k], "/?p=" + k] as const)} cur={parte} onVe={(k) => abre(k as Parte)} />
+      <Partes label="Partes del día" partes={partes.map(([k, o, l]) => [k, k === "entreno" ? plan[0].o : o, l, nivel[k], "/?p=" + k] as const)} cur={parte} onVe={(k) => abre(k as Parte)} />
 
       {locked && !win && <p className="lock">Día cerrado: solo lectura</p>}
       {win && !unlocked && (
@@ -125,12 +130,12 @@ export default function MiDia({ extra }: { extra?: React.ReactNode } = {}) {
         <div className="dn-f"><p className="lb">{done === 0 && !dis ? ud("Toque un hábito para completarlo", "Toca un hábito para llenarlo") : sinEmoji(rankOf(nota))}</p>{yd != null && <span className={"chip " + (nota - yd >= 0 ? "ok" : "warn")}>{fmtN(Math.abs(Math.round((nota - yd) * 10) / 10))} {nota - yd >= 0 ? "más" : "menos"} que ayer</span>}</div>
       </section>
       <section aria-labelledby="h-h"><div className="hp-h"><div><h2 className="ti" id="h-h">Hábitos</h2></div><Link className="b b-text" href={C.onboarded ? "/personalizar?p=habitos" : "/ajustes"}>Editar</Link></div>
-        {C.gymDays?.includes(fromIso(current).getDay()) && <p className="sub">Hoy es día de entrenamiento</p>}
-        <div className={"hgrid" + (tres ? " tres" : "")}>{C.habits.map(([k, l]) => { const w = hwOf(d, k), tot = HIDS.reduce((s, x) => s + hwOf(d, x), 0), isW = k === "agua", g = isW ? undefined : C.habitGoals?.[k], cnt = Math.min(g?.n ?? 0, +(d as any).counts?.[k] || 0), done = !!d.habits?.[k], lvl = isW ? water / C.glasses : g ? cnt / g.n : done ? 1 : 0;
+        {!C.onboarded ? C.gymDays?.includes(fromIso(current).getDay()) && <p className="sub">Hoy es día de entrenamiento</p> : gid && !plan.length && <p className="en-l"><Link className="b b-text" href="/personalizar?p=entrenos">Organizar los entrenos por días</Link></p>}
+        <div className={"hgrid" + (tres ? " tres" : "")}>{C.habits.map(([k, nombre]) => { const en = k === gid && plan.length ? plan : null, l = en ? juntos(en.map((x) => x.t)) : nombre, w = hwOf(d, k), tot = HIDS.reduce((s, x) => s + hwOf(d, x), 0), isW = k === "agua", g = isW ? undefined : C.habitGoals?.[k], cnt = Math.min(g?.n ?? 0, +(d as any).counts?.[k] || 0), done = !!d.habits?.[k], lvl = isW ? water / C.glasses : g ? cnt / g.n : done ? 1 : en ? eh / en.length : 0;
           const state = isW ? `${water} de ${C.glasses} vasos` : g ? `${cnt} de ${g.n} ${g.unit}` : done ? "hecho" : "pendiente";
           return <div key={k} className={"hcell" + (lvl >= 1 ? " on" : "")}>
             <button type="button" className="hobj" disabled={dis} aria-label={`${l}: ${state}. ${isW ? "Tocar para sumar un vaso" : g ? `Tocar para sumar ${goalStep(g.n)}` : "Tocar para marcar"}`} onClick={() => (isW ? setWater(water >= C.glasses ? 0 : water + 1) : g ? setCount(k, g.n, cnt >= g.n ? 0 : Math.min(g.n, cnt + goalStep(g.n))) : setHabit(k, !done))}>
-              <Objeto3D kind={iconFor(k, l, C.habitIcons)} level={lvl} size={tres ? 92 : 124} inv={lvl >= 1} /><b>{l}</b>{(isW || g || d.saved?.[k]) && <small>{isW ? `${water} de ${C.glasses} vasos` : g ? `${cnt} de ${g.n} ${g.unit}` : "Salvado"}</small>}</button>
+              <Objeto3D kind={en ? en[0].o : iconFor(k, l, C.habitIcons)} level={lvl} size={tres ? 92 : 124} inv={lvl >= 1} /><b>{l}</b>{en && !g && !d.saved?.[k] && detalleDe(en[0]) && <small>{en.length > 1 ? en.map((x) => (x.de != null ? hm(x.de) : x.foco)).filter(Boolean).join(" y ") : detalleDe(en[0])}</small>}{(isW || g || d.saved?.[k]) && <small>{isW ? `${water} de ${C.glasses} vasos` : g ? `${cnt} de ${g.n} ${g.unit}` : "Salvado"}</small>}</button>
             {!isW && !g && C.habitMin?.[k] && !dis && (done && (d as any).mins?.[k] ? <small className="hmin">Versión mínima</small> : !done && <button type="button" className="hmin" onClick={() => { set(["habits", k], true); set(["mins", k], true); }} aria-label={`${l}: marcar solo la versión mínima, ${C.habitMin[k]}`}>Mínimo: {C.habitMin[k]}</button>)}
             <button type="button" className="hstar" disabled={dis} onClick={() => cycleHw(k)} aria-label={`${l}: peso ${w} de 3, ${Math.round((w / tot) * 100)}% de la nota de hábitos. Pulsar para cambiar`}>{[1, 2, 3].map((n) => <i key={n} className={n <= w ? "on" : undefined} />)}</button>
             <span className={"sw" + (lvl >= 1 ? " on" : "")} style={{ ["--p" as string]: lvl }} aria-hidden><i /></span></div>; })}</div>
@@ -140,6 +145,8 @@ export default function MiDia({ extra }: { extra?: React.ReactNode } = {}) {
       {parte === "manana" && <><Manana key={"m" + current} d={d} set={set} dis={dis} hour={hour} isToday={current === today} /><Horario date={current} /></>}
 
       {parte === "tarde" && <Tarde key={"t" + current} d={d} set={set} dis={dis} hour={hour} isToday={current === today} />}
+
+      {parte === "entreno" && <EntrenoHoy key={"e" + current} date={current} d={d} dis={dis} hecho={hecho} marca={marcaEntreno} cambia={(id) => { if (!dis) set(["entreno"], id); }} />}
 
       {parte === "tareas" && <>
       <div className="tk-h"><h2 className="ti" id="h-t">Tareas</h2><span className="lb" style={{ flex: 1 }}>{tasks.filter((t) => t.done).length} de {tasks.length}</span>{!dis && !adding && <button type="button" className="b" onClick={() => setAdding(true)}>Añadir</button>}</div>

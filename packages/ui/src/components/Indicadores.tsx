@@ -2,7 +2,7 @@
 import { useEffect, useState } from "react";
 import Objeto3D from "./Objeto3D";
 import { loadCol, putDoc } from "../lib/store";
-import { C, IND_ALL, IND_DEFAULT, addDays, cleanInd, cleanStreak, langName, mondayOf, notaOf, habitIds, questionIds, type Days } from "@midia/core";
+import { C, IND_ALL, IND_DEFAULT, addDays, cleanInd, cleanStreak, entrenosHechos, langName, mondayOf, notaOf, habitIds, questionIds, type Days } from "@midia/core";
 
 /** Indicadores ilustrados derivados de datos que ya registras: aquí no se apunta nada. */
 export default function Indicadores({ days, today }: { days: Days; today: string }) {
@@ -10,8 +10,8 @@ export default function Indicadores({ days, today }: { days: Days; today: string
   useEffect(() => { loadCol("settings").then((s) => setCfg(cleanInd(s.indicators))).catch(() => {}); }, []);
   const ALL = IND_ALL.filter(([k]) => (k !== "pasaporte" || C.features?.tutor !== false) && (k !== "libro" || habitIds.includes("lectura")) && (k !== "escudo" || C.pepis.length > 0)), show = (k: string) => cfg.on.includes(k) && ALL.some(([x]) => x === k);
   const toggle = (k: string) => { const n = cleanInd({ ...cfg, on: show(k) ? cfg.on.filter((x) => x !== k) : [...cfg.on, k] }); setCfg(n); putDoc("settings", "indicators", n).catch(() => {}); };
-  const mon = mondayOf(today), week = Array.from({ length: 7 }, (_, i) => addDays(mon, i)), gymId = habitIds.find((k) => k === "ejercicio" || k === "deporte");
-  const gym = gymId ? week.filter((d) => days[d]?.habits?.[gymId]).length : 0, goal = Math.max(1, C.gymDays?.length || 3);
+  const mon = mondayOf(today), week = Array.from({ length: 7 }, (_, i) => addDays(mon, i));
+  const gym = entrenosHechos(C, days, today, habitIds), goal = Math.max(1, C.gymDays?.length || 3);
   const pagesW = week.reduce((a, d) => a + (+(days[d]?.pages as number) || 0), 0), pagesT = +(days[today]?.pages as number) || 0;
   const month = today.slice(0, 7), stamps = Object.keys(days).filter((d) => d.startsWith(month) && (days[d]?.hours?.at ?? 0) > 0).length;
   const tent = C.pepis[0], clean = tent ? cleanStreak(days, today, tent[0]) : 0;
