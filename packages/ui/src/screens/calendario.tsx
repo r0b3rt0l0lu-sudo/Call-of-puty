@@ -1,10 +1,11 @@
 "use client";
 import { Suspense, useEffect, useState } from "react";
-import { loadCol } from "../lib/store";
+import { loadCol, loadDays } from "../lib/store";
 import DatosEstudio from "../components/DatosEstudio";
 import Link from "next/link";
 import { useSearchParams } from "next/navigation";
 import { habitIds, questionIds, C, fromIso, iconFor, isoDate, notaOf } from "@midia/core";
+import DetalleDia from "../components/DetalleDia";
 import Cristal from "../components/Cristal";
 import Mes, { CalNav } from "../components/Mes";
 import Objeto3D from "../components/Objeto3D";
@@ -16,11 +17,11 @@ import Sesiones from "../components/Sesiones";
 import { useDays } from "../lib/useDays";
 const H = habitIds, Q = questionIds;
 /** Subpáginas de Calendario: [clave, objeto, texto]. Van en ?p= y, dentro de la revisión, cada una de las tres en ?r=. */
-const PARTES = [["mes", "calendario", "Mes"], ["estudio", "libro", "Estudio"], ["revision", "lapiz", "Revisión"]] as const, ORDEN = [...PARTES.map(([k]) => k as string), ...REVS];
+const PARTES = [["mes", "calendario", "Mes"], ["estudio", "reloj", "Tiempo"], ["revision", "lapiz", "Revisión"]] as const, ORDEN = [...PARTES.map(([k]) => k as string), ...REVS];
 const CARGA = <main aria-busy="true"><p>Cargando…</p></main>;
 export default function Calendario() { return <Suspense fallback={CARGA}><Pantalla /></Suspense>; }
 function Pantalla() {
-  const q = useSearchParams(), est = C.features?.examenes !== false, vis = PARTES.filter(([k]) => k !== "estudio" || est), p = vis.find(([k]) => k === q.get("p"))?.[0] ?? "mes", r = (p === "revision" && revs().find((k) => k === q.get("r"))) || "", i = ORDEN.indexOf(r || p);
+  const q = useSearchParams(), est = C.features?.examenes !== false, hrs = C.features?.horas !== false, vis = PARTES.filter(([k]) => k !== "estudio" || est || hrs), p = vis.find(([k]) => k === q.get("p"))?.[0] ?? "mes", r = (p === "revision" && revs().find((k) => k === q.get("r"))) || "", i = ORDEN.indexOf(r || p);
   const [ult, setUlt] = useState({ i, ir: 0 }); if (ult.i !== i) setUlt({ i, ir: Math.sign(i - ult.i) }); // hacia qué lado entra la subpágina
   const { days, ready, setDays } = useDays(); const today = isoDate(new Date());
   const [m, setM] = useState(today.slice(0, 7)), [pick, setPick] = useState<string | null>(null);
@@ -41,9 +42,10 @@ function Pantalla() {
     {pick && <Cristal label="Detalle del día" onClose={() => setPick(null)}>
       <div className="cl-h"><h2 className="hl">{fromIso(pick).toLocaleDateString("es-ES", { weekday: "long", day: "numeric" }).replace(/^./, (c) => c.toUpperCase())}</h2>{sd && <span className="chip pri">{pick === today ? "En curso · " : ""}{notaOf(sd, H, Q).toLocaleString("es-ES")}</span>}</div>
       <ul className="cl-o">{C.habits.map(([k, l]) => <li key={k} aria-label={`${l}: ${sd?.habits?.[k] ? "hecho" : "sin hacer"}`}><Objeto3D kind={iconFor(k, l, C.habitIcons)} level={sd?.habits?.[k] ? 1 : 0} size={60} /><span className="lb">{l}</span></li>)}</ul>
+      {sd && <DetalleDia d={sd} />}
       {sx && <p>Examen: {sx.name ?? sx.title ?? "examen"}</p>}
       {sl.length > 0 && <p>Sesiones de estudio: {sl.filter((x) => x.done).length} de {sl.length} hechas</p>}
       <Link className="b b-fill" href={`/?d=${pick}`}>Abrir el día</Link></Cristal>}
     <HabitGrid days={days} end={today} />
-    </> : <><header className="dh"><h1 className="hl">Estudio</h1></header><HorasCal days={days} setDays={setDays} month={today.slice(0, 7)} /><DatosEstudio days={days} exams={exams} /><Sesiones /></>}</div>}</div></main>;
+    </> : <><header className="dh"><h1 className="hl">Tiempo</h1></header>{hrs && <HorasCal days={days} setDays={setDays} month={today.slice(0, 7)} />}<DatosEstudio days={days} exams={est ? exams : {}} />{est && <Sesiones alCambiar={() => void loadDays().then((d) => setDays(() => d)).catch(() => {})} />}</>}</div>}</div></main>;
 }

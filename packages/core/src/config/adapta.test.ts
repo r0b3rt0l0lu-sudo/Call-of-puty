@@ -5,7 +5,7 @@ const HOY = "2026-12-23", on = (c: AppConfig) => FUNCIONES.filter((f) => f.on(c)
 const dias = (n: number, d: object): Days => Object.fromEntries(Array.from({ length: n }, (_, i) => [addDays(HOY, -1 - i), structuredClone(d)])) as Days;
 describe("funciones heredadas", () => {
   it("una cuenta existente las conserva todas y solo lo esencial las retira", () => {
-    expect(on(cleanConfig({ onboarded: true }))).toHaveLength(5);
+    expect(on(cleanConfig({ onboarded: true }))).toHaveLength(3);
     const c = soloEsencial(profileConfig("profesional")); expect(on(c)).toEqual([]); expect(cleanConfig(c)).toEqual(c);
   });
   it("quien estudia no pierde el estudio", () => { expect(on(soloEsencial(profileConfig("opositor")))).toEqual(["estudio"]); });
@@ -26,7 +26,7 @@ describe("ajustes según las respuestas", () => {
   });
 });
 describe("lo que no se usa", () => {
-  const c = profileConfig("libre"), uso = { habits: { ejercicio: true }, answers: Object.fromEntries(c.questions.slice(1).map(([k]) => [k, "no"])), routine: { am: { plan: "x", brief: true, promise: { lie: "no" } }, pm: { auto: true, goalsReview: true, stretch: true, thanks: "x" } }, goals: [{ t: "x" }], v: { valentia: { s: 3 } }, planCalc: "si", liar: { tempt: "no" } };
+  const c = profileConfig("libre"), uso = { habits: { ejercicio: true }, answers: Object.fromEntries(c.questions.slice(1).map(([k]) => [k, "no"])), routine: { pm: { auto: true, stretch: true, thanks: "x" } }, tasks: [{ text: "x", done: false, obj: true }], comm: { win: "x" }, pepi: { t1: "ok" } };
   it("espera a tener diez días con registro", () => { expect(sobra(c, dias(9, uso), HOY)).toBeNull(); expect(sobra(c, {}, HOY)).toBeNull(); });
   it("ofrece la pregunta sin responder; retirada o conservada, no vuelve", () => {
     const d = dias(10, uso), s = sobra(c, d, HOY)!; expect(s).toMatchObject({ id: "pregunta:ayuda", tipo: "pregunta" });
@@ -34,8 +34,8 @@ describe("lo que no se usa", () => {
   });
   it("los días anteriores al último cambio no cuentan", () => expect(sobra({ ...c, cambio: addDays(HOY, -5) }, dias(10, uso), HOY)).toBeNull());
   it("si no se toca una parte entera, ofrece la parte y no sus piezas; con rutina guiada, no", () => {
-    const d = dias(10, { ...uso, routine: { pm: uso.routine.pm }, goals: undefined, answers: { ...uso.answers, ayuda: "si" } }); expect(sobra(c, d, HOY)!.id).toBe("parte:manana");
+    const d = dias(10, { ...uso, tasks: [], answers: { ...uso.answers, ayuda: "si" } }); expect(sobra(c, d, HOY)!.id).toBe("parte:manana");
     expect(retira(c, "parte:manana").partes).not.toContain("manana"); expect(sobra({ ...c, routine: { ...c.routine, am: { guia: "x" } } }, d, HOY)).toBeNull();
   });
-  it("un paso suelto", () => { const d = dias(12, { ...uso, answers: { ...uso.answers, ayuda: "si" }, v: undefined }), s = sobra(c, d, HOY)!; expect(s.id).toBe("paso:pm:virtues"); expect(retira(c, s.id).routine?.pm?.off).toContain("virtues"); });
+  it("un paso suelto", () => { const d = dias(12, { ...uso, answers: { ...uso.answers, ayuda: "si" }, comm: undefined }), s = sobra(c, d, HOY)!; expect(s.id).toBe("paso:pm:review"); expect(retira(c, s.id).routine?.pm?.off).toContain("review"); expect(sobra({ ...c, features: { comunicacion: false } }, d, HOY)).toBeNull(); });
 });

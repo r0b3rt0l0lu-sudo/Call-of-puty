@@ -1,24 +1,21 @@
 import type { AppConfig } from "./runtime";
-import { AM_STEPS, PM_STEPS, stepOn } from "./routines";
+import { AM_STEPS, PM_STEPS, pasoActivo, stepOn } from "./routines";
 import { cleanConfig, PARTES } from "./saas";
 import { answered } from "../logic/nota";
 import { addDays } from "../dates";
 import type { Day, Days } from "../types";
 
 type R = "am" | "pm";
-const PASOS = { am: AM_STEPS, pm: PM_STEPS }, LIAR: [string, string, string] = ["liar", "🤥", "Faltar a la verdad"];
+const PASOS = { am: AM_STEPS, pm: PM_STEPS };
 const paso = (c: AppConfig, r: R, id: string, on: boolean): AppConfig => { const rc = c.routine?.[r] ?? {}, off = (rc.off ?? []).filter((k) => k !== id); return { ...c, routine: { ...c.routine, [r]: { ...rc, off: on ? off : [...off, id] } } }; };
 const estudia = (c: AppConfig) => c.habits.some(([k, l]) => /estud|oposi|repaso|examen/i.test(k + l)) || !!c.ai?.perfil?.ocupacion?.some((x) => x === "estudios" || x === "oposicion");
 
 /** Funciones que nacieron de la rutina del autor. Cada persona decide si las conserva; quitarlas solo las oculta: lo registrado no se borra. */
 export type Funcion = { id: string; t: string; de: string; on: (c: AppConfig) => boolean; pon: (c: AppConfig, on: boolean) => AppConfig; /** Forma parte de lo que esa persona ha dicho que hace: no se retira en bloque. */ propia?: (c: AppConfig) => boolean };
 export const FUNCIONES: Funcion[] = [
-  { id: "sinceridad", t: "Sinceridad", de: "Promesa de cada mañana y dos preguntas por la noche", on: (c) => c.pepis.some(([k]) => k === "liar") || stepOn(c.routine?.am, "promise"),
-    pon: (c, on) => paso({ ...c, pepis: [...c.pepis.filter(([k]) => k !== "liar"), ...(on ? [LIAR] : [])] }, "am", "promise", on) },
-  { id: "virtudes", t: "Virtudes", de: "Puntuarlas cada noche del 1 al 5", on: (c) => stepOn(c.routine?.pm, "virtues"), pon: (c, on) => paso(c, "pm", "virtues", on) },
   { id: "autosugestion", t: "Autosugestión", de: "Un paso de la noche para leer frases propias", on: (c) => stepOn(c.routine?.pm, "auto"), pon: (c, on) => paso(c, "pm", "auto", on) },
   { id: "comunicacion", t: "Comunicación", de: "Notas de la noche y revisión semanal", on: (c) => c.features?.comunicacion !== false, pon: (c, on) => ({ ...c, features: { ...c.features, comunicacion: on } }) },
-  { id: "estudio", t: "Estudio y exámenes", de: "Exámenes, sesiones y horas de estudio", on: (c) => c.features?.examenes !== false, pon: (c, on) => ({ ...c, features: { ...c.features, examenes: on, horas: on } }), propia: estudia },
+  { id: "estudio", t: "Exámenes y sesiones", de: "Temas, fechas y sesiones de estudio", on: (c) => c.features?.examenes !== false, pon: (c, on) => ({ ...c, features: { ...c.features, examenes: on } }), propia: estudia },
 ];
 /** Retira de una vez todas las funciones anteriores, salvo las que esa persona sí hace. */
 export const soloEsencial = (c: AppConfig): AppConfig => cleanConfig(FUNCIONES.reduce((x, f) => (f.propia?.(x) ? x : f.pon(x, false)), c));
@@ -42,14 +39,14 @@ export function ajustes(c: AppConfig): Ajuste[] {
   ofrece(!!dias && dias.join() !== act && DIAS_SERIE.includes(act), { id: "entreno", t: dias?.length === 2 ? "Entrenar dos días, lunes y jueves" : "Entrenar de lunes a viernes", por: "Por el ejercicio que hace ahora", pon: (x) => ({ ...x, gymDays: dias! }) });
   ofrece(dijo("evitar", "peso") && c.pepis.some(([, , l]) => /comer/i.test(l)), { id: "peso", t: "Quitar «Comer en exceso» de lo que se evita", por: "Por los temas que prefiere no tratar", pon: (x) => ({ ...x, pepis: x.pepis.filter(([, , l]) => !/comer/i.test(l)) }) });
   const est = FUNCIONES.find((f) => f.id === "estudio")!;
-  ofrece(!!p.ocupacion?.length && est.on(c) && !estudia(c), { id: "estudio", t: "Retirar los exámenes y las horas de estudio", por: "Por su ocupación", pon: (x) => est.pon(x, false) });
+  ofrece(!!p.ocupacion?.length && est.on(c) && !estudia(c), { id: "estudio", t: "Retirar los exámenes y las sesiones de estudio", por: "Por su ocupación", pon: (x) => est.pon(x, false) });
   return out;
 }
 
 export type Sobra = { id: string; tipo: "parte" | "paso" | "pregunta"; t: string };
 const DIAS_USO = 10;
 const lleno = (v: unknown): boolean => (v && typeof v === "object" ? Object.values(v).some(lleno) : typeof v === "string" ? !!v.trim() : v === false ? true : !!v); // un «no» también es usarlo
-const USO: Record<string, (d: Day, r: any) => unknown> = { plan: (_, r) => r.plan, brief: (_, r) => r.brief, goals: (d) => d.goals, promise: (_, r) => r.promise, auto: (_, r) => r.auto, review: (d, r) => [r.review, d.planCalc, d.comm], pepis: (d) => [d.pepi, d.liar], virtues: (d) => d.v, goalsReview: (_, r) => r.goalsReview, stretch: (_, r) => r.stretch, thanks: (_, r) => r.thanks };
+const USO: Record<string, (d: Day, r: any) => unknown> = { goals: (d) => d.goals || d.tasks?.some((t) => t.obj) || undefined, auto: (_, r) => r.auto, review: (d) => d.comm, pepis: (d) => d.pepi, stretch: (_, r) => r.stretch, thanks: (_, r) => r.thanks };
 /** Lo primero que nadie ha tocado en los últimos diez días con registro, posteriores al último cambio de ajustes; null si todo se usa o aún es pronto. */
 export function sobra(c: AppConfig, days: Days, today: string): Sobra | null {
   const ids = c.habits.map(([k]) => k), qs = c.questions.map(([k]) => k), l: Day[] = [];
@@ -63,7 +60,7 @@ export function sobra(c: AppConfig, days: Days, today: string): Sobra | null {
   }
   for (const [r, parte] of [["am", "manana"], ["pm", "noche"]] as const) {
     if (!ve(parte) || c.routine?.[r]?.guia) continue; // con una rutina de Crecimiento no se ven los pasos de serie
-    const on = PASOS[r].filter(([k]) => stepOn(c.routine?.[r], k)), sin = on.filter(([k]) => !l.some((d) => lleno(USO[k](d, (d.routine as any)?.[r] ?? {})))), propios = l.some((d) => lleno((d.routine as any)?.[r]?.custom));
+    const on = PASOS[r].filter(([k]) => pasoActivo(c, r, k)), sin = on.filter(([k]) => !l.some((d) => lleno(USO[k](d, (d.routine as any)?.[r] ?? {})))), propios = l.some((d) => lleno((d.routine as any)?.[r]?.custom));
     if (!on.length) continue;
     if (sin.length === on.length && !propios) out.push({ id: "parte:" + parte, tipo: "parte", t: nombre(parte) });
     else out.push(...sin.map(([k, t]) => ({ id: `paso:${r}:${k}`, tipo: "paso" as const, t: k === "pepis" ? c.tentName ?? t : t })));

@@ -262,7 +262,6 @@ export const TECNICAS: Tecnica[] = [
   { id: "seguimiento", o: "grafica", t: "Anotar el avance", de: "Benjamin Harkin, Universidad de Sheffield", g: 1, dura: "1 min", que: "Apuntar cada día cuánto se ha avanzado hacia una meta. En 138 estudios con 19.951 personas, seguir el progreso ayudó a cumplirla; más si se escribe o se cuenta a alguien.", fuente: ["Asociación Americana de Psicología, 2015", "https://www.apa.org/news/press/releases/2015/10/progress-goals"] },
   { id: "noticias", o: "megafono", t: "Celebrar lo bueno de otro", de: "Shelly Gable", g: 1, dura: "5 min", que: "Preguntar a alguien por algo bueno que le haya pasado y responder con interés: mirar a los ojos, alegrarse y pedir detalles. En parejas se asoció a una relación mejor.", fuente: ["Greater Good in Action, Capitalizing on Positive Events", "https://ggia.berkeley.edu/practice/capitalizing_on_positive_events"] },
   { id: "woop", o: "brujula", t: "WOOP", de: "Gabriele Oettingen", g: 2, dura: "10 min", que: "Cuatro pasos: deseo, resultado, obstáculo y plan. Se imagina el logro y, acto seguido, el obstáculo propio que lo impediría; se cierra con «si aparece, entonces…».", fuente: ["Guía WOOP, Universidad de Nebraska Omaha", "https://www.unomaha.edu/maverick-advising-center/_files/advising-res-handouts/woop.pdf"] },
-  { id: "pomodoro", o: "tomate", t: "Dos pomodoros", de: "Francesco Cirillo", g: 2, dura: "1 h", que: "Veinticinco minutos en una sola tarea y cinco de descanso. Con dos al día ya hay cerca de una hora de atención completa.", fuente: ["La técnica Pomodoro, en Todoist", "https://todoist.com/productivity-methods/pomodoro-technique"], meta: { n: 2, unit: "pomodoros" } },
   { id: "rana", o: "rana", t: "Lo más difícil, primero", de: "Brian Tracy", g: 2, dura: "Primera hora", que: "La «rana» es la tarea más importante, la que más se tiende a aplazar. Se hace antes que ninguna otra; si hay dos, se empieza por la peor.", fuente: ["Brian Tracy, Eat That Frog!", "https://www.bkconnection.com/static/Eat-That-Frog-EXCERPT.pdf"] },
   { id: "recuerdo", o: "tarjetas", t: "Recuerdo activo", de: "Roediger y Karpicke", g: 2, dura: "15 min", que: "Cerrar los apuntes y escribir de memoria todo lo posible, en lugar de releer. A los dos días y a la semana se recuerda bastante más.", fuente: ["Roediger y Karpicke, 2006", "https://pubmed.ncbi.nlm.nih.gov/16507066/"], min: "5 minutos" },
   { id: "tentacion", o: "helado", t: "Deber con premio", de: "Katy Milkman, Wharton", g: 2, dura: "Lo que dure la tarea", que: "Reservar un capricho para el momento de hacer lo que cuesta. En un ensayo con 226 personas, quienes solo podían oír sus audiolibros en el gimnasio fueron un 51 % más. El efecto bajó tras las vacaciones.", fuente: ["Universidad de Pensilvania, 2014", "https://penntoday.upenn.edu/2014-01-16/research/guilty-pleasures-and-obtaining-goals"] },
@@ -297,7 +296,7 @@ export const OBJETIVOS: Objetivo[] = [
   { id: "calma", o: "hoja", t: "Tener más calma", corto: "Calma", que: "Bajar el estrés y recuperar la serenidad en los días difíciles.", grupo: ["suspiro", "etiquetar", "nombre"], ids: ["calma", "naturaleza", "arte", "neff", "escaner", "lenta", "muscular", "suspiro", "etiquetar", "nombre", "verde"] },
   { id: "movimiento", o: "zapatilla", t: "Moverse más", corto: "Moverse", que: "Ganar fuerza y energía, también con poco tiempo.", grupo: ["silla", "equilibrio", "once"], ids: ["yoga", "fuerza10", "activa", "sobremesa", "estirar", "baile", "circuito", "silla", "equilibrio", "once", "impulsos", "pasos", "fuerza"] },
   { id: "cuidado", o: "manzana", t: "Comer bien y cuidarse", corto: "Cuidarse", que: "Alimentación, piel y dientes, con gestos sencillos.", grupo: ["nueces", "dientes", "protector", "raciones"], ids: ["piel", "tuper", "nueces", "dientes", "aceite", "protector", "raciones", "fibra", "cocinar", "plantas", "sinalcohol"] },
-  { id: "foco", o: "diana", t: "Concentrarse", corto: "Concentración", que: "Menos distracciones y un trabajo que cunde.", grupo: ["lejos", "ojos", "pomodoro", "lotes"], ids: ["foco", "pausa", "newport", "redes", "aprender", "lejos", "ojos", "pomodoro", "rana", "recuerdo", "repaso", "lotes", "sinredes"] },
+  { id: "foco", o: "diana", t: "Concentrarse", corto: "Concentración", que: "Menos distracciones y un trabajo que cunde.", grupo: ["lejos", "ojos", "lotes"], ids: ["foco", "pausa", "newport", "redes", "aprender", "lejos", "ojos", "rana", "recuerdo", "repaso", "lotes", "sinredes"] },
   { id: "relaciones", o: "corazon", t: "Cuidar las relaciones", corto: "Relaciones", que: "Dedicar atención a la pareja, la familia y las amistades.", grupo: ["conversacion", "abrazo", "gracias", "noticias"], ids: ["vinculo", "pareja", "conversacion", "abrazo", "gracias", "noticias", "escuchar", "amabilidad", "amigo", "desconocido", "gratitud", "voluntario"] },
   { id: "animo", o: "sol", t: "Sentirse mejor", corto: "Ánimo", que: "Prestar atención a lo bueno y reservar tiempo para disfrutar.", grupo: ["emocion", "paseo", "lectura30", "aficion"], ids: ["fogg", "valores", "saborear", "seligman", "lectura30", "aficion", "emocion", "paseo", "asombro", "museo", "mejoryo"] },
   { id: "metas", o: "bandera", t: "Cumplir las metas", corto: "Metas", que: "Convertir los propósitos en costumbre.", grupo: ["minimo", "sientonces", "seguimiento", "tentacion"], ids: ["elrod6", "minimo", "sientonces", "seguimiento", "woop", "tentacion", "semanal", "miedo"] },
@@ -306,8 +305,8 @@ export const OBJETIVOS: Objetivo[] = [
 export const ESENCIAL: Objetivo = { id: "esencial", o: "estrella", t: "Lo esencial", corto: "Lo esencial", que: "Un poco de cada cosa: sueño, movimiento, comida, lectura y buena compañía.", grupo: ["pasos", "dormir", "hora", "raciones", "conversacion", "lectura30"], ids: [] };
 export const delGrupo = (f: Objetivo): Tecnica[] => f.grupo.map((id) => [...HABITOS, ...TECNICAS].find((x) => x.id === id)!);
 
-/** Objetos 3D propios del apartado, además de los 35 de hábitos. */
-export const OBJ_CRECIMIENTO: string[] = [...Object.values(GRADOS).map(([o]) => o), "bandera", ...[...GUIAS, ...HABITOS, ...TECNICAS, ...RETOS].map((x) => x.o)];
+/** Objetos 3D propios del apartado, además de los 35 de hábitos. El tomate ya no tiene ficha, pero quien siguió los pomodoros conserva el hábito. */
+export const OBJ_CRECIMIENTO: string[] = ["tomate", ...Object.values(GRADOS).map(([o]) => o), "bandera", ...[...GUIAS, ...HABITOS, ...TECNICAS, ...RETOS].map((x) => x.o)];
 
 export const guiaDe = (r: Momento, id?: string): Guia | undefined => GUIAS.find((x) => x.r === r && x.id === id);
 export const idTecnica = (t: Tecnica) => "cr-" + t.id;
@@ -316,11 +315,16 @@ export function ponGuia(c: AppConfig, r: Momento, id?: string): Partial<AppConfi
   const parte = PARTE_DE[r], l = c.partes, tras = l?.includes("manana") && r === "md" ? "manana" : "habitos";
   return { routine: { ...c.routine, [r]: { ...c.routine?.[r], guia: id } }, ...(id && l && !l.includes(parte) && { partes: r === "pm" ? [...l, parte] : l.flatMap((k) => (k === tras ? [k, parte] : [k])) }) };
 }
-/** Suma la ficha a los hábitos, o la retira si ya estaba. Lo registrado en los días no se toca. */
+/** Hábitos sencillos que piden lo mismo que una ficha: al activarla los sustituye, para no contar dos veces lo mismo. */
+const IGUALES: Record<string, string[]> = { lectura30: ["lectura"], dormir: ["sueno"], dientes: ["cuidado"], raciones: ["fruta", "comida"], cocinar: ["cocinar"], conversacion: ["llamar", "social"], pasos: ["pasear"], aficion: ["crear", "mio"], redes: ["pantalla"], repaso: ["repaso"] };
+export const conFicha = (id: string) => Object.values(IGUALES).some((l) => l.includes(id));
+/** Los hábitos que se retirarían al activar esa ficha. */
+export const igualesDe = (c: AppConfig, t: Tecnica) => c.habits.filter(([k]) => IGUALES[t.id]?.includes(k));
+/** Suma la ficha a los hábitos en lugar de su equivalente sencillo, o la retira si ya estaba. Lo registrado en los días no se toca. */
 export function alternaTecnica(c: AppConfig, t: Tecnica): Partial<AppConfig> {
   const id = idTecnica(t);
   if (c.habits.some(([k]) => k === id)) return { habits: c.habits.filter(([k]) => k !== id) };
-  return { habits: [...c.habits, [id, t.t]], weights: { ...c.weights, [id]: t.g }, habitIcons: { ...c.habitIcons, [id]: t.o }, habitMin: t.min ? { ...c.habitMin, [id]: t.min } : c.habitMin, habitGoals: t.meta ? { ...c.habitGoals, [id]: t.meta } : c.habitGoals };
+  return { habits: [...c.habits.filter(([k]) => !IGUALES[t.id]?.includes(k)), [id, t.t]], weights: { ...c.weights, [id]: t.g }, habitIcons: { ...c.habitIcons, [id]: t.o }, habitMin: t.min ? { ...c.habitMin, [id]: t.min } : c.habitMin, habitGoals: t.meta ? { ...c.habitGoals, [id]: t.meta } : c.habitGoals };
 }
 /** Hábitos que vienen de serie: ni los ha creado la persona (id «h» y siete caracteres) ni son de Crecimiento. */
 export const deSerie = (c: AppConfig) => c.habits.filter(([k]) => !/^cr-|^h[a-z0-9]{7}$/.test(k));

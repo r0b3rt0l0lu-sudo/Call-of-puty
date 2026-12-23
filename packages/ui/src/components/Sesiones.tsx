@@ -1,12 +1,14 @@
 "use client";
 import { apiFetch } from "../lib/api";
 import { useEffect, useState } from "react";
-import { ud, RATING, addMinutes, topicColor, topicMin, addDays, effHours, isoDate, prodHours, rate, type Exam, type Session } from "@midia/core";
-import { loadCol, patchDoc, putDoc } from "../lib/store";
+import { ud, RATING, topicColor, topicMin, addDays, duracion, isoDate, rate, type Exam, type Session } from "@midia/core";
+import Link from "next/link";
+import { loadCol, patchDoc } from "../lib/store";
+import { acredita } from "../lib/tiempo";
 import { VALORA } from "../lib/texto";
 
-type Pool = Record<string, Record<string, number>>;
-export default function Sesiones() {
+/** `alCambiar` avisa a la pantalla de que las horas del día han cambiado. */
+export default function Sesiones({ alCambiar }: { alCambiar?: () => void }) {
   const today = isoDate(new Date()), [date, setDate] = useState(today), [all, setAll] = useState<Record<string, { list: Session[] }>>({});
   const [ex, setEx] = useState<Record<string, Exam>>({}), [err, setErr] = useState(""), [del, setDel] = useState("");
   const [busy, setBusy] = useState(false), [editing, setEditing] = useState("");
@@ -19,14 +21,9 @@ export default function Sesiones() {
   useEffect(() => { loadCol("sessions").then(setAll).catch(() => {}); loadCol("exams").then(setEx).catch(() => {}); }, []);
   const list = all[date]?.list ?? [], canDo = date === today || date === addDays(today, -1);
   const saveList = (l: Session[]) => { setAll((p) => ({ ...p, [date]: { list: l } })); patchDoc("sessions", date, ["list"], l).then(() => setErr(""), () => setErr("No se pudo guardar.")); };
-  /** Suma (o resta) los minutos de una sesión al tema del examen o a la bolsa de la asignatura. */
-  const credit = async (s: Session, sign: 1 | -1) => {
-    const c = sign === 1 ? { exam: s.exam, subj: s.subj, topic: s.topic, iso: date, min: s.min } : s.credit; if (!c) return;
-    if (c.exam && ex[c.exam]) { const e = ex[c.exam], next = { ...e, topics: (e.topics ?? []).map((t) => (t.name === c.topic ? addMinutes(t, c.iso, sign * c.min) : t)) }; setEx((p) => ({ ...p, [c.exam!]: next })); const ti = (e.topics ?? []).findIndex((t) => t.name === c.topic); if (ti >= 0) await patchDoc("exams", c.exam, ["topics", ti, "cells", c.iso], next.topics![ti].cells![c.iso]); }
-    else if (c.subj) { const pool: Pool = (await loadCol("subjhours")).main?.pool ?? {}; const cell = (pool[c.subj] ??= {}); cell[c.iso] = Math.max(0, (cell[c.iso] ?? 0) + sign * c.min); await putDoc("subjhours", "main", { pool }); }
-  };
+  const credit = async (s: Session, sign: 1 | -1) => { const c = await acredita(s, date, sign); setEx(await loadCol("exams")); alCambiar?.(); return c; };
   const toggle = async (s: Session) => {
-    try { const done = !s.done; await credit(s, done ? 1 : -1); saveList(list.map((x) => (x.id === s.id ? { ...x, done, credit: done ? { exam: s.exam, subj: s.subj, topic: s.topic, iso: date, min: s.min } : undefined } : x))); }
+    try { const done = !s.done, c = await credit(s, done ? 1 : -1); saveList(list.map((x) => (x.id === s.id ? { ...x, done, credit: c } : x))); }
     catch { setErr("No se pudo acreditar el tiempo."); }
   };
   /** Valoración al terminar: escribe el color en la casilla del día del tema del examen y guarda la nota (≤400). */
@@ -45,7 +42,7 @@ export default function Sesiones() {
     const base = { title: f.title.trim().slice(0, 80), min: Math.min(600, Math.max(5, f.min || 45)), start: f.start || undefined, exam: f.exam || undefined, topic: f.topic || undefined, subj: ee?.subject ?? (f.subj.trim() || undefined) };
     if (!editing) saveList([...list, { id: "s" + Date.now().toString(36), ...base }]);
     else { const old = list.find((x) => x.id === editing); // al editar una sesión hecha se quita su crédito; vuelve a marcarla para acreditar lo nuevo
-      try { if (old?.done) await credit(old, -1); saveList(list.map((x) => (x.id === editing ? { ...x, ...base, done: false, credit: undefined, fb: undefined } : x))); } catch { setErr("No se pudo editar."); return; } }
+      try { if (old?.done) await credit(old, -1); saveList(list.map((x) => (x.id === editing ? { ...x, ...base, done: false, crono: undefined, credit: undefined, fb: undefined } : x))); } catch { setErr("No se pudo editar."); return; } }
     setEditing(""); setF({ ...f, title: "" }); };
   const startEdit = (s: Session) => { setEditing(s.id); setF({ title: s.title, min: s.min, start: s.start ?? "", exam: s.exam ?? "", topic: s.topic ?? "", subj: s.subj ?? "" }); };
   const topics = ex[f.exam]?.topics ?? [];
@@ -54,9 +51,10 @@ export default function Sesiones() {
     <ul>{list.length ? list.map((s) => <li key={s.id}><label className="row"><input type="checkbox" checked={!!s.done} disabled={!canDo} onChange={() => toggle(s)} /><span className="box"><svg viewBox="0 0 24 24"><path d="M5 12.5l4.5 4.5L19 7.5" /></svg></span>
       <button type="button" className="link" style={{ minWidth: 44 }} aria-label={`Editar ${s.title}`} onClick={(e) => { e.preventDefault(); startEdit(s); }}>Editar</button><span className="label">{s.start && <b>{s.start} · </b>}{s.title} <small>{s.min} min{s.topic ? ` · ${s.topic}` : ""}{s.exam && ex[s.exam] ? ` · ${ex[s.exam].subject}` : s.subj ? ` · ${s.subj}` : ""}</small></span>
       <button type="button" className="del" style={del === s.id ? { width: "auto", padding: "0 10px" } : undefined} onClick={(e) => { e.preventDefault(); remove(s); }} aria-label={del === s.id ? ud(`Pulse de nuevo para borrar ${s.title}`, `Pulsa otra vez para borrar ${s.title}`) : `Borrar ${s.title}`}>{del === s.id ? "¿Seguro?" : "×"}</button></label>
+      {!s.done && date === today && <Link className="b b-text" href={"/foco?s=" + s.id} aria-label={`Cronometrar ${s.title}`}>Cronometrar</Link>}
       {s.done && <div>{s.topic && <div className="pg" role="radiogroup" aria-label={`Cómo fue ${s.title}`}>{RATING.map((c) => <button key={c} role="radio" aria-checked={s.fb?.ratings?.[s.topic!] === c} onClick={() => rateSes(s, c)}>{VALORA[c][0]}</button>)}</div>}
         <input maxLength={400} defaultValue={s.fb?.note ?? ""} placeholder="Nota (opcional)" aria-label={`Nota de ${s.title}`} onBlur={(e) => e.target.value !== (s.fb?.note ?? "") && rateSes(s, null, e.target.value)} style={{ width: "100%" }} /></div>}</li>) : <li className="empty">No hay sesiones este día.</li>}</ul>
-    {list.some((s) => s.done) && <p className="sub">Estudio efectivo: {effHours(list).toLocaleString("es-ES", { maximumFractionDigits: 1 })} h · productivas: {prodHours(list).toLocaleString("es-ES", { maximumFractionDigits: 1 })} h</p>}
+    {list.some((s) => s.done) && <p className="sub">Hechas: {duracion(list.filter((s) => s.done).reduce((a, s) => a + s.min, 0))}. Ya están sumadas en el registro de horas.</p>}
     {!canDo && list.length > 0 && <p className="note">Solo se pueden marcar hoy y ayer.</p>}
     <form className="add" onSubmit={add}>
       <input value={f.title} onChange={(e) => setF({ ...f, title: e.target.value })} placeholder="Tema de la sesión" aria-label="Título de la sesión" maxLength={80} />
@@ -64,7 +62,7 @@ export default function Sesiones() {
       <input type="time" value={f.start} onChange={(e) => setF({ ...f, start: e.target.value })} aria-label="Hora" style={{ maxWidth: 120 }} />
       <select value={f.exam} onChange={(e) => setF({ ...f, exam: e.target.value, topic: "" })} aria-label="Examen"><option value="">Sin examen</option>{Object.entries(ex).map(([id, e]) => <option key={id} value={id}>{e.subject} · {e.title}</option>)}</select>
       {f.exam ? <select value={f.topic} onChange={(e) => setF({ ...f, topic: e.target.value })} aria-label="Tema"><option value="">Sin tema</option>{topics.map((t) => <option key={t.name}>{t.name}</option>)}</select>
-        : <input value={f.subj} onChange={(e) => setF({ ...f, subj: e.target.value })} placeholder="Asignatura (bolsa)" aria-label="Asignatura" maxLength={60} />}
+        : <input value={f.subj} onChange={(e) => setF({ ...f, subj: e.target.value })} placeholder="Asignatura" aria-label="Asignatura" maxLength={60} />}
       <button type="submit">{editing ? "Guardar" : "Añadir"}</button>{editing && <button type="button" onClick={() => { setEditing(""); setF({ ...f, title: "" }); }}>Cancelar</button>}</form>
     <p><button type="button" className="btn" onClick={gen} disabled={busy}>{busy ? "Pensando…" : "Generar sesiones con IA"}</button></p>
     {err && <p className="msg" role="alert">{err}</p>}</section>;

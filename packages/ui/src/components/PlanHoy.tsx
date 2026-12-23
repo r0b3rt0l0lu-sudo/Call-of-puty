@@ -1,11 +1,11 @@
 "use client";
 import { apiFetch } from "../lib/api";
 import { useState } from "react";
-import { addDays, daysLeft, isoDate, mondayOf, rutinarios, pendingRev, type Rev, type Days, type Week } from "@midia/core";
+import { addDays, daysLeft, isoDate, mondayOf, rutinarios, pendingRev, type Rev, taskKey, type Days, type Task, type Week } from "@midia/core";
 import { patchDay } from "../lib/store";
 
 type Item = { cat: string; text: string; why?: string; done?: boolean };
-/** Plan de hoy (IA): usa objetivos, disruptivos, reto y exámenes próximos. */
+/** Propuestas de la IA para hoy a partir de los objetivos, el reto y los exámenes. Solo cuentan al pasarlas a Tareas, la única lista del día. */
 export default function PlanHoy({ days, setDays, weeks, reto, exams }: { days: Days; setDays: (u: (d: Days) => Days) => void; weeks: Record<string, Week>; reto?: string; exams: Record<string, any> }) {
   const today = isoDate(new Date()), plan = (days[today] as any)?.wplan as { at?: string; by?: string; items: Item[] } | undefined, [busy, setBusy] = useState(false), [err, setErr] = useState("");
   const write = (p: object) => { setDays((d) => ({ ...d, [today]: { ...d[today], wplan: p } })); return patchDay(today, days[today] ?? {}, ["wplan"], p).catch(() => setErr("No se pudo guardar.")); };
@@ -15,8 +15,10 @@ export default function PlanHoy({ days, setDays, weeks, reto, exams }: { days: D
     const r = await apiFetch("/api/ai/plan", { method: "POST", headers: { "content-type": "application/json" }, body: JSON.stringify({ kind: "dia", ctx }) }); const j = await r.json(); if (!r.ok) throw new Error(j.error ?? "Error de la IA.");
     await write({ at: new Date().toISOString(), by: "ia", items: j.items });
   } catch (e) { setErr((e as Error).message); } finally { setBusy(false); } };
-  const tick = (i: number, v: boolean) => plan && write({ ...plan, items: plan.items.map((x, j) => (j === i ? { ...x, done: v } : x)) });
-  return <section className="card" aria-labelledby="pd-t"><h2 id="pd-t">Plan de hoy</h2>
-    <ul>{plan?.items?.map((x, i) => <li key={i}><label className="row"><input type="checkbox" checked={!!x.done} onChange={(e) => tick(i, e.target.checked)} /><span className="box"><svg viewBox="0 0 24 24"><path d="M5 12.5l4.5 4.5L19 7.5" /></svg></span><span className="label"><small>{x.cat}</small> {x.text}{x.why && <small> · {x.why}</small>}</span></label></li>)}</ul>
-    <p><button className="btn" onClick={gen} disabled={busy}>{busy ? "Trazando…" : plan ? "Rehacer" : "Trazar"}</button></p>{err && <p className="msg" role="alert">{err}</p>}</section>;
+  const tasks: Task[] = days[today]?.tasks ?? [], esta = (x: Item) => tasks.some((t) => taskKey(t) === taskKey(x)), faltan = plan?.items?.filter((x) => !esta(x)) ?? [];
+  const pasa = (l: Item[]) => { const n = [...tasks, ...l.map((x): Task => ({ text: x.text.slice(0, 200), done: false, imp: 2 }))]; setDays((d) => ({ ...d, [today]: { ...d[today], tasks: n } })); patchDay(today, days[today] ?? {}, ["tasks"], n).then(() => setErr(""), () => setErr("No se pudo guardar.")); };
+  return <section className="card" aria-labelledby="pd-t"><h2 id="pd-t">Propuestas para hoy</h2>
+    {!plan && <p className="sub">Claude propone acciones para hoy a partir de los objetivos de la semana.</p>}
+    <ul>{plan?.items?.map((x, i) => <li key={i} className="en"><span className="ar-t"><b>{x.text}</b><span className="lb">{x.cat}{x.why && ` · ${x.why}`}</span></span>{esta(x) ? <span className="chip ok">En Tareas</span> : <button type="button" className="b b-tonal" aria-label={`Añadir a Tareas: ${x.text}`} onClick={() => pasa([x])}>Añadir a Tareas</button>}</li>)}</ul>
+    <p className="add">{faltan.length > 1 && <button type="button" className="b b-fill" onClick={() => pasa(faltan)}>Añadir todas</button>}<button type="button" className="btn" onClick={gen} disabled={busy}>{busy ? "Preparando…" : plan ? "Pedir otras" : "Pedir propuestas"}</button></p>{err && <p className="msg" role="alert">{err}</p>}</section>;
 }

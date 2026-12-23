@@ -3,11 +3,11 @@ import { Suspense, useEffect, useRef, useState } from "react";
 import Link from "next/link";
 import { useSearchParams } from "next/navigation";
 import Cristal from "@midia/ui/components/Cristal";
-import { MIN_HABITS } from "@midia/ui/components/HabitPicker";
+import { CrearHabito, MIN_HABITS } from "@midia/ui/components/HabitPicker";
 import Objeto3D from "@midia/ui/components/Objeto3D";
 import Partes, { irA } from "@midia/ui/components/Partes";
 import { loadCol, patchDoc } from "@midia/ui/lib/store";
-import { C, ESENCIAL, OBJETIVOS, GRADOS, GUIAS, HABITOS, PARTE_DE, RETOS, TECNICAS, alternaTecnica, delGrupo, deSerie, idTecnica, isoDate, mondayOf, ponGrupo, ponGuia, quitaGrupo, ud, type AppConfig, type Objetivo, type Grado, type Guia, type Reto, type Tecnica, type WGoal } from "@midia/core";
+import { BASICOS, C, ESENCIAL, OBJETIVOS, GRADOS, GUIAS, HABITOS, PARTE_DE, RETOS, TECNICAS, alternaTecnica, delGrupo, deSerie, idTecnica, igualesDe, isoDate, mondayOf, ponGrupo, ponGuia, quitaGrupo, ud, type AppConfig, type Objetivo, type Grado, type Guia, type Reto, type Tecnica, type WGoal } from "@midia/core";
 import { saveConfig, session } from "../../lib/account";
 
 type Parte = "guia" | "manana" | "tarde" | "noche" | "habitos" | "tecnicas" | "retos";
@@ -20,7 +20,7 @@ const INTRO: Record<Parte, () => string> = {
   manana: () => ud("Elija una rutina y sus pasos sustituirán a los de su mañana en Hoy. Solo cabe una; también puede no seguir ninguna.", "Elige una rutina y sus pasos sustituirán a los de tu mañana en Hoy. Solo cabe una; también puedes no seguir ninguna."),
   tarde: () => ud("Elija una rutina y Hoy tendrá también una Tarde. Solo cabe una; también puede no seguir ninguna.", "Elige una rutina y Hoy tendrá también una Tarde. Solo cabe una; también puedes no seguir ninguna."),
   noche: () => ud("Elija una rutina y sus pasos sustituirán a los de su noche en Hoy. Solo cabe una; también puede no seguir ninguna.", "Elige una rutina y sus pasos sustituirán a los de tu noche en Hoy. Solo cabe una; también puedes no seguir ninguna."),
-  habitos: () => "Hábitos con respaldo de estudios o de especialistas. En la Guía hay grupos ya preparados.",
+  habitos: () => "Todos los hábitos se eligen aquí: con respaldo de estudios, sencillos o de creación propia. En la Guía hay grupos ya preparados.",
   tecnicas: () => "Se suman a los hábitos de cada día. No hay límite, aunque conviene empezar por una.",
   retos: () => "Se añaden a los objetivos disruptivos de esta semana, que admiten cinco.",
 };
@@ -40,6 +40,11 @@ function Crecimiento() {
   const activa = (f: Ficha) => ("r" in f ? C.routine?.[f.r]?.guia === f.id : "obj" in f ? !!big?.some((g) => g.text === f.obj) : C.habits.some(([k]) => k === idTecnica(f)));
   const guardaRetos = async (l: WGoal[], a: Aviso) => { const antes = big; setBig(l); avisa(a); try { await patchDoc("weeks", mon, ["big"], l); } catch { setBig(antes); avisa({ t: "No se ha podido guardar. Compruebe la conexión." }); } };
 
+  const guardaHabitos = (x: Partial<AppConfig>, a: Aviso) => { const { habits, weights, habitIcons, habitMin, habitGoals } = C; return guarda(x, { ...a, deshacer: () => void guarda({ habits, weights, habitIcons, habitMin, habitGoals }, { t: "Se ha deshecho el cambio." }) }); };
+  const pocos = () => avisa({ t: `Son necesarios al menos ${MIN_HABITS} hábitos. ${ud("Añada", "Añade")} otros antes de retirar.` });
+  const tiene = (id: string) => C.habits.some(([k]) => k === id);
+  const suma = (id: string, l: string, o: string) => { navigator.vibrate?.(12); return guardaHabitos({ habits: [...C.habits, [id, l]], weights: { ...C.weights, [id]: 2 }, habitIcons: { ...C.habitIcons, [id]: o } }, { t: `«${l}» ya es uno de los hábitos.`, ir: ["/", "Ver"] }); };
+  const basico = (id: string, l: string, o: string) => !tiene(id) ? void suma(id, l, o) : C.habits.length <= MIN_HABITS ? pocos() : void guardaHabitos({ habits: C.habits.filter(([k]) => k !== id) }, { t: `«${l}» ya no está entre los hábitos. Lo registrado se conserva.` });
   const toca = async (f: Ficha) => {
     const on = activa(f); if (!on) navigator.vibrate?.(12);
     if ("r" in f) {
@@ -52,16 +57,15 @@ function Crecimiento() {
       if (!esta && l.length >= MAX_RETOS) { setBig(l); return avisa({ t: `Ya hay ${MAX_RETOS} objetivos disruptivos esta semana. Es necesario quitar uno para añadir otro.`, ir: ["/semana", "Ver"] }); }
       return guardaRetos(esta ? l.filter((g) => g.text !== f.obj) : [...l, { text: f.obj, done: false }], { t: esta ? `«${f.t}» retirado de esta semana.` : `«${f.t}» añadido a los objetivos disruptivos.`, ir: esta ? undefined : ["/semana", "Ver"], deshacer: () => void guardaRetos(l, { t: "Se ha deshecho el cambio." }) });
     }
-    if (on && C.habits.length <= MIN_HABITS) return avisa({ t: `Son necesarios al menos ${MIN_HABITS} hábitos. Añada otro antes de retirar este.`, ir: ["/personalizar?p=habitos", "Hábitos"] });
-    const { habits, weights, habitIcons, habitMin, habitGoals } = C;
-    return guarda(alternaTecnica(C, f), { t: on ? `«${f.t}» ya no está entre los hábitos. Lo registrado se conserva.` : `«${f.t}» ya es uno de los hábitos.`, ir: on ? undefined : ["/", "Ver"], deshacer: () => void guarda({ habits, weights, habitIcons, habitMin, habitGoals }, { t: "Se ha deshecho el cambio." }) });
+    const antes = on ? [] : igualesDe(C, f).map(([, l]) => l), x = alternaTecnica(C, f);
+    if (x.habits!.length < Math.min(MIN_HABITS, C.habits.length)) return pocos();
+    return guardaHabitos(x, { t: on ? `«${f.t}» ya no está entre los hábitos. Lo registrado se conserva.` : antes.length ? `«${f.t}» sustituye a «${antes.join("» y «")}», que pedía lo mismo.` : `«${f.t}» ya es uno de los hábitos.`, ir: on ? undefined : ["/", "Ver"] });
   };
   const serie = deSerie(C), entero = (f: Objetivo) => delGrupo(f).every(activa);
-  const cambiaGrupo = (x: Partial<AppConfig>, a: Aviso) => { const { habits, weights, habitIcons, habitMin, habitGoals } = C; setCambio(null);
-    return guarda(x, { ...a, deshacer: () => void guarda({ habits, weights, habitIcons, habitMin, habitGoals }, { t: "Se ha deshecho el cambio." }) }); };
+  const cambiaGrupo = (x: Partial<AppConfig>, a: Aviso) => { setCambio(null); return guardaHabitos(x, a); };
   const pon = (f: Objetivo, sustituye = false) => { navigator.vibrate?.(12); void cambiaGrupo(ponGrupo(C, f, sustituye), { t: `Los hábitos de «${f.t}» ya están en Hoy.`, ir: ["/", "Ver"] }); };
   const quita = (f: Objetivo) => { const x = quitaGrupo(C, f);
-    if (x.habits!.length < MIN_HABITS) return avisa({ t: `Son necesarios al menos ${MIN_HABITS} hábitos. ${ud("Añada", "Añade")} otros antes de retirar este grupo.`, ir: ["/personalizar?p=habitos", "Hábitos"] });
+    if (x.habits!.length < MIN_HABITS) return pocos();
     void cambiaGrupo(x, { t: `Grupo «${f.t}» retirado. Lo registrado se conserva.` }); };
   const n = (k: Parte) => LISTA[k].filter(activa).length, llenos = (f: Objetivo) => delGrupo(f).filter(activa).length / f.grupo.length, nivel = (k: Parte) => (k === "guia" ? Math.max(...[ESENCIAL, ...OBJETIVOS].map(llenos)) : "pasos" in LISTA[k][0] ? n(k) : Math.min(1, n(k) / 3));
   const espera = (f: Ficha) => "obj" in f && !big;
@@ -88,7 +92,11 @@ function Crecimiento() {
       <div className="cr-c" role="group" aria-label="Filtrar por objetivo">{[["", "Todo"] as const, ...usadas.map((x) => [x.id, x.corto] as const)].map(([k, l]) => <button key={k} type="button" aria-pressed={(filtro?.id ?? "") === k} onClick={() => setFil(k)}>{l}</button>)}</div>
       {([1, 2, 3] as Grado[]).map((g) => { const l = lista.filter((f) => f.g === g), [o, nombre, criterio] = GRADOS[g]; return l.length > 0 && <section key={g} aria-labelledby={"cr-" + g}>
         <div className="cr-g"><Objeto3D kind={o} level={g / 3} size={64} /><div><h2 className="ti" id={"cr-" + g}>{nombre}</h2><p className="lb">{criterio}</p></div></div>
-        <ul className="hgrid cr">{l.map(celda)}</ul></section>; })}</>}</>}
+        <ul className="hgrid cr">{l.map(celda)}</ul></section>; })}
+      {cur === "habitos" && !filtro && <><section aria-labelledby="cr-b"><h2 className="ti cr-t2" id="cr-b">Hábitos sencillos</h2><p className="lb">Para llevar la cuenta, sin una fuente detrás.</p>
+        <ul className="hgrid cr">{BASICOS.filter(([, id]) => id !== "idioma" || C.features?.tutor !== false || tiene(id)).map(([o, id, l]) => { const on = tiene(id); return <li key={id} className={"hcell" + (on ? " on" : "")}><button type="button" role="switch" aria-checked={on} aria-label={l} className="hobj" onClick={() => basico(id, l, o)}><Objeto3D kind={o} level={on ? 1 : 0.22} size={92} inv={on} /><span><b>{l}</b></span></button><span className={"sw" + (on ? " on" : "")} style={{ ["--p" as string]: on ? 1 : 0 }} aria-hidden><i /></span></li>; })}</ul></section>
+        <section aria-labelledby="cr-n"><h2 className="ti cr-t2" id="cr-n">Crear un hábito propio</h2><CrearHabito onCrea={suma} /></section></>}</>}</>}
+      {["habitos", "tecnicas"].includes(cur) && <p><Link className="b b-tonal cr-s" href="/personalizar?p=habitos">Ordenar y ajustar mis hábitos</Link></p>}
       <p className="lb cr-f">El grado y las duraciones orientativas los asigna Ritmia. Cada ficha enlaza la fuente en la que se basa; las personas citadas no participan en la aplicación ni la recomiendan.</p>
     </div></div>
     {ver && <Cristal key={ver.id} label={ver.t} onClose={() => setVer(null)}>

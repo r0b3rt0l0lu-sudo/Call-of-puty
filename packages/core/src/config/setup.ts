@@ -4,7 +4,7 @@ import { addDays, fromIso, isoDate } from "../dates";
 export const SETUP_STEPS = [
   { id: "coach", title: "Doce preguntas para el Coach", why: "Un toque por respuesta y todas opcionales. Con ellas los consejos dejan de ser genéricos." },
   { id: "preguntas", title: "Las preguntas de cada noche", why: "Son preguntas de sí o no para cerrar el día. Hay unas de ejemplo que se pueden cambiar o quitar." },
-  { id: "rutinas", title: "Las rutinas de mañana y noche", why: "Qué pasos incluir al empezar y al acabar el día. Admite pasos propios." },
+  { id: "rutinas", title: "Las rutinas de mañana y noche", why: "Qué pasos incluir al empezar y al acabar el día, o una rutina ya preparada de Crecimiento." },
   { id: "tentaciones", title: "Lo que conviene evitar", why: "Móvil, excesos en la comida… La aplicación cuenta los días en que se han evitado." },
   { id: "idioma", title: "Idiomas", why: "Para quien estudia alguno: activa el Tutor y el registro de minutos. Si no, todo eso queda oculto." },
   { id: "ia", title: "El trato y el tono", why: "De usted o de tú, y un Coach formal, motivador o exigente." },

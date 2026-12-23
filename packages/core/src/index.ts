@@ -5,7 +5,7 @@ export * from './config/personal';
 export * from "./logic/week";
 export * from "./ai/coach";
 export * from "./logic/exams";
-export * from "./logic/hours";
+export * from "./logic/hours"; export * from "./logic/crono";
 export * from "./logic/history";
 export * from "./logic/avatar";
 export * from "./logic/stocks";

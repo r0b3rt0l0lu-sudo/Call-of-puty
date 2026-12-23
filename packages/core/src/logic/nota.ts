@@ -46,11 +46,3 @@ export const counts = (iso: string, d: Day | undefined, today: string, habitIds:
 
 /** Rutina: cuántas de n casillas están completas. */
 export const stepsDone = (flags: boolean[]) => flags.filter(Boolean).length;
-/** Liar: cae si mintió o chismorreó (preguntas inversas); necesita ambas respondidas. */
-export const liarCalc = (l?: { lie?: string; gossip?: string }): "ok" | "fall" | null =>
-  !l || !l.lie || !l.gossip ? null : l.lie === "si" || l.gossip === "si" ? "fall" : "ok";
-/** Plan de la mañana: 1 si todo verdad, 0.5 mixto, 0 si nada. */
-export const planCalc = (r: Record<string, boolean | undefined> | undefined, n: number): "si" | "medias" | "no" | null => {
-  const v = Object.values(r ?? {}).filter((x) => x !== undefined); if (!n || v.length < n) return null;
-  const t = v.filter(Boolean).length; return t === n ? "si" : t === 0 ? "no" : "medias";
-};

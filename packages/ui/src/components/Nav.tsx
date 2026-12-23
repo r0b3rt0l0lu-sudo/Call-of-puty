@@ -15,7 +15,7 @@ export default function Nav() {
   const [, pinta] = useState(0), TABS = misTabs();
   useEffect(() => { const f = () => pinta((n) => n + 1); addEventListener("cfg", f); return () => removeEventListener("cfg", f); }, []); // al cambiarla en Personalizar se ve al momento
   ruta.current = p;
-  // Las secciones que no son pestaña (Rachas, Ajustes…) cuelgan de "Más"
+  // Las secciones que no son pestaña (Progreso, Ajustes…) cuelgan de "Más"
   const i = TABS.findIndex(([h]) => h.split("?")[0] === p), cur = i >= 0 ? i : 4;
   useEffect(() => { if (prev.current !== null && prev.current !== cur) setAnim((a) => ({ dx: (prev.current! - cur) * 100, k: a.k + 1 })); prev.current = cur; }, [cur]);
   if (["/acceso", "/legal", "/bienvenida", "/eliminar-cuenta", "/onboarding"].includes(p)) return null; // pantallas previas a la app: sin barra de secciones

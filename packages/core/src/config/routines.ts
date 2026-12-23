@@ -1,10 +1,12 @@
 import { guiaDe, type Momento } from "./crecimiento";
 /** Pasos de las rutinas y su título. La SaaS deja activar/desactivar cada uno y añadir pasos propios; personal usa todos. */
-export const AM_STEPS: [string, string][] = [["plan", "Plan del día"], ["brief", "Resumen diario"], ["goals", "Objetivos del día"], ["promise", "Promesa de honestidad"]];
-export const PM_STEPS: [string, string][] = [["auto", "Autosugestión"], ["review", "Repaso del plan de la mañana"], ["pepis", "Tentaciones"], ["virtues", "Virtudes"], ["goalsReview", "Objetivos y estudio"], ["stretch", "Estiramiento"], ["thanks", "Agradecimiento"]];
+export const AM_STEPS: [string, string][] = [["goals", "Objetivos del día"]];
+export const PM_STEPS: [string, string][] = [["auto", "Autosugestión"], ["review", "Comunicación"], ["pepis", "Tentaciones"], ["stretch", "Estiramiento"], ["thanks", "Agradecimiento"]];
 export type RoutineCfg = { off?: string[]; custom?: [string, string][]; /** Rutina de Crecimiento elegida: sus pasos se muestran en lugar de los demás. */ guia?: string };
 export type Routines = { am?: RoutineCfg; /** Tarde: solo existe si se sigue una rutina de Crecimiento. */ md?: RoutineCfg; pm?: RoutineCfg; stretchMin?: number };
 export const stepOn = (r: RoutineCfg | undefined, id: string) => !r?.off?.includes(id);
+/** El paso está elegido y tiene contenido: sin la función de comunicación o sin nada que evitar, no se muestra. */
+export const pasoActivo = (c: { routine?: Routines; features?: Record<string, boolean>; pepis: unknown[] }, r: Momento, id: string) => stepOn(c.routine?.[r], id) && (id !== "review" || c.features?.comunicacion !== false) && (id !== "pepis" || c.pepis.length > 0);
 /** Saneado: solo ids conocidos, pasos propios únicos y acotados, estiramiento 1–30 min. */
 export function cleanRoutines(x: any): Routines {
   const one = (k: Momento, r: any, known: [string, string][]): RoutineCfg => {

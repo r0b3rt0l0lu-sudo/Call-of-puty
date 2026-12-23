@@ -1,6 +1,6 @@
 import { useEffect, useState } from "react";
 import Link from "next/link";
-import { ud, C, COMM_CRITERIA, weekData, REVIEW_MODES, ratingAvg, aCats, rutinarios, addDays, fromIso, habitIds, isoDate, mondayOf, notaOf, questionIds, reviewMonday, weekNota, type Rev, type WeekReview, type Days, type ReviewMode, type WGoal, type Week, type WeekIA } from "@midia/core";
+import { ud, C, COMM_CRITERIA, weekData, REVIEW_MODES, duracion, ratingAvg, aCats, rutinarios, addDays, fromIso, habitIds, isoDate, mondayOf, notaOf, questionIds, reviewMonday, weekNota, type Rev, type WeekReview, type Days, type ReviewMode, type WGoal, type Week, type WeekIA } from "@midia/core";
 import { flecha } from "./Mes";
 import Goals from "./Goals";
 import HabitGrid from "./HabitGrid";
@@ -11,9 +11,9 @@ import { loadCol, patchDoc, setIn } from "../lib/store";
 
 const fmt = (d: string) => fromIso(d).toLocaleDateString("es-ES", { day: "numeric", month: "short" });
 const TXT: Record<ReviewMode, [string, string, string]> = {
-  trabajo: ["¿Qué ha ido bien en el trabajo?", "¿Qué se puede mejorar y por qué?", "Objetivos de trabajo para la semana que viene"],
-  estudio: ["¿Qué avances ha habido en el estudio?", "¿Qué se puede mejorar o ha quedado pendiente?", "Objetivos de estudio para la semana que viene"],
-  comunicacion: ["¿Qué conversaciones relevantes ha habido? (reuniones, desacuerdos, mensajes delicados…)", "¿Qué se podría haber hecho mejor?", "Objetivos de comunicación para la semana que viene"],
+  trabajo: ["¿Qué ha ido bien en el trabajo?", "¿Qué se puede mejorar y por qué?", "Objetivos rutinarios para la semana que viene"],
+  estudio: ["¿Qué avances ha habido en el estudio?", "¿Qué se puede mejorar o ha quedado pendiente?", "Objetivos rutinarios para la semana que viene"],
+  comunicacion: ["¿Qué conversaciones relevantes ha habido? (reuniones, desacuerdos, mensajes delicados…)", "¿Qué se podría haber hecho mejor?", "Objetivos rutinarios para la semana que viene"],
 };
 
 const BASE = "/calendario?p=revision", url = (r: string) => (r ? `${BASE}&r=${r}` : BASE);
@@ -29,7 +29,7 @@ export default function Revision({ r: sub, ir, days, exams }: { r: (typeof REVS)
   const [weeks, setWeeks] = useState<Record<string, Week>>(), [mode, setMode] = useState<ReviewMode>(), [err, setErr] = useState(""), [saved, setSaved] = useState(false), [busy, setBusy] = useState(false), [iaErr, setIaErr] = useState("");
   useEffect(() => { loadCol("weeks").then(setWeeks).catch(() => { setErr("No se pudieron cargar las semanas."); setWeeks({}); }); }, []);
   if (!weeks) return <p>Cargando…</p>;
-  const w = weeks[mon] ?? {}, nw = weeks[next] ?? {}, rv = (w.review ?? {}) as Partial<Record<ReviewMode, WeekReview>>, rev = (nw.rev ?? {}) as Rev;
+  const w = weeks[mon] ?? {}, nw = weeks[next] ?? {}, rv = (w.review ?? {}) as Partial<Record<ReviewMode, WeekReview>>;
   const student = Object.keys(exams).length > 0 || C.habits.some(([k, l]) => /estud|oposi|repaso|examen/i.test(k + l));
   const cur: ReviewMode = sub === "comunicacion" ? sub : student ? mode ?? "estudio" : "trabajo";
   // Por campo: cada revisión guarda solo su ruta y no pisa las otras.
@@ -37,14 +37,14 @@ export default function Revision({ r: sub, ir, days, exams }: { r: (typeof REVS)
   const setRv = (m: ReviewMode, patch: Partial<WeekReview>) => put(mon, ["review", m], { ...rv[m], ...patch });
   const past = Object.entries(weeks).filter(([m, x]) => m !== mon && x.review).map(([m, x]) => [m, x.review as Partial<Record<ReviewMode, WeekReview>>] as const).sort((a, b) => (a[0] < b[0] ? 1 : -1)).slice(0, 12);
   const r = rv[cur] ?? {}, rows = Array.from({ length: 7 }, (_, i) => days[addDays(mon, i)]).filter(Boolean), notas = rows.map((x) => notaOf(x, habitIds, questionIds)), avg = notas.length ? Math.round((notas.reduce((a, b) => a + b, 0) / notas.length) * 10) / 10 : null;
-  const horas = Math.round(rows.reduce((a, x) => a + (+(x as any).hours?.et || 0), 0) * 10) / 10, wn = weekNota(w), locked = mon < mondayOf(today);
+  const horas = (k: "ep" | "et" | "tt") => rows.reduce((a, x) => a + (x.hours?.[k] || 0), 0) * 60, trab = horas("tt"), wn = weekNota(w), locked = mon < mondayOf(today);
   // Objetivos de la semana que se revisa: los rutinarios, los que salieron de la revisión anterior y los disruptivos
   const objs = ([["Rutinarios", ["cats"], rutinarios(w)], ...REVIEW_MODES.map(([k, l]) => [`De la revisión · ${l}`, ["rev", k], (w.rev as Rev | undefined)?.[k]]), ["Disruptivos", ["big"], w.big]] as [string, string[], WGoal[] | undefined][]).filter(([, , l]) => l?.length);
-  // Cuánto llevas de cada revisión: hábitos cumplidos esa semana, o apartados rellenados de cuatro
-  const partes = (m: ReviewMode) => { const x = rv[m] ?? {}; return [m === "comunicacion" ? x.cargas : x.bien, x.mal, x.notas, m === "comunicacion" ? Object.keys(x.ratings ?? {}).length : rev[m]?.length].filter(Boolean).length; };
+  // Cuánto llevas de cada revisión: hábitos cumplidos esa semana, o apartados rellenados (tres; cuatro en comunicación, que además se puntúa)
+  const partes = (m: ReviewMode) => { const x = rv[m] ?? {}; return [m === "comunicacion" ? x.cargas : x.bien, x.mal, x.notas, m === "comunicacion" && Object.keys(x.ratings ?? {}).length].filter(Boolean).length; };
   const hechos = rows.reduce((a, x) => a + habitIds.filter((k) => x.habits?.[k]).length, 0), tot = rows.length * habitIds.length, nc = partes("comunicacion"), nt = Math.max(partes("trabajo"), student ? partes("estudio") : 0);
-  const est = (n: number) => (n === 0 ? "Sin empezar" : n === 4 ? "Completa" : `${n} de 4 apartados`);
-  const info = { habitos: ["Objetivos y hábitos", tot ? hechos / tot : 0, tot ? `${hechos} de ${tot} hábitos cumplidos` : "Sin días registrados"], comunicacion: ["Comunicación", nc / 4, est(nc)], trabajo: [student ? "Estudio o trabajo" : "Trabajo", nt / 4, est(nt)] } as Record<(typeof REVS)[number], [string, number, string]>;
+  const est = (n: number, de: number) => (n === 0 ? "Sin empezar" : n === de ? "Completa" : `${n} de ${de} apartados`);
+  const info = { habitos: ["Objetivos y hábitos", tot ? hechos / tot : 0, tot ? `${hechos} de ${tot} hábitos cumplidos` : "Sin días registrados"], comunicacion: ["Comunicación", nc / 4, est(nc, 4)], trabajo: [student ? "Estudio o trabajo" : "Trabajo", nt / 3, est(nt, 3)] } as Record<(typeof REVS)[number], [string, number, string]>;
   const sig = sub && revs()[revs().indexOf(sub) + 1];
   const ia = w.ia as WeekIA | undefined;
   const analizar = async () => { setBusy(true); setIaErr(""); try {
@@ -85,7 +85,7 @@ export default function Revision({ r: sub, ir, days, exams }: { r: (typeof REVS)
     </> : <>
     {sub === "trabajo" && student && <div className="rv-t" role="group" aria-label="Tipo de revisión">{(["estudio", "trabajo"] as const).map((k) => <button key={k} type="button" aria-pressed={k === cur} onClick={() => setMode(k)}>{k === "estudio" ? "Estudio" : "Trabajo"}</button>)}</div>}
     <section className="panel sec" aria-label={"Revisión de " + REVIEW_MODES.find(([k]) => k === cur)![1]}>
-      {cur === "estudio" && <p className="lb">Horas de estudio registradas esta semana: {horas.toLocaleString("es-ES")}.</p>}
+      {cur !== "comunicacion" && C.features?.horas !== false && <p className="lb">Esta semana: {duracion(horas("ep"))} de tiempo efectivo y {duracion(horas("et"))} en total{trab > 0 && `, de ellos ${duracion(trab)} de trabajo`}.</p>}
       {cur === "comunicacion" ? <>{area("cargas", TXT.comunicacion[0])}
         <fieldset className="rt"><legend className="lb">{ud("Evalúese de 1 (mal) a 5 (muy bien)", "Evalúate de 1 (mal) a 5 (muy bien)")}</legend>
           {COMM_CRITERIA.map(([k, l]) => <div key={k} className="rt-r col" role="radiogroup" aria-label={l}><span>{l}</span><span className="rt-n">{[1, 2, 3, 4, 5].map((n) => <button key={n} type="button" role="radio" aria-checked={r.ratings?.[k] === n} aria-label={`${l}: ${n}`} onClick={() => setRv(cur, { ratings: { ...r.ratings, [k]: n } })}>{n}</button>)}</span></div>)}</fieldset>
@@ -94,7 +94,7 @@ export default function Revision({ r: sub, ir, days, exams }: { r: (typeof REVS)
       {area("notas", "Valoración general de la semana")}
     </section>
     <h2 className="ti">{TXT[cur][2]}</h2>
-    <section className="panel sec"><Goals title={REVIEW_MODES.find(([k]) => k === cur)![1]} list={rev[cur] ?? []} locked={false} onChange={(g) => put(next, ["rev", cur], g.slice(0, 5))} /></section>
+    <section className="panel sec"><p className="lb">Es la misma lista que aparecerá en Semana.</p><Goals title="rutinarios" list={rutinarios(nw)} locked={false} onChange={(g) => put(next, ["cats"], aCats(g))} /></section>
     </>}
     <p className="rv-s"><a className="b b-fill" href={url(sig || "")} onClick={(e) => irA(e, url(sig || ""))}>{sig ? `Seguir con ${info[sig][0].toLowerCase()}` : "Terminar la revisión"}</a></p>
     {estado}</div>;
