@@ -620,3 +620,34 @@ html[data-rm=on] *,html[data-rm=on] *::before,html[data-rm=on] *::after{animatio
 .cq-o button[aria-pressed=true]{background:var(--pri);border-color:var(--pri);color:var(--on-pri)}
 .cq-f{display:flex;justify-content:space-between;gap:8px;margin-top:16px}
 .r2 .co-q{border-radius:20px;background:var(--s-low,var(--s-high));margin-bottom:12px}
+
+/* Crecimiento: las mismas planchas de los hábitos, a lo ancho */
+.r2 .cr-i{margin:4px 0 0}
+.r2 .cr-g{display:flex;align-items:center;gap:12px;margin:26px 0 10px}
+.r2 .cr-g .ob{flex:none}
+.r2 .hgrid.cr{grid-template-columns:minmax(0,1fr)}
+.r2 .hgrid.cr>*{grid-column:auto!important}
+.r2 .cr .hobj{flex-direction:row;align-items:center;gap:14px;padding:16px 76px 48px 14px}
+.r2 .cr .hobj .ob{flex:none;align-self:center;margin:0 0 -32px}
+.r2 .cr .hobj span{display:grid;gap:1px;min-width:0}
+.r2 .cr .hobj b{font-size:17px;line-height:22px;margin-bottom:2px}
+.r2 .cr .hcell>.sw{top:18px;right:18px}
+.r2 .cr-v{position:absolute;left:108px;bottom:4px;min-height:44px}
+.r2 .cr-f{margin-top:22px!important}
+.r2 .cr-h{display:flex;align-items:center;gap:14px}
+.r2 .cr-h .ob{flex:none}
+.r2 .cr-p{list-style:none;margin:10px 0;padding:0}
+.r2 .cr-p li{display:flex;align-items:center;gap:12px;padding:8px 0}
+.r2 .cr-p li+li{border-top:1px solid var(--outline-var)}
+.r2 .cr-p .ob{flex:none}
+.r2 .cr-p li>span{display:grid}
+.r2 .hoja .cr-a{margin:6px 0;padding:12px 14px;border-radius:16px;background:var(--pri-c);color:var(--on-pri-c);font-size:14px;line-height:20px}
+.r2 .cr-t{position:fixed;z-index:11;inset:auto 10px calc(92px + env(safe-area-inset-bottom));max-width:540px;margin:0 auto;display:flex;align-items:center;gap:16px;padding:8px 18px;border-radius:24px;color:var(--on);animation:abre .45s var(--sale)}
+.r2 .cr-t .link{display:inline-flex;align-items:center;flex:none}
+.r2 .cr-t p{flex:1;font-size:15px;line-height:20px;padding:6px 0}
+:root .r2 .cr-t.cristal.cristal.cristal{--vidrio:rgba(255,255,255,.88)}
+:root[data-theme=dark] .r2 .cr-t.cristal.cristal.cristal{--vidrio:rgba(3,30,46,.9)}
+.r2 .guia{display:grid;gap:14px}
+.r2 .guia>.bd{text-align:center}
+.r2 .guia>.stretch{justify-content:center}
+.r2 .pasos-c{margin-top:10px;text-align:center}

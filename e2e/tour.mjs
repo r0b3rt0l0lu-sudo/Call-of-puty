@@ -7,7 +7,7 @@ const PARTES = ["manana", "tareas", "registro", "diario", "noche"].map((p) => "/
 const CAL = ["estudio", "revision", "revision&r=habitos", "revision&r=comunicacion", "revision&r=trabajo"].map((p) => "/calendario?p=" + p);
 const routes = app === "personal"
   ? ["/", ...PARTES, "/semana", "/calendario", ...CAL, "/revision", "/rachas", "/coach", "/mas", "/historia", "/examenes", "/aleman", "/resumen", "/comunicacion", "/cuadrante", "/personaje", "/acciones", "/ajustes"]
-  : ["/", ...PARTES, "/semana", "/calendario", ...CAL, "/revision", "/coach", "/mas", "/rachas", "/historia", "/examenes", "/tutor", "/resumen", "/foco", "/plan", "/ajustes", "/personalizar", ...["habitos", "horario", "rutinas", "preguntas", "tentaciones", "virtudes", "semana", "meta", "idioma", "hoy", "barra", "coach", "ia", "perfil"].map((x) => "/personalizar?p=" + x)];
+  : ["/", ...PARTES, "/semana", "/calendario", ...CAL, "/revision", "/coach", "/mas", "/rachas", "/historia", "/examenes", "/tutor", "/resumen", "/foco", ...["manana", "noche", "tecnicas", "retos"].map((x) => "/crecimiento?p=" + x), "/plan", "/ajustes", "/personalizar", ...["habitos", "horario", "rutinas", "preguntas", "tentaciones", "virtudes", "semana", "meta", "idioma", "hoy", "barra", "coach", "ia", "perfil"].map((x) => "/personalizar?p=" + x)];
 const b = await chromium.launch(), p = await (await b.newContext({ viewport: { width: 400, height: 860 } })).newPage(), errs = [];
 p.on("pageerror", (e) => errs.push(String(e))); p.on("console", (m) => m.type() === "error" && errs.push(m.text()));
 if (app === "saas") { // entrada corta en modo demo: elegir perfil (1 clic), y un ajuste diferido desde Hoy

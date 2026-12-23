@@ -6,7 +6,7 @@ import HabitPicker, { MIN_HABITS } from "@midia/ui/components/HabitPicker";
 import Interruptor from "@midia/ui/components/Interruptor";
 import Objeto3D from "@midia/ui/components/Objeto3D";
 import { sinEmoji } from "@midia/ui/lib/texto";
-import { AM_STEPS, C, CUESTIONARIO, HABIT_SUGGESTIONS, PARTES, PM_STEPS, PROFILES, QUESTION_SUGGESTIONS, SAAS_DEFAULT, SETUP_STEPS, TABS_BASE, TENT_NAMES, TONO_BASE, TONO_TU, cleanConfig, pantallas, responde, sumaPerfil, textoDe, ud, type AppConfig } from "@midia/core";
+import { AM_STEPS, C, CUESTIONARIO, HABIT_SUGGESTIONS, PARTES, PM_STEPS, PROFILES, QUESTION_SUGGESTIONS, SAAS_DEFAULT, SETUP_STEPS, TABS_BASE, TENT_NAMES, TONO_BASE, TONO_TU, cleanConfig, guiaDe, pantallas, responde, sumaPerfil, textoDe, ud, type AppConfig } from "@midia/core";
 import { saveConfig, session } from "../../lib/account";
 import { OBJ } from "../../lib/perfiles";
 
@@ -49,8 +49,10 @@ function Horario({ cfg, up }: P) {
     <div className="hrs"><Sel label="Desde las" v={lo} opts={rango(0, 22)} onChange={(d) => up({ goalsWindow: [d, Math.max(d + 1, hi)] })} /><Sel label="Hasta las" v={hi} opts={rango(lo + 1, 24)} onChange={(x) => up({ goalsWindow: [lo, x] })} /></div></section><Entreno cfg={cfg} up={up} /></>;
 }
 
-const Rutinas = ({ cfg, up }: P) => <>{(["am", "pm"] as const).map((r) => { const rc = cfg.routine?.[r] ?? {}, setR = (v: Partial<typeof rc>) => up({ routine: { ...cfg.routine, [r]: { ...rc, ...v } } }), off = rc.off ?? [];
+const Rutinas = ({ cfg, up }: P) => <>{(["am", "pm"] as const).map((r) => { const rc = cfg.routine?.[r] ?? {}, setR = (v: Partial<typeof rc>) => up({ routine: { ...cfg.routine, [r]: { ...rc, ...v } } }), off = rc.off ?? [], G = guiaDe(r, rc.guia);
   return <section key={r} className="card"><h2>{r === "am" ? "Mañana" : "Noche"}</h2>
+    <p className="sub">{G ? `Ahora se sigue «${G.t}», de Crecimiento. Los pasos de esta lista volverán al quitarla.` : "También se puede seguir una rutina ya preparada."}</p>
+    <p><Link className="b b-tonal" href={"/crecimiento?p=" + (r === "am" ? "manana" : "noche")}>{G ? "Cambiar o quitar la rutina" : "Ver rutinas en Crecimiento"}</Link></p>
     {(r === "am" ? AM_STEPS : PM_STEPS).map(([k, l]) => <Casilla key={k} on={!off.includes(k)} onChange={(v) => setR({ off: v ? sin(off, k) : [...off, k] })}>{k === "pepis" ? cfg.tentName : l}</Casilla>)}
     <Lista label="paso propio" list={rc.custom ?? []} max={6} onChange={(custom) => setR({ custom })} />
     {r === "pm" && !off.includes("stretch") && <div className="hrs"><Sel label="Estiramiento" v={cfg.routine?.stretchMin ?? 5} opts={rango(1, 30)} fmt={(n) => `${n} min`} onChange={(stretchMin) => up({ routine: { ...cfg.routine, stretchMin } })} /></div>}
@@ -139,7 +141,7 @@ const GRUPOS: [string, Apartado[]][] = [
   ["El día", [
     { id: "habitos", t: "Hábitos", de: (c) => frase(c.habits.map(([, l]) => l)), V: Habitos },
     { id: "horario", t: "Horario y entrenamiento", de: (c) => `De ${c.horas!.am}:00 a ${c.horas!.pm}:00, ${n(c.gymDays?.length ?? 0, "día de entrenamiento", "días de entrenamiento")}`, V: Horario },
-    { id: "rutinas", t: "Rutinas", de: (c) => { const k = (r: "am" | "pm", l: Pair[]) => n(l.length - (c.routine?.[r]?.off?.length ?? 0) + (c.routine?.[r]?.custom?.length ?? 0), "paso", "pasos"); return `Mañana ${k("am", AM_STEPS)}, noche ${k("pm", PM_STEPS)}`; }, V: Rutinas },
+    { id: "rutinas", t: "Rutinas", de: (c) => { const k = (r: "am" | "pm", l: Pair[]) => guiaDe(r, c.routine?.[r]?.guia)?.t ?? n(l.length - (c.routine?.[r]?.off?.length ?? 0) + (c.routine?.[r]?.custom?.length ?? 0), "paso", "pasos"); return `Mañana: ${k("am", AM_STEPS)}. Noche: ${k("pm", PM_STEPS)}`; }, V: Rutinas },
     { id: "preguntas", t: "Preguntas de cada noche", de: (c) => n(c.questions.length, "pregunta", "preguntas"), V: Preguntas }]],
   ["Valores y metas", [
     { id: "tentaciones", t: "Lo que se evita", de: (c) => frase(c.pepis.map(([, , l]) => l)) || "Nada por ahora", V: Tentaciones },
