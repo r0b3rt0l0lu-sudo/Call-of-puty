@@ -5,29 +5,30 @@ import { useSearchParams } from "next/navigation";
 import Cristal from "@midia/ui/components/Cristal";
 import { MIN_HABITS } from "@midia/ui/components/HabitPicker";
 import Objeto3D from "@midia/ui/components/Objeto3D";
-import Partes from "@midia/ui/components/Partes";
+import Partes, { irA } from "@midia/ui/components/Partes";
 import { loadCol, patchDoc } from "@midia/ui/lib/store";
-import { BASE_CIENTIFICA, C, GRADOS, GUIAS, HABITOS, PARTE_DE, RETOS, TECNICAS, alternaTecnica, deSerie, idTecnica, isoDate, mondayOf, ponBase, ponGuia, ud, type AppConfig, type Grado, type Guia, type Reto, type Tecnica, type WGoal } from "@midia/core";
+import { C, ESENCIAL, OBJETIVOS, GRADOS, GUIAS, HABITOS, PARTE_DE, RETOS, TECNICAS, alternaTecnica, delGrupo, deSerie, idTecnica, isoDate, mondayOf, ponGrupo, ponGuia, quitaGrupo, ud, type AppConfig, type Objetivo, type Grado, type Guia, type Reto, type Tecnica, type WGoal } from "@midia/core";
 import { saveConfig, session } from "../../lib/account";
 
-type Parte = "manana" | "tarde" | "noche" | "habitos" | "tecnicas" | "retos";
+type Parte = "guia" | "manana" | "tarde" | "noche" | "habitos" | "tecnicas" | "retos";
 type Ficha = Guia | Tecnica | Reto;
 type Aviso = { t: string; ir?: [string, string]; deshacer?: () => void };
-const PARTES: [Parte, string, string][] = [["manana", "sol", "Mañana"], ["tarde", "ocaso", "Tarde"], ["noche", "luna", "Noche"], ["habitos", "diana", "Hábitos"], ["tecnicas", "cubos", "Técnicas"], ["retos", "puerta", "Retos"]];
-const LISTA: Record<Parte, Ficha[]> = { manana: GUIAS.filter((g) => g.r === "am"), tarde: GUIAS.filter((g) => g.r === "md"), noche: GUIAS.filter((g) => g.r === "pm"), habitos: HABITOS, tecnicas: TECNICAS, retos: RETOS };
+const PARTES: [Parte, string, string][] = [["guia", "brujula", "Guía"], ["manana", "sol", "Mañana"], ["tarde", "ocaso", "Tarde"], ["noche", "luna", "Noche"], ["habitos", "diana", "Hábitos"], ["tecnicas", "cubos", "Técnicas"], ["retos", "puerta", "Retos"]];
+const LISTA: Record<Parte, Ficha[]> = { guia: [], manana: GUIAS.filter((g) => g.r === "am"), tarde: GUIAS.filter((g) => g.r === "md"), noche: GUIAS.filter((g) => g.r === "pm"), habitos: HABITOS, tecnicas: TECNICAS, retos: RETOS };
 const INTRO: Record<Parte, () => string> = {
+  guia: () => ud("¿Qué quiere mejorar? Elija un objetivo y verá un grupo de hábitos ya preparado, que se activa de una vez.", "¿Qué quieres mejorar? Elige un objetivo y verás un grupo de hábitos ya preparado, que se activa de una vez."),
   manana: () => ud("Elija una rutina y sus pasos sustituirán a los de su mañana en Hoy. Solo cabe una; también puede no seguir ninguna.", "Elige una rutina y sus pasos sustituirán a los de tu mañana en Hoy. Solo cabe una; también puedes no seguir ninguna."),
   tarde: () => ud("Elija una rutina y Hoy tendrá también una Tarde. Solo cabe una; también puede no seguir ninguna.", "Elige una rutina y Hoy tendrá también una Tarde. Solo cabe una; también puedes no seguir ninguna."),
   noche: () => ud("Elija una rutina y sus pasos sustituirán a los de su noche en Hoy. Solo cabe una; también puede no seguir ninguna.", "Elige una rutina y sus pasos sustituirán a los de tu noche en Hoy. Solo cabe una; también puedes no seguir ninguna."),
-  habitos: () => ud("Hábitos con respaldo de estudios o de especialistas. Puede añadirlos uno a uno o cambiar de una vez los que venían de serie.", "Hábitos con respaldo de estudios o de especialistas. Puedes añadirlos uno a uno o cambiar de una vez los que venían de serie."),
+  habitos: () => "Hábitos con respaldo de estudios o de especialistas. En la Guía hay grupos ya preparados.",
   tecnicas: () => "Se suman a los hábitos de cada día. No hay límite, aunque conviene empezar por una.",
   retos: () => "Se añaden a los objetivos disruptivos de esta semana, que admiten cinco.",
 };
-const MAX_RETOS = 5;
+const MAX_RETOS = 5, TODO: [string, Ficha[]][] = [["Rutinas de mañana", LISTA.manana], ["Rutinas de tarde", LISTA.tarde], ["Rutinas de noche", LISTA.noche], ["Hábitos", HABITOS], ["Técnicas", TECNICAS], ["Retos", RETOS]];
 
 function Crecimiento() {
-  const q = useSearchParams().get("p"), cur = PARTES.find(([k]) => k === q)?.[0] ?? "manana", mon = mondayOf(isoDate(new Date()));
-  const [, pinta] = useState(0), [big, setBig] = useState<WGoal[] | null>(null), [ver, setVer] = useState<Ficha | null>(null), [av, setAv] = useState<Aviso | null>(null), [ir, setIr] = useState(0), [cambio, setCambio] = useState(false);
+  const u = useSearchParams(), q = u.get("p"), cur = PARTES.find(([k]) => k === q)?.[0] ?? "guia", fn = cur === "guia" ? [ESENCIAL, ...OBJETIVOS].find((f) => f.id === u.get("r")) : undefined, mon = mondayOf(isoDate(new Date()));
+  const [, pinta] = useState(0), [big, setBig] = useState<WGoal[] | null>(null), [ver, setVer] = useState<Ficha | null>(null), [av, setAv] = useState<Aviso | null>(null), [ir, setIr] = useState(0), [cambio, setCambio] = useState<Objetivo | null>(null), [fil, setFil] = useState("");
   const t = useRef<ReturnType<typeof setTimeout>>(undefined);
   const avisa = (a: Aviso) => { clearTimeout(t.current); setAv(a); t.current = setTimeout(() => setAv(null), 9000); };
   const lee = () => loadCol("weeks").then((w): WGoal[] => w[mon]?.big ?? []);
@@ -55,24 +56,39 @@ function Crecimiento() {
     const { habits, weights, habitIcons, habitMin, habitGoals } = C;
     return guarda(alternaTecnica(C, f), { t: on ? `«${f.t}» ya no está entre los hábitos. Lo registrado se conserva.` : `«${f.t}» ya es uno de los hábitos.`, ir: on ? undefined : ["/", "Ver"], deshacer: () => void guarda({ habits, weights, habitIcons, habitMin, habitGoals }, { t: "Se ha deshecho el cambio." }) });
   };
-  const serie = deSerie(C), nuevos = HABITOS.filter((h) => BASE_CIENTIFICA.includes(h.id) && !activa(h));
-  const cambia = () => { const { habits, weights, habitIcons, habitMin, habitGoals } = C; setCambio(false);
-    void guarda(ponBase(C), { t: "Los hábitos nuevos ya están en Hoy. Lo registrado se conserva.", ir: ["/", "Ver"], deshacer: () => void guarda({ habits, weights, habitIcons, habitMin, habitGoals }, { t: "Se ha deshecho el cambio." }) }); };
-  const n = (k: Parte) => LISTA[k].filter(activa).length, nivel = (k: Parte) => ("pasos" in LISTA[k][0] ? n(k) : Math.min(1, n(k) / 3));
+  const serie = deSerie(C), entero = (f: Objetivo) => delGrupo(f).every(activa);
+  const cambiaGrupo = (x: Partial<AppConfig>, a: Aviso) => { const { habits, weights, habitIcons, habitMin, habitGoals } = C; setCambio(null);
+    return guarda(x, { ...a, deshacer: () => void guarda({ habits, weights, habitIcons, habitMin, habitGoals }, { t: "Se ha deshecho el cambio." }) }); };
+  const pon = (f: Objetivo, sustituye = false) => { navigator.vibrate?.(12); void cambiaGrupo(ponGrupo(C, f, sustituye), { t: `Los hábitos de «${f.t}» ya están en Hoy.`, ir: ["/", "Ver"] }); };
+  const quita = (f: Objetivo) => { const x = quitaGrupo(C, f);
+    if (x.habits!.length < MIN_HABITS) return avisa({ t: `Son necesarios al menos ${MIN_HABITS} hábitos. ${ud("Añada", "Añade")} otros antes de retirar este grupo.`, ir: ["/personalizar?p=habitos", "Hábitos"] });
+    void cambiaGrupo(x, { t: `Grupo «${f.t}» retirado. Lo registrado se conserva.` }); };
+  const n = (k: Parte) => LISTA[k].filter(activa).length, llenos = (f: Objetivo) => delGrupo(f).filter(activa).length / f.grupo.length, nivel = (k: Parte) => (k === "guia" ? Math.max(...[ESENCIAL, ...OBJETIVOS].map(llenos)) : "pasos" in LISTA[k][0] ? n(k) : Math.min(1, n(k) / 3));
   const espera = (f: Ficha) => "obj" in f && !big;
+  const celda = (f: Ficha) => { const on = activa(f), ve = "pasos" in f ? "Ver los pasos" : "En qué consiste"; return <li key={f.id} className={"hcell" + (on ? " on" : "")}>
+    <button type="button" role="switch" aria-checked={on} aria-label={`${f.t}, ${f.de}`} className="hobj" disabled={espera(f)} onClick={() => toca(f)}>
+      <Objeto3D kind={f.o} level={on ? 1 : 0.22} size={92} inv={on} /><span><b>{f.t}</b><small>{f.de}</small><small>{fn ? `${GRADOS[f.g][1]} · ` : ""}{f.dura}</small></span></button>
+    <span className={"sw" + (on ? " on" : "")} style={{ ["--p" as string]: on ? 1 : 0 }} aria-hidden><i /></span>
+    <button type="button" className="b b-text cr-v" aria-haspopup="dialog" aria-label={`${ve}: ${f.t}`} onClick={() => setVer(f)}>{ve}</button></li>; };
+  const objetivo = (f: Objetivo) => { const on = entero(f), url = "/crecimiento?p=guia&r=" + f.id; return <li key={f.id} className={"hcell" + (on ? " on" : "")}>
+    <a href={url} className="hobj" onClick={(e) => { if (irA(e, url)) { setIr(1); scrollTo(0, 0); } }}><Objeto3D kind={f.o} level={0.22 + llenos(f) * 0.78} size={92} inv={on} /><span><b>{f.t}</b><small>{f === ESENCIAL && "Para empezar sin tener que elegir. "}{on ? "Grupo activado" : `Grupo de ${f.grupo.length} hábitos`}</small></span></a></li>; };
+  const usadas = OBJETIVOS.filter((x) => LISTA[cur].some((f) => x.ids.includes(f.id))), filtro = usadas.find((x) => x.id === fil), lista = filtro ? LISTA[cur].filter((f) => filtro.ids.includes(f.id)) : LISTA[cur];
 
   return <main><h1 className="hl">Crecimiento</h1>
-    <Partes label="Apartados de Crecimiento" cur={cur} partes={PARTES.map(([k, o, l]) => [k, o, l, nivel(k), "/crecimiento?p=" + k] as const)} onVe={(k) => setIr(Math.sign(PARTES.findIndex(([x]) => x === k) - PARTES.findIndex(([x]) => x === cur)))} />
-    <div className="parte"><div key={cur} style={{ ["--ir" as string]: ir }}>
+    <Partes label="Apartados de Crecimiento" cur={cur} partes={PARTES.map(([k, o, l]) => [k, o, l, nivel(k), "/crecimiento?p=" + k] as const)} onVe={(k) => { setFil(""); setIr(Math.sign(PARTES.findIndex(([x]) => x === k) - PARTES.findIndex(([x]) => x === cur))); }} />
+    <div className="parte"><div key={cur + (fn?.id ?? "")} style={{ ["--ir" as string]: ir }}>
+      {fn ? <>
+        <p><a className="b b-text cr-b" href="/crecimiento?p=guia" onClick={(e) => { if (irA(e, "/crecimiento?p=guia")) setIr(-1); }}>‹ Todos los objetivos</a></p>
+        <div className="cr-g"><Objeto3D kind={fn.o} level={0.3 + llenos(fn) * 0.7} size={84} /><div><h2 className="hl">{fn.t}</h2><p className="lb">{fn.que}</p></div></div>
+        <section aria-label="Grupo de hábitos"><button type="button" className={"b cr-s " + (entero(fn) ? "b-tonal" : "b-fill")} aria-haspopup={!entero(fn) && serie.length > 0 ? "dialog" : undefined} onClick={() => (entero(fn) ? quita(fn) : serie.length ? setCambio(fn) : pon(fn))}>{entero(fn) ? "Retirar el grupo" : `Activar los ${fn.grupo.length} hábitos`}</button><ul className="hgrid cr">{delGrupo(fn).map(celda)}</ul></section>
+        {TODO.map(([t, l]) => { const x = l.filter((f) => fn.ids.includes(f.id) && !fn.grupo.includes(f.id)); return x.length > 0 && <section key={t}><h2 className="ti cr-t2">{t}</h2><ul className="hgrid cr">{x.map(celda)}</ul></section>; })}
+      </> : <>
       <p className="bd cr-i">{INTRO[cur]()}</p>
-      {cur === "habitos" && serie.length > 0 && <button type="button" className="b b-fill cr-s" aria-haspopup="dialog" onClick={() => setCambio(true)}>Sustituir los hábitos de serie</button>}
-      {([1, 2, 3] as Grado[]).map((g) => { const l = LISTA[cur].filter((f) => f.g === g), [o, nombre, criterio] = GRADOS[g]; return l.length > 0 && <section key={g} aria-labelledby={"cr-" + g}>
+      {cur === "guia" ? <><ul className="hgrid cr-o cr-e">{objetivo(ESENCIAL)}</ul><h2 className="ti cr-t2">Por objetivo</h2><ul className="hgrid cr-o">{OBJETIVOS.map(objetivo)}</ul></> : <>
+      <div className="cr-c" role="group" aria-label="Filtrar por objetivo">{[["", "Todo"] as const, ...usadas.map((x) => [x.id, x.corto] as const)].map(([k, l]) => <button key={k} type="button" aria-pressed={(filtro?.id ?? "") === k} onClick={() => setFil(k)}>{l}</button>)}</div>
+      {([1, 2, 3] as Grado[]).map((g) => { const l = lista.filter((f) => f.g === g), [o, nombre, criterio] = GRADOS[g]; return l.length > 0 && <section key={g} aria-labelledby={"cr-" + g}>
         <div className="cr-g"><Objeto3D kind={o} level={g / 3} size={64} /><div><h2 className="ti" id={"cr-" + g}>{nombre}</h2><p className="lb">{criterio}</p></div></div>
-        <ul className="hgrid cr">{l.map((f) => { const on = activa(f); return <li key={f.id} className={"hcell" + (on ? " on" : "")}>
-          <button type="button" role="switch" aria-checked={on} aria-label={`${f.t}, ${f.de}`} className="hobj" disabled={espera(f)} onClick={() => toca(f)}>
-            <Objeto3D kind={f.o} level={on ? 1 : 0.22} size={92} inv={on} /><span><b>{f.t}</b><small>{f.de}</small><small>{f.dura}</small></span></button>
-          <span className={"sw" + (on ? " on" : "")} style={{ ["--p" as string]: on ? 1 : 0 }} aria-hidden><i /></span>
-          <button type="button" className="b b-text cr-v" aria-haspopup="dialog" aria-label={`${"pasos" in f ? "Ver los pasos" : "En qué consiste"}: ${f.t}`} onClick={() => setVer(f)}>{"pasos" in f ? "Ver los pasos" : "En qué consiste"}</button></li>; })}</ul></section>; })}
+        <ul className="hgrid cr">{l.map(celda)}</ul></section>; })}</>}</>}
       <p className="lb cr-f">El grado y las duraciones orientativas los asigna Ritmia. Cada ficha enlaza la fuente en la que se basa; las personas citadas no participan en la aplicación ni la recomiendan.</p>
     </div></div>
     {ver && <Cristal key={ver.id} label={ver.t} onClose={() => setVer(null)}>
@@ -84,12 +100,13 @@ function Crecimiento() {
       <p className="lb">Fuente: <a href={ver.fuente[1]} target="_blank" rel="noopener noreferrer">{ver.fuente[0]}</a></p>
       <button type="button" className="b b-fill" disabled={espera(ver)} onClick={() => { const f = ver; setVer(null); void toca(f); }}>{activa(ver) ? "Retirar" : "r" in ver ? "Seguir esta rutina" : "obj" in ver ? "Añadir a esta semana" : "Añadir a mis hábitos"}</button>
     </Cristal>}
-    {cambio && <Cristal label="Sustituir los hábitos de serie" onClose={() => setCambio(false)}>
-      <h2 className="hl">Sustituir los hábitos de serie</h2>
-      <p className="bd"><b>Se retiran:</b> {serie.map(([, l]) => l).join(", ")}.</p>
-      {nuevos.length > 0 && <><p className="bd"><b>Se añaden:</b></p><ul className="cr-p">{nuevos.map((h) => <li key={h.id}><Objeto3D kind={h.o} level={1} size={44} /><span><b>{h.t}</b><span className="lb">{h.de}</span></span></li>)}</ul></>}
-      <p className="lb">Los hábitos de creación propia y los ya elegidos aquí se quedan. Lo registrado no se borra, pero las notas de los días anteriores se recalculan con los hábitos nuevos.</p>
-      <button type="button" className="b b-fill" onClick={cambia}>Sustituir</button>
+    {cambio && <Cristal label={cambio.t} onClose={() => setCambio(null)}>
+      <h2 className="hl">{cambio.t}</h2>
+      <ul className="cr-p">{delGrupo(cambio).map((h) => <li key={h.id}><Objeto3D kind={h.o} level={1} size={44} /><span><b>{h.t}</b><span className="lb">{h.dura}</span></span></li>)}</ul>
+      <p className="bd"><b>{ud("Ya tiene de serie:", "Ya tienes de serie:")}</b> {serie.map(([, l]) => l).join(", ")}.</p>
+      <p className="lb">Si se sustituyen, los de creación propia se quedan y lo registrado no se borra. Al cambiar los hábitos, las notas de los días anteriores se recalculan.</p>
+      <button type="button" className="b b-fill" onClick={() => pon(cambio)}>Añadir a los que ya hay</button>
+      <button type="button" className="b b-tonal" onClick={() => pon(cambio, true)}>Sustituir los de serie</button>
     </Cristal>}
     <div role="status">{av && <div className="cr-t cristal"><p>{av.t}</p>{av.deshacer && <button type="button" className="link" onClick={av.deshacer}>Deshacer</button>}{av.ir && <Link className="link" href={av.ir[0]}>{av.ir[1]}</Link>}</div>}</div>
   </main>;

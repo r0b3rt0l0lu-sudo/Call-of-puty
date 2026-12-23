@@ -1,5 +1,5 @@
 import { describe, expect, it } from "vitest";
-import { GRADOS, GUIAS, HABITOS, ICON_KINDS, OBJ_CRECIMIENTO, RETOS, TECNICAS, BASE_CIENTIFICA, alternaTecnica, cleanConfig, guiaDe, ponBase, ponGuia, profileConfig } from "../index";
+import { GRADOS, GUIAS, HABITOS, ICON_KINDS, OBJ_CRECIMIENTO, RETOS, TECNICAS, ESENCIAL, OBJETIVOS, alternaTecnica, cleanConfig, guiaDe, ponGrupo, ponGuia, quitaGrupo, profileConfig } from "../index";
 const base = () => ({ ...profileConfig("profesional"), onboarded: true }), pon = (c: any, x: object) => cleanConfig({ ...c, ...x });
 describe("crecimiento", () => {
   it("el catálogo es coherente: ids e iconos únicos, fuentes abiertas y pasos con objeto conocido", () => {
@@ -22,7 +22,15 @@ describe("crecimiento", () => {
   });
   it("la tarde es un momento aparte y se coloca tras la mañana", () => { const c = pon(base(), { partes: ["manana", "noche"] }), a = pon(c, ponGuia(c, "md", "siesta")); expect(a.routine!.md!.guia).toBe("siesta"); expect(a.partes).toEqual(["habitos", "manana", "tarde", "noche"]); expect(cleanConfig({ routine: { md: { guia: "calma" } } }).routine!.md).not.toHaveProperty("guia"); });
   it("sustituye los hábitos de serie y respeta los propios y los ya elegidos", () => {
-    const c = pon(base(), { habits: [["ejercicio", "Ejercicio"], ["habc1234", "Regar el huerto"], ["cr-suspiro", "Suspiro cíclico"]] }), a = pon(c, ponBase(c));
-    expect(a.habits.map(([k]) => k)).toEqual(["habc1234", "cr-suspiro", ...BASE_CIENTIFICA.map((k) => "cr-" + k)]); expect(pon(a, ponBase(a))).toEqual(a); expect(a.habitGoals!["cr-raciones"]).toEqual({ n: 5, unit: "raciones" });
+    const c = pon(base(), { habits: [["ejercicio", "Ejercicio"], ["habc1234", "Regar el huerto"], ["cr-suspiro", "Suspiro cíclico"]] }), a = pon(c, ponGrupo(c, ESENCIAL, true));
+    expect(a.habits.map(([k]) => k)).toEqual(["habc1234", "cr-suspiro", ...ESENCIAL.grupo.map((k) => "cr-" + k)]); expect(pon(a, ponGrupo(a, ESENCIAL, true))).toEqual(a); expect(a.habitGoals!["cr-raciones"]).toEqual({ n: 5, unit: "raciones" });
+  });
+  it("cada ficha sirve para una sola cosa y los grupos salen de sus propios hábitos y técnicas", () => {
+    const ids = OBJETIVOS.flatMap((f) => f.ids), activables = [...HABITOS, ...TECNICAS].map((x) => x.id);
+    expect(ids.slice().sort()).toEqual([...GUIAS, ...HABITOS, ...TECNICAS, ...RETOS].map((x) => x.id).sort());
+    for (const f of OBJETIVOS) { expect(f.grupo.length).toBeGreaterThanOrEqual(3); for (const id of f.grupo) { expect(f.ids).toContain(id); expect(activables).toContain(id); } expect(ICON_KINDS).toContain(f.o); }
+  });
+  it("un grupo se añade a los hábitos que ya había y se puede retirar", () => {
+    const c = pon(base(), {}), f = OBJETIVOS[0], a = pon(c, ponGrupo(c, f)); expect(a.habits).toHaveLength(c.habits.length + f.grupo.length); expect(pon(a, quitaGrupo(a, f)).habits).toEqual(c.habits);
   });
 });
