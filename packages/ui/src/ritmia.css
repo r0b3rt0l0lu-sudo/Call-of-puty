@@ -336,7 +336,7 @@ ul{list-style:none;margin:0;padding:0}
 .r2 input:is([type=checkbox],[type=radio]){width:20px;height:20px;accent-color:var(--pri)}
 
 /* Semana, calendario, rachas, historia */
-.r2 .sm-top{display:flex;align-items:flex-end;justify-content:space-between;gap:14px;padding:12px 0 26px}
+.r2 .sm-top{display:flex;flex-wrap:wrap;align-items:flex-end;justify-content:space-between;gap:14px;padding:12px 0 26px}
 .r2 .sm-top>:last-child{display:grid;justify-items:end;gap:8px;text-align:right}
 .r2 .sm-chart{padding:20px 14px 14px}
 .r2 .cl{display:grid;grid-template-columns:repeat(7,1fr);gap:2px 0;padding:16px 12px 18px}
@@ -634,6 +634,12 @@ html[data-rm=on] *,html[data-rm=on] *::before,html[data-rm=on] *::after{animatio
 .r2 .cr .hcell>.sw{top:18px;right:18px}
 .r2 .cr-v{position:absolute;left:108px;bottom:4px;min-height:44px}
 .r2 .cr-b{margin-left:-12px}
+/* Tutoriales */
+.r2 .tu{margin-top:18px}.r2 main>.tu>li+li{margin-top:0}
+.r2 .tu-v{display:block;width:auto;max-width:100%;height:min(62dvh,640px);aspect-ratio:9/16;margin:12px auto 4px;border-radius:22px;background:#A6D8F1}
+.r2 .hoja details{margin-top:10px}
+.r2 .hoja summary{display:flex;align-items:center;min-height:44px;font-weight:600}
+.r2 .hoja details p{padding:4px 0}
 .r2 .cr-t2{margin:26px 0 10px}
 .r2 .cr-g+section .cr-s{margin:4px 0 16px}
 .r2 .cr-e{margin-top:18px}
