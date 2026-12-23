@@ -1,3 +1,4 @@
+import { OBJ_CRECIMIENTO } from "./crecimiento";
 // Catálogo de iconos de hábito (35 formas) y su validación. Las formas (trazados SVG) viven en packages/ui; aquí solo ids, áreas y textos.
 export const ICON_AREAS: [string, string[]][] = [
   ["Cuerpo", ["pesa", "zapatilla", "huella", "bici", "manzana", "vaso", "gota", "pastilla", "diente"]],
@@ -7,7 +8,7 @@ export const ICON_AREAS: [string, string[]][] = [
   ["Casa y cuidado", ["olla", "maceta", "escoba"]],
   ["Tiempo propio", ["libro", "lapiz", "nota", "paleta", "estrella", "calendario", "crono", "llama"]],
 ];
-export const ICON_KINDS: string[] = ICON_AREAS.flatMap(([, k]) => k);
+export const ICON_KINDS: string[] = [...ICON_AREAS.flatMap(([, k]) => k), ...OBJ_CRECIMIENTO];
 /** Al elegir un icono del catálogo: id del hábito (algunos ids los usa la app: agua, lectura…) y nombre propuesto. */
 export const ICON_DEFAULTS: Record<string, [string, string]> = {
   pesa: ["ejercicio", "Ejercicio"], zapatilla: ["correr", "Salir a correr"], huella: ["pasear", "Pasear"], bici: ["bici", "Bicicleta"], manzana: ["fruta", "Alimentación sana"],

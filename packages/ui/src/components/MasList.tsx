@@ -2,6 +2,7 @@ import Link from "next/link";
 // Iconos de línea 24×24, por ruta
 export const I: Record<string, string> = {
   "/": "M4 11.5 12 5l8 6.5V19a1 1 0 0 1-1 1h-4v-5h-6v5H5a1 1 0 0 1-1-1v-7.5Z",
+  "/crecimiento": "M4 20v-4h5v-5h5V6h6M16 3l4 3-4 3",
   "/semana": "M4 20V12h4v8H4ZM10 20V6h4v14h-4ZM16 20v-9h4v9h-4Z",
   "/calendario": "M4 9h16M8 3v4M16 3v4M6 5h12a2 2 0 0 1 2 2v12a2 2 0 0 1-2 2H6a2 2 0 0 1-2-2V7a2 2 0 0 1 2-2Z",
   "/coach": "M20 11.5a7.5 7.5 0 0 1-10.9 6.7L4.5 19.5l1.3-4.2A7.5 7.5 0 1 1 20 11.5Z",
