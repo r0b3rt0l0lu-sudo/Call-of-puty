@@ -1,10 +1,12 @@
 "use client";
-import { langIcon } from "@midia/core";
 import { useEffect, useState } from "react";
 import { loadCol } from "../lib/store";
 import DatosEstudio from "../components/DatosEstudio";
 import Link from "next/link";
-import { habitIds, questionIds, C, addDays, fromIso, heatLevel, isoDate, notaOf } from "@midia/core";
+import { habitIds, questionIds, C, fromIso, iconFor, isoDate, notaOf } from "@midia/core";
+import Cristal from "../components/Cristal";
+import Mes, { CalNav } from "../components/Mes";
+import Objeto3D from "../components/Objeto3D";
 import HabitGrid from "../components/HabitGrid";
 import HorasCal from "../components/HorasCal";
 import Sesiones from "../components/Sesiones";
@@ -16,30 +18,20 @@ export default function Calendario() {
   const [exams, setExams] = useState<Record<string, any>>({}), [ses, setSes] = useState<Record<string, { list?: { done?: boolean }[] }>>({});
   useEffect(() => { loadCol("exams").then(setExams).catch(() => {}); loadCol("sessions").then(setSes).catch(() => {}); }, []);
   if (!ready) return <main aria-busy="true"><p>Cargando…</p></main>;
-  const first = fromIso(m + "-01"), off = (first.getDay() + 6) % 7, n = new Date(first.getFullYear(), first.getMonth() + 1, 0).getDate();
-  const cells = [...Array(off).fill(null), ...Array.from({ length: n }, (_, i) => `${m}-${String(i + 1).padStart(2, "0")}`)];
-  const shift = (k: number) => setM(isoDate(new Date(first.getFullYear(), first.getMonth() + k, 1)).slice(0, 7));
-  const vals = cells.filter(Boolean).map((i) => days[i!]).filter(Boolean).map((d) => notaOf(d, H, Q));
+  const vals = Object.keys(days).filter((i) => i.startsWith(m)).map((i) => notaOf(days[i], H, Q));
   const avg = vals.length ? Math.round((vals.reduce((a, b) => a + b, 0) / vals.length) * 10) / 10 : null;
-  const sel = pick ?? today, sd = days[sel], sn = sd ? notaOf(sd, H, Q) : null, sx = Object.values(exams).find((e: any) => e.date === sel) as any, sl = ses[sel]?.list ?? [];
+  const sd = pick ? days[pick] : undefined, sx = Object.values(exams).find((e: any) => e.date === pick) as any, sl = (pick && ses[pick]?.list) || [];
   const nm = (iso: string) => { const d = days[iso]; return { est: (d?.hours?.et ?? 0) > 0 || (ses[iso]?.list?.length ?? 0) > 0, gym: !!d?.habits?.ejercicio || !!d?.habits?.entreno, plan: Object.values(exams).some((e: any) => e.date === iso) }; };
-  const ar = (d: string) => <svg width="24" height="24" viewBox="0 0 24 24" fill="none" stroke="currentColor" strokeWidth="2" strokeLinecap="round" strokeLinejoin="round" aria-hidden><path d={d} /></svg>;
   return <main>
-    <header className="dh"><div className="dh-t"><h1 className="hl">{first.toLocaleDateString("es-ES", { month: "long", year: "numeric" }).replace(/^./, (c) => c.toUpperCase())}</h1>
-      <p className="lb">{avg == null ? "Sin días registrados" : `Media ${avg.toLocaleString("es-ES")}/10 · ${vals.length} ${vals.length === 1 ? "día" : "días"}`}</p></div>
-      <button className="ib" onClick={() => shift(-1)} aria-label="Mes anterior">{ar("m15 5-7 7 7 7")}</button><button className="ib" onClick={() => shift(1)} aria-label="Mes siguiente">{ar("m9 5 7 7-7 7")}</button></header>
-    <section className="panel cl" role="group" aria-label="Calendario del mes">
-      {["L", "M", "X", "J", "V", "S", "D"].map((d) => <b key={d} className="lb" style={{ textAlign: "center" }}>{d}</b>)}
-      {cells.map((iso, i) => { if (!iso) return <i key={i} />; const x = nm(iso), isT = iso === today, isS = iso === sel;
-        return <button key={iso} type="button" className={"cl-d" + (isT ? " t" : "") + (isS ? " s" : "")} aria-label={fromIso(iso).toLocaleDateString("es-ES", { day: "numeric", month: "long" })} aria-pressed={isS} onClick={() => setPick(iso)}><span>{+iso.slice(8)}</span>
-          <em>{x.est && <u />}{x.gym && <u className="gym" />}{x.plan && <u className="plan" />}</em></button>; })}
-      <p className="lb cl-l"><span><u /> Estudio</span><span><u className="gym" /> Entreno</span><span><u className="plan" /> Planes</span></p>
-    </section>
-    <div className="cl-h"><h2 className="ti">{fromIso(sel).toLocaleDateString("es-ES", { weekday: "long", day: "numeric" }).replace(/^./, (c) => c.toUpperCase())}</h2>{sn != null && <span className="chip pri">{sel === today ? "En curso · " : ""}{sn.toLocaleString("es-ES")}</span>}</div>
-    <div className="group">
-      {sx && <div className="li pad"><div style={{ flex: 1 }}><p className="ti">Examen: {sx.name ?? sx.title ?? "examen"}</p><p className="lb">{sx.date}</p></div><span className="chip warn">Examen</span></div>}
-      {sl.map((x: any, i: number) => <div key={i} className="li pad"><div style={{ flex: 1 }}><p className="ti">Sesión de estudio {i + 1}</p></div><span className={"chip " + (x.done ? "ok" : "")}>{x.done ? "Hecha" : "Pendiente"}</span></div>)}
-      <Link className="li pad" href={`/?d=${sel}`} style={{ color: "var(--link)", textDecoration: "none", fontWeight: 600 }}>Abrir el día</Link></div>
+    <CalNav m={m} setM={setM} h="h1"><p className="lb">{avg == null ? "Sin días registrados" : `Media ${avg.toLocaleString("es-ES")}/10 · ${vals.length} ${vals.length === 1 ? "día" : "días"}`}</p></CalNav>
+    <section className="panel cl-p"><Mes m={m} today={today} sel={pick} onPick={setPick} marca={(iso) => { const x = nm(iso); return <>{x.est && <u />}{x.gym && <u className="gym" />}{x.plan && <u className="plan" />}</>; }}>
+      <p className="lb cl-l"><span><u /> Estudio</span><span><u className="gym" /> Entreno</span><span><u className="plan" /> Planes</span></p></Mes></section>
+    {pick && <Cristal label="Detalle del día" onClose={() => setPick(null)}>
+      <div className="cl-h"><h2 className="hl">{fromIso(pick).toLocaleDateString("es-ES", { weekday: "long", day: "numeric" }).replace(/^./, (c) => c.toUpperCase())}</h2>{sd && <span className="chip pri">{pick === today ? "En curso · " : ""}{notaOf(sd, H, Q).toLocaleString("es-ES")}</span>}</div>
+      <ul className="cl-o">{C.habits.map(([k, l]) => <li key={k} aria-label={`${l}: ${sd?.habits?.[k] ? "hecho" : "sin hacer"}`}><Objeto3D kind={iconFor(k, l, C.habitIcons)} level={sd?.habits?.[k] ? 1 : 0} size={60} /><span className="lb">{l}</span></li>)}</ul>
+      {sx && <p>Examen: {sx.name ?? sx.title ?? "examen"}</p>}
+      {sl.length > 0 && <p>Sesiones de estudio: {sl.filter((x) => x.done).length} de {sl.length} hechas</p>}
+      <Link className="b b-fill" href={`/?d=${pick}`}>Abrir el día</Link></Cristal>}
     <HabitGrid days={days} end={today} />
     <p><Link className="b b-tonal" href="/revision">Hacer la revisión semanal</Link></p>
     <HorasCal days={days} setDays={setDays} month={m} /><DatosEstudio days={days} exams={exams} /><Sesiones /></main>;

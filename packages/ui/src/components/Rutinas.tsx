@@ -1,93 +1,84 @@
 "use client";
-import { langName, langIcon, tentName, cap } from "@midia/core";
+import { tentName } from "@midia/core";
 import { useEffect, useRef, useState } from "react";
 import { sinEmoji } from "../lib/texto";
-import { C, liarCalc, planCalc, stepOn, type Day } from "@midia/core";
+import { C, iconFor, liarCalc, planCalc, stepOn, type Day } from "@midia/core";
+import Objeto3D from "./Objeto3D";
+import SiNo from "./SiNo";
 const cust = (r: "am" | "pm") => C.routine?.[r]?.custom ?? [];
-/** Pasos activos y numeración consecutiva: los desactivados (SaaS) ni se muestran ni cuentan. */
-const steps = (r: "am" | "pm", flags: Record<string, boolean>, d: Day) => { const act = Object.keys(flags).filter((k) => stepOn(C.routine?.[r], k)); const c = cust(r); const extra = c.map(([k]) => !!g(d, "routine", r, "custom", k)); return { on: (k: string) => act.includes(k), num: (k: string) => act.indexOf(k) + 1, done: act.filter((k) => flags[k]).length + extra.filter(Boolean).length, total: act.length + c.length, last: act.length }; };
-const Custom = ({ r, d, set, dis, from }: { r: "am" | "pm"; d: Day; set: P["set"]; dis: boolean; from: number }) => <>{cust(r).map(([k, l], i) => <div key={k}><h3>{from + i + 1} · {l}</h3><Check on={!!g(d, "routine", r, "custom", k)} dis={dis} onChange={(v) => set(["routine", r, "custom", k], v)}>Hecho</Check></div>)}</>;
-
 type P = { d: Day; set: (path: string[], v: unknown) => void; dis: boolean; hour: number; isToday: boolean };
 const g = (d: Day, ...k: string[]): any => k.reduce((o: any, x) => o?.[x], d);
 const Check = ({ on, dis, onChange, children }: { on: boolean; dis: boolean; onChange: (v: boolean) => void; children: React.ReactNode }) =>
   <label className="row"><input type="checkbox" checked={on} disabled={dis} onChange={(e) => onChange(e.target.checked)} /><span className="box"><svg viewBox="0 0 24 24"><path d="M5 12.5l4.5 4.5L19 7.5" /></svg></span><span className="label">{children}</span></label>;
-const Fold = ({ title, done, total, open, children }: { title: string; done: number; total: number; open: boolean; children: React.ReactNode }) => {
-  const [o, setO] = useState(open);
-  return <section className="panel sec"><button className="fold" aria-expanded={o} onClick={() => setO(!o)}><h2 className="ti">{title}</h2><span className="chip pri">{done}/{total}</span><svg width="24" height="24" viewBox="0 0 24 24" fill="none" stroke="currentColor" strokeWidth="2" strokeLinecap="round" strokeLinejoin="round" aria-hidden><path d="m6 9 6 6 6-6" /></svg></button>
-    <div className="bar" aria-hidden><div style={{ width: (total ? (done / total) * 100 : 0) + "%" }} /></div>{o && <div className="steps">{children}</div>}</section>;
+type Paso = { id: string; obj: string; t: string; ok: boolean; body: React.ReactNode };
+type Hecho = [id: string, ok: boolean][];
+/** Pasos activos de cada rutina y si están hechos: los desactivados ni se muestran ni cuentan. */
+const activos = (r: "am" | "pm", l: Hecho, d: Day): Hecho => [...l.filter(([k]) => stepOn(C.routine?.[r], k)), ...cust(r).map(([k]): Hecho[number] => [k, !!g(d, "routine", r, "custom", k)])];
+export const hechosAm = (d: Day) => { const am = g(d, "routine", "am") ?? {}; return activos("am", [["plan", !!am.plan?.trim()], ["brief", !!am.brief], ["goals", !!(d.goals as unknown[] | undefined)?.length], ["promise", C.promises.every(([k]) => am.promise?.[k] !== undefined)]], d); };
+export const hechosPm = (d: Day) => { const pm = g(d, "routine", "pm") ?? {}, plan = String(g(d, "routine", "am", "plan") ?? "").split("\n").filter((x) => x.trim());
+  return activos("pm", [["auto", !!pm.auto], ["review", !!(plan.length ? planCalc(pm.review ?? {}, plan.length) : d.planCalc)], ["pepis", C.pepis.every(([k]) => (k === "liar" ? liarCalc(d.liar as any) : g(d, "pepi", k)) != null) && !!g(d, "liar", "tempt")], ["virtues", C.virtues.every(([k]) => g(d, "v", k, "s"))], ["goalsReview", !!pm.goalsReview], ["stretch", !!pm.stretch], ["thanks", !!pm.thanks?.trim()]], d); };
+/** Un paso por pantalla. Su objeto se llena al completarlo y arriba queda la fila de pasos para saltar entre ellos. */
+const Pasos = ({ title, hechos, cuerpo, r, d, set, dis }: { title: string; hechos: Hecho; cuerpo: Record<string, [obj: string, t: string, body: React.ReactNode]> } & Pick<P, "d" | "set" | "dis"> & { r: "am" | "pm" }) => {
+  const pasos: Paso[] = hechos.map(([id, ok]) => { const c = cust(r).find(([k]) => k === id), [obj, t, body] = c ? [iconFor(c[0], c[1]), c[1], <Check key={id} on={ok} dis={dis} onChange={(v) => set(["routine", r, "custom", id], v)}>Hecho</Check>] : cuerpo[id]; return { id, obj, t, ok, body }; });
+  const [i, setI] = useState(() => Math.max(0, hechos.findIndex(([, ok]) => !ok))), [ir, setIr] = useState(0), p = pasos[Math.min(i, pasos.length - 1)], sec = useRef<HTMLElement>(null);
+  // iOS no quita el foco al tocar un botón: sin este blur, lo escrito en el paso se perdería al cambiarlo
+  const ve = (n: number) => { (document.activeElement as HTMLElement | null)?.blur(); setIr(n > i ? 1 : -1); setI(n); if (sec.current!.getBoundingClientRect().top < 0) sec.current!.scrollIntoView(); };
+  if (!p) return null;
+  return <section ref={sec} className="panel pasos" aria-label={title}><p className="lb">{title} · {hechos.filter(([, ok]) => ok).length} de {pasos.length}</p>
+    <div className="pasos-n">{pasos.map((x, n) => <button key={x.id} type="button" aria-label={`${x.t}: ${x.ok ? "hecho" : "pendiente"}`} aria-current={n === i ? "step" : undefined} onClick={() => ve(n)}><i className={x.ok ? "on" : undefined} /></button>)}</div>
+    <div key={p.id} className="paso" style={{ ["--ir" as string]: ir }}><Objeto3D kind={p.obj} level={p.ok ? 1 : 0.12} size={132} /><h2 className="ti">{p.t}</h2>{p.body}</div>
+    <div className="pasos-f"><button type="button" className="b b-tonal" disabled={i === 0} onClick={() => ve(i - 1)}>Anterior</button><button type="button" className="b" disabled={i >= pasos.length - 1} onClick={() => ve(i + 1)}>Siguiente</button></div></section>;
 };
-const YN = ({ v, dis, onChange, q }: { v?: string; dis: boolean; onChange: (v: string) => void; q: string }) =>
-  <div className="yn"><span className="label">{q}</span><span className="seg" role="group" aria-label={q}>
-    <button aria-pressed={v === "si"} disabled={dis} onClick={() => onChange("si")}>Sí</button>
-    <button className="no" aria-pressed={v === "no"} disabled={dis} onClick={() => onChange("no")}>No</button></span></div>;
 
 export function Manana({ d, set, dis, hour, isToday }: P) {
   const am = g(d, "routine", "am") ?? {}, goals = ((d.goals as { t: string; d?: boolean }[] | undefined) ?? []);
   const [lo, hi] = C.goalsWindow, canWrite = isToday && hour >= lo && hour < hi && !dis;
   const [draft, setDraft] = useState(["", "", ""]);
   const prom = (k: string) => g(d, "routine", "am", "promise", k);
-  const st = steps("am", { plan: !!am.plan?.trim(), brief: !!am.brief, goals: goals.length > 0, promise: C.promises.every(([k]) => prom(k) !== undefined) }, d);
   const saveGoals = () => { const t = draft.map((x) => x.trim()).filter(Boolean).slice(0, 3); if (t.length) set(["goals"], t.map((x) => ({ t: x.slice(0, 140), d: false }))); };
-  return <Fold title="Rutina de la mañana" done={st.done} total={st.total} open={false}>
-    {st.on("plan") && <><h3>{st.num("plan")} · ¿Cómo quieres que sea el día?</h3>
-    <textarea defaultValue={am.plan ?? ""} disabled={dis} maxLength={2000} aria-label="Plan del día" placeholder="Escribe tu plan y cómo quieres sentirte…" onBlur={(e) => set(["routine", "am", "plan"], e.target.value)} /></>}
-    {st.on("brief") && <><h3>{st.num("brief")} · Resumen diario</h3>
-    <Check on={!!am.brief} dis={dis} onChange={(v) => set(["routine", "am", "brief"], v)}>He leído mi resumen del día</Check></>}
-    {st.on("goals") && <><h3>{st.num("goals")} · Tres objetivos del día</h3>
-    {goals.length ? goals.map((x, i) => <Check key={i} on={!!x.d} dis={dis} onChange={(v) => set(["goals"], goals.map((y, j) => (j === i ? { ...y, d: v } : y)))}>{x.t}</Check>)
+  return <Pasos title="Rutina de la mañana" r="am" d={d} set={set} dis={dis} hechos={hechosAm(d)} cuerpo={{
+    plan: ["lapiz", "¿Cómo quieres que sea el día?", <textarea key="t" defaultValue={am.plan ?? ""} disabled={dis} maxLength={2000} aria-label="Plan del día" placeholder="Escribe tu plan y cómo quieres sentirte…" onBlur={(e) => set(["routine", "am", "plan"], e.target.value)} />],
+    brief: ["libro", "Resumen diario", <Check key="t" on={!!am.brief} dis={dis} onChange={(v) => set(["routine", "am", "brief"], v)}>He leído mi resumen del día</Check>],
+    goals: ["diana", "Tres objetivos del día", goals.length ? goals.map((x, i) => <Check key={i} on={!!x.d} dis={dis} onChange={(v) => set(["goals"], goals.map((y, j) => (j === i ? { ...y, d: v } : y)))}>{x.t}</Check>)
       : canWrite ? <div className="goal-in">{draft.map((v, i) => <input key={i} value={v} maxLength={140} aria-label={`Objetivo ${i + 1}`} placeholder={`Objetivo ${i + 1}`} onChange={(e) => setDraft(draft.map((y, j) => (j === i ? e.target.value : y)))} />)}<button className="btn" onClick={saveGoals}>Guardar objetivos</button></div>
-      : <p className="empty">{isToday ? (hour < lo ? `Podrás escribirlos de ${lo}:00 a ${hi}:00.` : hour >= hi ? "La ventana para escribirlos (6:00–8:00) ya pasó." : "") : "Sin objetivos este día."}</p>}</>}
-    {st.on("promise") && <><h3>{st.num("promise")} · Promesa de honestidad</h3>
-    {C.promises.map(([k, q]) => <YN key={k} q={q} v={prom(k)} dis={dis} onChange={(v) => set(["routine", "am", "promise", k], v)} />)}</>}
-    <Custom r="am" d={d} set={set} dis={dis} from={st.last} />
-  </Fold>;
+      : <p className="empty">{isToday ? (hour < lo ? `Podrás escribirlos de ${lo}:00 a ${hi}:00.` : hour >= hi ? `La ventana para escribirlos (${lo}:00–${hi}:00) ya pasó.` : "") : "Sin objetivos este día."}</p>],
+    promise: ["corazon", "Promesa de honestidad", C.promises.map(([k, q]) => <SiNo key={k} q={q} v={prom(k)} dis={dis} onChange={(v) => set(["routine", "am", "promise", k], v)} />)],
+  }} />;
 }
 
 export function Noche({ d, set, dis, hour, isToday }: P) {
   const pm = g(d, "routine", "pm") ?? {}, plan: string = g(d, "routine", "am", "plan") ?? "";
   const lines = plan.split("\n").map((x) => x.trim()).filter(Boolean), rev: Record<string, boolean> = pm.review ?? {};
-  const pc = lines.length ? planCalc(rev, lines.length) : (d.planCalc as string | undefined) ?? null;
-  const pepi = (d.pepi as Record<string, string> | undefined) ?? {}, liar = liarCalc(d.liar as any);
+  const pepi = (d.pepi as Record<string, string> | undefined) ?? {};
   const vt = (d.v as Record<string, { s?: number; t?: string }> | undefined) ?? {};
-  const hasLiar = C.pepis.some(([k]) => k === "liar"), pepisOk = C.pepis.every(([k]) => (k === "liar" ? liar : pepi[k]) != null) && !!g(d, "liar", "tempt");
-  const vOk = C.virtues.every(([k]) => vt[k]?.s);
-  const st = steps("pm", { auto: !!pm.auto, review: !!pc, pepis: pepisOk, virtues: vOk, goalsReview: !!pm.goalsReview, stretch: !!pm.stretch, thanks: !!pm.thanks?.trim() }, d), sm = C.routine?.stretchMin ?? 5;
+  const hasLiar = C.pepis.some(([k]) => k === "liar"), vOk = C.virtues.every(([k]) => vt[k]?.s), sm = C.routine?.stretchMin ?? 5;
   // Temporizador de estiramiento 5 min
   const [left, setLeft] = useState<number | null>(null); const tm = useRef<ReturnType<typeof setInterval>>(undefined);
   const stop = () => { clearInterval(tm.current); setLeft(null); };
   useEffect(() => () => clearInterval(tm.current), []);
   const start = () => { let n = sm * 60; setLeft(n); tm.current = setInterval(() => { n--; setLeft(n); if (n <= 0) { stop(); navigator.vibrate?.([200, 100, 200]); if (isToday) set(["routine", "pm", "stretch"], true); } }, 1000); };
   const mm = (s: number) => `${Math.floor(s / 60)}:${String(s % 60).padStart(2, "0")}`;
-  return <Fold title="Rutina de la noche" done={st.done} total={st.total} open={isToday && hour >= 19}>
-    {st.on("auto") && <><h3>{st.num("auto")} · Autosugestión</h3><Check on={!!pm.auto} dis={dis} onChange={(v) => set(["routine", "pm", "auto"], v)}>He leído mis frases de autosugestión</Check></>}
-    {st.on("review") && <><h3>{st.num("review")} · Repaso del plan de la mañana</h3>
-    {lines.length ? lines.map((l, i) => <div key={i} className="yn"><span className="label">{l}</span><span className="seg" role="group" aria-label={l}>
-      <button aria-pressed={rev[i] === true} disabled={dis} onClick={() => set(["routine", "pm", "review", String(i)], true)}>Sí</button>
-      <button className="no" aria-pressed={rev[i] === false} disabled={dis} onClick={() => set(["routine", "pm", "review", String(i)], false)}>No</button></span></div>)
-      : <div className="yn"><span className="label">¿Ha ido el día como querías?</span><span className="seg" role="group" aria-label="Valoración del día">
-        {[["si", "Sí"], ["medias", "A medias"], ["no", "No"]].map(([k, l]) => <button key={k} aria-pressed={d.planCalc === k} disabled={dis} onClick={() => set(["planCalc"], k)}>{l}</button>)}</span></div>}
-    <label className="mini">Comunicación · lo que salió bien<textarea defaultValue={g(d, "comm", "win") ?? ""} disabled={dis} maxLength={300} onBlur={(e) => set(["comm", "win"], e.target.value)} /></label>
-    <label className="mini">Comunicación · lo que falló<textarea defaultValue={g(d, "comm", "fail") ?? ""} disabled={dis} maxLength={300} onBlur={(e) => set(["comm", "fail"], e.target.value)} /></label></>}
-    {st.on("pepis") && <><h3>{st.num("pepis")} · {tentName()}</h3>
-    {C.pepis.map(([k, , l]) => { const v = k === "liar" ? liar : pepi[k];
-      return <div key={k} className="yn"><span className="label">{sinEmoji(l)}{k === "liar" && !liar && <small className="sub"> · responde abajo</small>}</span>
-        <span className="seg" role="group" aria-label={l}><button aria-pressed={v === "ok"} disabled={dis || k === "liar"} onClick={() => set(["pepi", k], "ok")}>OK</button>
-          <button className="no" aria-pressed={v === "fall"} disabled={dis || k === "liar"} onClick={() => set(["pepi", k], "fall")}>Caí</button></span></div>; })}
-    {hasLiar && <><YN q="¿Has mentido hoy?" v={g(d, "liar", "lie")} dis={dis} onChange={(v) => set(["liar", "lie"], v)} />
-    <YN q="¿Has hablado mal de alguien?" v={g(d, "liar", "gossip")} dis={dis} onChange={(v) => set(["liar", "gossip"], v)} /></>}
-    <YN q="¿Has evitado tus tentaciones?" v={g(d, "liar", "tempt")} dis={dis} onChange={(v) => set(["liar", "tempt"], v)} /></>}
-    {st.on("virtues") && <><h3>{st.num("virtues")} · Virtudes</h3>
-    {C.virtues.map(([k, l]) => <div key={k} className="virt"><div className="yn"><span className="label">{l}</span><span className="seg" role="group" aria-label={`${l}, puntuación`}>
-      {[1, 2, 3, 4, 5].map((n) => <button key={n} aria-pressed={vt[k]?.s === n} disabled={dis} onClick={() => set(["v", k, "s"], n)}>{n}</button>)}</span></div>
-      <input defaultValue={vt[k]?.t ?? ""} disabled={dis} maxLength={300} placeholder="Un caso de hoy…" aria-label={`${l}: caso`} onBlur={(e) => set(["v", k, "t"], e.target.value)} /></div>)}
-    {vOk && <p className="sub">Media: {(C.virtues.reduce((s, [k]) => s + (vt[k].s ?? 0), 0) / C.virtues.length).toLocaleString("es-ES", { maximumFractionDigits: 1 })}/5</p>}
-    <h3>5 · Objetivos y estudio</h3><Check on={!!pm.goalsReview} dis={dis} onChange={(v) => set(["routine", "pm", "goalsReview"], v)}>He marcado mis objetivos y mis horas de estudio</Check>
-    <h3>6 · Estiramiento · 5 min</h3>
-    <div className="stretch">{left == null ? <button className="btn" disabled={dis} onClick={start}>Empezar</button> : <><b aria-live="off">{mm(left)}</b><button className="btn" onClick={stop}>Parar</button></>}
-      <Check on={!!pm.stretch} dis={dis} onChange={(v) => set(["routine", "pm", "stretch"], v)}>Hecho</Check></div></>}
-    {st.on("thanks") && <><h3>{st.num("thanks")} · Agradecer</h3>
-    <textarea defaultValue={pm.thanks ?? ""} disabled={dis} maxLength={600} aria-label={C.thanksLabel} placeholder={C.thanksLabel + "…"} onBlur={(e) => set(["routine", "pm", "thanks"], e.target.value)} /></>}
-    <Custom r="pm" d={d} set={set} dis={dis} from={st.last} />
-  </Fold>;
+  return <Pasos title="Rutina de la noche" r="pm" d={d} set={set} dis={dis} hechos={hechosPm(d)} cuerpo={{
+    auto: ["bocadillo", "Autosugestión", <Check key="t" on={!!pm.auto} dis={dis} onChange={(v) => set(["routine", "pm", "auto"], v)}>He leído mis frases de autosugestión</Check>],
+    review: ["calendario", "Repaso del plan de la mañana", <div key="t">
+      {lines.length ? lines.map((l, i) => <SiNo key={i} q={l} v={rev[i] === undefined ? undefined : rev[i] ? "si" : "no"} dis={dis} onChange={(v) => set(["routine", "pm", "review", String(i)], v === "si")} />)
+        : <div className="yn"><span className="label">¿Ha ido el día como querías?</span><span className="seg" role="group" aria-label="Valoración del día">
+          {[["si", "Sí"], ["medias", "A medias"], ["no", "No"]].map(([k, l]) => <button key={k} aria-pressed={d.planCalc === k} disabled={dis} onClick={() => set(["planCalc"], k)}>{l}</button>)}</span></div>}
+      <label className="mini">Comunicación: lo que salió bien<textarea defaultValue={g(d, "comm", "win") ?? ""} disabled={dis} maxLength={300} onBlur={(e) => set(["comm", "win"], e.target.value)} /></label>
+      <label className="mini">Comunicación: lo que falló<textarea defaultValue={g(d, "comm", "fail") ?? ""} disabled={dis} maxLength={300} onBlur={(e) => set(["comm", "fail"], e.target.value)} /></label></div>],
+    pepis: ["escoba", tentName(), <div key="t"><p className="sub">¿Lo has evitado hoy?</p>
+      {C.pepis.filter(([k]) => k !== "liar").map(([k, , l]) => <SiNo key={k} q={sinEmoji(l)} v={pepi[k] && (pepi[k] === "ok" ? "si" : "no")} dis={dis} onChange={(v) => set(["pepi", k], v === "si" ? "ok" : "fall")} />)}
+      {hasLiar && <><SiNo q="¿Has mentido hoy?" bien="no" v={g(d, "liar", "lie")} dis={dis} onChange={(v) => set(["liar", "lie"], v)} />
+        <SiNo q="¿Has hablado mal de alguien?" bien="no" v={g(d, "liar", "gossip")} dis={dis} onChange={(v) => set(["liar", "gossip"], v)} /></>}
+      <SiNo q="¿Has evitado tus tentaciones?" v={g(d, "liar", "tempt")} dis={dis} onChange={(v) => set(["liar", "tempt"], v)} /></div>],
+    virtues: ["corazon", "Virtudes", <div key="t">
+      {C.virtues.map(([k, l]) => <div key={k} className="virt"><p className="ti">{l}</p><div className="seg" role="group" aria-label={`${l}, puntuación`}>
+        {[1, 2, 3, 4, 5].map((n) => <button key={n} aria-pressed={vt[k]?.s === n} disabled={dis} onClick={() => set(["v", k, "s"], n)}>{n}</button>)}</div>
+        {(vt[k]?.s || vt[k]?.t) && <input className="abre" defaultValue={vt[k]?.t ?? ""} disabled={dis} maxLength={300} placeholder="Un caso de hoy…" aria-label={`${l}: caso`} onBlur={(e) => set(["v", k, "t"], e.target.value)} />}</div>)}
+      {vOk && <p className="sub">Media: {(C.virtues.reduce((s, [k]) => s + (vt[k].s ?? 0), 0) / C.virtues.length).toLocaleString("es-ES", { maximumFractionDigits: 1 })}/5</p>}</div>],
+    goalsReview: ["reloj", "Objetivos y estudio", <Check key="t" on={!!pm.goalsReview} dis={dis} onChange={(v) => set(["routine", "pm", "goalsReview"], v)}>He marcado mis objetivos y mis horas de estudio</Check>],
+    stretch: ["zapatilla", `Estiramiento de ${sm} min`, <div key="t" className="stretch">{left == null ? <button className="btn" disabled={dis} onClick={start}>Empezar</button> : <><b aria-live="off">{mm(left)}</b><button className="btn" onClick={stop}>Parar</button></>}
+      <Check on={!!pm.stretch} dis={dis} onChange={(v) => set(["routine", "pm", "stretch"], v)}>Hecho</Check></div>],
+    thanks: ["estrella", "Agradecer", <textarea key="t" defaultValue={pm.thanks ?? ""} disabled={dis} maxLength={600} aria-label={C.thanksLabel} placeholder={C.thanksLabel + "…"} onBlur={(e) => set(["routine", "pm", "thanks"], e.target.value)} />],
+  }} />;
 }

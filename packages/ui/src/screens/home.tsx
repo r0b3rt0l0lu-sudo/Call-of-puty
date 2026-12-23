@@ -1,5 +1,5 @@
 "use client";
-import { langName, langIcon, tentName, cap , goalStep } from "@midia/core";
+import { langName, cap, goalStep } from "@midia/core";
 import Link from "next/link";
 import Horario from "../components/Horario";
 import Indicadores from "../components/Indicadores";
@@ -8,10 +8,24 @@ import Objeto3D from "../components/Objeto3D";
 import Cara from "../components/Cara";
 import { sinEmoji } from "../lib/texto";
 import { cierreDia, iconFor, habitIds, questionIds, C, addDays, computeCarry, dayLocked, editWin, fromIso, habPts, hwOf, impOf, isoDate, makeEdit, notaOf, rankOf, taskPts, taskShare, type Day, type Days, type Task } from "@midia/core";
-import { Manana, Noche } from "../components/Rutinas";
+import { Manana, Noche, hechosAm, hechosPm } from "../components/Rutinas";
+import Cristal from "../components/Cristal";
+import Mes, { CalNav } from "../components/Mes";
+import SiNo from "../components/SiNo";
+import { refracta } from "../lib/refraccion";
 import { loadDays, mode, patchDay, setIn } from "../lib/store";
 
 const HIDS = habitIds, QIDS = questionIds;
+/** Subpáginas de Hoy: [clave, objeto, texto]. Van en ?p= para que el botón atrás y los enlaces funcionen, también sin conexión. */
+const PARTES = [["habitos", "diana", "Hábitos"], ["manana", "sol", "Mañana"], ["tareas", "lapiz", "Tareas"], ["registro", "reloj", "Registro"], ["diario", "libro", "Diario"], ["noche", "luna", "Noche"]] as const;
+type Parte = (typeof PARTES)[number][0];
+const enUrl = () => PARTES.find(([k]) => k === new URLSearchParams(location.search).get("p"))?.[0];
+/** Sin ?p=, Hoy abre lo que toca a esta hora: la rutina pendiente por la mañana o por la noche y, si no, los hábitos. Quien empieza ve primero los hábitos. */
+const toca = (days: Days, iso: string, today: string, hour: number): Parte => {
+  if (iso !== today || !Object.keys(days).some((k) => k < today)) return "habitos";
+  const falta = (l: [string, boolean][]) => l.some(([, ok]) => !ok), d = days[today] ?? {};
+  return hour >= 5 && hour < 12 && falta(hechosAm(d)) ? "manana" : hour >= 20 && falta(hechosPm(d)) ? "noche" : "habitos";
+};
 const CHECK = <svg viewBox="0 0 24 24"><path d="M5 12.5l4.5 4.5L19 7.5" /></svg>;
 const fmtN = (n: number) => n.toLocaleString("es-ES", { maximumFractionDigits: 1 });
 const useNow = () => { const [n, setN] = useState(() => new Date()); useEffect(() => { const t = setInterval(() => setN(new Date()), 30000); return () => clearInterval(t); }, []); return n; };
@@ -23,6 +37,8 @@ export default function MiDia({ extra }: { extra?: React.ReactNode } = {}) {
   const [current, setCurrent] = useState(today);
   useEffect(() => { const q = new URLSearchParams(location.search).get("d"); if (q && /^\d{4}-\d{2}-\d{2}$/.test(q)) setCurrent(q); }, []);
   const [days, setDays] = useState<Days>({});
+  const [parte, setParte] = useState<Parte>("habitos"), [ir, setIr] = useState(0), [cal, setCal] = useState<string | null>(null), barra = useRef<HTMLElement>(null), inicio = useRef<Parte>("habitos");
+  const abre = (k: Parte) => { setIr(Math.sign(PARTES.findIndex(([x]) => x === k) - PARTES.findIndex(([x]) => x === parte))); setParte(k); };
   const [ready, setReady] = useState(false);
   const [status, setStatus] = useState("");
   const [reason, setReason] = useState("");
@@ -37,7 +53,10 @@ export default function MiDia({ extra }: { extra?: React.ReactNode } = {}) {
     patchDay(iso, days[iso] ?? {}, path, value).then(() => setStatus(""), () => setStatus("No se pudo guardar el cambio. Inténtalo de nuevo."));
   }, [current, days]);
 
-  useEffect(() => { loadDays().then((x) => { setDays(x); setReady(true); }, () => { setStatus("No se pudieron cargar los datos."); setReady(true); }); }, []);
+  useEffect(() => { loadDays().then((x) => { const q = new URLSearchParams(location.search).get("d"); inicio.current = toca(x, q ?? today, today, hour); setParte(enUrl() ?? inicio.current); setDays(x); setReady(true); }, () => { setStatus("No se pudieron cargar los datos."); setReady(true); }); }, []);
+
+  useEffect(() => { const f = () => { if (location.pathname === "/") abre(enUrl() ?? inicio.current); }; addEventListener("popstate", f); return () => removeEventListener("popstate", f); });
+  useEffect(() => (ready && mounted && barra.current ? refracta(barra.current) : undefined), [ready, mounted]);
 
   // Arrastre de tareas pendientes a hoy (una vez cargado) y peso de hábitos copiado al día
   const carried = useRef(false);
@@ -70,25 +89,27 @@ export default function MiDia({ extra }: { extra?: React.ReactNode } = {}) {
   const unlock = () => { const e = makeEdit(reason, today, Date.now()); if (!e) { setStatus("Escribe el motivo para poder corregir."); return; } set(["edits"], [...edits, e]); setReason(""); setStatus(""); };
   const onJournal = (v: string) => { setDays((p) => { const n = structuredClone(p); setIn(n[current] ??= {}, ["journal"], v); return n; }); clearTimeout(jt.current); jt.current = setTimeout(() => patchDay(current, d, ["journal"], v).catch(() => setStatus("No se pudo guardar el diario.")), 700); };
 
-  const rankMsg = nota >= 9 ? "Lo has dado todo. Así se construye una vida." : nota >= 7.5 ? "Muy por encima de la media. Sigue así." : nota >= 6 ? "Vas por buen camino, un par más y es gran día." : nota >= 4 ? "Hay base. Mañana apunta a dos síes más." : nota >= 2 ? "Pasa. Lo importante es levantarse mañana." : "Todo gran cambio empieza con un primer sí.";
+  const media = (l: number[]) => (l.length ? l.reduce((a, x) => a + x, 0) / l.length : 0), am = hechosAm(d), pm = hechosPm(d), bin = (l: unknown[]) => media(l.map((x) => (x ? 1 : 0)));
+  const nivel: Record<Parte, number> = { habitos: bin(HIDS.map((k) => d.habits?.[k])), manana: bin(am.map(([, ok]) => ok)), tareas: bin(tasks.map((t) => t.done)), registro: bin([pages, d.hours?.et, (d.hours as any)?.ep, d.hours?.at]), diario: bin([(d.journal as string)?.trim(), mood, ...QIDS.map((k) => ans[k])]), noche: bin(pm.map(([, ok]) => ok)) };
+  const partes = PARTES.filter(([k]) => (k !== "manana" || am.length) && (k !== "noche" || pm.length));
+  const ve = (e: React.MouseEvent, k: Parte) => { if (e.metaKey || e.ctrlKey || e.shiftKey) return; e.preventDefault(); if (k === parte) return;
+    (document.activeElement as HTMLElement | null)?.blur(); // guarda lo que se estuviera escribiendo antes de cambiar
+    history.pushState(null, "", "/?p=" + k); abre(k); scrollTo(0, Math.min(scrollY, barra.current!.offsetTop - 8)); };
 
   // La hora/fecha solo existen en el cliente: sin esto el HTML prerenderizado no coincide al hidratar (React #418).
-  if (!mounted) return <main aria-busy="true"><p>Cargando…</p></main>;
+  if (!mounted || !ready) return <main aria-busy="true"><p>Cargando…</p></main>;
   return (
     <main>
       <header className="dh">
         <div className="dh-t"><h1 className="hl">{rel}</h1>
-          <p className="lb dh-d"><button className="ib dh-n" onClick={() => shift(-1)} aria-label="Día anterior"><svg width="20" height="20" viewBox="0 0 24 24" fill="none" stroke="currentColor" strokeWidth="2.4" strokeLinecap="round" strokeLinejoin="round" aria-hidden><path d="m14 6-6 6 6 6" /></svg></button>{fromIso(current).toLocaleDateString("es-ES", { weekday: "long", day: "numeric", month: "short" }).replace(/^./, (c) => c.toUpperCase())}<button className="ib dh-n" onClick={() => shift(1)} aria-label="Día siguiente"><svg width="20" height="20" viewBox="0 0 24 24" fill="none" stroke="currentColor" strokeWidth="2.4" strokeLinecap="round" strokeLinejoin="round" aria-hidden><path d="m10 6 6 6-6 6" /></svg></button>
+          <p className="lb dh-d"><button className="ib dh-n" onClick={() => shift(-1)} aria-label="Día anterior"><svg width="20" height="20" viewBox="0 0 24 24" fill="none" stroke="currentColor" strokeWidth="2.4" strokeLinecap="round" strokeLinejoin="round" aria-hidden><path d="m14 6-6 6 6 6" /></svg></button><button className="link dh-c" aria-haspopup="dialog" onClick={() => setCal(current.slice(0, 7))}>{fromIso(current).toLocaleDateString("es-ES", { weekday: "long", day: "numeric", month: "short" }).replace(/^./, (c) => c.toUpperCase())}</button><button className="ib dh-n" onClick={() => shift(1)} aria-label="Día siguiente"><svg width="20" height="20" viewBox="0 0 24 24" fill="none" stroke="currentColor" strokeWidth="2.4" strokeLinecap="round" strokeLinejoin="round" aria-hidden><path d="m10 6 6 6-6 6" /></svg></button>
             {diff !== 0 && <button className="b b-text" onClick={() => setCurrent(today)}>Volver a hoy</button>}</p></div>
         <Link className="ib" aria-label="Foco" href="/foco"><svg width="24" height="24" viewBox="0 0 24 24" fill="none" stroke="currentColor" strokeWidth="2" strokeLinecap="round" strokeLinejoin="round" aria-hidden><circle cx="12" cy="13.5" r="7" /><path d="M12 10v3.5l2.2 1.5M9.5 3h5M12 3v3.5" /></svg></Link>
         <Link className="ib" aria-label="Ajustes" href="/ajustes"><svg width="24" height="24" viewBox="0 0 24 24" fill="none" stroke="currentColor" strokeWidth="2" strokeLinecap="round" strokeLinejoin="round" aria-hidden><circle cx="12" cy="8" r="4" /><path d="M4.5 20c.8-3.6 3.8-5.5 7.5-5.5s6.7 1.9 7.5 5.5" /></svg></Link>
       </header>
 
-      <section className="dn" aria-live="polite" aria-label={`Nota ${fmtN(nota)} de 10. ${sinEmoji(rankOf(nota))}`}>
-        <div className="dn-r"><span className="dn-n" style={{ ["--lv" as string]: nota * 10 + "%" }}>{fmtN(nota)}</span><p className="lb"><b>de 10</b>meta {fmtN(META)}</p></div>
-        <div className="dn-s">{[["Hábitos", HIDS.map((k) => (d.habits?.[k] ? 1 : 0)) , HIDS.length], ["Tareas", tasks.map((t) => (t.done ? 1 : 0)), tasks.length], ["Preguntas", QIDS.map((k) => (ans[k] === "si" ? 1 : 0)), QIDS.length]].filter(([, , n]) => (n as number) > 0).map(([l, v, n]) => <div key={l as string} style={{ flex: n as number }}><div className="strip" aria-hidden>{(v as number[]).map((x, i) => <i key={i}><b className={x ? "on" : undefined} /></i>)}</div><p className="lb">{l as string} {(v as number[]).reduce((a, x) => a + x, 0)}/{n as number}</p></div>)}</div>
-        <div className="dn-f"><p className="lb">{done === 0 && !dis ? "Toca un hábito para llenarlo" : sinEmoji(rankOf(nota))}</p>{yd != null && <span className={"chip " + (nota - yd >= 0 ? "ok" : "warn")}>{fmtN(Math.abs(Math.round((nota - yd) * 10) / 10))} {nota - yd >= 0 ? "más" : "menos"} que ayer</span>}</div>
-      </section>
+      <nav ref={barra} className="partes cristal" aria-label="Partes del día" style={{ ["--n" as string]: partes.length, ["--i" as string]: partes.findIndex(([k]) => k === parte) }}><span className="bub" aria-hidden />
+        {partes.map(([k, o, l]) => <a key={k} href={"/?p=" + k} aria-current={k === parte ? "page" : undefined} onClick={(e) => ve(e, k)}><Objeto3D kind={o} level={nivel[k]} size={46} inv={k === parte} />{l}</a>)}</nav>
 
       {locked && !win && <p className="lock">Día cerrado: solo lectura</p>}
       {win && !unlocked && (
@@ -98,6 +119,13 @@ export default function MiDia({ extra }: { extra?: React.ReactNode } = {}) {
       {unlocked && <div className="edit"><b>Corrigiendo ayer · hasta las 10:00</b><br />Motivo: {edits.filter((e) => e.on === today).map((e) => e.reason).join(" · ")}</div>}
       {!win && edits.length > 0 && <div className="edit"><b>Día corregido al día siguiente</b><ul>{edits.map((e, i) => <li key={i}>{e.reason}</li>)}</ul></div>}
 
+      <div className="parte"><div key={parte} style={{ ["--ir" as string]: ir }}>
+      {parte === "habitos" && <>
+      <section className="dn" aria-live="polite" aria-label={`Nota ${fmtN(nota)} de 10. ${sinEmoji(rankOf(nota))}`}>
+        <div className="dn-r"><span className={"dn-n" + (nota >= META ? " meta" : "")} style={{ ["--lv" as string]: nota * 10 + "%" }}>{fmtN(nota)}</span><p className="lb"><b>de 10</b>meta {fmtN(META)}</p></div>
+        <div className="dn-s">{[["Hábitos", HIDS.map((k) => (d.habits?.[k] ? 1 : 0)) , HIDS.length], ["Tareas", tasks.map((t) => (t.done ? 1 : 0)), tasks.length], ["Preguntas", QIDS.map((k) => (ans[k] === "si" ? 1 : 0)), QIDS.length]].filter(([, , n]) => (n as number) > 0).map(([l, v, n]) => <div key={l as string} style={{ flex: n as number }}><div className="strip" aria-hidden>{(v as number[]).map((x, i) => <i key={i}><b className={x ? "on" : undefined} /></i>)}</div><p className="lb">{l as string} {(v as number[]).reduce((a, x) => a + x, 0)}/{n as number}</p></div>)}</div>
+        <div className="dn-f"><p className="lb">{done === 0 && !dis ? "Toca un hábito para llenarlo" : sinEmoji(rankOf(nota))}</p>{yd != null && <span className={"chip " + (nota - yd >= 0 ? "ok" : "warn")}>{fmtN(Math.abs(Math.round((nota - yd) * 10) / 10))} {nota - yd >= 0 ? "más" : "menos"} que ayer</span>}</div>
+      </section>
       <section aria-labelledby="h-h"><div className="hp-h"><div><h2 className="ti" id="h-h">Hábitos</h2></div><Link className="b b-text" href={C.onboarded ? "/onboarding?paso=0" : "/ajustes"}>Editar</Link></div>
         {C.gymDays?.includes(fromIso(current).getDay()) && <p className="sub">Hoy toca entrenar</p>}
         <div className={"hgrid" + (HIDS.length > 6 ? " tres" : "")}>{C.habits.map(([k, l]) => { const w = hwOf(d, k), tot = HIDS.reduce((s, x) => s + hwOf(d, x), 0), isW = k === "agua", g = isW ? undefined : C.habitGoals?.[k], cnt = Math.min(g?.n ?? 0, +(d as any).counts?.[k] || 0), done = !!d.habits?.[k], lvl = isW ? water / C.glasses : g ? cnt / g.n : done ? 1 : 0;
@@ -109,25 +137,11 @@ export default function MiDia({ extra }: { extra?: React.ReactNode } = {}) {
             <button type="button" className="hstar" disabled={dis} onClick={() => cycleHw(k)} aria-label={`${l}: peso ${w} de 3, ${Math.round((w / tot) * 100)}% de la nota de hábitos. Pulsa para cambiar`}>{[1, 2, 3].map((n) => <i key={n} className={n <= w ? "on" : undefined} />)}</button>
             <span className={"sw" + (lvl >= 1 ? " on" : "")} style={{ ["--p" as string]: lvl }} aria-hidden><i /></span></div>; })}</div>
         </section>
-      <Horario date={current} />
-      {extra}
-      {current === today && hour >= 20 && (() => { const c = cierreDia(d, C.habits, (k) => hwOf(d, k)); return <section className="panel sec" aria-labelledby="cd-t"><p className="lb">Cierre del día</p><h2 className="ti" id="cd-t">{c.hechos} de {c.total} hábitos hechos</h2>
-        <p className="lb" style={{ margin: "4px 0 0" }}>{c.mejor ? `Lo que más pesó: ${c.mejor}.` : "Hoy no se llenó ningún hábito."} {c.manana ? `Mañana empieza por ${c.manana}.` : "No te queda nada pendiente."}</p></section>; })()}
-      <Manana key={"m" + current} d={d} set={set} dis={dis} hour={hour} isToday={current === today} />
+      {extra}</>}
 
-      <section className="panel sec"><div className="water-top"><h2 className="ti">Páginas leídas</h2></div>
-        <div className="pg"><button disabled={dis} onClick={() => setPages(pages - 1)} aria-label="Restar una página">−</button>
-          <input type="number" min={0} max={2000} value={pages} disabled={dis} onChange={(e) => setPages(+e.target.value)} aria-label="Páginas leídas hoy" />
-          {[1, 5, 10].map((n) => <button key={n} disabled={dis} onClick={() => setPages(pages + n)}>+{n}</button>)}</div>
-      </section>
+      {parte === "manana" && <><Manana key={"m" + current} d={d} set={set} dis={dis} hour={hour} isToday={current === today} /><Horario date={current} /></>}
 
-      <section className="panel sec" aria-labelledby="h-hr"><h2 className="ti" id="h-hr">Horas</h2>
-        <div className="hrs">{([["et", "Estudio (h)"], ["ep", "Productivas (h)"]] as const).map(([k, l]) => (
-          <label key={k}>{l}<input type="number" min={0} max={24} step={0.25} inputMode="decimal" disabled={dis} value={(d.hours as any)?.[k] ?? ""} onChange={(e) => set(["hours", k], Math.min(24, Math.max(0, +e.target.value || 0)))} /></label>))}
-          <label>{cap(langName())} (min)<input type="number" min={0} max={600} step={5} inputMode="numeric" disabled={dis} value={(d.hours as any)?.at != null ? Math.round((d.hours as any).at * 60) : ""} onChange={(e) => set(["hours", "at"], Math.min(600, Math.max(0, +e.target.value || 0)) / 60)} /></label></div></section>
-
-      <Indicadores days={days} today={today} onSet={set} />
-
+      {parte === "tareas" && <>
       <div className="tk-h"><h2 className="ti" id="h-t">Tareas</h2><span className="lb" style={{ flex: 1 }}>{tasks.filter((t) => t.done).length} de {tasks.length}</span>{!dis && !adding && <button type="button" className="b" onClick={() => setAdding(true)}>Añadir</button>}</div>
       <div className="group" aria-labelledby="h-t">{tasks.length ? tasks.map((t, i) => (
         <div key={i} className="li">
@@ -140,8 +154,23 @@ export default function MiDia({ extra }: { extra?: React.ReactNode } = {}) {
       {!dis && adding && <form className="panel tk-f" onSubmit={(e) => { e.preventDefault(); addTask(); if (newTask.trim()) setAdding(false); }}>
         <input className="field" autoFocus value={newTask} onChange={(e) => setNewTask(e.target.value)} placeholder="Nueva tarea" aria-label="Nueva tarea" maxLength={200} />
         <div><select className="field" value={newImp} onChange={(e) => setNewImp(e.target.value)} aria-label="Importancia de la nueva tarea"><option value="1">Baja</option><option value="2">Media</option><option value="3">Alta</option></select>
-          <button type="submit" className="b b-fill">Guardar</button><button type="button" className="b b-text" onClick={() => setAdding(false)}>Cancelar</button></div></form>}
+          <button type="submit" className="b b-fill">Guardar</button><button type="button" className="b b-text" onClick={() => setAdding(false)}>Cancelar</button></div></form>}</>}
 
+      {parte === "registro" && <>
+      <section className="panel sec"><div className="water-top"><h2 className="ti">Páginas leídas</h2></div>
+        <div className="pg"><button disabled={dis} onClick={() => setPages(pages - 1)} aria-label="Restar una página">−</button>
+          <input type="number" min={0} max={2000} value={pages} disabled={dis} onChange={(e) => setPages(+e.target.value)} aria-label="Páginas leídas hoy" />
+          {[1, 5, 10].map((n) => <button key={n} disabled={dis} onClick={() => setPages(pages + n)}>+{n}</button>)}</div>
+      </section>
+
+      <section className="panel sec" aria-labelledby="h-hr"><h2 className="ti" id="h-hr">Horas</h2>
+        <div className="hrs">{([["et", "Estudio (h)"], ["ep", "Productivas (h)"]] as const).map(([k, l]) => (
+          <label key={k}>{l}<input type="number" min={0} max={24} step={0.25} inputMode="decimal" disabled={dis} value={(d.hours as any)?.[k] ?? ""} onChange={(e) => set(["hours", k], Math.min(24, Math.max(0, +e.target.value || 0)))} /></label>))}
+          <label>{cap(langName())} (min)<input type="number" min={0} max={600} step={5} inputMode="numeric" disabled={dis} value={(d.hours as any)?.at != null ? Math.round((d.hours as any).at * 60) : ""} onChange={(e) => set(["hours", "at"], Math.min(600, Math.max(0, +e.target.value || 0)) / 60)} /></label></div></section>
+
+      <Indicadores days={days} today={today} onSet={set} /></>}
+
+      {parte === "diario" && <>
       <section className="panel sec" aria-labelledby="h-j"><h2 className="ti" id="h-j">Diario de la noche</h2>
         <textarea value={(d.journal as string) ?? ""} disabled={dis} maxLength={3000} onChange={(e) => onJournal(e.target.value)} placeholder={dis ? "No escribiste nada este día." : "Hoy…"} aria-labelledby="h-j" />
         <p className="note">{((d.journal as string) ?? "").length ? `${((d.journal as string) ?? "").length} / 3000` : ""}</p>
@@ -152,13 +181,16 @@ export default function MiDia({ extra }: { extra?: React.ReactNode } = {}) {
 
       <section className="card" aria-labelledby="h-q"><h2 id="h-q">Preguntas del día</h2>
         <p className="sub">{QIDS.filter((k) => ans[k]).length} de {QIDS.length} respondidas</p>
-        <ul>{C.questions.map(([k, q]) => (
-          <li key={k} className="yn"><span className="label">{q}</span>
-            <span className="seg" role="group" aria-label={q}>
-              <button aria-pressed={ans[k] === "si"} disabled={dis} onClick={() => answer(k, "si")}>Sí</button>
-              <button className="no" aria-pressed={ans[k] === "no"} disabled={dis} onClick={() => answer(k, "no")}>No</button></span></li>))}</ul>
-      </section>
-      <Noche key={"n" + current} d={d} set={set} dis={dis} hour={hour} isToday={current === today} />
+        {C.questions.map(([k, q]) => <SiNo key={k + current} q={q} v={ans[k]} dis={dis} onChange={(v) => answer(k, v)} />)}
+      </section></>}
+
+      {parte === "noche" && <><Noche key={"n" + current} d={d} set={set} dis={dis} hour={hour} isToday={current === today} />
+      {current === today && hour >= 20 && (() => { const c = cierreDia(d, C.habits, (k) => hwOf(d, k)); return <section className="panel sec" aria-labelledby="cd-t"><p className="lb">Cierre del día</p><h2 className="ti" id="cd-t">{c.hechos} de {c.total} hábitos hechos</h2>
+        <p className="lb" style={{ margin: "4px 0 0" }}>{c.mejor ? `Lo que más pesó: ${c.mejor}.` : "Hoy no se llenó ningún hábito."} {c.manana ? `Mañana empieza por ${c.manana}.` : "No te queda nada pendiente."}</p></section>; })()}</>}
+      </div></div>
+
+      {cal && <Cristal label="Elegir día" onClose={() => setCal(null)}><CalNav m={cal} setM={setCal} />
+        <Mes m={cal} today={today} sel={current} onPick={(iso) => { setCurrent(iso); setCal(null); }} marca={(iso) => days[iso]?.habits && <u />} /></Cristal>}
       <p className="status" role="status">{status || (mode === "local" ? "Modo local (sin base de datos)" : "")}</p>
     </main>
   );

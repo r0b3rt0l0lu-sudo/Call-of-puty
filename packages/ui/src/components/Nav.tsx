@@ -1,6 +1,7 @@
 "use client";
 import { useEffect, useRef, useState } from "react";
 import Link from "next/link";
+import { refracta } from "../lib/refraccion";
 import { usePathname, useRouter } from "next/navigation";
 // [ruta, texto, trazado del icono 24×24]
 const TABS: [string, string, string][] = [
@@ -13,7 +14,8 @@ const TABS: [string, string, string][] = [
 const espera = (ms: number) => new Promise<void>((r) => setTimeout(r, ms));
 /** Barra de secciones: la pastilla azul viaja a la pestaña elegida y la pantalla se desliza en el mismo sentido (View Transitions; sin soporte, cambia al momento). */
 export default function Nav() {
-  const p = usePathname(), r = useRouter(), ruta = useRef(p), prev = useRef<number | null>(null), [anim, setAnim] = useState({ dx: 0, k: 0 });
+  const p = usePathname(), r = useRouter(), ruta = useRef(p), prev = useRef<number | null>(null), [anim, setAnim] = useState({ dx: 0, k: 0 }), limpia = useRef<() => void>(undefined);
+  const cristal = useRef((el: HTMLElement | null) => { limpia.current?.(); limpia.current = el ? refracta(el) : undefined; }).current;
   ruta.current = p;
   // Las secciones que no son pestaña (Rachas, Ajustes…) cuelgan de "Más"
   const i = TABS.findIndex(([h]) => h === p), cur = i >= 0 ? i : 4;
@@ -26,7 +28,7 @@ export default function Nav() {
     // Se espera a que la pantalla nueva esté pintada (como mucho 0,6 s: la vista queda congelada mientras tanto)
     d.startViewTransition(async () => { r.push(h); for (let t = 0; t < 30 && (ruta.current !== h || document.querySelector("main[aria-busy=true]")); t++) await espera(20); });
   };
-  return <nav className="tabs" aria-label="Secciones"><div>
+  return <nav ref={cristal} className="tabs cristal" aria-label="Secciones"><div>
     <span key={anim.k} className={"bub" + (anim.k ? " slide" : "")} style={{ ["--i" as string]: cur, ["--dx" as string]: anim.dx + "%" }} aria-hidden />
     {TABS.map(([h, l, d], n) => <Link key={h} href={h} aria-current={n === cur ? "page" : undefined} onClick={(e) => ve(e, h, n)}><svg width="24" height="24" viewBox="0 0 24 24" fill={n === cur ? "currentColor" : "none"} stroke="currentColor" strokeWidth="2" strokeLinecap="round" strokeLinejoin="round" aria-hidden><path d={d} /></svg>{l}</Link>)}
   </div></nav>;
