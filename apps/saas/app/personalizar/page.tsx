@@ -7,7 +7,7 @@ import Interruptor from "@midia/ui/components/Interruptor";
 import Objeto3D from "@midia/ui/components/Objeto3D";
 import { sinEmoji } from "@midia/ui/lib/texto";
 import { guardaCrono, leeCrono } from "@midia/ui/lib/tiempo";
-import { conCrono, AM_STEPS, C, ajustes, soloEsencial, CUESTIONARIO, FUNCIONES, NIVELES, PARTES, PARTE_DE, PM_STEPS, QUESTION_SUGGESTIONS, SETUP_STEPS, TABS_BASE, TENT_NAMES, TONO_BASE, TONO_TU, cleanConfig, guiaDe, duracion, pantallas, pausa, pasoActivo, responde, textoDe, ud, type AppConfig } from "@midia/core";
+import { conCrono, AM_STEPS, C, ajustes, soloEsencial, CUESTIONARIO, FUNCIONES, NIVELES, ORIGINAL, conOriginal, PARTES, PARTE_DE, PM_STEPS, QUESTION_SUGGESTIONS, SETUP_STEPS, TABS_BASE, TENT_NAMES, TONO_BASE, TONO_TU, cleanConfig, guiaDe, duracion, pantallas, pausa, pasoActivo, responde, textoDe, ud, type AppConfig } from "@midia/core";
 import { saveConfig, session } from "../../lib/account";
 
 type Pair = [string, string];
@@ -136,6 +136,16 @@ function Barra({ cfg, up }: P) {
     <div className="txt">{["Izquierda", "Centro", "Derecha"].map((t, i) => <label key={t} className="lb">{t}<select value={tabs[i]} onChange={(e) => pon(i, e.target.value)}>{ops.map(([h, l]) => <option key={h} value={h}>{l}</option>)}</select></label>)}</div></section>;
 }
 
+/** La rutina de quien creó Ritmia, con sus ajustes. Lo anterior se guarda y vuelve al desactivarla. */
+function Original({ cfg, up }: P) {
+  const o = ORIGINAL, pasos = (r: "am" | "pm", l: Pair[]) => frase([...l, ...(o.routine[r]?.custom ?? [])].map(([k, t]) => (k === "thanks" ? o.thanksLabel : t)));
+  const que: Pair[] = [["Hábitos", frase(o.habits.map(([, l]) => l))], ["Rutina de mañana", pasos("am", AM_STEPS)], ["Rutina de noche", pasos("pm", PM_STEPS)], ["Preguntas de cada noche", frase(o.questions.map(([, l]) => l))], ["Lo que se evita", frase(o.pepis.map(([, , l]) => l))],
+    ["Horario", `De ${o.horas.am}:00 a ${o.horas.pm}:00, con ${o.objetivosDia} objetivos del día entre las ${o.goalsWindow[0]}:00 y las ${o.goalsWindow[1]}:00`], ["Entrenamiento", frase(o.gymDays.map((d) => DIAS[d][1]))], ["Idioma", `${o.lang.name}, nivel ${o.lang.nivel}`], ["Meta de la nota", `${o.meta} de 10`]];
+  return <><div className="group"><Fila t="Usar la rutina del creador" s={cfg.previa ? "Activada. Al quitarla vuelve lo anterior" : "Sustituye los hábitos, rutinas y ajustes de esta lista"} on={!!cfg.previa} onChange={(on) => up(conOriginal(cfg, on))} /></div>
+    <section className="card"><p className="sub">{cfg.previa ? "Se puede retocar en los demás apartados. Al desactivarla se recupera la configuración anterior y se pierden esos retoques." : "La configuración actual se guarda y vuelve al desactivarla."} Lo registrado no se borra, pero las notas anteriores se recalculan con los hábitos y preguntas que estén activos.</p></section>
+    <div className="group">{que.map(([t, d]) => <div key={t} className="ar"><span className="ar-t"><b>{t}</b><span className="lb">{d}</span></span></div>)}</div></>;
+}
+
 type Apartado = { id: string; t: string; de: (c: AppConfig) => string; V: (p: P) => React.ReactNode };
 const n = (x: number, uno: string, mas: string) => `${x} ${x === 1 ? uno : mas}`;
 /** Todos los apartados, por grupos. `de` resume el valor actual en la lista, para no tener que entrar a mirarlo. */
@@ -151,6 +161,7 @@ const GRUPOS: [string, Apartado[]][] = [
     { id: "meta", t: "Meta de la nota", de: (c) => `${c.meta} de 10`, V: Meta },
     { id: "idioma", t: "Idiomas", de: (c) => (c.features?.tutor !== false ? c.lang!.name.replace(/^./, (x) => x.toUpperCase()) : "Desactivado"), V: Idioma }]],
   ["La aplicación", [
+    { id: "original", t: "Rutina del creador", de: (c) => (c.previa ? "Activada" : "La rutina y los ajustes con los que nació Ritmia"), V: Original },
     { id: "hoy", t: "Pantalla de Hoy y funciones", de: (c) => (c.partes ? PARTES.every(([k]) => k === "tarde" || c.partes!.includes(k)) ? "Todas las partes" : frase(c.partes.map((k) => PARTES.find(([x]) => x === k)![2])) : "Todas las partes"), V: Hoy },
     { id: "barra", t: "Barra inferior", de: (c) => frase((c.tabs ?? TABS_BASE).map((h) => pantallas().find(([x]) => x === h)![2])), V: Barra },
     { id: "coach", t: "Preguntas del Coach", de: (c) => `${Object.keys(c.ai?.perfil ?? {}).length} de ${CUESTIONARIO.length} respondidas`, V: Cuestionario },
