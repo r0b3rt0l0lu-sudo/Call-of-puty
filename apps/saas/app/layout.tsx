@@ -9,7 +9,7 @@ import ThemeApply from "@midia/ui/components/ThemeApply";
 import { THEME_BOOT } from "@midia/ui/lib/theme";
 import AuthGate from "../components/AuthGate";
 export const metadata = { title: BRAND.name, description: "Tu día, tus hábitos, tu ritmo.", manifest: "/manifest.webmanifest", icons: { icon: "/icon-192.png", apple: "/icon-192.png" } };
-export const viewport = { width: "device-width", initialScale: 1, viewportFit: "cover" as const, themeColor: "#0033FF" };
+export const viewport = { width: "device-width", initialScale: 1, viewportFit: "cover" as const, themeColor: "#A6D8F1" };
 export default function Root({ children }: { children: React.ReactNode }) {
   return <html lang="es" className={rf.variable + " " + disp.variable} suppressHydrationWarning><head><script dangerouslySetInnerHTML={{ __html: THEME_BOOT }} /></head><body><ThemeApply /><Sw /><div className="r2"><AuthGate>{children}<Nav /></AuthGate></div></body></html>;
 }

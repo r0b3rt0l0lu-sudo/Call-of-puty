@@ -13,19 +13,19 @@ float foco(vec3 r){ // dos ventanas de estudio: una grande arriba a la izquierda
   return g+t*.55;}`;
 const VS = `uniform float hunde;varying vec3 vN;varying vec3 vP;void main(){vec4 w=modelMatrix*vec4(position-normal*hunde,1.);vP=w.xyz;vN=normalize(mat3(modelMatrix)*normal);gl_Position=projectionMatrix*viewMatrix*w;}`;
 const FS_S = LUZ + `void main(){vec3 n=normalize(vN),v=normalize(cameraPosition-vP),r=reflect(-v,n);float d=.5+.5*dot(n,normalize(vec3(-.45,.8,.6))),f=pow(1.-max(dot(n,v),0.),3.);
-vec3 c=mix(az(vec3(.0,.055,.36),vec3(.2,.34,.95)),az(vec3(.05,.2,.86),vec3(.7,.8,1.)),smoothstep(.15,.95,d));c=mix(c,az(vec3(.42,.56,1.),vec3(1.)),f*.55);gl_FragColor=vec4(c+foco(r)*.42,1.);}`;
+vec3 c=mix(az(vec3(0.,.15,.24),vec3(.16,.5,.72)),az(vec3(.02,.38,.59),vec3(.75,.9,1.)),smoothstep(.15,.95,d));c=mix(c,az(vec3(.4,.78,.95),vec3(1.)),f*.55);gl_FragColor=vec4(c+foco(r)*.42,1.);}`;
 const FS_L = LUZ + `uniform float nivel;uniform float t;uniform float amp;uniform vec2 inc;uniform float arena;uniform vec2 lim;
 void main(){float x=vP.x,ola=inc.x*x+inc.y*vP.z+amp*(sin(x*5.+t*7.)*.6+sin(vP.z*6.-t*5.+x*2.)*.4),alto=nivel+ola;
 if(arena>.5){float k=clamp((nivel-lim.x)/(lim.y-lim.x),0.,1.);alto=vP.y>0.?lim.y*.96*(1.-k)*(k<1.?1.:-1.):lim.x+(-lim.x)*.92*k-.35*length(vP.xz)*step(.02,k)*(1.-k*.6);if(vP.y<=0.&&length(vP.xz)<.045&&k>.01&&k<.99)alto=0.;alto+=ola*.3;}
 if(vP.y>alto)discard;
 vec3 n=normalize(vN),v=normalize(cameraPosition-vP);
-if(!gl_FrontFacing){float b=smoothstep(-.9,.9,vP.z);gl_FragColor=vec4(az(mix(vec3(.3,.47,1.),vec3(.55,.69,1.),b),mix(vec3(.8,.87,1.),vec3(1.),b)),1.);return;}
+if(!gl_FrontFacing){float b=smoothstep(-.9,.9,vP.z);gl_FragColor=vec4(az(mix(vec3(.25,.75,.95),vec3(.55,.88,1.),b),mix(vec3(.78,.92,1.),vec3(1.),b)),1.);return;}
 vec3 r=reflect(-v,n);float d=.5+.5*dot(n,normalize(vec3(-.45,.8,.6))),f=pow(1.-max(dot(n,v),0.),2.5),h=clamp((vP.y-lim.x)/(lim.y-lim.x),0.,1.);
-vec3 c=mix(az(vec3(0.,.07,.62),vec3(.42,.56,1.)),az(vec3(0.,.2,1.),vec3(1.)),smoothstep(.05,.75,d*.65+h*.35));c=mix(c,az(vec3(.22,.45,1.),vec3(1.)),f*.7);
-c+=smoothstep(.055,0.,alto-vP.y)*az(vec3(.35,.3,0.),vec3(0.));gl_FragColor=vec4(c+foco(r)*.5,1.);}`;
+vec3 c=mix(az(vec3(0.,.33,.55),vec3(.45,.76,.93)),az(vec3(0.,.66,.9),vec3(1.)),smoothstep(.05,.75,d*.65+h*.35));c=mix(c,az(vec3(.25,.84,1.),vec3(1.)),f*.7);
+c+=smoothstep(.055,0.,alto-vP.y)*az(vec3(.3,.25,.08),vec3(0.));gl_FragColor=vec4(c+foco(r)*.5,1.);}`;
 const FS_V = LUZ + `uniform float nivel;void main(){vec3 n=normalize(vN),v=normalize(cameraPosition-vP),r=reflect(-v,n);float f=pow(1.-max(dot(n,v),0.),2.2),d=.5+.5*dot(n,normalize(vec3(-.45,.8,.6)));
-float a=mix(.2,.86,f)*mix(1.,.8,on)+(1.-d)*.16;a*=mix(.32,1.,smoothstep(-.02,.02,vP.y-nivel));vec3 c=mix(az(vec3(.72,.8,1.),vec3(.82,.88,1.)),az(vec3(.36,.52,1.),vec3(1.)),f);float s=foco(r)*.85;gl_FragColor=vec4(c*a+s,min(1.,a+s));}`;
-const FS_I = `uniform sampler2D tx;uniform float nivel;varying vec2 u;varying float y;void main(){vec4 c=texture2D(tx,u);float g=dot(c.rgb,vec3(.3,.59,.11));vec3 k=mix(mix(vec3(.55,.66,1.),vec3(1.),g),c.rgb,step(y,nivel));float a=c.a*mix(.55,1.,step(y,nivel));gl_FragColor=vec4(k*a,a);}`;
+float a=mix(.2,.86,f)*mix(1.,.8,on)+(1.-d)*.16;a*=mix(.32,1.,smoothstep(-.02,.02,vP.y-nivel));vec3 c=mix(az(vec3(.76,.9,.97),vec3(.82,.93,1.)),az(vec3(.2,.58,.78),vec3(1.)),f);float s=foco(r)*.85;gl_FragColor=vec4(c*a+s,min(1.,a+s));}`;
+const FS_I = `uniform sampler2D tx;uniform float nivel;varying vec2 u;varying float y;void main(){vec4 c=texture2D(tx,u);float g=dot(c.rgb,vec3(.3,.59,.11));vec3 k=mix(mix(vec3(.6,.82,.94),vec3(1.),g),c.rgb,step(y,nivel));float a=c.a*mix(.55,1.,step(y,nivel));gl_FragColor=vec4(k*a,a);}`;
 
 const LADO = 640; // píxeles del lienzo compartido: el objeto más grande (Foco, 230 px a 2,5×) cabe
 type Pieza = { cv: HTMLCanvasElement; cx: CanvasRenderingContext2D; m: Modelo; tx?: Texture; px: number; lv: number; to: number; vel: number; on: number; onTo: number; amp: number; inc: number; vi: number; giro: number; rx: number; ry: number; trx: number; tryy: number; visto: boolean; vivo: boolean };
@@ -55,7 +55,7 @@ function pinta(p: Pieza) {
   G.rotation.set(p.rx, m.yaw + p.ry + p.giro, 0); G.position.y = Math.sin(Math.min(1, Math.abs(p.giro) / (Math.PI * 2)) * Math.PI) * 0.16;
   R.setViewport(0, 0, px, px); R.setScissor(0, 0, px, px); R.clear(); R.render(E, K);
   cx.clearRect(0, 0, px, px);
-  cx.save(); cx.translate(px / 2, px * 0.9); cx.scale(1, 0.17); const r = px * 0.36 * (1 - G.position.y), g = cx.createRadialGradient(0, 0, 0, 0, 0, r); g.addColorStop(0, `rgba(0,20,140,${0.34 + p.on * 0.16})`); g.addColorStop(1, "rgba(0,20,140,0)"); cx.fillStyle = g; cx.fillRect(-r, -r, 2 * r, 2 * r); cx.restore();
+  cx.save(); cx.translate(px / 2, px * 0.9); cx.scale(1, 0.17); const r = px * 0.36 * (1 - G.position.y), g = cx.createRadialGradient(0, 0, 0, 0, 0, r); g.addColorStop(0, `rgba(0,38,61,${0.34 + p.on * 0.16})`); g.addColorStop(1, "rgba(0,38,61,0)"); cx.fillStyle = g; cx.fillRect(-r, -r, 2 * r, 2 * r); cx.restore();
   cx.drawImage(R.domElement, 0, LADO - px, px, px, 0, 0, px, px);
 }
 /** Avanza muelles y olas; devuelve false cuando el objeto ya está quieto. */
@@ -86,8 +86,10 @@ export function crea(cv: HTMLCanvasElement, kind: string, size: number, level: n
   if (kind.startsWith("img:")) { const im = new Image(); im.onload = () => { p.tx = new Texture(im); p.tx.needsUpdate = true; mueve(p); }; im.src = kind.slice(4); }
   todas.add(p); deCanvas.set(cv, p); io.observe(cv);
   return {
-    pon(lv: number, on: boolean) { if (lv === p.to && (on ? 1 : 0) === p.onTo) return; const sube = lv > p.to; p.amp = 0.075; p.vi += sube ? 1.5 : -1; if (sube && lv >= 1) p.giro = -Math.PI * 2; p.to = lv; p.onTo = on ? 1 : 0; mueve(p); },
+    pon(lv: number, on: boolean) { if (lv === p.to && (on ? 1 : 0) === p.onTo) return; const sube = lv > p.to; p.amp = 0.075; p.vi = sube ? 1.5 : -1; if (sube && lv >= 1) p.giro = -Math.PI * 2; p.to = lv; p.onTo = on ? 1 : 0; mueve(p); },
     inclina(x: number, y: number) { p.tryy = x * 0.9; p.trx = y * 0.5; if (!calma()) mueve(p); },
+    /** Toque sin cambio de nivel: un saltito y el líquido se mueve. */
+    toca() { p.amp = 0.075; p.vi = 1.5; p.giro ||= -0.7; mueve(p); },
     quita() { todas.delete(p); io.unobserve(cv); p.tx?.dispose(); },
   };
 }

@@ -28,8 +28,6 @@ export default function Calendario() {
     <header className="dh"><div className="dh-t"><h1 className="hl">{first.toLocaleDateString("es-ES", { month: "long", year: "numeric" }).replace(/^./, (c) => c.toUpperCase())}</h1>
       <p className="lb">{avg == null ? "Sin días registrados" : `Media ${avg.toLocaleString("es-ES")}/10 · ${vals.length} ${vals.length === 1 ? "día" : "días"}`}</p></div>
       <button className="ib" onClick={() => shift(-1)} aria-label="Mes anterior">{ar("m15 5-7 7 7 7")}</button><button className="ib" onClick={() => shift(1)} aria-label="Mes siguiente">{ar("m9 5 7 7-7 7")}</button></header>
-    <HabitGrid days={days} end={today} />
-    <p><Link className="b b-tonal" href="/revision">Hacer la revisión semanal</Link></p>
     <section className="panel cl" role="group" aria-label="Calendario del mes">
       {["L", "M", "X", "J", "V", "S", "D"].map((d) => <b key={d} className="lb" style={{ textAlign: "center" }}>{d}</b>)}
       {cells.map((iso, i) => { if (!iso) return <i key={i} />; const x = nm(iso), isT = iso === today, isS = iso === sel;
@@ -42,5 +40,7 @@ export default function Calendario() {
       {sx && <div className="li pad"><div style={{ flex: 1 }}><p className="ti">Examen: {sx.name ?? sx.title ?? "examen"}</p><p className="lb">{sx.date}</p></div><span className="chip warn">Examen</span></div>}
       {sl.map((x: any, i: number) => <div key={i} className="li pad"><div style={{ flex: 1 }}><p className="ti">Sesión de estudio {i + 1}</p></div><span className={"chip " + (x.done ? "ok" : "")}>{x.done ? "Hecha" : "Pendiente"}</span></div>)}
       <Link className="li pad" href={`/?d=${sel}`} style={{ color: "var(--link)", textDecoration: "none", fontWeight: 600 }}>Abrir el día</Link></div>
+    <HabitGrid days={days} end={today} />
+    <p><Link className="b b-tonal" href="/revision">Hacer la revisión semanal</Link></p>
     <HorasCal days={days} setDays={setDays} month={m} /><DatosEstudio days={days} exams={exams} /><Sesiones /></main>;
 }

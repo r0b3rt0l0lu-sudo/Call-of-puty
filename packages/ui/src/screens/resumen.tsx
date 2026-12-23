@@ -24,12 +24,12 @@ export default function Resumen() {
   if (!ready) return <main aria-busy="true"><p>Cargando…</p></main>;
   const hab = H.filter((k) => d?.habits?.[k]), miss = C.habits.filter(([k]) => !d?.habits?.[k]).map(([, l]) => l);
   const tasks: any[] = d?.tasks ?? [], yes = Q.filter((k) => d?.answers?.[k] === "si").length, pm = d?.routine?.pm ?? {};
-  const list = (xs?: string[]) => xs?.length ? <ul>{xs.map((x, i) => <li key={i} style={{ padding: "2px 0" }}>{x}</li>)}</ul> : <p className="empty">Sin datos todavía.</p>;
+  const list = (t: string, xs?: string[]) => !!xs?.length && <><h3>{t}</h3><ul>{xs.map((x, i) => <li key={i} style={{ padding: "2px 0" }}>{x}</li>)}</ul></>;
   return <main><h1>Resumen de hoy</h1>
-    <section className="card"><h2>Mensaje del día</h2>{text ? <p>{text}</p> : <p className="empty">Aún no hay mensaje.</p>}
-      {!text && <p><button className="btn" onClick={gen} disabled={busy}>{busy ? "Pensando…" : "Generar con IA"}</button></p>}{err && <p className="msg" role="alert">{err}</p>}</section>
-    <section className="card"><h2>Tu día anterior <small>{fromIso(y).toLocaleDateString("es-ES", { weekday: "long", day: "numeric", month: "long" })}</small></h2>
-      {!d ? <p className="empty">Ayer no hay datos.</p> : <ul>
+    <section className="card"><h2>Mensaje del día</h2>{text ? <p>{text}</p> : <p className="empty">Unas líneas para hoy, según cómo te fue ayer y tu próximo examen.</p>}
+      {!text && <p><button className="btn" onClick={gen} disabled={busy}>{busy ? "Pensando…" : "Escribir el de hoy"}</button></p>}{err && <p className="msg" role="alert">{err}</p>}</section>
+    <section className="card"><h2>Ayer, {fromIso(y).toLocaleDateString("es-ES", { weekday: "long", day: "numeric" })}</h2>
+      {!d ? <p className="empty">No registraste nada.</p> : <ul>
         <li><b>{nota?.toLocaleString("es-ES")}/10</b> · {sinEmoji(rankOf(nota ?? 0))}</li>
         <li>Hábitos {hab.length}/{H.length}{miss.length ? ` · faltaron: ${miss.join(", ")}` : ""}</li>
         <li>Tareas {tasks.filter((t) => t.done).length}/{tasks.length}{tasks.some((t) => !t.done) ? ` · pendientes: ${tasks.filter((t) => !t.done).map((t) => t.text).join(", ")}` : ""}</li>
@@ -37,6 +37,6 @@ export default function Resumen() {
         {d.edits?.length > 0 && <li>Corregido ({d.edits.length})</li>}
         {pm.win && <li>Salió bien: {pm.win}</li>}{pm.fail && <li>Falló: {pm.fail}</li>}
         {d.journal && <li><i>{String(d.journal).slice(0, 220)}{String(d.journal).length > 220 ? "…" : ""}</i></li>}</ul>}</section>
-    <section className="card"><h2>Geopolítica</h2>{br.geo?.length ? <ul>{br.geo.map((g, i) => <li key={i} style={{ padding: "3px 0" }}><b>{g.t}</b>{g.d && <><br /><small>{g.d}</small></>}</li>)}</ul> : <p className="empty">Lo rellena tu tarea programada (ver docs/api-datos.md).</p>}</section>
-    <section className="card"><h2>Bolsa</h2><h3>España</h3>{list(br.es)}<h3>EEUU</h3>{list(br.us)}{br.note && <p>{br.note}</p>}<p className="note">Información, no recomendación de inversión.</p></section></main>;
+    {!!br.geo?.length && <section className="card"><h2>Geopolítica</h2><ul>{br.geo.map((g, i) => <li key={i} style={{ padding: "3px 0" }}><b>{g.t}</b>{g.d && <><br /><small>{g.d}</small></>}</li>)}</ul></section>}
+    {!!(br.es?.length || br.us?.length || br.note) && <section className="card"><h2>Bolsa</h2>{list("España", br.es)}{list("EEUU", br.us)}{br.note && <p>{br.note}</p>}<p className="sub">Información, no recomendación de inversión.</p></section>}</main>;
 }

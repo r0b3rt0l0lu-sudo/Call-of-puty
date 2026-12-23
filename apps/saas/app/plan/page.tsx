@@ -17,5 +17,5 @@ export default function Plan() {
       <thead><tr className="lb"><th scope="col" style={{ textAlign: "left" }}>&nbsp;</th><th scope="col">Gratis</th><th scope="col">Pro</th></tr></thead>
       <tbody>{ROWS.map(([t, a, b]) => <tr key={t}><th scope="row" style={{ textAlign: "left", fontWeight: 500, padding: "8px 8px 8px 0" }}>{t}</th><td style={{ textAlign: "center" }}>{a}</td><td style={{ textAlign: "center", fontWeight: 700 }}>{b}</td></tr>)}</tbody></table></section>
     <section className="panel sec"><h2 className="ti">{BILLING ? "Pasarte a Pro" : "Pro llega pronto"}</h2><p className="lb" style={{ margin: "4px 0 12px" }}>{BILLING ? "Cancelas cuando quieras desde el portal de pago." : "Todavía no se cobra nada. Mientras tanto tienes los usos gratis de cada mes."}</p>
-      <button className="b b-fill" disabled={!BILLING} onClick={up}>{BILLING ? "Pasarme a Pro" : "Aún no disponible"}</button>{msg && <p className="msg" role="alert">{msg}</p>}</section></main>;
+      {BILLING && <button className="b b-fill" onClick={up}>Pasarme a Pro</button>}{msg && <p className="msg" role="alert">{msg}</p>}</section></main>;
 }

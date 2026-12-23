@@ -39,7 +39,7 @@ export default function Revision() {
   return <main>
     <header className="dh"><div className="dh-t"><h1 className="hl">Revisión semanal</h1><p className="lb">Semana del {fmt(mon)} al {fmt(addDays(mon, 6))}</p></div></header>
     <HabitGrid days={days} end={end} title="Tus hábitos esta semana" />
-    <p className="lb">{avg == null ? "Sin días con datos." : `Nota media ${avg.toLocaleString("es-ES")}/10 en ${notas.length} días.`}{wn != null && ` Objetivos de la semana: ${wn.toLocaleString("es-ES")}/10.`}</p>
+    <p className="lb">{avg == null ? "No registraste ningún día de esa semana." : `Nota media ${avg.toLocaleString("es-ES")}/10 en ${notas.length} días.`}{wn != null && ` Objetivos de la semana: ${wn.toLocaleString("es-ES")}/10.`}</p>
     <div className="rv-t" role="group" aria-label="Tipo de revisión">{modes.map(([k, l]) => <button key={k} type="button" aria-pressed={k === cur} onClick={() => setMode(k)}>{l}</button>)}</div>
     <section className="panel sec" aria-label={"Revisión de " + REVIEW_MODES.find(([k]) => k === cur)![1]}>
       {cur === "estudio" && <p className="lb">Has registrado {horas.toLocaleString("es-ES")} h de estudio esta semana.</p>}
@@ -60,10 +60,10 @@ export default function Revision() {
       {iaErr && <p className="msg" role="alert">{iaErr}</p>}
       <p className="lb">{ia && `Analizada el ${new Date(ia.at).toLocaleString("es-ES", { weekday: "long", day: "numeric", hour: "2-digit", minute: "2-digit" })}. `}Se envían a Claude los datos de esta semana, incluido tu diario. Puede equivocarse.</p>
     </section>
-    <h2 className="ti">{TXT[cur][2]} <span className="lb">(semana del {fmt(next)}, máx. 5)</span></h2>
+    <h2 className="ti">{TXT[cur][2]} </h2>
     <section className="panel sec"><Goals title={REVIEW_MODES.find(([k]) => k === cur)![1]} list={rev[cur] ?? []} locked={false} onChange={(g) => setObj(cur, g)} /></section>
-    <h2 className="ti">Objetivos disruptivos <span className="lb">(máx. 5)</span></h2>
-    <section className="panel sec"><p className="lb">Cosas que rompen tu rutina para salir del torbellino de hábitos: la semana que viene voy a… El plan de hoy y el Coach las tendrán en cuenta.</p>
+    <h2 className="ti">Objetivos disruptivos</h2>
+    <section className="panel sec"><p className="lb">Hasta cinco cosas que se salen de tu rutina. El plan de hoy y el Coach las tendrán en cuenta.</p>
       <Goals title="disruptivos" list={nw.big ?? []} locked={false} onChange={(g) => put(next, "big", g.slice(0, 5))} /></section>
     {past.length > 0 && <><h2 className="ti">Revisiones anteriores</h2>
       <div className="group">{past.map(([m, rr]) => { const ra = ratingAvg(rr.comunicacion); return <details key={m} className="li pad" style={{ display: "block" }}><summary style={{ minHeight: 44, cursor: "pointer" }}><b>Semana del {fmt(m)}</b>{ra != null && <span className="chip" style={{ marginLeft: 8 }}>Comunicación {ra.toLocaleString("es-ES")}/5</span>}</summary>

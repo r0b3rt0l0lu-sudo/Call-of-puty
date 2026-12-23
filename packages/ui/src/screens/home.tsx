@@ -51,9 +51,8 @@ export default function MiDia({ extra }: { extra?: React.ReactNode } = {}) {
   }, [ready]); // eslint-disable-line
 
   const tasks = d.tasks ?? [], ans = d.answers ?? {}, water = d.water as number ?? 0, pages = d.pages as number ?? 0, mood = d.mood as number ?? 0;
-  const si = QIDS.filter((k) => ans[k] === "si").length;
   const nota = notaOf(d, HIDS, QIDS), hPts = habPts(d, HIDS), tPts = taskPts(tasks), all = HIDS.length + tasks.length + QIDS.length;
-  const done = HIDS.filter((k) => d.habits?.[k]).length + tasks.filter((t) => t.done).length, total = HIDS.length + tasks.length;
+  const done = HIDS.filter((k) => d.habits?.[k]).length + tasks.filter((t) => t.done).length;
   const diff = Math.round((fromIso(current).getTime() - fromIso(today).getTime()) / 864e5);
   const rel = diff === 0 ? "Hoy" : diff === 1 ? "Mañana" : diff === -1 ? "Ayer" : fromIso(current).toLocaleDateString("es-ES", { weekday: "long" }).replace(/^./, (c) => c.toUpperCase());
   const edits = d.edits ?? [], win = editWin(current, today, hour), unlocked = win && edits.some((e) => e.on === today);
@@ -88,7 +87,7 @@ export default function MiDia({ extra }: { extra?: React.ReactNode } = {}) {
       <section className="dn" aria-live="polite" aria-label={`Nota ${fmtN(nota)} de 10. ${sinEmoji(rankOf(nota))}`}>
         <div className="dn-r"><span className="dn-n" style={{ ["--lv" as string]: nota * 10 + "%" }}>{fmtN(nota)}</span><p className="lb"><b>de 10</b>meta {fmtN(META)}</p></div>
         <div className="dn-s">{[["Hábitos", HIDS.map((k) => (d.habits?.[k] ? 1 : 0)) , HIDS.length], ["Tareas", tasks.map((t) => (t.done ? 1 : 0)), tasks.length], ["Preguntas", QIDS.map((k) => (ans[k] === "si" ? 1 : 0)), QIDS.length]].filter(([, , n]) => (n as number) > 0).map(([l, v, n]) => <div key={l as string} style={{ flex: n as number }}><div className="strip" aria-hidden>{(v as number[]).map((x, i) => <i key={i}><b className={x ? "on" : undefined} /></i>)}</div><p className="lb">{l as string} {(v as number[]).reduce((a, x) => a + x, 0)}/{n as number}</p></div>)}</div>
-        <div className="dn-f"><p className="lb">{done === 0 && !dis ? "Toca un hábito para llenarlo" : <><b>{done}</b> de {total} completas · {sinEmoji(rankOf(nota))}</>}</p>{yd != null && <span className={"chip " + (nota - yd >= 0 ? "ok" : "warn")}>{fmtN(Math.abs(Math.round((nota - yd) * 10) / 10))} {nota - yd >= 0 ? "más" : "menos"} que ayer</span>}</div>
+        <div className="dn-f"><p className="lb">{done === 0 && !dis ? "Toca un hábito para llenarlo" : sinEmoji(rankOf(nota))}</p>{yd != null && <span className={"chip " + (nota - yd >= 0 ? "ok" : "warn")}>{fmtN(Math.abs(Math.round((nota - yd) * 10) / 10))} {nota - yd >= 0 ? "más" : "menos"} que ayer</span>}</div>
       </section>
 
       {locked && !win && <p className="lock">Día cerrado: solo lectura</p>}
@@ -105,7 +104,7 @@ export default function MiDia({ extra }: { extra?: React.ReactNode } = {}) {
           const state = isW ? `${water} de ${C.glasses} vasos` : g ? `${cnt} de ${g.n} ${g.unit}` : done ? "hecho" : "pendiente";
           return <div key={k} className={"hcell" + (lvl >= 1 ? " on" : "")}>
             <button type="button" className="hobj" disabled={dis} aria-label={`${l}: ${state}. ${isW ? "Toca para sumar un vaso" : g ? `Toca para sumar ${goalStep(g.n)}` : "Toca para marcar"}`} onClick={() => (isW ? setWater(water >= C.glasses ? 0 : water + 1) : g ? setCount(k, g.n, cnt >= g.n ? 0 : Math.min(g.n, cnt + goalStep(g.n))) : setHabit(k, !done))}>
-              <Objeto3D kind={iconFor(k, l, C.habitIcons)} level={lvl} size={HIDS.length > 6 ? 92 : 124} inv={lvl >= 1} /><b>{l}</b><small>{isW ? `${water}/${C.glasses} vasos · ${fmtN(water * 0.25)} l` : g ? `${cnt}/${g.n} ${g.unit}` : done ? "Hecho" : "Pendiente"}{d.saved?.[k] ? " · salvado" : ""}</small></button>
+              <Objeto3D kind={iconFor(k, l, C.habitIcons)} level={lvl} size={HIDS.length > 6 ? 92 : 124} inv={lvl >= 1} /><b>{l}</b>{(isW || g || d.saved?.[k]) && <small>{isW ? `${water} de ${C.glasses} vasos` : g ? `${cnt} de ${g.n} ${g.unit}` : "Salvado"}</small>}</button>
             {!isW && !g && C.habitMin?.[k] && !dis && (done && (d as any).mins?.[k] ? <small className="hmin">Versión mínima</small> : !done && <button type="button" className="hmin" onClick={() => { set(["habits", k], true); set(["mins", k], true); }} aria-label={`${l}: marcar solo la versión mínima, ${C.habitMin[k]}`}>Mínimo: {C.habitMin[k]}</button>)}
             <button type="button" className="hstar" disabled={dis} onClick={() => cycleHw(k)} aria-label={`${l}: peso ${w} de 3, ${Math.round((w / tot) * 100)}% de la nota de hábitos. Pulsa para cambiar`}>{[1, 2, 3].map((n) => <i key={n} className={n <= w ? "on" : undefined} />)}</button>
             <span className={"sw" + (lvl >= 1 ? " on" : "")} style={{ ["--p" as string]: lvl }} aria-hidden><i /></span></div>; })}</div>
@@ -116,7 +115,7 @@ export default function MiDia({ extra }: { extra?: React.ReactNode } = {}) {
         <p className="lb" style={{ margin: "4px 0 0" }}>{c.mejor ? `Lo que más pesó: ${c.mejor}.` : "Hoy no se llenó ningún hábito."} {c.manana ? `Mañana empieza por ${c.manana}.` : "No te queda nada pendiente."}</p></section>; })()}
       <Manana key={"m" + current} d={d} set={set} dis={dis} hour={hour} isToday={current === today} />
 
-      <section className="panel sec"><div className="water-top"><h2 className="ti">Páginas leídas</h2><b className="ti">{pages}</b></div>
+      <section className="panel sec"><div className="water-top"><h2 className="ti">Páginas leídas</h2></div>
         <div className="pg"><button disabled={dis} onClick={() => setPages(pages - 1)} aria-label="Restar una página">−</button>
           <input type="number" min={0} max={2000} value={pages} disabled={dis} onChange={(e) => setPages(+e.target.value)} aria-label="Páginas leídas hoy" />
           {[1, 5, 10].map((n) => <button key={n} disabled={dis} onClick={() => setPages(pages + n)}>+{n}</button>)}</div>
@@ -152,7 +151,7 @@ export default function MiDia({ extra }: { extra?: React.ReactNode } = {}) {
       </section>
 
       <section className="card" aria-labelledby="h-q"><h2 id="h-q">Preguntas del día</h2>
-        <p className="sub">{si} de {QIDS.length} en sí · {QIDS.filter((k) => ans[k]).length} respondidas</p>
+        <p className="sub">{QIDS.filter((k) => ans[k]).length} de {QIDS.length} respondidas</p>
         <ul>{C.questions.map(([k, q]) => (
           <li key={k} className="yn"><span className="label">{q}</span>
             <span className="seg" role="group" aria-label={q}>
