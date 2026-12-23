@@ -45,11 +45,11 @@ const path = (d: string) => {
 /** Extrusión con canto redondeado: `b` grande la infla como un globo. */
 const ext = (s: Shape, d: number, b: number) => { const g = new ExtrudeGeometry(s, { depth: Math.max(0.001, d - 2 * b), bevelEnabled: true, bevelThickness: b, bevelSize: b, bevelOffset: -b, bevelSegments: 8, curveSegments: 28 }); g.translate(0, 0, -Math.max(0.001, d - 2 * b) / 2); return toCreasedNormals(g, 0.7); };
 /** Forma con grosor `2h` y bordes redondeados `r`, por campo de distancias (surface nets). A diferencia de `ext`, no se rompe en las puntas (llama, luna, corazón…). */
-const infla = (s: Shape, h: number, r: number) => {
-  const pts = s.getPoints(24), N = 84, NZ = 26, L = 1.16, dx = (2 * L) / (N - 1), Z = h + 0.08, dz = (2 * Z) / (NZ - 1), D = new Float32Array(N * N);
+export const infla = (s: Shape | Vector2[][], h: number, r: number, N = 84) => { // varios contornos = con agujeros
+  const cs = Array.isArray(s) ? s : [s.getPoints(24)], NZ = 26, L = 1.16, dx = (2 * L) / (N - 1), Z = h + 0.08, dz = (2 * Z) / (NZ - 1), D = new Float32Array(N * N);
   for (let j = 0; j < N; j++) for (let i = 0; i < N; i++) {
     const x = -L + i * dx, y = -L + j * dx; let m = 1e9, dentro = false;
-    for (let a = 0, b = pts.length - 1; a < pts.length; b = a++) { const A = pts[a], B = pts[b], ex = B.x - A.x, ey = B.y - A.y, wx = x - A.x, wy = y - A.y, k = Math.max(0, Math.min(1, (wx * ex + wy * ey) / (ex * ex + ey * ey || 1))), ux = wx - ex * k, uy = wy - ey * k; m = Math.min(m, ux * ux + uy * uy); if (A.y > y !== B.y > y && x < ((B.x - A.x) * (y - A.y)) / (B.y - A.y) + A.x) dentro = !dentro; }
+    for (const pts of cs) for (let a = 0, b = pts.length - 1; a < pts.length; b = a++) { const A = pts[a], B = pts[b], ex = B.x - A.x, ey = B.y - A.y, wx = x - A.x, wy = y - A.y, k = Math.max(0, Math.min(1, (wx * ex + wy * ey) / (ex * ex + ey * ey || 1))), ux = wx - ex * k, uy = wy - ey * k; m = Math.min(m, ux * ux + uy * uy); if (A.y > y !== B.y > y && x < ((B.x - A.x) * (y - A.y)) / (B.y - A.y) + A.x) dentro = !dentro; }
     D[j * N + i] = Math.sqrt(m) * (dentro ? -1 : 1);
   }
   const d2 = (x: number, y: number) => { const u = Math.max(0, Math.min(N - 1.001, (x + L) / dx)), v = Math.max(0, Math.min(N - 1.001, (y + L) / dx)), i = u | 0, j = v | 0, f = u - i, g = v - j; return (D[j * N + i] * (1 - f) + D[j * N + i + 1] * f) * (1 - g) + (D[(j + 1) * N + i] * (1 - f) + D[(j + 1) * N + i + 1] * f) * g; };
