@@ -178,6 +178,7 @@ ul{list-style:none;margin:0;padding:0}
 /* Partes de Hoy: seis objetos que se llenan con lo hecho */
 .r2 .partes{position:sticky;z-index:9;top:max(8px,env(safe-area-inset-top));display:flex;margin:4px -10px 14px;padding:5px;border-radius:26px}
 .r2 .partes :is(a,button){position:relative;flex:1 1 0;border:0;background:none;min-width:0;display:grid;justify-items:center;padding:4px 0 7px;border-radius:21px;color:var(--on);font-size:12px;line-height:15px;font-weight:600;text-decoration:none;transition:color .3s .1s}
+.r2 .partes:has(>:nth-child(8)) a{font-size:min(12px,2.9vw)}
 .r2 .partes :is([aria-current=page],[aria-pressed=true]){color:#fff}
 .r2 .partes .ob{transition:transform .35s var(--sale)}
 .r2 .partes :active>.ob{transform:scale(.88)}
@@ -623,6 +624,7 @@ html[data-rm=on] *,html[data-rm=on] *::before,html[data-rm=on] *::after{animatio
 
 /* Crecimiento: las mismas planchas de los hábitos, a lo ancho */
 .r2 .cr-i{margin:4px 0 0}
+.r2 .cr-s{width:100%;margin-top:14px}
 .r2 .cr-g{display:flex;align-items:center;gap:12px;margin:26px 0 10px}
 .r2 .cr-g .ob{flex:none}
 .r2 .hgrid.cr{grid-template-columns:minmax(0,1fr)}

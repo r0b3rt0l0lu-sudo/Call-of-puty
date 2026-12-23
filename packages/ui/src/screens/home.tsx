@@ -9,7 +9,7 @@ import Partes from "../components/Partes";
 import Cara from "../components/Cara";
 import { sinEmoji } from "../lib/texto";
 import { PARTES, cierreDia, iconFor, habitIds, questionIds, C, addDays, computeCarry, dayLocked, editWin, fromIso, habPts, hwOf, impOf, isoDate, makeEdit, notaOf, rankOf, taskPts, taskShare, type Day, type Days, type Task } from "@midia/core";
-import { Manana, Noche, hechosAm, hechosPm } from "../components/Rutinas";
+import { Manana, Noche, Tarde, hechosAm, hechosMd, hechosPm } from "../components/Rutinas";
 import Cristal from "../components/Cristal";
 import Mes, { CalNav } from "../components/Mes";
 import SiNo from "../components/SiNo";
@@ -21,12 +21,12 @@ type Parte = (typeof PARTES)[number][0];
 /** Las partes que ha elegido el usuario, en su orden; todas si no ha elegido. */
 const mias = () => (C.partes ? C.partes.map((k) => PARTES.find(([x]) => x === k)!) : [...PARTES]), tiene = (k: string) => !C.partes || C.partes.includes(k);
 const enUrl = () => mias().find(([k]) => k === new URLSearchParams(location.search).get("p"))?.[0];
-/** Sin ?p=, Hoy abre lo que toca a esta hora: la rutina pendiente por la mañana o por la noche y, si no, los hábitos. Quien empieza ve primero los hábitos. */
+/** Sin ?p=, Hoy abre lo que toca a esta hora: la rutina pendiente por la mañana, por la tarde o por la noche y, si no, los hábitos. Quien empieza ve primero los hábitos. */
 const toca = (days: Days, iso: string, today: string, hour: number): Parte => {
   if (iso !== today || !Object.keys(days).some((k) => k < today)) return "habitos";
   const falta = (l: [string, boolean][]) => l.some(([, ok]) => !ok), d = days[today] ?? {};
   const { am, pm } = C.horas ?? { am: 5, pm: 20 };
-  return tiene("manana") && hour >= am && hour < am + 7 && falta(hechosAm(d)) ? "manana" : tiene("noche") && hour >= pm && falta(hechosPm(d)) ? "noche" : "habitos";
+  return tiene("manana") && hour >= am && hour < am + 7 && falta(hechosAm(d)) ? "manana" : tiene("tarde") && hour >= 13 && hour < pm && falta(hechosMd(d)) ? "tarde" : tiene("noche") && hour >= pm && falta(hechosPm(d)) ? "noche" : "habitos";
 };
 const CHECK = <svg viewBox="0 0 24 24"><path d="M5 12.5l4.5 4.5L19 7.5" /></svg>;
 const fmtN = (n: number) => n.toLocaleString("es-ES", { maximumFractionDigits: 1 });
@@ -90,10 +90,10 @@ export default function MiDia({ extra }: { extra?: React.ReactNode } = {}) {
   const unlock = () => { const e = makeEdit(reason, today, Date.now()); if (!e) { setStatus(ud("Escriba el motivo para poder corregir.", "Escribe el motivo para poder corregir.")); return; } set(["edits"], [...edits, e]); setReason(""); setStatus(""); };
   const onJournal = (v: string) => { setDays((p) => { const n = structuredClone(p); setIn(n[current] ??= {}, ["journal"], v); return n; }); clearTimeout(jt.current); jt.current = setTimeout(() => patchDay(current, d, ["journal"], v).catch(() => setStatus("No se pudo guardar el diario.")), 700); };
 
-  const media = (l: number[]) => (l.length ? l.reduce((a, x) => a + x, 0) / l.length : 0), am = hechosAm(d), pm = hechosPm(d), bin = (l: unknown[]) => media(l.map((x) => (x ? 1 : 0)));
-  const nivel: Record<Parte, number> = { habitos: bin(HIDS.map((k) => d.habits?.[k])), manana: bin(am.map(([, ok]) => ok)), tareas: bin(tasks.map((t) => t.done)), registro: bin([...(C.features?.paginas !== false ? [pages] : []), ...(C.features?.horas !== false ? [d.hours?.et, (d.hours as any)?.ep, ...(C.features?.tutor !== false ? [d.hours?.at] : [])] : [])]), diario: bin([(d.journal as string)?.trim(), mood, ...QIDS.map((k) => ans[k])]), noche: bin(pm.map(([, ok]) => ok)) };
+  const media = (l: number[]) => (l.length ? l.reduce((a, x) => a + x, 0) / l.length : 0), am = hechosAm(d), md = hechosMd(d), pm = hechosPm(d), bin = (l: unknown[]) => media(l.map((x) => (x ? 1 : 0)));
+  const nivel: Record<Parte, number> = { habitos: bin(HIDS.map((k) => d.habits?.[k])), manana: bin(am.map(([, ok]) => ok)), tarde: bin(md.map(([, ok]) => ok)), tareas: bin(tasks.map((t) => t.done)), registro: bin([...(C.features?.paginas !== false ? [pages] : []), ...(C.features?.horas !== false ? [d.hours?.et, (d.hours as any)?.ep, ...(C.features?.tutor !== false ? [d.hours?.at] : [])] : [])]), diario: bin([(d.journal as string)?.trim(), mood, ...QIDS.map((k) => ans[k])]), noche: bin(pm.map(([, ok]) => ok)) };
   const partes = [...mias(), ...(tasks.length && !tiene("tareas") ? PARTES.filter(([k]) => k === "tareas") : [])].filter(([k]) => // las tareas ocultas vuelven mientras quede alguna: cuentan en la nota
-    (k !== "manana" || am.length) && (k !== "noche" || pm.length));
+    (k !== "manana" || am.length) && (k !== "tarde" || md.length) && (k !== "noche" || pm.length));
 
   // La hora/fecha solo existen en el cliente: sin esto el HTML prerenderizado no coincide al hidratar (React #418).
   if (!mounted || !ready) return <main aria-busy="true"><p>Cargando…</p></main>;
@@ -138,6 +138,8 @@ export default function MiDia({ extra }: { extra?: React.ReactNode } = {}) {
       {extra}</>}
 
       {parte === "manana" && <><Manana key={"m" + current} d={d} set={set} dis={dis} hour={hour} isToday={current === today} /><Horario date={current} /></>}
+
+      {parte === "tarde" && <Tarde key={"t" + current} d={d} set={set} dis={dis} hour={hour} isToday={current === today} />}
 
       {parte === "tareas" && <>
       <div className="tk-h"><h2 className="ti" id="h-t">Tareas</h2><span className="lb" style={{ flex: 1 }}>{tasks.filter((t) => t.done).length} de {tasks.length}</span>{!dis && !adding && <button type="button" className="b" onClick={() => setAdding(true)}>Añadir</button>}</div>

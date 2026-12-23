@@ -1,12 +1,12 @@
 "use client";
-import { ud, tentName, guiaDe } from "@midia/core";
+import { ud, tentName, guiaDe, PARTE_DE, type Momento } from "@midia/core";
 import Link from "next/link";
 import { useEffect, useRef, useState } from "react";
 import { sinEmoji } from "../lib/texto";
 import { C, iconFor, liarCalc, planCalc, stepOn, type Day } from "@midia/core";
 import Objeto3D from "./Objeto3D";
 import SiNo from "./SiNo";
-const cust = (r: "am" | "pm") => C.routine?.[r]?.custom ?? [];
+const cust = (r: Momento) => C.routine?.[r]?.custom ?? [];
 type P = { d: Day; set: (path: string[], v: unknown) => void; dis: boolean; hour: number; isToday: boolean };
 const g = (d: Day, ...k: string[]): any => k.reduce((o: any, x) => o?.[x], d);
 const Check = ({ on, dis, onChange, children }: { on: boolean; dis: boolean; onChange: (v: boolean) => void; children: React.ReactNode }) =>
@@ -20,15 +20,17 @@ const Crono = ({ min, dis, fin }: { min: number; dis: boolean; fin: () => void }
 };
 type Paso = { id: string; obj: string; t: string; ok: boolean; body: React.ReactNode };
 type Hecho = [id: string, ok: boolean][];
-const guia = (r: "am" | "pm") => guiaDe(r, C.routine?.[r]?.guia);
-const hecho = (d: Day, r: "am" | "pm", k: string) => { const v = g(d, "routine", r, "custom", k); return typeof v === "string" ? !!v.trim() : !!v; };
+const guia = (r: Momento) => guiaDe(r, C.routine?.[r]?.guia);
+const hecho = (d: Day, r: Momento, k: string) => { const v = g(d, "routine", r, "custom", k); return typeof v === "string" ? !!v.trim() : !!v; };
 /** Pasos activos de cada rutina y si están hechos: los desactivados ni se muestran ni cuentan. Con una rutina de Crecimiento, solo los suyos. */
-const activos = (r: "am" | "pm", l: Hecho, d: Day): Hecho => guia(r)?.pasos.map((p): Hecho[number] => [p.id, hecho(d, r, p.id)]) ?? [...l.filter(([k]) => stepOn(C.routine?.[r], k)), ...cust(r).map(([k]): Hecho[number] => [k, hecho(d, r, k)])];
+const activos = (r: Momento, l: Hecho, d: Day): Hecho => guia(r)?.pasos.map((p): Hecho[number] => [p.id, hecho(d, r, p.id)]) ?? [...l.filter(([k]) => stepOn(C.routine?.[r], k)), ...cust(r).map(([k]): Hecho[number] => [k, hecho(d, r, k)])];
 export const hechosAm = (d: Day) => { const am = g(d, "routine", "am") ?? {}; return activos("am", [["plan", !!am.plan?.trim()], ["brief", !!am.brief], ["goals", !!(d.goals as unknown[] | undefined)?.length], ["promise", C.promises.every(([k]) => am.promise?.[k] !== undefined)]], d); };
 export const hechosPm = (d: Day) => { const pm = g(d, "routine", "pm") ?? {}, plan = String(g(d, "routine", "am", "plan") ?? "").split("\n").filter((x) => x.trim());
   return activos("pm", [["auto", !!pm.auto], ["review", !!(plan.length ? planCalc(pm.review ?? {}, plan.length) : d.planCalc)], ["pepis", C.pepis.every(([k]) => (k === "liar" ? liarCalc(d.liar as any) : g(d, "pepi", k)) != null) && !!g(d, "liar", "tempt")], ["virtues", C.virtues.every(([k]) => g(d, "v", k, "s"))], ["goalsReview", !!pm.goalsReview], ["stretch", !!pm.stretch], ["thanks", !!pm.thanks?.trim()]], d); };
+/** La tarde no tiene pasos de serie: solo los de la rutina elegida. */
+export const hechosMd = (d: Day) => activos("md", [], d);
 /** Un paso por pantalla. Su objeto se llena al completarlo y arriba queda la fila de pasos para saltar entre ellos. */
-const Pasos = ({ title, hechos, cuerpo, r, d, set, dis }: { title: string; hechos: Hecho; cuerpo: Record<string, [obj: string, t: string, body: React.ReactNode]> } & Pick<P, "d" | "set" | "dis"> & { r: "am" | "pm" }) => {
+const Pasos = ({ title, hechos, cuerpo, r, d, set, dis }: { title: string; hechos: Hecho; cuerpo: Record<string, [obj: string, t: string, body: React.ReactNode]> } & Pick<P, "d" | "set" | "dis"> & { r: Momento }) => {
   const G = guia(r), pon = (id: string, v: unknown) => set(["routine", r, "custom", id], v);
   const pasos: Paso[] = hechos.map(([id, ok]) => { const q = G?.pasos.find((x) => x.id === id);
     if (q) return { id, obj: q.o, t: q.t, ok, body: <div key={id} className="guia"><p className="bd">{q.d}</p>
@@ -43,7 +45,7 @@ const Pasos = ({ title, hechos, cuerpo, r, d, set, dis }: { title: string; hecho
     <div className="pasos-n">{pasos.map((x, n) => <button key={x.id} type="button" aria-label={`${x.t}: ${x.ok ? "hecho" : "pendiente"}`} aria-current={n === i ? "step" : undefined} onClick={() => ve(n)}><i className={x.ok ? "on" : undefined} /></button>)}</div>
     <div key={p.id} className="paso" style={{ ["--ir" as string]: ir }}><Objeto3D kind={p.obj} level={p.ok ? 1 : 0.12} size={132} /><h2 className="ti">{p.t}</h2>{p.body}</div>
     <div className="pasos-f"><button type="button" className="b b-tonal" disabled={i === 0} onClick={() => ve(i - 1)}>Anterior</button><button type="button" className="b" disabled={i >= pasos.length - 1} onClick={() => ve(i + 1)}>Siguiente</button></div>
-    {C.onboarded && <p className="pasos-c"><Link className="b b-text" href={"/crecimiento?p=" + (r === "am" ? "manana" : "noche")}>{G ? "Cambiar de rutina" : "Elegir una rutina en Crecimiento"}</Link></p>}</section>;
+    {C.onboarded && <p className="pasos-c"><Link className="b b-text" href={"/crecimiento?p=" + PARTE_DE[r]}>{G ? "Cambiar de rutina" : "Elegir una rutina en Crecimiento"}</Link></p>}</section>;
 };
 
 export function Manana({ d, set, dis, hour, isToday }: P) {
@@ -61,6 +63,8 @@ export function Manana({ d, set, dis, hour, isToday }: P) {
     promise: ["corazon", "Promesa de honestidad", C.promises.map(([k, q]) => <SiNo key={k} q={q} v={prom(k)} dis={dis} onChange={(v) => set(["routine", "am", "promise", k], v)} />)],
   }} />;
 }
+
+export const Tarde = ({ d, set, dis }: P) => <Pasos title="Rutina de la tarde" r="md" d={d} set={set} dis={dis} hechos={hechosMd(d)} cuerpo={{}} />;
 
 export function Noche({ d, set, dis, hour, isToday }: P) {
   const pm = g(d, "routine", "pm") ?? {}, plan: string = g(d, "routine", "am", "plan") ?? "";
