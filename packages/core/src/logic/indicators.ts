@@ -2,7 +2,7 @@ import { addDays } from "../dates";
 import type { Days } from "../types";
 
 export type IndCfg = { on: string[]; ahorro: number; sueno: number; pantalla: number }; // metas: € de la hucha, horas de sueño, tope de minutos de pantalla
-export const IND_ALL: [string, string][] = [["pesa", "Pesa (entrenos)"], ["libro", "Libro (páginas)"], ["pasaporte", "Pasaporte (idioma)"], ["escudo", "Escudo (días limpios)"], ["planta", "Planta (días buenos)"], ["hucha", "Hucha (ahorro)"], ["luna", "Luna (sueño)"], ["bateria", "Batería (pantalla)"]];
+export const IND_ALL: [string, string][] = [["pesa", "Pesa (entrenamientos)"], ["libro", "Libro (páginas)"], ["pasaporte", "Pasaporte (idioma)"], ["escudo", "Escudo (días limpios)"], ["planta", "Planta (días buenos)"], ["hucha", "Hucha (ahorro)"], ["luna", "Luna (sueño)"], ["bateria", "Batería (pantalla)"]];
 export const IND_DEFAULT: IndCfg = { on: IND_ALL.map(([k]) => k), ahorro: 500, sueno: 8, pantalla: 120 };
 export const cleanInd = (x: any): IndCfg => ({ on: Array.isArray(x?.on) ? x.on.filter((k: unknown) => IND_ALL.some(([i]) => i === k)) : IND_DEFAULT.on, ahorro: clamp(x?.ahorro, 1, 1e7, IND_DEFAULT.ahorro), sueno: clamp(x?.sueno, 1, 14, IND_DEFAULT.sueno), pantalla: clamp(x?.pantalla, 10, 1440, IND_DEFAULT.pantalla) });
 const clamp = (v: unknown, lo: number, hi: number, d: number) => { const n = +(v as number); return Number.isFinite(n) && v !== "" && v != null ? Math.min(hi, Math.max(lo, n)) : d; };

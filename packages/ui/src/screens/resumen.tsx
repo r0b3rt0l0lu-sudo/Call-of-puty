@@ -26,16 +26,16 @@ export default function Resumen() {
   const tasks: any[] = d?.tasks ?? [], yes = Q.filter((k) => d?.answers?.[k] === "si").length, pm = d?.routine?.pm ?? {};
   const list = (t: string, xs?: string[]) => !!xs?.length && <><h3>{t}</h3><ul>{xs.map((x, i) => <li key={i} style={{ padding: "2px 0" }}>{x}</li>)}</ul></>;
   return <main><h1>Resumen de hoy</h1>
-    <section className="card"><h2>Mensaje del día</h2>{text ? <p>{text}</p> : <p className="empty">Unas líneas para hoy, según cómo te fue ayer y tu próximo examen.</p>}
-      {!text && <p><button className="btn" onClick={gen} disabled={busy}>{busy ? "Pensando…" : "Escribir el de hoy"}</button></p>}{err && <p className="msg" role="alert">{err}</p>}</section>
+    <section className="card"><h2>Mensaje del día</h2>{text ? <p>{text}</p> : <p className="empty">Unas líneas para hoy, a partir del día de ayer y del próximo examen.</p>}
+      {!text && <p><button className="btn" onClick={gen} disabled={busy}>{busy ? "Preparando…" : "Generar el de hoy"}</button></p>}{err && <p className="msg" role="alert">{err}</p>}</section>
     <section className="card"><h2>Ayer, {fromIso(y).toLocaleDateString("es-ES", { weekday: "long", day: "numeric" })}</h2>
-      {!d ? <p className="empty">No registraste nada.</p> : <ul>
+      {!d ? <p className="empty">No hay nada registrado.</p> : <ul>
         <li><b>{nota?.toLocaleString("es-ES")}/10</b> · {sinEmoji(rankOf(nota ?? 0))}</li>
         <li>Hábitos {hab.length}/{H.length}{miss.length ? ` · faltaron: ${miss.join(", ")}` : ""}</li>
         <li>Tareas {tasks.filter((t) => t.done).length}/{tasks.length}{tasks.some((t) => !t.done) ? ` · pendientes: ${tasks.filter((t) => !t.done).map((t) => t.text).join(", ")}` : ""}</li>
         <li>Preguntas en sí: {yes}/{Q.length} · {d.water ?? 0} vasos · {d.pages ?? 0} páginas{d.mood ? ` · ánimo ${d.mood}/5` : ""}</li>
         {d.edits?.length > 0 && <li>Corregido ({d.edits.length})</li>}
-        {pm.win && <li>Salió bien: {pm.win}</li>}{pm.fail && <li>Falló: {pm.fail}</li>}
+        {pm.win && <li>Aspectos positivos: {pm.win}</li>}{pm.fail && <li>Por mejorar: {pm.fail}</li>}
         {d.journal && <li><i>{String(d.journal).slice(0, 220)}{String(d.journal).length > 220 ? "…" : ""}</i></li>}</ul>}</section>
     {!!br.geo?.length && <section className="card"><h2>Geopolítica</h2><ul>{br.geo.map((g, i) => <li key={i} style={{ padding: "3px 0" }}><b>{g.t}</b>{g.d && <><br /><small>{g.d}</small></>}</li>)}</ul></section>}
     {!!(br.es?.length || br.us?.length || br.note) && <section className="card"><h2>Bolsa</h2>{list("España", br.es)}{list("EEUU", br.us)}{br.note && <p>{br.note}</p>}<p className="sub">Información, no recomendación de inversión.</p></section>}</main>;

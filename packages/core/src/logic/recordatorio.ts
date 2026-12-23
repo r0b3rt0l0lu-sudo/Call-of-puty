@@ -5,5 +5,5 @@ export type Aviso = { title: string; body: string; url: string };
 export function recordatorio(dow: number, day?: Day): Aviso | null {
   if (dow === 0) return { title: "Revisión semanal", body: "Cinco minutos para cerrar la semana y preparar la siguiente.", url: "/calendario?p=revision" };
   if (Object.values(day?.habits ?? {}).some(Boolean)) return null;
-  return { title: "¿Cerramos el día?", body: "Aún no has marcado ningún hábito de hoy.", url: "/" };
+  return { title: "Cierre del día", body: "Todavía no hay ningún hábito marcado hoy.", url: "/" };
 }

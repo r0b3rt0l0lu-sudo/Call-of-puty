@@ -24,9 +24,9 @@ export default function Practica({ materia, tema, learner, onChange }: { materia
       {!qs.length && <button className="btn" disabled={busy} onClick={gen}>{busy ? "Preparando…" : "Generar 4 preguntas"}</button>}
       {q && !done && <div><h3>Pregunta {i + 1} de {qs.length}</h3><p>{q.q}</p>
         <div role="group" aria-label="Opciones" style={{ display: "grid", gap: 6 }}>{q.options.map((o, k) => <button key={k} className={"op" + (pick !== null && k === q.answer ? " ok" : pick === k ? " mal" : "")} aria-pressed={pick === k} disabled={pick !== null} onClick={() => answer(k)}>{String.fromCharCode(65 + k)}. {o}{pick !== null && k === q.answer ? " · correcta" : pick === k ? " · tu respuesta" : ""}</button>)}</div>
-        {pick !== null && <div role="status"><p><b>{pick === q.answer ? "Correcto." : "No es esa."}</b> {q.why}</p>
-          {pick !== q.answer && !expl && <button className="btn" disabled={busy} onClick={explain}>{busy ? "Pensando…" : "Explícamelo paso a paso"}</button>}{expl && <p style={{ whiteSpace: "pre-wrap" }}>{expl}</p>}
+        {pick !== null && <div role="status"><p><b>{pick === q.answer ? "Correcto." : "Respuesta incorrecta."}</b> {q.why}</p>
+          {pick !== q.answer && !expl && <button className="btn" disabled={busy} onClick={explain}>{busy ? "Pensando…" : "Explicación paso a paso"}</button>}{expl && <p style={{ whiteSpace: "pre-wrap" }}>{expl}</p>}
           <button className="btn" onClick={() => { setI(i + 1); setPick(null); setExpl(""); }}>{i + 1 < qs.length ? "Siguiente" : "Terminar"}</button></div>}</div>}
-      {done && <div role="status"><p><b>{score[0]} de {score[1]}</b> aciertos. {gaps.length ? "La siguiente tanda se centrará en tus lagunas." : "Sin lagunas abiertas por ahora."}</p><button className="btn" disabled={busy} onClick={() => { setQs([]); gen(); }}>Otra tanda</button></div>}
+      {done && <div role="status"><p><b>{score[0]} de {score[1]}</b> aciertos. {gaps.length ? "La siguiente tanda se centrará en lo que falta por afianzar." : "Sin lagunas abiertas por ahora."}</p><button className="btn" disabled={busy} onClick={() => { setQs([]); gen(); }}>Otra tanda</button></div>}
       {note && <p className="sub">{note}</p>}{err && <p role="alert" className="msg">{err}</p>}</div>}</div>;
 }

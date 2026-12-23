@@ -1,5 +1,5 @@
 "use client";
-import { tentName } from "@midia/core";
+import { ud, tentName } from "@midia/core";
 import { useEffect, useRef, useState } from "react";
 import { sinEmoji } from "../lib/texto";
 import { C, iconFor, liarCalc, planCalc, stepOn, type Day } from "@midia/core";
@@ -37,11 +37,11 @@ export function Manana({ d, set, dis, hour, isToday }: P) {
   const prom = (k: string) => g(d, "routine", "am", "promise", k);
   const saveGoals = () => { const t = draft.map((x) => x.trim()).filter(Boolean).slice(0, 3); if (t.length) set(["goals"], t.map((x) => ({ t: x.slice(0, 140), d: false }))); };
   return <Pasos title="Rutina de la mañana" r="am" d={d} set={set} dis={dis} hechos={hechosAm(d)} cuerpo={{
-    plan: ["lapiz", "¿Cómo quieres que sea el día?", <textarea key="t" defaultValue={am.plan ?? ""} disabled={dis} maxLength={2000} aria-label="Plan del día" placeholder="Escribe tu plan y cómo quieres sentirte…" onBlur={(e) => set(["routine", "am", "plan"], e.target.value)} />],
+    plan: ["lapiz", "Plan del día", <textarea key="t" defaultValue={am.plan ?? ""} disabled={dis} maxLength={2000} aria-label="Plan del día" placeholder={ud("Escriba su plan y cómo quiere sentirse…", "Escribe tu plan y cómo quieres sentirte…")} onBlur={(e) => set(["routine", "am", "plan"], e.target.value)} />],
     brief: ["libro", "Resumen diario", <Check key="t" on={!!am.brief} dis={dis} onChange={(v) => set(["routine", "am", "brief"], v)}>He leído mi resumen del día</Check>],
     goals: ["diana", "Tres objetivos del día", goals.length ? goals.map((x, i) => <Check key={i} on={!!x.d} dis={dis} onChange={(v) => set(["goals"], goals.map((y, j) => (j === i ? { ...y, d: v } : y)))}>{x.t}</Check>)
       : canWrite ? <div className="goal-in">{draft.map((v, i) => <input key={i} value={v} maxLength={140} aria-label={`Objetivo ${i + 1}`} placeholder={`Objetivo ${i + 1}`} onChange={(e) => setDraft(draft.map((y, j) => (j === i ? e.target.value : y)))} />)}<button className="btn" onClick={saveGoals}>Guardar objetivos</button></div>
-      : <p className="empty">{isToday ? (hour < lo ? `Podrás escribirlos de ${lo}:00 a ${hi}:00.` : hour >= hi ? `La ventana para escribirlos (${lo}:00–${hi}:00) ya pasó.` : "") : "Sin objetivos este día."}</p>],
+      : <p className="empty">{isToday ? (hour < lo ? ud(`Podrá escribirlos de ${lo}:00 a ${hi}:00.`, `Podrás escribirlos de ${lo}:00 a ${hi}:00.`) : hour >= hi ? `El horario para escribirlos (${lo}:00–${hi}:00) ya ha terminado.` : "") : "Sin objetivos este día."}</p>],
     promise: ["corazon", "Promesa de honestidad", C.promises.map(([k, q]) => <SiNo key={k} q={q} v={prom(k)} dis={dis} onChange={(v) => set(["routine", "am", "promise", k], v)} />)],
   }} />;
 }
@@ -62,23 +62,23 @@ export function Noche({ d, set, dis, hour, isToday }: P) {
     auto: ["bocadillo", "Autosugestión", <Check key="t" on={!!pm.auto} dis={dis} onChange={(v) => set(["routine", "pm", "auto"], v)}>He leído mis frases de autosugestión</Check>],
     review: ["calendario", "Repaso del plan de la mañana", <div key="t">
       {lines.length ? lines.map((l, i) => <SiNo key={i} q={l} v={rev[i] === undefined ? undefined : rev[i] ? "si" : "no"} dis={dis} onChange={(v) => set(["routine", "pm", "review", String(i)], v === "si")} />)
-        : <div className="yn"><span className="label">¿Ha ido el día como querías?</span><span className="seg" role="group" aria-label="Valoración del día">
-          {[["si", "Sí"], ["medias", "A medias"], ["no", "No"]].map(([k, l]) => <button key={k} aria-pressed={d.planCalc === k} disabled={dis} onClick={() => set(["planCalc"], k)}>{l}</button>)}</span></div>}
-      <label className="mini">Comunicación: lo que salió bien<textarea defaultValue={g(d, "comm", "win") ?? ""} disabled={dis} maxLength={300} onBlur={(e) => set(["comm", "win"], e.target.value)} /></label>
-      <label className="mini">Comunicación: lo que falló<textarea defaultValue={g(d, "comm", "fail") ?? ""} disabled={dis} maxLength={300} onBlur={(e) => set(["comm", "fail"], e.target.value)} /></label></div>],
-    pepis: ["escoba", tentName(), <div key="t"><p className="sub">¿Lo has evitado hoy?</p>
+        : <div className="yn"><span className="label">{ud("¿Ha ido el día como deseaba?", "¿Ha ido el día como querías?")}</span><span className="seg" role="group" aria-label="Valoración del día">
+          {[["si", "Sí"], ["medias", "En parte"], ["no", "No"]].map(([k, l]) => <button key={k} aria-pressed={d.planCalc === k} disabled={dis} onClick={() => set(["planCalc"], k)}>{l}</button>)}</span></div>}
+      <label className="mini">Comunicación: aspectos positivos<textarea defaultValue={g(d, "comm", "win") ?? ""} disabled={dis} maxLength={300} onBlur={(e) => set(["comm", "win"], e.target.value)} /></label>
+      <label className="mini">Comunicación: aspectos por mejorar<textarea defaultValue={g(d, "comm", "fail") ?? ""} disabled={dis} maxLength={300} onBlur={(e) => set(["comm", "fail"], e.target.value)} /></label></div>],
+    pepis: ["escoba", tentName(), <div key="t"><p className="sub">¿Se ha evitado hoy?</p>
       {C.pepis.filter(([k]) => k !== "liar").map(([k, , l]) => <SiNo key={k} q={sinEmoji(l)} v={pepi[k] && (pepi[k] === "ok" ? "si" : "no")} dis={dis} onChange={(v) => set(["pepi", k], v === "si" ? "ok" : "fall")} />)}
-      {hasLiar && <><SiNo q="¿Has mentido hoy?" bien="no" v={g(d, "liar", "lie")} dis={dis} onChange={(v) => set(["liar", "lie"], v)} />
-        <SiNo q="¿Has hablado mal de alguien?" bien="no" v={g(d, "liar", "gossip")} dis={dis} onChange={(v) => set(["liar", "gossip"], v)} /></>}
-      <SiNo q="¿Has evitado tus tentaciones?" v={g(d, "liar", "tempt")} dis={dis} onChange={(v) => set(["liar", "tempt"], v)} /></div>],
+      {hasLiar && <><SiNo q="¿He faltado hoy a la verdad?" bien="no" v={g(d, "liar", "lie")} dis={dis} onChange={(v) => set(["liar", "lie"], v)} />
+        <SiNo q="¿He hablado mal de alguien?" bien="no" v={g(d, "liar", "gossip")} dis={dis} onChange={(v) => set(["liar", "gossip"], v)} /></>}
+      <SiNo q="¿He evitado todo lo anterior?" v={g(d, "liar", "tempt")} dis={dis} onChange={(v) => set(["liar", "tempt"], v)} /></div>],
     virtues: ["corazon", "Virtudes", <div key="t">
       {C.virtues.map(([k, l]) => <div key={k} className="virt"><p className="ti">{l}</p><div className="seg" role="group" aria-label={`${l}, puntuación`}>
         {[1, 2, 3, 4, 5].map((n) => <button key={n} aria-pressed={vt[k]?.s === n} disabled={dis} onClick={() => set(["v", k, "s"], n)}>{n}</button>)}</div>
-        {(vt[k]?.s || vt[k]?.t) && <input className="abre" defaultValue={vt[k]?.t ?? ""} disabled={dis} maxLength={300} placeholder="Un caso de hoy…" aria-label={`${l}: caso`} onBlur={(e) => set(["v", k, "t"], e.target.value)} />}</div>)}
+        {(vt[k]?.s || vt[k]?.t) && <input className="abre" defaultValue={vt[k]?.t ?? ""} disabled={dis} maxLength={300} placeholder="Un ejemplo de hoy…" aria-label={`${l}: caso`} onBlur={(e) => set(["v", k, "t"], e.target.value)} />}</div>)}
       {vOk && <p className="sub">Media: {(C.virtues.reduce((s, [k]) => s + (vt[k].s ?? 0), 0) / C.virtues.length).toLocaleString("es-ES", { maximumFractionDigits: 1 })}/5</p>}</div>],
     goalsReview: ["reloj", "Objetivos y estudio", <Check key="t" on={!!pm.goalsReview} dis={dis} onChange={(v) => set(["routine", "pm", "goalsReview"], v)}>He marcado mis objetivos y mis horas de estudio</Check>],
-    stretch: ["zapatilla", `Estiramiento de ${sm} min`, <div key="t" className="stretch">{left == null ? <button className="btn" disabled={dis} onClick={start}>Empezar</button> : <><b aria-live="off">{mm(left)}</b><button className="btn" onClick={stop}>Parar</button></>}
+    stretch: ["zapatilla", `Estiramiento de ${sm} min`, <div key="t" className="stretch">{left == null ? <button className="btn" disabled={dis} onClick={start}>Empezar</button> : <><b aria-live="off">{mm(left)}</b><button className="btn" onClick={stop}>Detener</button></>}
       <Check on={!!pm.stretch} dis={dis} onChange={(v) => set(["routine", "pm", "stretch"], v)}>Hecho</Check></div>],
-    thanks: ["estrella", "Agradecer", <textarea key="t" defaultValue={pm.thanks ?? ""} disabled={dis} maxLength={600} aria-label={C.thanksLabel} placeholder={C.thanksLabel + "…"} onBlur={(e) => set(["routine", "pm", "thanks"], e.target.value)} />],
+    thanks: ["estrella", "Agradecimiento", <textarea key="t" defaultValue={pm.thanks ?? ""} disabled={dis} maxLength={600} aria-label={C.thanksLabel} placeholder={C.thanksLabel + "…"} onBlur={(e) => set(["routine", "pm", "thanks"], e.target.value)} />],
   }} />;
 }

@@ -1,6 +1,6 @@
 "use client";
 import { useEffect, useMemo, useState } from "react";
-import { REVIEW_MODES, type Rev, catIds, habitIds, questionIds, notaOf, C, addDays, catNota, copyGoals, patronFlojo, fromIso, isoDate, mondayOf, weekNota, weekRank, type WGoal, type Week } from "@midia/core";
+import { ud, REVIEW_MODES, type Rev, catIds, habitIds, questionIds, notaOf, C, addDays, catNota, copyGoals, patronFlojo, fromIso, isoDate, mondayOf, weekNota, weekRank, type WGoal, type Week } from "@midia/core";
 import Goals from "../components/Goals";
 import Link from "next/link";
 import PlanHoy from "../components/PlanHoy";
@@ -9,7 +9,7 @@ import { sinEmoji } from "../lib/texto";
 import { useDays } from "../lib/useDays";
 import { loadCol, patchDoc } from "../lib/store";
 
-const CATS = catIds, META = 8;
+const CATS = catIds, meta = () => C.meta ?? 8;
 const f = (n: number | null) => (n == null ? "–" : n.toLocaleString("es-ES", { maximumFractionDigits: 1 }));
 const DN = ["L", "M", "X", "J", "V", "S", "D"];
 const DIAS_PL = ["domingos", "lunes", "martes", "miércoles", "jueves", "viernes", "sábados"];
@@ -28,15 +28,15 @@ function Dias({ days, mon, today }: { days: Record<string, any>; mon: string; to
       <clipPath id="tq">{rows.map((r) => <rect key={r.i} x={5 + r.i * 45.6} y={TOP} width={BW} height={H} rx={BW / 2} />)}</clipPath>
       <g clipPath="url(#tq)">{rows.map((r) => { const x = 5 + r.i * 45.6, h = H * (r.n ?? 0) / 10; return <g key={r.d}><rect x={x} y={TOP} width={BW} height={H} fill="var(--s-high)" />
         {r.n != null && <rect x={x} y={TOP + H - h} width={BW} height={h} fill={r.d === today ? "var(--on)" : "var(--pri)"} />}</g>; })}</g>
-      <line x1="0" x2="320" y1={TOP + H - H * META / 10} y2={TOP + H - H * META / 10} stroke="var(--on)" strokeWidth="1.5" strokeDasharray="2 4" />
+      <line x1="0" x2="320" y1={TOP + H - H * meta() / 10} y2={TOP + H - H * meta() / 10} stroke="var(--on)" strokeWidth="1.5" strokeDasharray="2 4" />
       {rows.map((r) => { const x = 5 + r.i * 45.6 + BW / 2, y = TOP + H - H * (r.n ?? 0) / 10; return <g key={r.d} textAnchor="middle" fontSize="13" fontWeight="700">
         {r.n != null && <text x={x} y={r.n >= 2 ? y + 24 : y - 7} fill={r.n >= 2 ? (r.d === today ? "var(--s-high)" : "var(--on-pri)") : "var(--on)"}>{f(r.n)}</text>}
         <text x={x} y={TOP + H + 20} fill={r.d === today ? "var(--on)" : "var(--on-var)"}>{DN[r.i]}</text></g>; })}
-    </svg><p className="lb" style={{ textAlign: "center" }}>La línea marca tu meta: {f(META)}</p></section>
+    </svg><p className="lb" style={{ textAlign: "center" }}>La línea marca la meta: {f(meta())}</p></section>
     {ok.length > 0 && <><h2 className="ti">Día a día</h2>
     <div className="group">{ok.map((r) => { const hb = habitIds.filter((k) => r.x?.habits?.[k]).length, t = r.x?.tasks ?? []; return <div key={r.d} className="li pad">
       <div style={{ flex: 1 }}><p className="ti">{fromIso(r.d).toLocaleDateString("es-ES", { weekday: "long", day: "numeric" }).replace(/^./, (c) => c.toUpperCase())}
-        {r.n != null && r.n === lo && r.n !== hi && <span className="chip warn" style={{ marginLeft: 8 }}>Más flojo</span>}{r.n != null && r.n === hi && ok.length > 1 && <span className="chip ok" style={{ marginLeft: 8 }}>Mejor</span>}{r.d === today && <span className="chip" style={{ marginLeft: 8 }}>Hoy</span>}</p>
+        {r.n != null && r.n === lo && r.n !== hi && <span className="chip warn" style={{ marginLeft: 8 }}>Más bajo</span>}{r.n != null && r.n === hi && ok.length > 1 && <span className="chip ok" style={{ marginLeft: 8 }}>Mejor</span>}{r.d === today && <span className="chip" style={{ marginLeft: 8 }}>Hoy</span>}</p>
         <p className="lb">{hb} de {habitIds.length} hábitos{t.length > 0 && `, ${t.filter((z: any) => z.done).length} de ${t.length} tareas`}</p></div>
       <b className="hl" style={{ fontSize: 24 }}>{f(r.n)}</b></div>; })}</div></>}
   </>;
@@ -62,18 +62,18 @@ export default function Semana() {
     <header className="dh"><div className="dh-t"><h1 className="hl">Semana</h1><p className="lb">{fromIso(mon).getDate()} – {fmt(end)}</p></div>
       <button className="ib" onClick={() => setMon(prevMon)} aria-label="Semana anterior"><svg width="24" height="24" viewBox="0 0 24 24" fill="none" stroke="currentColor" strokeWidth="2" strokeLinecap="round" strokeLinejoin="round" aria-hidden><path d="m15 5-7 7 7 7" /></svg></button>
       <button className="ib" onClick={() => setMon(addDays(mon, 7))} aria-label="Semana siguiente"><svg width="24" height="24" viewBox="0 0 24 24" fill="none" stroke="currentColor" strokeWidth="2" strokeLinecap="round" strokeLinejoin="round" aria-hidden><path d="m9 5 7 7-7 7" /></svg></button></header>
-    {pat && <section className="panel sec" aria-label="Patrón detectado"><p className="lb">Patrón de las últimas 8 semanas</p><p className="ti">Los {DIAS_PL[pat.dow]} te cuesta «{labelOf(pat.id)}»: {pat.miss} de {pat.total} veces no.</p><p className="lb">Prueba a ponerlo el día antes o a bajar la meta ese día. Mejor un hábito pequeño que cumples que uno entero que se cae.</p></section>}
+    {pat && <section className="panel sec" aria-label="Patrón detectado"><p className="lb">Patrón de las últimas 8 semanas</p><p className="ti">Los {DIAS_PL[pat.dow]} suele fallar «{labelOf(pat.id)}»: {pat.miss} de {pat.total} veces sin hacer.</p><p className="lb">{ud("Pruebe a adelantarlo al día anterior o a reducir la meta ese día. Un hábito pequeño que se cumple vale más que uno exigente que se abandona.", "Prueba a ponerlo el día antes o a bajar la meta ese día. Mejor un hábito pequeño que cumples que uno entero que se cae.")}</p></section>}
     <Dias days={days as any} mon={mon} today={today} />
     <h2 className="ti">Objetivos de la semana {nota != null && <span className="chip pri" style={{ marginLeft: 6 }}>{f(nota)} · {sinEmoji(weekRank(nota))}</span>}</h2>
-    {sunday && <p className="msg">Es domingo: prepara los objetivos de la semana siguiente. <Link href="/calendario?p=revision" className="link">Hacer la revisión semanal</Link> · <button className="link" onClick={() => setMon(addDays(mon, 7))}>Preparar la semana del {fmt(addDays(mon, 7))}</button></p>}
+    {sunday && <p className="msg">Es domingo: buen momento para preparar los objetivos de la semana siguiente. <Link href="/calendario?p=revision" className="link">Hacer la revisión semanal</Link> · <button className="link" onClick={() => setMon(addDays(mon, 7))}>Preparar la semana del {fmt(addDays(mon, 7))}</button></p>}
     {locked && <p className="lock">Semana pasada: solo lectura</p>}
     {!locked && weeks[prevMon] && <p><button className="btn" onClick={copyPrev}>Copiar de la semana anterior</button></p>}
     <div className="group areas">{C.weekCats.map(([k, l]) => <section key={k}><h2>{sinEmoji(l)}{catNota(w.cats?.[k]) != null && <span className="lb">{f(catNota(w.cats?.[k]))} de 10</span>}</h2>
       <Goals title={l} list={w.cats?.[k] ?? []} locked={locked} onChange={(g) => setCat(k, g)} /></section>)}</div>
-    {REVIEW_MODES.map(([k, l]) => (w.rev as Rev | undefined)?.[k]?.length ? <section key={k} className="card"><h2>De tu revisión · {l}</h2>
+    {REVIEW_MODES.map(([k, l]) => (w.rev as Rev | undefined)?.[k]?.length ? <section key={k} className="card"><h2>De la revisión · {l}</h2>
       <Goals title={l} list={(w.rev as Rev)[k]!} locked={locked} onChange={(g) => save({ ...w, rev: { ...(w.rev as Rev), [k]: g } }, ["rev"], { ...(w.rev as Rev), [k]: g })} /></section> : null)}
     <section className="card"><h2>Objetivos disruptivos</h2>
-      <p className="sub">Hasta 5 metas grandes que rompen tu rutina esta semana.</p>
+      <p className="sub">Hasta cinco metas importantes fuera de la rutina habitual.</p>
       <Goals title="disruptivos" list={w.big ?? []} locked={locked} onChange={(g) => save({ ...w, big: g.slice(0, 5) }, ["big"], g.slice(0, 5))} /></section>
     {mon === mondayOf(today) && <PlanHoy days={days} setDays={setDays} weeks={weeks} reto={reto} exams={exams} />}
     <EstudioSemana exams={exams} />

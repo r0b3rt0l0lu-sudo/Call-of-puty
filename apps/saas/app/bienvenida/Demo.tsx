@@ -19,11 +19,11 @@ export default function Demo() {
     <div>
       <p className="lp-br">Ritmia</p>
       <h1>Cada hábito se llena al cumplirlo</h1>
-      <p className="lp-sub">Suma vasos, minutos o sesiones tocando el objeto. Al final del día tienes una nota de 0 a 10.</p>
-      <p className="lp-num" role="status" aria-label={`Nota de la demo: ${nota}`}>Prueba a tocar un hábito <b>{nota}</b></p>
-      <Link className="lp-go" href="/acceso">Crear mi cuenta</Link>
+      <p className="lp-sub">Sume vasos, minutos o sesiones con un toque en el objeto. Al final del día obtendrá una nota de 0 a 10.</p>
+      <p className="lp-num" role="status" aria-label={`Nota de la demo: ${nota}`}>Pruebe a tocar un hábito <b>{nota}</b></p>
+      <Link className="lp-go" href="/acceso?alta=1">Crear mi cuenta</Link>
       <p><Link className="lp-ya" href="/acceso">Ya tengo cuenta</Link></p>
-      <p className="lp-foot">Al continuar aceptas las <Link href="/legal">condiciones</Link> y la <Link href="/legal">política de privacidad</Link>.</p>
+      <p className="lp-foot">Al continuar acepta las <Link href="/legal">condiciones</Link> y la <Link href="/legal">política de privacidad</Link>.</p>
     </div>
   </section>;
 }

@@ -5,7 +5,7 @@ import { useDays } from "../lib/useDays";
 import { loadCol, patchDay, putDoc } from "../lib/store";
 
 type Item = { id: string; text: string; q: string; done?: boolean; at: number };
-const Q: [string, string, string][] = [["nd", "Necesaria y divertida", "Disfrútala: es la que más te da."], ["na", "Necesaria y aburrida", "Hazla primero o con un horario fijo."], ["id", "Innecesaria y divertida", "Con moderación, como premio."], ["ia", "Innecesaria y aburrida", "Elimínala o delégala."]];
+const Q: [string, string, string][] = [["nd", "Necesaria y divertida", "La más valiosa: conviene reservarle tiempo."], ["na", "Necesaria y aburrida", "Conviene hacerla primero o con un horario fijo."], ["id", "Innecesaria y divertida", "Con moderación, como recompensa."], ["ia", "Innecesaria y aburrida", "Conviene eliminarla o delegarla."]];
 export default function Cuadrante() {
   const today = isoDate(new Date()), { days, ready, setDays } = useDays(), [items, setItems] = useState<Item[]>([]), [t, setT] = useState(""), [q, setQ] = useState("nd"), [rs, setRs] = useState(false);
   useEffect(() => { loadCol("quad").then((c) => setItems(c.main?.items ?? [])).catch(() => {}); }, []);

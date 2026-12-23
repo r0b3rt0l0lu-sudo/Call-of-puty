@@ -1,7 +1,7 @@
 "use client";
 import { useEffect, useState } from "react";
 type Ev = { t: string; start: string; end: string; allDay: boolean };
-const MSG: Record<string, string> = { not_configured: "Google Calendar no está configurado en el servidor.", needs_auth: "Conecta tu Google Calendar para ver el horario.", needs_reauth: "Hay que volver a conectar Google Calendar." };
+const MSG: Record<string, string> = { not_configured: "Google Calendar no está configurado en el servidor.", needs_auth: "Conecte Google Calendar para ver aquí el horario.", needs_reauth: "Hay que volver a conectar Google Calendar." };
 export default function Horario({ date }: { date: string }) {
   const [ev, setEv] = useState<Ev[]>([]), [msg, setMsg] = useState(""), [now, setNow] = useState(Date.now());
   const load = () => fetch(`/api/gcal/events?date=${date}&tz=${Intl.DateTimeFormat().resolvedOptions().timeZone}`).then(async (r) => { const j = await r.json(); if (!r.ok || j.error) { setMsg(MSG[j.error] ?? j.error ?? "No se pudo cargar el horario."); setEv([]); return; } setMsg("");

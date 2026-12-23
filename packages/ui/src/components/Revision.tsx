@@ -1,6 +1,6 @@
 import { useEffect, useState } from "react";
 import Link from "next/link";
-import { C, COMM_CRITERIA, weekData, REVIEW_MODES, ratingAvg, addDays, catIds, fromIso, habitIds, isoDate, mondayOf, notaOf, questionIds, reviewMonday, weekNota, type Rev, type WeekReview, type Days, type ReviewMode, type WGoal, type Week, type WeekIA } from "@midia/core";
+import { ud, C, COMM_CRITERIA, weekData, REVIEW_MODES, ratingAvg, addDays, catIds, fromIso, habitIds, isoDate, mondayOf, notaOf, questionIds, reviewMonday, weekNota, type Rev, type WeekReview, type Days, type ReviewMode, type WGoal, type Week, type WeekIA } from "@midia/core";
 import { flecha } from "./Mes";
 import Goals from "./Goals";
 import HabitGrid from "./HabitGrid";
@@ -12,9 +12,9 @@ import { loadCol, patchDoc, setIn } from "../lib/store";
 
 const fmt = (d: string) => fromIso(d).toLocaleDateString("es-ES", { day: "numeric", month: "short" });
 const TXT: Record<ReviewMode, [string, string, string]> = {
-  trabajo: ["¿Qué ha ido bien en el trabajo?", "¿Qué ha salido mal y por qué?", "Objetivos de trabajo para la semana que viene"],
-  estudio: ["¿Qué has avanzado en el estudio?", "¿Qué ha salido mal o has dejado sin ver?", "Objetivos de estudio para la semana que viene"],
-  comunicacion: ["¿Qué conversaciones o cargas comunicativas has tenido? (reuniones, discusiones, mensajes difíciles…)", "¿Qué podrías haber hecho mejor?", "Objetivos de comunicación para la semana que viene"],
+  trabajo: ["¿Qué ha ido bien en el trabajo?", "¿Qué se puede mejorar y por qué?", "Objetivos de trabajo para la semana que viene"],
+  estudio: ["¿Qué avances ha habido en el estudio?", "¿Qué se puede mejorar o ha quedado pendiente?", "Objetivos de estudio para la semana que viene"],
+  comunicacion: ["¿Qué conversaciones relevantes ha habido? (reuniones, desacuerdos, mensajes delicados…)", "¿Qué se podría haber hecho mejor?", "Objetivos de comunicación para la semana que viene"],
 };
 
 const BASE = "/calendario?p=revision", url = (r: string) => (r ? `${BASE}&r=${r}` : BASE);
@@ -38,7 +38,7 @@ export default function Revision({ r: sub, ir, days, exams }: { r: (typeof REVS)
   const r = rv[cur] ?? {}, rows = Array.from({ length: 7 }, (_, i) => days[addDays(mon, i)]).filter(Boolean), notas = rows.map((x) => notaOf(x, habitIds, questionIds)), avg = notas.length ? Math.round((notas.reduce((a, b) => a + b, 0) / notas.length) * 10) / 10 : null;
   const horas = Math.round(rows.reduce((a, x) => a + (+(x as any).hours?.et || 0), 0) * 10) / 10, wn = weekNota(w, catIds), locked = mon < mondayOf(today);
   // Objetivos de la semana que se revisa: por áreas, los que salieron de la revisión anterior y los disruptivos
-  const objs = ([...C.weekCats.map(([k, l]) => [sinEmoji(l), ["cats", k], w.cats?.[k]]), ...REVIEW_MODES.map(([k, l]) => [`De tu revisión · ${l}`, ["rev", k], (w.rev as Rev | undefined)?.[k]]), ["Disruptivos", ["big"], w.big]] as [string, string[], WGoal[] | undefined][]).filter(([, , l]) => l?.length);
+  const objs = ([...C.weekCats.map(([k, l]) => [sinEmoji(l), ["cats", k], w.cats?.[k]]), ...REVIEW_MODES.map(([k, l]) => [`De la revisión · ${l}`, ["rev", k], (w.rev as Rev | undefined)?.[k]]), ["Disruptivos", ["big"], w.big]] as [string, string[], WGoal[] | undefined][]).filter(([, , l]) => l?.length);
   // Cuánto llevas de cada revisión: hábitos cumplidos esa semana, o apartados rellenados de cuatro
   const partes = (m: ReviewMode) => { const x = rv[m] ?? {}; return [m === "comunicacion" ? x.cargas : x.bien, x.mal, x.notas, m === "comunicacion" ? Object.keys(x.ratings ?? {}).length : rev[m]?.length].filter(Boolean).length; };
   const hechos = rows.reduce((a, x) => a + habitIds.filter((k) => x.habits?.[k]).length, 0), tot = rows.length * habitIds.length, nc = partes("comunicacion"), nt = Math.max(partes("trabajo"), student ? partes("estudio") : 0);
@@ -57,14 +57,14 @@ export default function Revision({ r: sub, ir, days, exams }: { r: (typeof REVS)
     <header className="dh"><div className="dh-t"><h1 className="hl">Revisión semanal</h1><p className="lb">{semana}</p></div></header>
     <nav className="group" aria-label="Revisiones">{REVS.map((k) => <a key={k} className="ar rv-i" href={url(k)} onClick={(e) => irA(e, url(k))}><Objeto3D kind={OBJ[k]} level={info[k][1]} size={76} /><span className="ar-t"><b>{info[k][0]}</b><span className="lb">{info[k][2]}</span></span>{flecha("m9 5 7 7-7 7")}</a>)}</nav>
     <h2 className="ti">Qué mejorar</h2>
-    <section className="panel sec ia" aria-label="Análisis de tu semana" aria-busy={busy}>
+    <section className="panel sec ia" aria-label="Análisis de la semana" aria-busy={busy}>
       {ia && <><p className="ia-r">{ia.resumen}</p>
         <ol className="ia-m">{ia.mejorar.map((m, i) => <li key={i}><h3>{m.que}</h3><p className="lb">{m.dato}</p><p className="ia-a">{m.accion}</p></li>)}</ol>
-        {ia.bien.length > 0 && <><h3>Lo que ha funcionado</h3><ul className="ia-b">{ia.bien.map((b, i) => <li key={i}>{b}</li>)}</ul></>}</>}
-      {!ia && <p>{rows.length ? "Claude compara tus hábitos, tu ánimo y lo que has escrito, y te propone hasta tres cambios para la semana que viene." : "Cuando registres algún día de esta semana podrás analizarla."}</p>}
-      <button type="button" className={"b " + (ia ? "b-out" : "b-fill")} onClick={analizar} disabled={busy || !rows.length}>{busy ? "Analizando…" : ia ? "Volver a analizar" : "Analizar mi semana"}</button>
+        {ia.bien.length > 0 && <><h3>Aspectos positivos</h3><ul className="ia-b">{ia.bien.map((b, i) => <li key={i}>{b}</li>)}</ul></>}</>}
+      {!ia && <p>{rows.length ? ud("Claude compara sus hábitos, su ánimo y lo que ha escrito, y le propone hasta tres cambios para la próxima semana.", "Claude compara tus hábitos, tu ánimo y lo que has escrito, y te propone hasta tres cambios para la semana que viene.") : ud("Cuando registre algún día de esta semana podrá analizarla.", "Cuando registres algún día de esta semana podrás analizarla.")}</p>}
+      <button type="button" className={"b " + (ia ? "b-out" : "b-fill")} onClick={analizar} disabled={busy || !rows.length}>{busy ? "Analizando…" : ia ? "Volver a analizar" : "Analizar la semana"}</button>
       {iaErr && <p className="msg" role="alert">{iaErr}</p>}
-      <p className="lb">{ia && `Analizada el ${new Date(ia.at).toLocaleString("es-ES", { weekday: "long", day: "numeric", hour: "2-digit", minute: "2-digit" })}. `}Se envían a Claude los datos de esta semana, incluido tu diario. Puede equivocarse.</p>
+      <p className="lb">{ia && `Analizada el ${new Date(ia.at).toLocaleString("es-ES", { weekday: "long", day: "numeric", hour: "2-digit", minute: "2-digit" })}. `}Se envían a Claude los datos de esta semana, incluido el diario. Puede equivocarse.</p>
     </section>
     {past.length > 0 && <><h2 className="ti">Revisiones anteriores</h2>
       <div className="group">{past.map(([m, rr]) => { const ra = ratingAvg(rr.comunicacion); return <details key={m} className="li pad" style={{ display: "block" }}><summary style={{ minHeight: 44, cursor: "pointer" }}><b>Semana del {fmt(m)}</b>{ra != null && <span className="chip" style={{ marginLeft: 8 }}>Comunicación {ra.toLocaleString("es-ES")}/5</span>}</summary>
@@ -73,24 +73,24 @@ export default function Revision({ r: sub, ir, days, exams }: { r: (typeof REVS)
   return <div key={sub} style={{ ["--ir" as string]: ir }}>
     <header className="dh"><a className="ib" href={BASE} onClick={(e) => irA(e, BASE)} aria-label="Volver a la revisión semanal">{flecha("m15 5-7 7 7 7")}</a><div className="dh-t"><h1 className="hl">{info[sub][0]}</h1><p className="lb">{semana}</p></div></header>
     {sub === "habitos" ? <>
-    <HabitGrid days={days} end={end} title="Tus hábitos esta semana" />
-    <p className="lb">{avg == null ? "No registraste ningún día de esa semana." : `Nota media ${avg.toLocaleString("es-ES")}/10 en ${notas.length} ${notas.length === 1 ? "día" : "días"}.`}{wn != null && ` Objetivos de la semana: ${wn.toLocaleString("es-ES")}/10.`}</p>
-    <h2 className="ti">Tus objetivos de esa semana</h2>
+    <HabitGrid days={days} end={end} title="Hábitos de la semana" />
+    <p className="lb">{avg == null ? "No hay ningún día registrado esa semana." : `Nota media ${avg.toLocaleString("es-ES")}/10 en ${notas.length} ${notas.length === 1 ? "día" : "días"}.`}{wn != null && ` Objetivos de la semana: ${wn.toLocaleString("es-ES")}/10.`}</p>
+    <h2 className="ti">Objetivos de esa semana</h2>
     {objs.length ? <div className="group areas">{objs.map(([l, path, list]) => <section key={path.join()}><h2>{l}</h2><Goals title={l} list={list!} locked={locked} onChange={(g) => put(mon, path, g)} /></section>)}</div>
-      : <section className="panel sec"><p>No pusiste objetivos para esa semana. Puedes ponerlos en <Link className="link" href="/semana">Semana</Link>.</p></section>}
+      : <section className="panel sec"><p>Esa semana no tenía objetivos. Se añaden en <Link className="link" href="/semana">Semana</Link>.</p></section>}
     <h2 className="ti">Objetivos disruptivos para la semana que viene</h2>
-    <section className="panel sec"><p className="lb">Hasta cinco cosas que se salen de tu rutina. El plan de hoy y el Coach las tendrán en cuenta.</p>
+    <section className="panel sec"><p className="lb">Hasta cinco objetivos fuera de la rutina habitual. El plan de hoy y el Coach las tendrán en cuenta.</p>
       <Goals title="disruptivos" list={nw.big ?? []} locked={false} onChange={(g) => put(next, ["big"], g.slice(0, 5))} /></section>
     </> : <>
     {sub === "trabajo" && student && <div className="rv-t" role="group" aria-label="Tipo de revisión">{(["estudio", "trabajo"] as const).map((k) => <button key={k} type="button" aria-pressed={k === cur} onClick={() => setMode(k)}>{k === "estudio" ? "Estudio" : "Trabajo"}</button>)}</div>}
     <section className="panel sec" aria-label={"Revisión de " + REVIEW_MODES.find(([k]) => k === cur)![1]}>
-      {cur === "estudio" && <p className="lb">Has registrado {horas.toLocaleString("es-ES")} h de estudio esta semana.</p>}
+      {cur === "estudio" && <p className="lb">Horas de estudio registradas esta semana: {horas.toLocaleString("es-ES")}.</p>}
       {cur === "comunicacion" ? <>{area("cargas", TXT.comunicacion[0])}
-        <fieldset className="rt"><legend className="lb">Evalúate de 1 (mal) a 5 (muy bien)</legend>
+        <fieldset className="rt"><legend className="lb">{ud("Evalúese de 1 (mal) a 5 (muy bien)", "Evalúate de 1 (mal) a 5 (muy bien)")}</legend>
           {COMM_CRITERIA.map(([k, l]) => <div key={k} className="rt-r col" role="radiogroup" aria-label={l}><span>{l}</span><span className="rt-n">{[1, 2, 3, 4, 5].map((n) => <button key={n} type="button" role="radio" aria-checked={r.ratings?.[k] === n} aria-label={`${l}: ${n}`} onClick={() => setRv(cur, { ratings: { ...r.ratings, [k]: n } })}>{n}</button>)}</span></div>)}</fieldset>
-        <div className="rt-r"><span id="fl">Metidas de pata esta semana</span><span><button type="button" className="rt-b" aria-label="Una menos" onClick={() => setRv(cur, { fallos: Math.max(0, (r.fallos ?? 0) - 1) })}>−</button><b aria-labelledby="fl" style={{ margin: "0 10px" }}>{r.fallos ?? 0}</b><button type="button" className="rt-b" aria-label="Una más" onClick={() => setRv(cur, { fallos: Math.min(99, (r.fallos ?? 0) + 1) })}>+</button></span></div>
+        <div className="rt-r"><span id="fl">Errores de comunicación esta semana</span><span><button type="button" className="rt-b" aria-label="Una menos" onClick={() => setRv(cur, { fallos: Math.max(0, (r.fallos ?? 0) - 1) })}>−</button><b aria-labelledby="fl" style={{ margin: "0 10px" }}>{r.fallos ?? 0}</b><button type="button" className="rt-b" aria-label="Una más" onClick={() => setRv(cur, { fallos: Math.min(99, (r.fallos ?? 0) + 1) })}>+</button></span></div>
         {area("mal", TXT.comunicacion[1])}</> : <>{area("bien", TXT[cur][0])}{area("mal", TXT[cur][1])}</>}
-      {area("notas", "Cuéntalo con tus palabras: ¿cómo te ha ido la semana?")}
+      {area("notas", "Valoración general de la semana")}
     </section>
     <h2 className="ti">{TXT[cur][2]}</h2>
     <section className="panel sec"><Goals title={REVIEW_MODES.find(([k]) => k === cur)![1]} list={rev[cur] ?? []} locked={false} onChange={(g) => put(next, ["rev", cur], g.slice(0, 5))} /></section>

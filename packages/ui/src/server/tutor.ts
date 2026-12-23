@@ -21,12 +21,12 @@ async function run(req: Request) {
       return Response.json({ test: p.preguntas.slice(0, 10) });
     }
     if (b.kind === "asesor") {
-      const msg = cut(b.msg, 400); if (!msg) return Response.json({ error: "Escribe algo." }, { status: 400 });
+      const msg = cut(b.msg, 400); if (!msg) return Response.json({ error: "El mensaje está vacío." }, { status: 400 });
       const t = await claude(`Eres profesor de ${L} nivel B1 para un hispanohablante. Corrige las frases que te envíen, explica brevemente y propone un mini ejercicio. Máximo 120 palabras. Fallos recientes del alumno: ${arr(b.failed, 10, 120).join(" | ") || "ninguno"}.`, msg, 500);
       return Response.json({ text: t });
     }
     if (b.kind === "motiv") {
-      const t = await claude("Escribe un mensaje motivador para empezar el día: máximo 2 frases y 35 palabras, en español de España, tuteando, sin emojis.", `Nota de ayer: ${cut(b.nota, 10)}. Próximo examen: ${cut(b.examen, 100) || "ninguno"}.`, 150);
+      const t = await claude("Escribe un mensaje motivador para empezar el día: máximo 2 frases y 35 palabras, en español de España, sobrio y sin emojis.", `Nota de ayer: ${cut(b.nota, 10)}. Próximo examen: ${cut(b.examen, 100) || "ninguno"}.`, 150);
       return Response.json({ text: t });
     }
     return Response.json({ error: "Tipo no válido." }, { status: 400 });

@@ -1,5 +1,5 @@
 import { createClient } from "@supabase/supabase-js";
-import { cleanConfig } from "@midia/core";
+import { cleanConfig, iaCtx } from "@midia/core";
 import { reqCtx } from "@midia/ui/server/claude";
 import type { Guard } from "@midia/ui/server/guard";
 
@@ -13,7 +13,7 @@ export const guard: Guard = async (req, kind, fn) => {
   if (!url || !sk) { // modo demo local: sin Supabase no hay cuentas ni cupo; en producción se rechaza
     return process.env.NODE_ENV === "production" ? j("Servidor sin configurar.", 503) : fn();
   }
-  const token = (req.headers.get("authorization") ?? "").replace(/^Bearer /, ""); if (!token) return j("Inicia sesión.", 401);
+  const token = (req.headers.get("authorization") ?? "").replace(/^Bearer /, ""); if (!token) return j("Hay que iniciar sesión.", 401);
   const sb = createClient(url, sk, { auth: { persistSession: false } });
   const { data: u } = await sb.auth.getUser(token); const uid = u.user?.id; if (!uid) return j("Sesión no válida.", 401);
   const [{ data: sub }, { data: prof }] = await Promise.all([
@@ -21,11 +21,11 @@ export const guard: Guard = async (req, kind, fn) => {
   const pro = sub?.status === "active" || sub?.status === "trialing", limit = pro ? LIMITS.pro : LIMITS.free;
   // reserva atómica del cupo antes de llamar a Claude; se devuelve si la llamada falla
   const { data: ok, error } = await sb.rpc("reserve_ai", { p_user: uid, p_month: month(), p_kind: kind, p_limit: limit });
-  if (error) return j("No se pudo comprobar tu cupo de IA.", 503);
-  if (!ok) return j(pro ? "Has alcanzado tu límite de IA de este mes." : `Has usado tus ${limit} usos de IA gratis de este mes. Pásate a Pro para tener más.`, 429);
+  if (error) return j("No se pudo comprobar el cupo de IA.", 503);
+  if (!ok) return j(pro ? "Ha alcanzado su límite de IA de este mes." : `Ha utilizado sus ${limit} usos gratuitos de IA de este mes. El plan Pro amplía el límite.`, 429);
   const refund = () => sb.rpc("refund_ai", { p_user: uid, p_month: month(), p_kind: kind });
   let res: Response;
-  try { res = await reqCtx.run({ tone: prof?.config ? cleanConfig(prof.config).ai?.tone : undefined }, fn); } catch (e) { await refund(); throw e; }
+  try { res = await reqCtx.run(prof?.config ? iaCtx(cleanConfig(prof.config)) : {}, fn); } catch (e) { await refund(); throw e; }
   if (!res.ok) await refund();
   return res;
 };

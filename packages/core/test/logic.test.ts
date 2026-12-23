@@ -28,7 +28,7 @@ describe("nota del día", () => {
     expect(notaOf({ answers: { ayuda: "si", amable: "no" } }, ["x"], Q)).toBeCloseTo(Math.round((1 / 12) * 100) / 10);
   });
   it("rangos y colores", () => {
-    expect(rankOf(9)).toContain("legendario"); expect(rankOf(7.5)).toContain("Gran"); expect(rankOf(0)).toContain("arranque");
+    expect(rankOf(9)).toContain("excelente"); expect(rankOf(7.5)).toContain("Muy buen"); expect(rankOf(0)).toContain("sin completar");
     expect([9, 6, 4, 3.9].map(colorOf)).toEqual(["oro", "verde", "amarillo", "rojo"]);
   });
   it("hoy solo cuenta con las 11 preguntas respondidas; ayer basta con algo", () => {
@@ -157,7 +157,7 @@ describe("semana", () => {
   it("copiar no duplica por texto y desmarca", () => {
     expect(copyGoals([{ text: "A", done: true }], [{ text: "a", done: true }, { text: "b", done: true }])).toEqual([{ text: "A", done: true }, { text: "b", done: false }]);
   });
-  it("rangos", () => { expect(weekRank(7.5)).toContain("Gran"); expect(weekRank(0)).toContain("arranque"); });
+  it("rangos", () => { expect(weekRank(7.5)).toContain("Muy buena"); expect(weekRank(0)).toContain("sin completar"); });
 });
 
 import { coachData, weekData } from "../src/ai/coach";

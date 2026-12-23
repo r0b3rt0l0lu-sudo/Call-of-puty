@@ -1,6 +1,6 @@
 "use client";
 import { useEffect, useState } from "react";
-import { RATING, addMinutes, daysLeft, dayMin, examMin, hoursFmt, isoDate, poolToTopic, rate, topicColor, topicMin, type Exam, type Learner, type Topic } from "@midia/core";
+import { ud, RATING, addMinutes, daysLeft, dayMin, examMin, hoursFmt, isoDate, poolToTopic, rate, topicColor, topicMin, type Exam, type Learner, type Topic } from "@midia/core";
 import { deleteDoc, loadCol, patchDoc, putDoc } from "../lib/store";
 import Practica from "../components/Practica";
 import { VALORA } from "../lib/texto";
@@ -31,7 +31,7 @@ export default function Examenes() {
   const subjects = [...new Set([...Object.values(ex).map((e) => e.subject), ...Object.keys(pool)])];
   const bagMin = (s: string) => Object.values(pool[s] ?? {}).reduce((a, b) => a + b, 0);
   return <main><h1>Exámenes</h1>
-    <section className="card"><h2>{list.length ? "Nuevo examen" : "Apunta tu primer examen"}</h2><form className="add" onSubmit={add}>
+    <section className="card"><h2>{list.length ? "Nuevo examen" : ud("Añada su primer examen", "Apunta tu primer examen")}</h2><form className="add" onSubmit={add}>
       <input value={f.subject} onChange={(e) => setF({ ...f, subject: e.target.value })} placeholder="Asignatura" aria-label="Asignatura" maxLength={60} list="subjs" /><datalist id="subjs">{subjects.map((s) => <option key={s} value={s} />)}</datalist>
       <input value={f.title} onChange={(e) => setF({ ...f, title: e.target.value })} placeholder="Título" aria-label="Título" maxLength={80} />
       <input value={f.sub} onChange={(e) => setF({ ...f, sub: e.target.value })} placeholder="Subtítulo (opcional)" aria-label="Subtítulo" maxLength={80} />
@@ -50,7 +50,7 @@ export default function Examenes() {
         <p className="sub">{new Date(e.date + "T12:00").toLocaleDateString("es-ES", { weekday: "long", day: "numeric", month: "long" })} · {hoursFmt(examMin(e))} · hoy {dayMin(e, today)} min</p>
         {open === id && <div className="steps">
           {(e.topics ?? []).map((t, i) => { const c = topicColor(t), tc = t.cells?.[today]?.color; return <div key={t.id ?? i} className="virt"><div className="yn"><span className="label"><input defaultValue={t.name} maxLength={80} aria-label={`Nombre del tema ${t.name}`} onBlur={(x) => { const v = x.target.value.trim(); if (v && v !== t.name) field(id, { ...e, topics: e.topics!.map((y, j) => (j === i ? { ...y, name: v } : y)) }, ["topics", i, "name"], v); }} style={{ width: "55%", minHeight: 36 }} /> · {hoursFmt(topicMin(t))}<small className="sub"> (hoy {t.cells?.[today]?.min ?? 0} min)</small></span>
-            <button className="del" aria-label={del === `${id}:${i}` ? `Pulsa otra vez para borrar ${t.name}` : `Borrar tema ${t.name}`} style={del === `${id}:${i}` ? { width: "auto", padding: "0 10px" } : undefined} onClick={() => arm(`${id}:${i}`, () => topics(id, e, e.topics!.filter((_, j) => j !== i)))}>{del === `${id}:${i}` ? "¿Seguro?" : "×"}</button></div>
+            <button className="del" aria-label={del === `${id}:${i}` ? ud(`Pulse de nuevo para borrar ${t.name}`, `Pulsa otra vez para borrar ${t.name}`) : `Borrar tema ${t.name}`} style={del === `${id}:${i}` ? { width: "auto", padding: "0 10px" } : undefined} onClick={() => arm(`${id}:${i}`, () => topics(id, e, e.topics!.filter((_, j) => j !== i)))}>{del === `${id}:${i}` ? "¿Seguro?" : "×"}</button></div>
             <div className="bar" role="img" aria-label={`${hoursFmt(topicMin(t))}`} style={{ margin: "2px 0" }}><div style={{ width: `${(topicMin(t) / max) * 100}%`, background: c ? VALORA[c][1] : undefined }} /></div>
             <div className="pg">{[15, 30, 45, 60, -15].map((m) => <button key={m} aria-label={`${m > 0 ? "Sumar" : "Restar"} ${Math.abs(m)} minutos a ${t.name}`} onClick={() => patchTopic(id, e, i, (x) => addMinutes(x, today, m))}>{m > 0 ? "+" : "−"}{Math.abs(m)}</button>)}</div>
             <div className="pg" role="radiogroup" aria-label={`Valoración de ${t.name}`}>{RATING.map((k) => <button key={k} role="radio" aria-checked={tc === k} onClick={() => patchTopic(id, e, i, (x) => rate(x, today, k))}>{VALORA[k][0]}</button>)}</div>

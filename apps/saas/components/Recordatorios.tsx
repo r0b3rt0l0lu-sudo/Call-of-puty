@@ -18,7 +18,7 @@ export default function Recordatorios() {
     try {
       const reg = await navigator.serviceWorker.ready, cur = await reg.pushManager.getSubscription();
       if (cur) { await apiFetch("/api/push/subscribe", { method: "DELETE", headers: { "content-type": "application/json" }, body: JSON.stringify({ endpoint: cur.endpoint }) }); await cur.unsubscribe(); setOn(false); return; }
-      if ((await Notification.requestPermission()) !== "granted") { setMsg("Los avisos están bloqueados en este navegador. Actívalos en los permisos del sitio."); return; }
+      if ((await Notification.requestPermission()) !== "granted") { setMsg("Los avisos están bloqueados en este navegador. Se activan en los permisos del sitio."); return; }
       const s = await reg.pushManager.subscribe({ userVisibleOnly: true, applicationServerKey: key(KEY!) });
       const r = await apiFetch("/api/push/subscribe", { method: "POST", headers: { "content-type": "application/json" }, body: JSON.stringify({ sub: s.toJSON() }) });
       if (!r.ok) { await s.unsubscribe(); throw new Error("servidor " + r.status + ": " + ((await r.json().catch(() => ({}))).error ?? "")); } setOn(true);

@@ -21,7 +21,7 @@ export function reviewMonday(today: string): string {
 
 export const REVIEW_MODES = [["trabajo", "Trabajo"], ["estudio", "Estudio"], ["comunicacion", "Comunicación"]] as const;
 export type ReviewMode = (typeof REVIEW_MODES)[number][0];
-export const COMM_CRITERIA: [string, string][] = [["escucha", "Escuchar sin interrumpir"], ["claridad", "Claridad al explicar"], ["empatia", "Empatía"], ["tono", "Tono y calma"], ["asertividad", "Decir lo que pienso"], ["cumplir", "Cumplir lo prometido"]];
+export const COMM_CRITERIA: [string, string][] = [["escucha", "Escuchar sin interrumpir"], ["claridad", "Claridad al explicar"], ["empatia", "Empatía"], ["tono", "Tono y calma"], ["asertividad", "Expresar mi opinión"], ["cumplir", "Cumplir lo prometido"]];
 export type WeekReview = { bien?: string; mal?: string; notas?: string; cargas?: string; ratings?: Record<string, number>; fallos?: number };
 /** Objetivos de la semana siguiente que salen de la revisión (más los disruptivos, que ya viven en `big`). */
 export type Rev = Partial<Record<ReviewMode, WGoal[]>>;
