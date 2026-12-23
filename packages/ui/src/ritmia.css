@@ -635,6 +635,18 @@ html[data-rm=on] *,html[data-rm=on] *::before,html[data-rm=on] *::after{animatio
 .r2 .cr .hobj b{font-size:17px;line-height:22px;margin-bottom:2px}
 .r2 .cr .hcell>.sw{top:18px;right:18px}
 .r2 .cr-v{position:absolute;left:108px;bottom:4px;min-height:44px}
+.r2 .cr-b{margin-left:-12px}
+.r2 .cr-t2{margin:26px 0 10px}
+.r2 .cr-g+section .cr-s{margin:4px 0 16px}
+.r2 .cr-e{margin-top:18px}
+.r2 .cr-o .hobj{padding:20px 14px 18px;align-items:center;text-align:center;text-decoration:none}
+.r2 .cr-o .hobj span{display:grid}
+.r2 .cr-e .hobj{flex-direction:row;gap:14px;text-align:left}
+.r2 .cr-e .hobj .ob{flex:none;margin:0}
+.r2 .cr-c{display:flex;gap:8px;margin:14px -20px 0;padding:4px 20px;overflow-x:auto;scrollbar-width:none}
+.r2 .cr-c::-webkit-scrollbar{display:none}
+.r2 .cr-c button{flex:none;min-height:44px;padding:0 16px;border:0;border-radius:99px;background:var(--s-high);color:var(--on);font:650 15px/1.2 var(--font-rf),sans-serif}
+.r2 .cr-c button[aria-pressed=true]{background:var(--pri);color:var(--on-pri)}
 .r2 .cr-f{margin-top:22px!important}
 .r2 .cr-h{display:flex;align-items:center;gap:14px}
 .r2 .cr-h .ob{flex:none}
