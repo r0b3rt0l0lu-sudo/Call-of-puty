@@ -130,29 +130,17 @@ describe("importador", () => {
   });
 });
 
-import { liarCalc, planCalc } from "../src/logic/nota";
-describe("rutina de noche", () => {
-  it("liar: cae si lie o gossip = sí; necesita ambas", () => {
-    expect(liarCalc({ lie: "no" })).toBeNull();
-    expect(liarCalc({ lie: "no", gossip: "no" })).toBe("ok");
-    expect(liarCalc({ lie: "si", gossip: "no" })).toBe("fall");
-    expect(liarCalc({ lie: "no", gossip: "si" })).toBe("fall");
-  });
-  it("plan: si / medias / no / sin completar", () => {
-    expect(planCalc({ 0: true, 1: true }, 2)).toBe("si");
-    expect(planCalc({ 0: true, 1: false }, 2)).toBe("medias");
-    expect(planCalc({ 0: false, 1: false }, 2)).toBe("no");
-    expect(planCalc({ 0: true }, 2)).toBeNull();
-  });
-});
-
-import { weekNota, catNota, copyGoals, weekRank } from "../src/logic/week";
+import { aCats, rutinarios, weekNota, catNota, copyGoals, weekRank } from "../src/logic/week";
 describe("semana", () => {
   const w = { cats: { estudio: [{ text: "a", done: true }, { text: "b" }], familia: [{ text: "c", done: true }], amigo: [] } };
   it("nota por categoría y media solo de las que tienen objetivos", () => {
     expect(catNota(w.cats.estudio)).toBe(5); expect(catNota([])).toBeNull();
-    expect(weekNota(w, ["estudio", "familia", "amigo", "novio"])).toBe(7.5);
-    expect(weekNota({}, ["estudio"])).toBeNull();
+    expect(weekNota(w)).toBe(7.5);
+    expect(weekNota({})).toBeNull();
+  });
+  it("los objetivos de las áreas antiguas pasan a rutinarios sin perderse ni cambiar de sitio", () => {
+    const l = rutinarios(w); expect(l.map((g) => g.text)).toEqual(["a", "b", "c"]);
+    expect(aCats([...l, { text: "nuevo" }])).toEqual({ estudio: w.cats.estudio, familia: w.cats.familia, rutina: [{ text: "nuevo" }] });
   });
   it("copiar no duplica por texto y desmarca", () => {
     expect(copyGoals([{ text: "A", done: true }], [{ text: "a", done: true }, { text: "b", done: true }])).toEqual([{ text: "A", done: true }, { text: "b", done: false }]);
@@ -171,7 +159,7 @@ describe("coach", () => {
     const d = { habits: { deporte: true } }, r = weekData({ "2026-12-13": d, "2026-12-14": d, "2026-12-15": { habits: {} }, "2026-12-21": d }, { cats: { reto: [{ text: "Correr", done: true }] }, big: [{ text: "Viajar" }], review: { trabajo: { bien: "ok" } } }, "2026-12-14", "2026-12-18", [["deporte", "Deporte"]], []);
     expect(r.dias.map((x) => x.fecha)).toEqual(["2026-12-14", "2026-12-15"]);
     expect(r.habitos).toEqual([{ habito: "Deporte", esta_semana: "1/2", semana_anterior: "1/1" }]);
-    expect(r.objetivos).toEqual({ reto: ["hecho: Correr"], disruptivos: ["sin hacer: Viajar"] }); expect(r.revision).toEqual({ trabajo: { bien: "ok" } });
+    expect(r.objetivos).toEqual({ rutinarios: ["hecho: Correr"], disruptivos: ["sin hacer: Viajar"] }); expect(r.revision).toEqual({ trabajo: { bien: "ok" } });
   });
 });
 
@@ -190,30 +178,21 @@ describe("exámenes", () => {
   });
 });
 
-import { effHours, heatLevel, rangeHours, weekLeft } from "../src";
+import { heatLevel, rangeHours } from "../src";
 describe("horas", () => {
-  it("effHours: sesiones hechas, gana lo manual si es mayor, no suma doble", () => {
-    const s = [{ id: "a", title: "x", min: 90, done: true }, { id: "b", title: "y", min: 60 }];
-    expect(effHours(s, 0)).toBe(1.5); expect(effHours(s, 2)).toBe(2); expect(effHours([], 0)).toBe(0);
-  });
   it("heatLevel y rangeHours", () => {
     expect([0, 0.5, 1, 2.9, 4.4, 4.5].map(heatLevel)).toEqual([0, 1, 2, 3, 4, 5]);
     expect(rangeHours({ "2026-01-05": { hours: { et: 2, at: 0.5 } }, "2026-01-06": { hours: { et: 1 } } }, "2026-01-05", 7)).toEqual({ et: 3, ep: 0, at: 0.5 });
   });
-  it("weekLeft: lunes quedan 7 días", () => { const r = weekLeft(14, 0, "2026-01-05"); expect(r.left).toBe(14); expect(r.perDay).toBe(2); });
 });
 
-import { cleanStreak, falls, planPct, virtueAvg } from "../src";
+import { cleanStreak, falls } from "../src";
 describe("historia", () => {
   const days: any = { "2026-01-10": { pepi: { pepo: "ok" } }, "2026-01-09": { pepi: { pepo: "ok" } }, "2026-01-08": { pepi: { pepo: "fall" } }, "2026-01-07": { pepi: { pepo: "ok" } } };
   it("cleanStreak corta en la caída; hoy sin dato no la rompe", () => {
     expect(cleanStreak(days, "2026-01-10", "pepo")).toBe(2); expect(cleanStreak(days, "2026-01-11", "pepo")).toBe(2);
     expect(cleanStreak({ "2026-01-10": { pepi: { pepo: "ok" } } } as any, "2026-01-11", "pepo")).toBe(1);
     expect(falls(days, "2026-01-10", "pepo", 7)).toBe(1);
-  });
-  it("virtueAvg y planPct", () => {
-    expect(virtueAvg({ "2026-01-10": { v: { valentia: { s: 4 } } }, "2026-01-09": { v: { valentia: { s: 2 } } } } as any, "2026-01-10", "valentia").cur).toBe(3);
-    expect(planPct({ "2026-01-10": { planCalc: "si" }, "2026-01-09": { planCalc: "medias" } } as any, "2026-01-10")).toBe(75);
   });
 });
 
@@ -257,13 +236,6 @@ describe("exámenes: casillas con color", () => {
   });
 });
 
-import { prodHours } from "../src";
-describe("productividad", () => {
-  it("prodHours aplica el factor del color", () => {
-    expect(prodHours([{ id: "a", title: "x", min: 60, done: true, fb: { ratings: { t: "rojo" }, at: 1 } }, { id: "b", title: "y", min: 60, done: true }, { id: "c", title: "z", min: 60 }])).toBe(1.5);
-  });
-});
-
 import { studyStats } from "../src";
 describe("studyStats", () => {
   it("semana vs anterior (misma parte), racha, mejor día y productividad", () => {
@@ -282,21 +254,12 @@ describe("acciones: series y revisiones", () => {
   });
 });
 
-import { cleanRoutines, cleanInd, savings, moonFill, batteryLevel, avg7, stepOn } from "../src";
+import { cleanRoutines, cleanInd, stepOn } from "../src";
 describe("indicadores nuevos", () => {
-  it("hucha: total, % y fecha estimada", () => {
-    const d: any = { "2026-01-01": { ind: { ahorro: 50 } }, "2026-01-05": { ind: { ahorro: 50 } } };
-    const s = savings(d, 500, "2026-01-10"); expect(s.total).toBe(100); expect(s.pct).toBeCloseTo(0.2); expect(s.eta).toBe("2026-02-19"); // 100€ en 10 días = 10 €/día → faltan 40 días
-    expect(savings({}, 500, "2026-01-10")).toEqual({ total: 0, pct: 0, eta: null }); expect(savings(d, 100, "2026-01-10").eta).toBe("2026-01-10");
-  });
-  it("luna, batería y media de 7 días", () => {
-    expect(moonFill(4, 8)).toBe(0.5); expect(moonFill(12, 8)).toBe(1); expect(batteryLevel(30, 120)).toBe(0.75); expect(batteryLevel(500, 120)).toBe(0);
-    expect(avg7({ "2026-01-10": { ind: { sueno: 8 } }, "2026-01-09": { ind: { sueno: 6 } } } as any, "2026-01-10", "sueno")).toBe(7);
-  });
   it("cleanInd y cleanRoutines sanean la entrada", () => {
-    expect(cleanInd({ on: ["hucha", "zzz"], sueno: 99, pantalla: "" }).on).toEqual(["hucha"]); expect(cleanInd({ sueno: 99 }).sueno).toBe(14); expect(cleanInd({ pantalla: "" }).pantalla).toBe(120);
-    const r = cleanRoutines({ am: { off: ["plan", "nada"], custom: [["a", "Meditar"], ["a", "dup"], ["plan", "choca"], ["", "x"]] }, stretchMin: 99 });
-    expect(r.am).toEqual({ off: ["plan"], custom: [["a", "Meditar"]] }); expect(r.stretchMin).toBe(30); expect(stepOn(r.am, "plan")).toBe(false); expect(stepOn(r.pm, "auto")).toBe(true);
+    expect(cleanInd({ on: ["libro", "hucha", "zzz"], sueno: 9 })).toEqual({ on: ["libro"] });
+    const r = cleanRoutines({ am: { off: ["goals", "plan"], custom: [["a", "Meditar"], ["a", "dup"], ["goals", "choca"], ["", "x"]] }, stretchMin: 99 });
+    expect(r.am).toEqual({ off: ["goals"], custom: [["a", "Meditar"]] }); expect(r.stretchMin).toBe(30); expect(stepOn(r.am, "goals")).toBe(false); expect(stepOn(r.pm, "auto")).toBe(true);
   });
 });
 
@@ -304,8 +267,8 @@ import { PROFILES, profileConfig } from "../src";
 describe("perfiles de onboarding", () => {
   it("cada perfil sobrevive al saneado y es coherente", () => {
     for (const p of PROFILES) { const c = profileConfig(p.id); expect(c.habits.length).toBeGreaterThan(0); expect(c.habits.every(([k]) => c.weights[k] >= 1)).toBe(true);
-      const expected = (p.cfg.habits ?? c.habits).length; expect(c.habits.length).toBe(expected); expect(c.pepis.length).toBe((p.cfg.pepis ?? c.pepis).length); expect(c.virtues.length).toBe((p.cfg.virtues ?? c.virtues).length); }
-    expect(profileConfig("deportista").gymDays).toEqual([1, 2, 3, 4, 5]); expect(profileConfig("bienestar").routine?.pm?.off).toEqual(["review", "goalsReview"]);
+      const expected = (p.cfg.habits ?? c.habits).length; expect(c.habits.length).toBe(expected); expect(c.pepis.length).toBe((p.cfg.pepis ?? c.pepis).length); }
+    expect(profileConfig("deportista").gymDays).toEqual([1, 2, 3, 4, 5]); expect(profileConfig("bienestar").routine?.pm?.off).toEqual(["review"]);
   });
 });
 

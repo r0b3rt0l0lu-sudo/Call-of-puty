@@ -1,7 +1,8 @@
 "use client";
 import { useEffect, useState } from "react";
-import { ud, RATING, addMinutes, daysLeft, dayMin, examMin, hoursFmt, isoDate, poolToTopic, rate, topicColor, topicMin, type Exam, type Learner, type Topic } from "@midia/core";
+import { ud, RATING, addMinutes, alMenos, daysLeft, dayMin, examMin, hoursFmt, isoDate, poolToTopic, rate, topicColor, topicMin, type Exam, type Learner, type Topic } from "@midia/core";
 import { deleteDoc, loadCol, patchDoc, putDoc } from "../lib/store";
+import { cambiaHoras } from "../lib/tiempo";
 import Practica from "../components/Practica";
 import { VALORA } from "../lib/texto";
 
@@ -17,6 +18,8 @@ export default function Examenes() {
   const field = (id: string, e: Exam, path: (string | number)[], value: unknown) => { local(id, e); patchDoc("exams", id, path, value).then(() => setErr(""), fail); };
   const save = (id: string, e: Exam) => { local(id, e); putDoc("exams", id, e).then(() => setErr(""), fail); }; // examen nuevo
   const savePool = (p: Pool) => { setPool(p); putDoc("subjhours", "main", { pool: p }).catch(fail); };
+  /** Los minutos repartidos hoy entre exámenes y asignaturas ya cuentan en las horas del día; solo las suben si son más. */
+  const alDia = (e = ex, p = pool) => void cambiaHoras(today, (h) => alMenos(h, Object.values(e).reduce((a, x) => a + dayMin(x, today), 0) + Object.values(p).reduce((a, x) => a + (x[today] ?? 0), 0))).catch(fail);
   const saveL = (k: string, l: Learner) => { setLm((p) => ({ ...p, [k]: l })); putDoc("learner", k, l).catch(fail); }; // memoria del alumno por tema
   const arm = (k: string, go: () => void) => { if (del !== k) { setDel(k); setTimeout(() => setDel(""), 3000); return; } setDel(""); go(); }; // doble toque
   const remove = (id: string) => arm(id, async () => { const { [id]: _, ...rest } = ex; setEx(rest); try { await deleteDoc("exams", id); } catch { setErr("No se pudo borrar."); } });
@@ -24,7 +27,7 @@ export default function Examenes() {
     const bag = pool[subject], topics: Topic[] = bag && Object.values(bag).some((m) => m > 0) ? [poolToTopic(f.sub.trim() || title, bag)] : []; // la bolsa pasa a ser el primer tema
     if (topics.length) { const { [subject]: _, ...rest } = pool; savePool(rest); }
     save("ex" + Date.now().toString(36), { subject, title, sub: f.sub.trim() || undefined, date: f.date, topics, created: Date.now() }); setF({ subject: "", title: "", sub: "", date: "" }); };
-  const patchTopic = (id: string, e: Exam, i: number, fn: (t: Topic) => Topic) => { const t = fn(e.topics![i]); field(id, { ...e, topics: e.topics!.map((x, j) => (j === i ? t : x)) }, ["topics", i, "cells", today], t.cells?.[today]); };
+  const patchTopic = (id: string, e: Exam, i: number, fn: (t: Topic) => Topic) => { const t = fn(e.topics![i]); const n = { ...e, topics: e.topics!.map((x, j) => (j === i ? t : x)) }; field(id, n, ["topics", i, "cells", today], t.cells?.[today]); alDia({ ...ex, [id]: n }); };
   const topics = (id: string, e: Exam, l: Topic[]) => field(id, { ...e, topics: l }, ["topics"], l);
   if (!ready) return <main aria-busy="true"><p>Cargando…</p></main>;
   const list = Object.entries(ex).sort(([, a], [, b]) => (a.date >= today ? 0 : 1) - (b.date >= today ? 0 : 1) || a.date.localeCompare(b.date));
@@ -38,7 +41,7 @@ export default function Examenes() {
       <input type="date" value={f.date} onChange={(e) => setF({ ...f, date: e.target.value })} aria-label="Fecha" /><button type="submit">Añadir</button></form></section>
     {subjects.length > 0 && <section className="card"><h2>Por asignatura</h2><ul>{subjects.map((s) => { const exs = Object.values(ex).filter((e) => e.subject === s), tot = exs.reduce((a, e) => a + examMin(e), 0) + bagMin(s), nx = exs.filter((e) => e.date >= today).sort((a, b) => a.date.localeCompare(b.date))[0];
       return <li key={s} style={{ padding: "4px 0" }}><b>{s}</b> · {exs.length} {exs.length === 1 ? "examen" : "exámenes"} · {hoursFmt(tot)}{nx ? ` · próximo en ${daysLeft(nx.date, today)} d` : ""}
-        <div className="pg" aria-label={`Bolsa sin examen de ${s}`}><small className="sub">Sin examen aún: {hoursFmt(bagMin(s))} (hoy {pool[s]?.[today] ?? 0} min)</small>{[15, 30, 45, 60, -15].map((m) => <button key={m} aria-label={`${m > 0 ? "Sumar" : "Restar"} ${Math.abs(m)} minutos a la bolsa de ${s}`} onClick={() => savePool({ ...pool, [s]: { ...pool[s], [today]: Math.max(0, (pool[s]?.[today] ?? 0) + m) } })}>{m > 0 ? "+" : "−"}{Math.abs(m)}</button>)}</div></li>; })}</ul></section>}
+        <div className="pg" aria-label={`Bolsa sin examen de ${s}`}><small className="sub">Sin examen aún: {hoursFmt(bagMin(s))} (hoy {pool[s]?.[today] ?? 0} min)</small>{[15, 30, 45, 60, -15].map((m) => <button key={m} aria-label={`${m > 0 ? "Sumar" : "Restar"} ${Math.abs(m)} minutos a la bolsa de ${s}`} onClick={() => { const p = { ...pool, [s]: { ...pool[s], [today]: Math.max(0, (pool[s]?.[today] ?? 0) + m) } }; savePool(p); alDia(ex, p); }}>{m > 0 ? "+" : "−"}{Math.abs(m)}</button>)}</div></li>; })}</ul></section>}
     {list.length > 0 && (() => { const mx = Math.max(1, ...list.map(([, e]) => examMin(e))), days14 = Array.from({ length: 14 }, (_, i) => new Date(+new Date(today + "T12:00") + (i - 13) * 864e5).toISOString().slice(0, 10)), per = days14.map((d) => list.reduce((a, [, e]) => a + dayMin(e, d), 0)), mp = Math.max(1, ...per);
       return <section className="card" aria-labelledby="cmp-t"><h2 id="cmp-t">Comparativa</h2>
         <h3>Por examen</h3><ul>{list.map(([id, e]) => <li key={id} style={{ padding: "2px 0" }}><small>{e.subject} · {e.title}</small><div className="bar" role="img" aria-label={`${hoursFmt(examMin(e))}`} style={{ margin: "2px 0" }}><div style={{ width: `${(examMin(e) / mx) * 100}%` }} /></div></li>)}</ul>

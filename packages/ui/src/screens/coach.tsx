@@ -1,7 +1,7 @@
 "use client";
 import { apiFetch } from "../lib/api";
 import { useEffect, useRef, useState } from "react";
-import { ud, C, questionIds, coachData, isoDate, mondayOf, pendingRev, type Rev, type Week } from "@midia/core";
+import { ud, C, questionIds, coachData, isoDate, mondayOf, pendingRev, rutinarios, type Rev, type Week } from "@midia/core";
 import Link from "next/link";
 import { flecha } from "../components/Mes";
 import Objeto3D from "../components/Objeto3D";
@@ -20,7 +20,7 @@ export default function Coach() {
     const next: Msg[] = [...msgs, { role: "user", content: t.slice(0, 800) }]; setMsgs(next); setTxt(""); setBusy(true); setErr("");
     try {
       const mon = mondayOf(isoDate(new Date())), wk = (await loadCol("weeks").catch(() => ({}) as Record<string, Week>))[mon] as Week | undefined;
-      const data = coachData(days, isoDate(new Date()), C.habits, questionIds, { objetivos_revision: pendingRev(wk?.rev as Rev), disruptivos: (wk?.big ?? []).filter((g) => !g.done).map((g) => g.text) });
+      const data = coachData(days, isoDate(new Date()), C.habits, questionIds, { rutinarios: rutinarios(wk).filter((g) => !g.done).map((g) => g.text), objetivos_revision: pendingRev(wk?.rev as Rev), disruptivos: (wk?.big ?? []).filter((g) => !g.done).map((g) => g.text) });
       const r = await apiFetch("/api/ai/coach", { method: "POST", headers: { "content-type": "application/json" }, body: JSON.stringify({ data, messages: next }) });
       const j = await r.json(); if (!r.ok) throw new Error(j.error ?? "Error de la IA.");
       const all: Msg[] = [...next, { role: "assistant" as const, content: j.text }].slice(-30), now = new Date().toISOString(); setMsgs(all); setAt(now); await putDoc("coach", "chat", { msgs: all, at: now });

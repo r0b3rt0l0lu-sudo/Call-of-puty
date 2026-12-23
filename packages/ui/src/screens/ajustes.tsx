@@ -35,7 +35,7 @@ export default function Ajustes({ top, bottom }: { top?: React.ReactNode; bottom
     <p className="lb">Datos</p>
     <div className="group">
       <button className="ar" onClick={exportar}><svg className="ic" width="24" height="24" viewBox="0 0 24 24" fill="none" stroke="currentColor" strokeWidth="2" strokeLinecap="round" strokeLinejoin="round" aria-hidden><path d="M12 4v11m-4-4 4 4 4-4M5 20h14" /></svg><span className="ar-t"><b>Exportar datos</b><span className="lb">Todo en un archivo JSON</span></span></button>
-      <label className="ar"><svg className="ic" width="24" height="24" viewBox="0 0 24 24" fill="none" stroke="currentColor" strokeWidth="2" strokeLinecap="round" strokeLinejoin="round" aria-hidden><path d="M12 15V4m-4 4 4-4 4 4M5 20h14" /></svg><span className="ar-t"><b>Importar datos</b><span className="lb">JSON de la versión anterior; sustituye los documentos con el mismo id</span></span><input type="file" accept="application/json,.json" hidden onChange={(e) => e.target.files?.[0] && importar(e.target.files[0])} /></label>
+      <label className="ar"><svg className="ic" width="24" height="24" viewBox="0 0 24 24" fill="none" stroke="currentColor" strokeWidth="2" strokeLinecap="round" strokeLinejoin="round" aria-hidden><path d="M12 15V4m-4 4 4-4 4 4M5 20h14" /></svg><span className="ar-t"><b>Importar datos</b><span className="lb">Una copia exportada antes; sustituye los documentos con el mismo id</span></span><input type="file" accept="application/json,.json" hidden onChange={(e) => e.target.files?.[0] && importar(e.target.files[0])} /></label>
     </div>
     {msg.map((m, i) => <p key={i} className="chip" role="status" style={{ whiteSpace: "normal", padding: "8px 0" }}>{m}</p>)}
     {bottom}

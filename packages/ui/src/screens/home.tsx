@@ -1,5 +1,5 @@
 "use client";
-import { ud, langName, cap, goalStep } from "@midia/core";
+import { conCrono, ud, langName, cap, goalStep, duracion, objetivoDe } from "@midia/core";
 import Link from "next/link";
 import Horario from "../components/Horario";
 import Indicadores from "../components/Indicadores";
@@ -77,7 +77,7 @@ export default function MiDia({ extra }: { extra?: React.ReactNode } = {}) {
   const rel = diff === 0 ? "Hoy" : diff === 1 ? "Mañana" : diff === -1 ? "Ayer" : fromIso(current).toLocaleDateString("es-ES", { weekday: "long" }).replace(/^./, (c) => c.toUpperCase());
   const edits = d.edits ?? [], win = editWin(current, today, hour), unlocked = win && edits.some((e) => e.on === today);
   const shift = (n: number) => setCurrent(addDays(current, n));
-  const dis = locked, META = C.meta ?? 8, tres = C.rejilla ? C.rejilla === "compacta" : HIDS.length > 6, yd = days[addDays(current, -1)] ? notaOf(days[addDays(current, -1)], HIDS, QIDS) : null;
+  const lee = HIDS.includes("lectura"), dis = locked, META = C.meta ?? 8, tres = C.rejilla ? C.rejilla === "compacta" : HIDS.length > 6, yd = days[addDays(current, -1)] ? notaOf(days[addDays(current, -1)], HIDS, QIDS) : null;
 
   const setHabit = (k: string, v: boolean) => { if (dis) return; if (v) navigator.vibrate?.(12); set(["habits", k], v); if (!v) set(["mins", k], false); if (k === "agua") set(["water"], v ? C.glasses : Math.min(water, C.glasses - 1)); };
   const setCount = (k: string, n: number, v: number) => { if (dis) return; set(["counts", k], v); set(["habits", k], v >= n); };
@@ -91,7 +91,7 @@ export default function MiDia({ extra }: { extra?: React.ReactNode } = {}) {
   const onJournal = (v: string) => { setDays((p) => { const n = structuredClone(p); setIn(n[current] ??= {}, ["journal"], v); return n; }); clearTimeout(jt.current); jt.current = setTimeout(() => patchDay(current, d, ["journal"], v).catch(() => setStatus("No se pudo guardar el diario.")), 700); };
 
   const media = (l: number[]) => (l.length ? l.reduce((a, x) => a + x, 0) / l.length : 0), am = hechosAm(d), md = hechosMd(d), pm = hechosPm(d), bin = (l: unknown[]) => media(l.map((x) => (x ? 1 : 0)));
-  const nivel: Record<Parte, number> = { habitos: bin(HIDS.map((k) => d.habits?.[k])), manana: bin(am.map(([, ok]) => ok)), tarde: bin(md.map(([, ok]) => ok)), tareas: bin(tasks.map((t) => t.done)), registro: bin([...(C.features?.paginas !== false ? [pages] : []), ...(C.features?.horas !== false ? [d.hours?.et, (d.hours as any)?.ep, ...(C.features?.tutor !== false ? [d.hours?.at] : [])] : [])]), diario: bin([(d.journal as string)?.trim(), mood, ...QIDS.map((k) => ans[k])]), noche: bin(pm.map(([, ok]) => ok)) };
+  const nivel: Record<Parte, number> = { habitos: bin(HIDS.map((k) => d.habits?.[k])), manana: bin(am.map(([, ok]) => ok)), tarde: bin(md.map(([, ok]) => ok)), tareas: bin(tasks.map((t) => t.done)), registro: bin([...(lee ? [pages] : []), ...(C.features?.horas !== false ? [d.hours?.et] : []), ...(C.features?.tutor !== false ? [d.hours?.at] : [])]), diario: bin([(d.journal as string)?.trim(), mood, ...QIDS.map((k) => ans[k])]), noche: bin(pm.map(([, ok]) => ok)) };
   const partes = [...mias(), ...(tasks.length && !tiene("tareas") ? PARTES.filter(([k]) => k === "tareas") : [])].filter(([k]) => // las tareas ocultas vuelven mientras quede alguna: cuentan en la nota
     (k !== "manana" || am.length) && (k !== "tarde" || md.length) && (k !== "noche" || pm.length));
 
@@ -103,7 +103,7 @@ export default function MiDia({ extra }: { extra?: React.ReactNode } = {}) {
         <div className="dh-t"><h1 className="hl">{rel}</h1>
           <p className="lb dh-d"><button className="ib dh-n" onClick={() => shift(-1)} aria-label="Día anterior"><svg width="20" height="20" viewBox="0 0 24 24" fill="none" stroke="currentColor" strokeWidth="2.4" strokeLinecap="round" strokeLinejoin="round" aria-hidden><path d="m14 6-6 6 6 6" /></svg></button><button className="link dh-c" aria-haspopup="dialog" onClick={() => setCal(current.slice(0, 7))}>{fromIso(current).toLocaleDateString("es-ES", { weekday: "long", day: "numeric", month: "short" }).replace(/^./, (c) => c.toUpperCase())}</button><button className="ib dh-n" onClick={() => shift(1)} aria-label="Día siguiente"><svg width="20" height="20" viewBox="0 0 24 24" fill="none" stroke="currentColor" strokeWidth="2.4" strokeLinecap="round" strokeLinejoin="round" aria-hidden><path d="m10 6 6 6-6 6" /></svg></button>
             {diff !== 0 && <button className="b b-text" onClick={() => setCurrent(today)}>Volver a hoy</button>}</p></div>
-        <Link className="ib" aria-label="Foco" href="/foco"><svg width="24" height="24" viewBox="0 0 24 24" fill="none" stroke="currentColor" strokeWidth="2" strokeLinecap="round" strokeLinejoin="round" aria-hidden><circle cx="12" cy="13.5" r="7" /><path d="M12 10v3.5l2.2 1.5M9.5 3h5M12 3v3.5" /></svg></Link>
+        {conCrono(C.features) && <Link className="ib" aria-label="Cronómetro" href="/foco"><svg width="24" height="24" viewBox="0 0 24 24" fill="none" stroke="currentColor" strokeWidth="2" strokeLinecap="round" strokeLinejoin="round" aria-hidden><circle cx="12" cy="13.5" r="7" /><path d="M12 10v3.5l2.2 1.5M9.5 3h5M12 3v3.5" /></svg></Link>}
         <Link className="ib" aria-label="Ajustes" href="/ajustes"><svg width="24" height="24" viewBox="0 0 24 24" fill="none" stroke="currentColor" strokeWidth="2" strokeLinecap="round" strokeLinejoin="round" aria-hidden><circle cx="12" cy="8" r="4" /><path d="M4.5 20c.8-3.6 3.8-5.5 7.5-5.5s6.7 1.9 7.5 5.5" /></svg></Link>
       </header>
 
@@ -157,18 +157,18 @@ export default function MiDia({ extra }: { extra?: React.ReactNode } = {}) {
           <button type="submit" className="b b-fill">Guardar</button><button type="button" className="b b-text" onClick={() => setAdding(false)}>Cancelar</button></div></form>}</>}
 
       {parte === "registro" && <>
-      {C.features?.paginas !== false && <section className="panel sec"><div className="water-top"><h2 className="ti">Páginas leídas</h2></div>
+      {lee && <section className="panel sec"><div className="water-top"><h2 className="ti">Páginas leídas</h2></div>
         <div className="pg"><button disabled={dis} onClick={() => setPages(pages - 1)} aria-label="Restar una página">−</button>
           <input type="number" min={0} max={2000} value={pages} disabled={dis} onChange={(e) => setPages(+e.target.value)} aria-label="Páginas leídas hoy" />
           {[1, 5, 10].map((n) => <button key={n} disabled={dis} onClick={() => setPages(pages + n)}>+{n}</button>)}</div>
       </section>}
 
-      {C.features?.horas !== false && <section className="panel sec" aria-labelledby="h-hr"><h2 className="ti" id="h-hr">Horas</h2>
-        <div className="hrs">{([["et", "Estudio (h)"], ["ep", "Productivas (h)"]] as const).map(([k, l]) => (
-          <label key={k}>{l}<input type="number" min={0} max={24} step={0.25} inputMode="decimal" disabled={dis} value={(d.hours as any)?.[k] ?? ""} onChange={(e) => set(["hours", k], Math.min(24, Math.max(0, +e.target.value || 0)))} /></label>))}
-          {C.features?.tutor !== false && <label>{cap(langName())} (min)<input type="number" min={0} max={600} step={5} inputMode="numeric" disabled={dis} value={(d.hours as any)?.at != null ? Math.round((d.hours as any).at * 60) : ""} onChange={(e) => set(["hours", "at"], Math.min(600, Math.max(0, +e.target.value || 0)) / 60)} /></label>}</div></section>}
+      {C.features?.horas !== false && (() => { const ef = (d.hours?.ep ?? 0) * 60, meta = objetivoDe(C.tiempo, current); return <section className="panel sec" aria-labelledby="h-hr"><h2 className="ti" id="h-hr">Tiempo de estudio y trabajo</h2>
+        <dl className="dat"><div><dt>Tiempo efectivo</dt><dd>{meta > 0 && <small>de {duracion(meta)}</small>}{duracion(ef)}</dd></div><div><dt>Tiempo total dedicado</dt><dd>{duracion((d.hours?.et ?? 0) * 60)}</dd></div></dl>
+        <p className="add">{conCrono(C.features) && <Link className="b b-fill" href="/foco">Abrir el cronómetro</Link>}<Link className={"b " + (conCrono(C.features) ? "b-text" : "b-fill")} href="/calendario?p=estudio">{conCrono(C.features) ? "Corregir horas" : "Apuntar horas"}</Link></p></section>; })()}
+      {C.features?.tutor !== false && <section className="panel sec"><div className="hrs"><label>{cap(langName())} (min)<input type="number" min={0} max={600} step={5} inputMode="numeric" disabled={dis} value={d.hours?.at != null ? Math.round(d.hours.at * 60) : ""} onChange={(e) => set(["hours", "at"], Math.min(600, Math.max(0, +e.target.value || 0)) / 60)} /></label></div></section>}
 
-      <Indicadores days={days} today={today} onSet={set} /></>}
+      <Indicadores days={days} today={today} /></>}
 
       {parte === "diario" && <>
       <section className="panel sec" aria-labelledby="h-j"><h2 className="ti" id="h-j">Diario de la noche</h2>

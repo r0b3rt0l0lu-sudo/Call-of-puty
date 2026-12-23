@@ -5,8 +5,6 @@ export type Color = (typeof RATING)[number];
 export type Cell = { min: number; color?: Color };
 export type Topic = { id?: string; name: string; cells?: Record<string, Cell>; prior?: boolean };
 export type Exam = { subject: string; title: string; sub?: string; date: string; topics?: Topic[]; cols?: string[]; created?: number; updated?: number };
-/** Factor de productividad por color de valoración. */
-export const FACTOR: Record<Color, number> = { verde: 1, amarillo: 0.75, naranja: 0.6, rojo: 0.5 };
 export const daysLeft = (date: string, today: string) => Math.round((fromIso(date).getTime() - fromIso(today).getTime()) / 864e5);
 export const topicMin = (t: Topic) => Object.values(t.cells ?? {}).reduce((a, c) => a + (c.min || 0), 0);
 /** Último color puesto (por fecha) o null. */

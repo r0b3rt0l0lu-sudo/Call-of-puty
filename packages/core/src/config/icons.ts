@@ -1,4 +1,4 @@
-import { OBJ_CRECIMIENTO } from "./crecimiento";
+import { OBJ_CRECIMIENTO, conFicha } from "./crecimiento";
 // Catálogo de iconos de hábito (35 formas) y su validación. Las formas (trazados SVG) viven en packages/ui; aquí solo ids, áreas y textos.
 export const ICON_AREAS: [string, string[]][] = [
   ["Cuerpo", ["pesa", "zapatilla", "huella", "bici", "manzana", "vaso", "gota", "pastilla", "diente"]],
@@ -19,6 +19,8 @@ export const ICON_DEFAULTS: Record<string, [string, string]> = {
   olla: ["cocinar", "Cocinar en casa"], maceta: ["plantas", "Cuidar las plantas"], escoba: ["orden", "Ordenar la casa"],
   libro: ["lectura", "Lectura"], lapiz: ["escribir", "Escribir"], nota: ["musica", "Practicar música"], paleta: ["crear", "Actividad creativa"], estrella: ["mio", "Tiempo para mí"], calendario: ["planificar", "Planificar el día"], crono: ["foco", "Sesión de foco"], llama: ["constancia", "Constancia diaria"],
 };
+/** Hábitos sencillos que se eligen en Crecimiento: los del catálogo que no repiten una ficha ni otro de la lista. [icono, id, nombre] */
+export const BASICOS: [string, string, string][] = Object.entries(ICON_DEFAULTS).filter(([, [id]]) => !conFicha(id) && !["objetivo", "foco", "constancia"].includes(id)).map(([o, [id, l]]) => [o, id, l]);
 const GUESS: [RegExp, string][] = [[/agua|beb/i, "vaso"], [/ejerc|entren|gym|gimn/i, "pesa"], [/estudi|trabaj|foco/i, "reloj"], [/le[ei]|libro|lectur/i, "libro"], [/idioma|ingl|alem|franc/i, "bocadillo"], [/medit|respir/i, "hoja"], [/sue|dorm/i, "luna"], [/corr|run/i, "zapatilla"], [/ahorr/i, "hucha"], [/cuidado|dent/i, "diente"], [/test|simulacro|examen/i, "lapiz"], [/repas/i, "calendario"], [/descone|pantalla|m[oó]vil/i, "movil"]];
 /** Icono de un hábito: el elegido, o uno que encaje con su nombre, o la estrella. */
 export const iconFor = (id: string, label: string, icons?: Record<string, string>): string => icons?.[id] ?? (ICON_KINDS.includes(id) ? id : GUESS.find(([r]) => r.test(id + " " + label))?.[1] ?? "estrella");

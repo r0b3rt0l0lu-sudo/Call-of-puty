@@ -6,9 +6,9 @@ import HabitPicker, { MIN_HABITS } from "@midia/ui/components/HabitPicker";
 import Interruptor from "@midia/ui/components/Interruptor";
 import Objeto3D from "@midia/ui/components/Objeto3D";
 import { sinEmoji } from "@midia/ui/lib/texto";
-import { AM_STEPS, C, CUESTIONARIO, HABIT_SUGGESTIONS, PARTES, PARTE_DE, PM_STEPS, PROFILES, QUESTION_SUGGESTIONS, SAAS_DEFAULT, SETUP_STEPS, TABS_BASE, TENT_NAMES, TONO_BASE, TONO_TU, cleanConfig, guiaDe, pantallas, responde, sumaPerfil, textoDe, ud, type AppConfig } from "@midia/core";
+import { guardaCrono, leeCrono } from "@midia/ui/lib/tiempo";
+import { conCrono, AM_STEPS, C, ajustes, soloEsencial, CUESTIONARIO, FUNCIONES, NIVELES, PARTES, PARTE_DE, PM_STEPS, QUESTION_SUGGESTIONS, SETUP_STEPS, TABS_BASE, TENT_NAMES, TONO_BASE, TONO_TU, cleanConfig, guiaDe, duracion, pantallas, pausa, pasoActivo, responde, textoDe, ud, type AppConfig } from "@midia/core";
 import { saveConfig, session } from "../../lib/account";
-import { OBJ } from "../../lib/perfiles";
 
 type Pair = [string, string];
 type Up = (p: Partial<AppConfig>) => void;
@@ -38,47 +38,58 @@ function Lista({ label, list, sugg = [], max, min = 0, onChange }: { label: stri
     {justo && min > 0 && <p className="sub">Debe quedar al menos una.</p>}</div>;
 }
 
-const Habitos = ({ cfg, up }: P) => <><section className="card"><HabitPicker habits={cfg.habits} icons={cfg.habitIcons} goals={cfg.habitGoals} mins={cfg.habitMin} onChange={up} /></section>
+const Habitos = ({ cfg, up }: P) => <><p><Link className="b b-fill cr-s" href="/crecimiento?p=habitos">Añadir o crear hábitos en Crecimiento</Link></p><section className="card"><HabitPicker habits={cfg.habits} icons={cfg.habitIcons} goals={cfg.habitGoals} mins={cfg.habitMin} onChange={up} /></section>
   {cfg.habits.some(([k]) => k === "agua") && <section className="card"><h2>Vasos de agua al día</h2><div className="hrs"><Sel label="Cantidad" v={cfg.glasses} opts={rango(1, 20)} fmt={(n) => `${n} ${n === 1 ? "vaso" : "vasos"}`} onChange={(glasses) => up({ glasses })} /></div></section>}</>;
 
 function Horario({ cfg, up }: P) {
   const h = cfg.horas!, [lo, hi] = cfg.goalsWindow;
   return <><section className="card"><p className="sub">La app se abre en la parte del día que corresponde según estas horas.</p>
     <div className="hrs"><Sel label="Comienzo del día" v={h.am} opts={rango(3, 14)} onChange={(am) => up({ horas: { ...h, am } })} /><Sel label="Comienzo de la noche" v={h.pm} opts={rango(15, 23)} onChange={(pm) => up({ horas: { ...h, pm } })} /></div>
-    <h2>Los tres objetivos del día</h2><p className="sub">Solo se pueden escribir en esta franja. Fuera de ella no se pueden cambiar.</p>
-    <div className="hrs"><Sel label="Desde las" v={lo} opts={rango(0, 22)} onChange={(d) => up({ goalsWindow: [d, Math.max(d + 1, hi)] })} /><Sel label="Hasta las" v={hi} opts={rango(lo + 1, 24)} onChange={(x) => up({ goalsWindow: [lo, x] })} /></div></section><Entreno cfg={cfg} up={up} /></>;
+    <h2>Los objetivos del día</h2><p className="sub">Se escriben en la rutina de mañana, solo en esta franja, y pasan a Tareas con importancia alta.</p>
+    <div className="hrs"><Sel label="Cuántos" v={cfg.objetivosDia ?? 3} opts={[1, 2, 3]} fmt={String} onChange={(objetivosDia) => up({ objetivosDia })} /><Sel label="Desde las" v={lo} opts={rango(0, 22)} onChange={(d) => up({ goalsWindow: [d, Math.max(d + 1, hi)] })} /><Sel label="Hasta las" v={hi} opts={rango(lo + 1, 24)} onChange={(x) => up({ goalsWindow: [lo, x] })} /></div></section><Entreno cfg={cfg} up={up} /></>;
 }
 
 const Rutinas = ({ cfg, up }: P) => <>{(["am", "md", "pm"] as const).map((r) => { const rc = cfg.routine?.[r] ?? {}, setR = (v: Partial<typeof rc>) => up({ routine: { ...cfg.routine, [r]: { ...rc, ...v } } }), off = rc.off ?? [], G = guiaDe(r, rc.guia);
   return <section key={r} className="card"><h2>{{ am: "Mañana", md: "Tarde", pm: "Noche" }[r]}</h2>
     <p className="sub">{G ? `Ahora se sigue «${G.t}», de Crecimiento.${r === "md" ? "" : " Los pasos de esta lista volverán al quitarla."}` : r === "md" ? "La tarde es opcional: aparece en Hoy al elegir una rutina." : "También se puede seguir una rutina ya preparada."}</p>
     <p><Link className="b b-tonal" href={"/crecimiento?p=" + PARTE_DE[r]}>{G ? "Cambiar o quitar la rutina" : "Ver rutinas en Crecimiento"}</Link></p>
-    {r !== "md" && <>{(r === "am" ? AM_STEPS : PM_STEPS).map(([k, l]) => <Casilla key={k} on={!off.includes(k)} onChange={(v) => setR({ off: v ? sin(off, k) : [...off, k] })}>{k === "pepis" ? cfg.tentName : l}</Casilla>)}
+    {r !== "md" && <>{(r === "am" ? AM_STEPS : PM_STEPS).filter(([k]) => pasoActivo({ ...cfg, routine: {} }, r, k)).map(([k, l]) => <Casilla key={k} on={!off.includes(k)} onChange={(v) => setR({ off: v ? sin(off, k) : [...off, k] })}>{k === "pepis" ? cfg.tentName : l}</Casilla>)}
     <Lista label="paso propio" list={rc.custom ?? []} max={6} onChange={(custom) => setR({ custom })} /></>}
     {r === "pm" && !off.includes("stretch") && <div className="hrs"><Sel label="Estiramiento" v={cfg.routine?.stretchMin ?? 5} opts={rango(1, 30)} fmt={(n) => `${n} min`} onChange={(stretchMin) => up({ routine: { ...cfg.routine, stretchMin } })} /></div>}
     {r === "pm" && !off.includes("thanks") && <div className="hrs"><label>Nombre del momento de agradecimiento<input value={cfg.thanksLabel} maxLength={40} onChange={(e) => up({ thanksLabel: e.target.value })} /></label></div>}</section>; })}</>;
 
 const Preguntas = ({ cfg, up }: P) => <section className="card">{cfg.partes?.includes("diario") === false && <p className="sub">Ahora no se ven porque «Diario» está oculto en Hoy.</p>}<Lista label="pregunta" list={cfg.questions} sugg={QUESTION_SUGGESTIONS} min={1} max={15} onChange={(questions) => up({ questions })} /></section>;
 
-function Tentaciones({ cfg, up }: P) {
-  const tent = cfg.pepis.filter((p) => p[0] !== "liar"), liar = cfg.pepis.filter((p) => p[0] === "liar");
-  return <><section className="card"><h2>Nombre del apartado</h2><Elige label="Nombre del apartado" opts={TENT_NAMES} v={cfg.tentName} onChange={(tentName) => up({ tentName })} /></section>
-    <section className="card"><h2>{ud("Lo que desea evitar", "Lo que quieres evitar")}</h2><Lista label="tentación" list={tent.map(([k, , l]) => [k, l])} max={15} onChange={(l) => up({ pepis: [...l.map(([k, t]) => [k, "•", t] as [string, string, string]), ...liar] })} />
-      <Casilla on={liar.length > 0} onChange={(v) => up({ pepis: v ? [...tent, ["liar", "🤥", "Faltar a la verdad"]] : tent })}>Seguir también la sinceridad, con sus preguntas diarias</Casilla></section></>;
-}
-
-const Virtudes = ({ cfg, up }: P) => <><section className="card"><h2>Virtudes que se puntúan cada noche</h2><Lista label="virtud" list={cfg.virtues} min={1} max={7} onChange={(virtues) => up({ virtues })} /></section>
-  <section className="card"><h2>Compromisos de cada mañana</h2><Lista label="compromiso" list={cfg.promises} min={1} max={6} onChange={(promises) => up({ promises })} /><p className="sub">Para prescindir de compromisos o virtudes, basta con quitar ese paso en Rutinas.</p></section></>;
+const Tentaciones = ({ cfg, up }: P) => <><section className="card"><h2>Nombre del apartado</h2><Elige label="Nombre del apartado" opts={TENT_NAMES} v={cfg.tentName} onChange={(tentName) => up({ tentName })} /></section>
+  <section className="card"><h2>{ud("Lo que desea evitar", "Lo que quieres evitar")}</h2><Lista label="tentación" list={cfg.pepis.map(([k, , l]) => [k, l])} max={15} onChange={(l) => up({ pepis: l.map(([k, t]) => [k, "•", t] as [string, string, string]) })} /></section></>;
 
 const Meta = ({ cfg, up }: P) => <section className="card"><p className="sub">Al llegar a esta nota, la cifra del día pasa a dorado. También es la línea de la gráfica semanal.</p>
   <Elige label="Meta de la nota" opts={rango(5, 10).map(String)} v={String(cfg.meta)} onChange={(o) => up({ meta: +o })} /></section>;
 
-const Semana = ({ cfg, up }: P) => <section className="card"><Lista label="área" list={cfg.weekCats} sugg={SAAS_DEFAULT.weekCats} min={1} max={8} onChange={(weekCats) => up({ weekCats })} /></section>;
+const MINUTOS = [...rango(0, 8).map((x) => x * 15), ...rango(5, 24).map((x) => x * 30)];
+/** Minutos efectivos previstos cada día de la semana, y el cronómetro, que es opcional. */
+function Tiempo({ cfg, up }: P) {
+  const t = cfg.tiempo!, f = (k: string) => cfg.features?.[k] !== false, setF = (k: string, v: boolean) => up({ features: { ...cfg.features, [k]: v } }), sem = [1, 2, 3, 4, 5, 6, 0];
+  return <><div className="group"><Fila t="Tiempo de estudio y trabajo" s="Registro de horas y objetivo de cada día" on={f("horas")} onChange={(v) => setF("horas", v)} />{f("horas") && <Fila t="Cronómetro" s="Opcional. Mide el tiempo efectivo y las pausas" on={conCrono(cfg.features)} onChange={(v) => { const x = leeCrono(); if (!v && x) guardaCrono(pausa(x, Date.now())); setF("crono", v); }} />}<Fila t="Exámenes y sesiones" s="Temas, fechas y sesiones de estudio" on={f("examenes")} onChange={(v) => setF("examenes", v)} /></div>
+    {f("horas") && <section className="card"><h2>Objetivo de cada día</h2><p className="sub">Tiempo efectivo de estudio o trabajo, sin contar las pausas.</p>
+      <div className="hrs">{sem.map((d) => <Sel key={d} label={DIAS[d][1].replace(/^./, (x) => x.toUpperCase())} v={t[d]} opts={[...new Set([...MINUTOS, t[d]])].sort((a, b) => a - b)} fmt={(n) => (n ? duracion(n) : "Descanso")} onChange={(v) => up({ tiempo: t.map((x, i) => (i === d ? v : x)) })} />)}</div>
+      <p className="sub">En total, {duracion(t.reduce((a, b) => a + b, 0))} a la semana.</p>
+      <div className="add"><button type="button" onClick={() => up({ tiempo: t.map((x, i) => (i > 0 && i < 6 ? t[1] : x)) })}>De lunes a viernes, como el lunes</button>{conCrono(cfg.features) && <Link className="b b-tonal" href="/foco">Abrir el cronómetro</Link>}</div></section>}</>;
+}
+
+/** Lo que las doce respuestas permiten ajustar en el resto de la aplicación. Nada cambia hasta aplicarlo. */
+function Encaja({ cfg, up }: P) {
+  const l = ajustes(cfg); if (!l.length) return null;
+  return <section className="card" aria-labelledby="en-t"><h2 id="en-t">Ajustes que encajan con sus respuestas</h2>
+    <ul>{l.map((a) => <li key={a.id} className="en"><span className="ar-t"><b>{a.t}</b><span className="lb">{a.por}</span></span>
+      <span className="add"><button type="button" className="b b-text" aria-label={`Descartar: ${a.t}`} onClick={() => up({ vistos: [...(cfg.vistos ?? []), "a:" + a.id] })}>No</button><button type="button" className="b b-tonal" aria-label={`Aplicar: ${a.t}`} onClick={() => up(a.pon(cfg))}>Aplicar</button></span></li>)}</ul>
+    {l.length > 1 && <button type="button" className="b b-fill" onClick={() => up(l.reduce((c, a) => a.pon(c), cfg))}>Aplicar todos</button>}</section>;
+}
 
 /** Apagarlo oculta los idiomas en toda la app; lo registrado se conserva por si se vuelve a encender. */
 const Idioma = ({ cfg, up }: P) => { const on = cfg.features?.tutor !== false;
   return <><div className="group"><Fila t="Estudio un idioma" s="Tutor, minutos en Registro y Estudio, e indicador" on={on} onChange={(tutor) => up({ features: { ...cfg.features, tutor } })} /></div>
-    {on ? <section className="card"><h2>Idioma</h2><Elige label="Idioma" opts={LANGS} v={cfg.lang?.name} onChange={(name) => up({ lang: { name } })} /></section>
+    {on ? <section className="card"><h2>Idioma</h2><Elige label="Idioma" opts={LANGS} v={cfg.lang?.name} onChange={(name) => up({ lang: { ...cfg.lang, name } })} /><h2>Nivel</h2><Elige label="Nivel" opts={NIVELES} v={cfg.lang?.nivel} onChange={(nivel) => up({ lang: { ...cfg.lang!, nivel } })} /></section>
       : <p className="lb">Los idiomas no aparecen en ninguna pantalla. Lo registrado se conserva.{cfg.habits.some(([k]) => k === "idioma") && " El hábito de practicar un idioma sigue en la lista y se puede quitar en Hábitos."}</p>}</>; };
 
 const Entreno = ({ cfg, up }: P) => <section className="card"><h2>Días de entrenamiento</h2><div className="add" role="group" aria-label="Días de entrenamiento">{DIAS.map(([d, n], i) => ({ d, n, i })).sort((a, b) => ((a.i + 6) % 7) - ((b.i + 6) % 7)).map(({ d, n, i }) => <button key={i} type="button" style={{ padding: 0, width: 44, flex: "none" }} aria-pressed={!!cfg.gymDays?.includes(i)} aria-label={n} onClick={() => up({ gymDays: cfg.gymDays?.includes(i) ? sin(cfg.gymDays, i) : [...(cfg.gymDays ?? []), i] })}>{d}</button>)}</div></section>;
@@ -91,7 +102,7 @@ function Cuestionario({ cfg, up }: P) {
   useEffect(() => () => clearTimeout(t.current), []);
   const di = (id: string) => { const v = responde(p, r[p.id], id), { [p.id]: _, ...resto } = r; up({ ai: { ...cfg.ai!, perfil: v.length ? { ...resto, [p.id]: v } : resto } }); clearTimeout(t.current); if ((p.n ?? 1) === 1 && v.length) t.current = setTimeout(() => setI(i + 1), 220); };
   if (!p) return <><section className="card"><h2>{hechas === N ? "Cuestionario completo" : `${hechas} de ${N} respondidas`}</h2><p className="sub">El Coach y el resto de la IA tienen en cuenta estas respuestas. Se envían a Claude con cada consulta y se pueden cambiar o borrar en cualquier momento.</p>
-      <div className="add">{falta >= 0 && <button type="button" className="b b-fill" onClick={() => ve(falta)}>Continuar</button>}<Link className="b b-tonal" href="/coach">Ir al Coach</Link></div></section>
+      <div className="add">{falta >= 0 && <button type="button" className="b b-fill" onClick={() => ve(falta)}>Continuar</button>}<Link className="b b-tonal" href="/coach">Ir al Coach</Link></div></section><Encaja cfg={cfg} up={up} />
     <div className="group">{CUESTIONARIO.map((x, n) => <button key={x.id} type="button" className="ar" onClick={() => ve(n)}><span className="ar-t"><b>{ud(...x.q)}</b><span className="lb">{textoDe(x, r[x.id]) || "Sin responder"}</span></span><Trazo d="m9 5 7 7-7 7" /></button>)}</div></>;
   return <section className="card cq" key={p.id}><p className="lb">Pregunta {i + 1} de {N}{(p.n ?? 1) > 1 && ` · hasta ${p.n} respuestas`}</p><div className="cq-b" aria-hidden><i style={{ width: `${((i + 1) / N) * 100}%` }} /></div>
     <h2 id="cq-t">{ud(...p.q)}</h2>
@@ -105,7 +116,7 @@ const Ia = ({ cfg, up }: P) => <><section className="card"><h2>Trato en toda la 
     <textarea value={cfg.ai?.about ?? ""} maxLength={600} aria-label="Algo más que el Coach deba saber" placeholder="Viajo dos días por semana y prefiero entrenar por la tarde." onChange={(e) => up({ ai: { ...cfg.ai!, about: e.target.value } })} /><p className="note">{(cfg.ai?.about ?? "").length} / 600</p></section></>;
 
 function Hoy({ cfg, up }: P) {
-  const vis = cfg.partes ?? PARTES.map(([k]) => k as string), f = (k: string) => cfg.features?.[k] !== false, setF = (k: string, v: boolean) => up({ features: { ...cfg.features, [k]: v } });
+  const vis = cfg.partes ?? PARTES.map(([k]) => k as string), ninguna = soloEsencial(cfg), queda = FUNCIONES.some((f) => f.on(cfg) && !f.on(ninguna));
   const filas = [...vis, ...PARTES.map(([k]) => k as string).filter((k) => !vis.includes(k))].filter((k) => k !== "habitos");
   const sube = (k: string) => { const l = [...vis], i = l.indexOf(k); [l[i - 1], l[i]] = [l[i], l[i - 1]]; up({ partes: l }); };
   return <><p className="lb">Partes del día</p><div className="group">
@@ -113,7 +124,8 @@ function Hoy({ cfg, up }: P) {
       {filas.map((k) => { const [, o, l] = PARTES.find(([x]) => x === k)!, on = vis.includes(k), i = vis.indexOf(k); return <div key={k} className="ar"><Objeto3D kind={o} level={on ? 1 : 0.12} size={40} /><span className="ar-t"><b>{l}</b>{k === "tarde" && !cfg.routine?.md?.guia && <span className="lb">Se ve al elegir una rutina de tarde</span>}</span>
         {on && i > 1 && <button type="button" className="ib" aria-label={`Subir ${l}`} onClick={() => sube(k)}><Trazo d="M12 19V5M6 11l6-6 6 6" /></button>}<Interruptor on={on} label={`Mostrar ${l}`} onChange={(v) => up({ partes: v ? [...vis, k] : sin(vis, k) })} /></div>; })}</div>
     <p className="lb">Lo que se oculta no se borra. Sin Diario, sus preguntas dejan de contar en la nota. Tareas vuelve a aparecer si queda alguna pendiente.</p>
-    {vis.includes("registro") && <><p className="lb">Dentro de Registro</p><div className="group"><Fila t="Páginas leídas" on={f("paginas")} onChange={(v) => setF("paginas", v)} /><Fila t="Horas de estudio y trabajo" on={f("horas")} onChange={(v) => setF("horas", v)} /></div></>}
+    <p className="lb">Función opcional</p><div className="group"><Fila t="Comunicación" s="Notas de la noche y revisión semanal" on={cfg.features?.comunicacion !== false} onChange={(comunicacion) => up({ features: { ...cfg.features, comunicacion } })} /></div>
+    {queda && <><p><button type="button" className="b b-tonal cr-s" onClick={() => up(ninguna)}>Dejar solo lo esencial</button></p><p className="lb">Retira la autosugestión, la comunicación y, si no estudia, los exámenes. Se pueden recuperar en Rutinas, aquí y en Tiempo.</p></>}
     <p className="lb">Tamaño de los hábitos</p><div className="group"><div className="ar"><div className="ar-t"><div className="ar-s" role="group" aria-label="Tamaño de los hábitos" style={{ marginTop: 0 }}>{([[undefined, "Automático"], ["grande", "Grandes"], ["compacta", "Compactos"]] as const).map(([k, l]) => <button key={l} type="button" aria-pressed={cfg.rejilla === k} onClick={() => up({ rejilla: k })}>{l}</button>)}</div></div></div></div></>;
 }
 
@@ -121,17 +133,7 @@ function Barra({ cfg, up }: P) {
   const tabs = cfg.tabs ?? TABS_BASE, ops = pantallas(cfg.features);
   const pon = (i: number, h: string) => { const l = [...tabs], j = l.indexOf(h); if (j >= 0) l[j] = l[i]; l[i] = h; up({ tabs: l }); };
   return <section className="card"><p className="sub">Hoy y Más son fijos. Las tres pestañas del centro se pueden elegir; el resto queda en Más.</p>
-    <div className="txt">{["Izquierda", "Centro", "Derecha"].map((t, i) => <label key={t} className="lb">{t}<select value={tabs[i]} onChange={(e) => pon(i, e.target.value)}>{ops.map(([h, l]) => <option key={h} value={h}>{l}</option>)}</select></label>)}</div>
-    <Casilla on={cfg.features?.resumen !== false} onChange={(resumen) => up({ features: { ...cfg.features, resumen } })}>Mostrar «Resumen de hoy»</Casilla></section>;
-}
-
-function Perfiles({ cfg, up }: P) {
-  const [antes, setAntes] = useState<AppConfig | null>(null), [msg, setMsg] = useState("");
-  const suma = (id: string, name: string) => { const n = sumaPerfil(cfg, id), l = n.habits.slice(cfg.habits.length).map(([, t]) => t), igual = JSON.stringify([n.habits, n.pepis, n.virtues, n.weekCats]) === JSON.stringify([cfg.habits, cfg.pepis, cfg.virtues, cfg.weekCats]);
-    if (igual) { setMsg(`El perfil ${name} ya está incluido por completo.`); return; } setAntes(cfg); up(n); setMsg(l.length ? `${name} añadido. Hábitos nuevos: ${l.join(", ")}.` : `${name} añadido. No aporta hábitos nuevos, pero sí áreas, virtudes o tentaciones.`); };
-  return <section className="card"><p className="sub">Al sumar un perfil se añaden sus hábitos, áreas, virtudes y tentaciones a los actuales. No se quita nada.</p>
-    {msg && <div className="msg" role="status"><p>{msg}</p>{antes && <button type="button" className="link" onClick={() => { const { habits, weights, habitIcons, pepis, virtues, weekCats } = antes; up({ habits, weights, habitIcons, pepis, virtues, weekCats }); setAntes(null); setMsg("Se ha deshecho el cambio."); }}>Deshacer</button>}</div>}
-    <div>{PROFILES.filter((p) => p.id !== "libre").map((p) => <button key={p.id} type="button" className="op op-o" onClick={() => suma(p.id, p.name)}><Objeto3D kind={OBJ[p.id]} level={0.6} size={56} /><span><b>{p.name}</b><br /><small>{frase((p.cfg.habits ?? HABIT_SUGGESTIONS).map(([, l]) => l))}</small></span></button>)}</div></section>;
+    <div className="txt">{["Izquierda", "Centro", "Derecha"].map((t, i) => <label key={t} className="lb">{t}<select value={tabs[i]} onChange={(e) => pon(i, e.target.value)}>{ops.map(([h, l]) => <option key={h} value={h}>{l}</option>)}</select></label>)}</div></section>;
 }
 
 type Apartado = { id: string; t: string; de: (c: AppConfig) => string; V: (p: P) => React.ReactNode };
@@ -141,20 +143,18 @@ const GRUPOS: [string, Apartado[]][] = [
   ["El día", [
     { id: "habitos", t: "Hábitos", de: (c) => frase(c.habits.map(([, l]) => l)), V: Habitos },
     { id: "horario", t: "Horario y entrenamiento", de: (c) => `De ${c.horas!.am}:00 a ${c.horas!.pm}:00, ${n(c.gymDays?.length ?? 0, "día de entrenamiento", "días de entrenamiento")}`, V: Horario },
-    { id: "rutinas", t: "Rutinas", de: (c) => { const k = (r: "am" | "pm", l: Pair[]) => guiaDe(r, c.routine?.[r]?.guia)?.t ?? n(l.length - (c.routine?.[r]?.off?.length ?? 0) + (c.routine?.[r]?.custom?.length ?? 0), "paso", "pasos"); return `Mañana: ${k("am", AM_STEPS)}. Noche: ${k("pm", PM_STEPS)}`; }, V: Rutinas },
+    { id: "rutinas", t: "Rutinas", de: (c) => { const k = (r: "am" | "pm", l: Pair[]) => guiaDe(r, c.routine?.[r]?.guia)?.t ?? n(l.filter(([k]) => pasoActivo(c, r, k)).length + (c.routine?.[r]?.custom?.length ?? 0), "paso", "pasos"); return `Mañana: ${k("am", AM_STEPS)}. Noche: ${k("pm", PM_STEPS)}`; }, V: Rutinas },
+    { id: "tiempo", t: "Tiempo de estudio y trabajo", de: (c) => (c.features?.horas === false ? "Desactivado" : `${duracion(c.tiempo!.reduce((a, b) => a + b, 0))} a la semana`), V: Tiempo },
     { id: "preguntas", t: "Preguntas de cada noche", de: (c) => n(c.questions.length, "pregunta", "preguntas"), V: Preguntas }]],
-  ["Valores y metas", [
+  ["Metas", [
     { id: "tentaciones", t: "Lo que se evita", de: (c) => frase(c.pepis.map(([, , l]) => l)) || "Nada por ahora", V: Tentaciones },
-    { id: "virtudes", t: "Virtudes y compromisos", de: (c) => frase(c.virtues.map(([, l]) => l)), V: Virtudes },
-    { id: "semana", t: "Áreas de la semana", de: (c) => frase(c.weekCats.map(([, l]) => l)), V: Semana },
     { id: "meta", t: "Meta de la nota", de: (c) => `${c.meta} de 10`, V: Meta },
     { id: "idioma", t: "Idiomas", de: (c) => (c.features?.tutor !== false ? c.lang!.name.replace(/^./, (x) => x.toUpperCase()) : "Desactivado"), V: Idioma }]],
   ["La aplicación", [
-    { id: "hoy", t: "Pantalla de Hoy", de: (c) => (c.partes ? PARTES.every(([k]) => k === "tarde" || c.partes!.includes(k)) ? "Todas las partes" : frase(c.partes.map((k) => PARTES.find(([x]) => x === k)![2])) : "Todas las partes"), V: Hoy },
+    { id: "hoy", t: "Pantalla de Hoy y funciones", de: (c) => (c.partes ? PARTES.every(([k]) => k === "tarde" || c.partes!.includes(k)) ? "Todas las partes" : frase(c.partes.map((k) => PARTES.find(([x]) => x === k)![2])) : "Todas las partes"), V: Hoy },
     { id: "barra", t: "Barra inferior", de: (c) => frase((c.tabs ?? TABS_BASE).map((h) => pantallas().find(([x]) => x === h)![2])), V: Barra },
     { id: "coach", t: "Preguntas del Coach", de: (c) => `${Object.keys(c.ai?.perfil ?? {}).length} de ${CUESTIONARIO.length} respondidas`, V: Cuestionario },
-    { id: "ia", t: "Trato y tono", de: (c) => `De ${c.trato === "tu" ? "tú" : "usted"}, ${c.ai?.tone}`, V: Ia },
-    { id: "perfil", t: "Sumar otro perfil", de: () => "Por ejemplo, trabajo y familia", V: Perfiles }]],
+    { id: "ia", t: "Trato y tono", de: (c) => `De ${c.trato === "tu" ? "tú" : "usted"}, ${c.ai?.tone}`, V: Ia }]],
 ];
 
 function Personalizar() {
