@@ -20,6 +20,7 @@ export const TIEMPO_BASE = [0, 60, 60, 60, 60, 60, 0];
 export const conCrono = (f?: Record<string, boolean>) => !f || (f.crono === true && f.horas !== false);
 /** Pantallas disponibles: las ayudas apagadas no aparecen. */
 export const pantallas = (f?: Record<string, boolean>) => PANTALLAS.filter(([h]) => (h === "/foco" ? conCrono(f) : f?.[h.slice(1)] !== false));
+export const LANGS = ["inglés", "alemán", "francés", "italiano", "portugués", "otro"];
 export const NIVELES = ["A1", "A2", "B1", "B2", "C1"];
 const num = (v: unknown, d: number, lo: number, hi: number) => (v == null || !Number.isFinite(+(v as number)) ? d : Math.min(hi, Math.max(lo, Math.round(+(v as number)))));
 const cleanPartes = (v: unknown) => (Array.isArray(v) ? ["habitos", ...new Set(v.filter((k) => k !== "habitos" && PARTES.some(([p]) => p === k)))] as string[] : undefined);

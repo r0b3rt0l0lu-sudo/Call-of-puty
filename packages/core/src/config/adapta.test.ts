@@ -19,6 +19,17 @@ describe("ajustes según las respuestas", () => {
     expect(ajustes(c).map((a) => a.id)).toEqual(["franja", "uno", "posponer", "sueno", "familia", "entreno", "estudio"]);
     const n = cleanConfig(ajustes(c).reduce((x, a) => a.pon(x), c)); expect(n).toMatchObject({ goalsWindow: [9, 13], objetivosDia: 1, gymDays: [1, 4] }); expect(ajustes(n)).toEqual([]);
   });
+  it("las respuestas también eligen el tono, la calma y los exámenes; un tono propio se respeta", () => {
+    const r = { objetivo: ["estres"], tiempo: ["15"], fallo: ["animo"], ocupacion: ["estudios"] }, c = soloEsencial(con("profesional", {})), d = cleanConfig({ ...c, habits: c.habits.filter(([k]) => k !== "meditacion"), ai: { ...c.ai, perfil: r } });
+    expect(ajustes(d).map((a) => a.id)).toEqual(["uno", "meditacion", "examenes", "tono"]);
+    const n = cleanConfig(ajustes(d).reduce((x, a) => a.pon(x), d)); expect(n).toMatchObject({ objetivosDia: 1, features: { examenes: true }, ai: { tone: "suave y motivador" } }); expect(ajustes(n)).toEqual([]);
+    expect(ajustes(cleanConfig({ ...d, ai: { ...d.ai, tone: "con humor" } })).map((a) => a.id)).not.toContain("tono");
+  });
+  it("si cambia una respuesta, lo aplicado antes se vuelve a proponer", () => {
+    const con1 = (c: any, r: object) => cleanConfig({ ...c, ai: { ...c.ai, perfil: r } }), aplica = (c: any) => cleanConfig(ajustes(c).reduce((x, a) => a.pon(x), c));
+    const a = aplica(con1(soloEsencial(con("profesional", {})), { jornada: ["tarde"], actividad: ["0"] })), b = con1(a, { jornada: ["noche"], actividad: ["5"] });
+    expect(ajustes(a)).toEqual([]); expect(ajustes(b).map((x) => x.id)).toEqual(["franja", "entreno"]); expect(aplica(b)).toMatchObject({ goalsWindow: [14, 18], gymDays: [1, 2, 3, 4, 5] });
+  });
   it("respeta lo ajustado a mano, lo descartado y los temas que no se quieren tratar", () => {
     const c = con("libre", { jornada: ["tarde"], evitar: ["peso"] });
     expect(ajustes(c).map((a) => a.id)).toEqual(["franja", "peso"]);
