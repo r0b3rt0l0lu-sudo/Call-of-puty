@@ -14,16 +14,16 @@ const puedeCompartir = () => { try { return !!navigator.canShare?.({ files: [new
 /** Botón y panel para convertir la semana en una imagen: plantilla, colores, formato y hábitos que se enseñan. */
 export default function CompartirSemana({ days, end }: { days: Days; end: string }) {
   const dlg = useRef<HTMLDialogElement>(null), cv = useRef<HTMLCanvasElement>(null), mini = useRef<Record<string, HTMLCanvasElement | null>>({});
-  const [open, setOpen] = useState(false), [f, setF] = useState<Fuentes | null>(null), [t, setT] = useState(PLANTILLAS[0].id), [a, setA] = useState(AMBIENTES[0]), [fmt, setFmt] = useState<Formato>("historia");
+  const [open, setOpen] = useState(false), [f, setF] = useState<Fuentes | null>(null), [t, setT] = useState(PLANTILLAS[0].id), [a, setA] = useState(AMBIENTES[0]), [fmt, setFmt] = useState<Formato>("historia"), [datos, setDatos] = useState(false);
   const [ids, setIds] = useState<string[]>([]), [busy, setBusy] = useState(false), [foto, setFoto] = useState<Blob | null>(null), [msg, setMsg] = useState("");
   const w = weekCard(days, C.habits.filter(([k]) => ids.includes(k)), end), peg = t === "pegatina", hay = w.total > 0, share = open && puedeCompartir();
   const plantilla = PLANTILLAS.find((x) => x.id === t)!, hechas = useRef("");
   // Primero una prueba rápida; luego la imagen final, que queda lista para compartir (el menú del móvil exige abrirse justo tras el toque); al final, las miniaturas.
   useEffect(() => { if (!open || !f || !hay) return; let vale = true; const sigue = () => vale; setFoto(null); setMsg("Preparando la imagen…");
-    (async () => { const c = document.createElement("canvas"); if (!(await pinta(cv.current!, plantilla, w, a, fmt, f, 540, 4, sigue)) || !(await pinta(c, plantilla, w, a, fmt, f, 1080, 24, sigue))) return;
+    (async () => { const c = document.createElement("canvas"); if (!(await pinta(cv.current!, plantilla, w, a, fmt, datos, f, 540, 4, sigue)) || !(await pinta(c, plantilla, w, a, fmt, datos, f, 1080, 24, sigue))) return;
       const v = cv.current!; v.width = c.width; v.height = c.height; v.getContext("2d")!.drawImage(c, 0, 0); const b = await new Promise<Blob | null>((ok) => c.toBlob(ok, "image/png")); if (!vale) return; if (!b) throw new Error("canvas"); setFoto(b); setMsg("");
-      const k = [a.id, ids, end].join(); if (hechas.current === k) return; for (const x of PLANTILLAS) { const m = mini.current[x.id]; if (m && !(await pinta(m, x, w, a, "historia", f, 160, 6, sigue))) return; } hechas.current = k;
-    })().catch(() => vale && setMsg("Este navegador no puede crear la imagen.")); return () => { vale = false; }; }, [open, f, t, a, fmt, ids, days, end]);
+      const k = [a.id, datos, ids, end].join(); if (hechas.current === k) return; for (const x of PLANTILLAS) { const m = mini.current[x.id]; if (m && !(await pinta(m, x, w, a, "historia", datos, f, 160, 6, sigue))) return; } hechas.current = k;
+    })().catch(() => vale && setMsg("Este navegador no puede crear la imagen.")); return () => { vale = false; }; }, [open, f, t, a, fmt, datos, ids, days, end]);
   const abre = () => { hechas.current = ""; setIds(C.habits.slice(0, MAX_HABITOS).map(([k]) => k)); setMsg(""); setOpen(true); dlg.current!.showModal(); fuentes().then(setF); };
   const run = (g: () => Promise<void>, fail: string) => async () => { setBusy(true); setMsg(""); try { await g(); } catch (e) { if ((e as Error).name !== "AbortError") setMsg(fail); } finally { setBusy(false); } }; // AbortError: el usuario cerró el menú de compartir
   const nombre = `mi-semana-${end}.png`;
@@ -40,6 +40,7 @@ export default function CompartirSemana({ days, end }: { days: Days; end: string
         <div className="cs-t" role="group" aria-label="Plantilla">{PLANTILLAS.map((x) => <button key={x.id} type="button" aria-pressed={t === x.id} onClick={() => setT(x.id)}><span className={x.id === "pegatina" ? "foto" : ""}>{hay && <canvas ref={(e) => { mini.current[x.id] = e; }} aria-hidden />}</span>{x.name}</button>)}</div>
         <div className="cs-p" role="group" aria-label="Ambiente">{AMBIENTES.map((x) => <button key={x.id} type="button" aria-label={x.name} aria-pressed={a.id === x.id} onClick={() => setA(x)}><i style={{ background: `linear-gradient(165deg, ${x.muestra.join(", ")})` }} /></button>)}</div>
         {!peg && <div className="cs-f" role="group" aria-label="Formato">{([["historia", "Historia"], ["publicacion", "Publicación"]] as const).map(([k, l]) => <button key={k} type="button" aria-pressed={fmt === k} onClick={() => setFmt(k)}>{l}</button>)}</div>}
+        <div className="cs-f" role="group" aria-label="Datos">{([[false, "Sin datos"], [true, "Con datos"]] as const).map(([k, l]) => <button key={l} type="button" aria-pressed={datos === k} onClick={() => setDatos(k)}>{l}</button>)}</div>
         <details><summary>Hábitos que se ven ({ids.length})</summary><p>{ud("Solo sale lo que elija aquí", "Solo sale lo que elijas aquí")}, hasta {MAX_HABITOS}.</p><div className="cs-h">{C.habits.map(([k, l]) => { const on = ids.includes(k); return <button key={k} type="button" aria-pressed={on} disabled={!on && ids.length >= MAX_HABITOS} onClick={() => toggle(k)}>{l}</button>; })}</div></details>
       </div>
       <footer><p role="status">{msg}</p><div>{peg ? [bot("Copiar pegatina", copia, true), bot("Guardar", guarda, false)] : share ? [bot("Compartir", comparte, true), bot("Guardar", guarda, false)] : bot("Guardar imagen", guarda, true)}</div></footer></>}
