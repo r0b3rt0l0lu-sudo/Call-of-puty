@@ -1,5 +1,5 @@
 import { describe, expect, it } from "vitest";
-import { GRADOS, GUIAS, HABITOS, ICON_KINDS, OBJ_CRECIMIENTO, RETOS, TECNICAS, ESENCIAL, FUNCIONES, alternaTecnica, cleanConfig, guiaDe, ponGrupo, ponGuia, quitaGrupo, profileConfig } from "../index";
+import { GRADOS, GUIAS, HABITOS, ICON_KINDS, OBJ_CRECIMIENTO, RETOS, TECNICAS, ESENCIAL, OBJETIVOS, alternaTecnica, cleanConfig, guiaDe, ponGrupo, ponGuia, quitaGrupo, profileConfig } from "../index";
 const base = () => ({ ...profileConfig("profesional"), onboarded: true }), pon = (c: any, x: object) => cleanConfig({ ...c, ...x });
 describe("crecimiento", () => {
   it("el catálogo es coherente: ids e iconos únicos, fuentes abiertas y pasos con objeto conocido", () => {
@@ -26,11 +26,11 @@ describe("crecimiento", () => {
     expect(a.habits.map(([k]) => k)).toEqual(["habc1234", "cr-suspiro", ...ESENCIAL.grupo.map((k) => "cr-" + k)]); expect(pon(a, ponGrupo(a, ESENCIAL, true))).toEqual(a); expect(a.habitGoals!["cr-raciones"]).toEqual({ n: 5, unit: "raciones" });
   });
   it("cada ficha sirve para una sola cosa y los grupos salen de sus propios hábitos y técnicas", () => {
-    const ids = FUNCIONES.flatMap((f) => f.ids), activables = [...HABITOS, ...TECNICAS].map((x) => x.id);
+    const ids = OBJETIVOS.flatMap((f) => f.ids), activables = [...HABITOS, ...TECNICAS].map((x) => x.id);
     expect(ids.slice().sort()).toEqual([...GUIAS, ...HABITOS, ...TECNICAS, ...RETOS].map((x) => x.id).sort());
-    for (const f of FUNCIONES) { expect(f.grupo.length).toBeGreaterThanOrEqual(3); for (const id of f.grupo) { expect(f.ids).toContain(id); expect(activables).toContain(id); } expect(ICON_KINDS).toContain(f.o); }
+    for (const f of OBJETIVOS) { expect(f.grupo.length).toBeGreaterThanOrEqual(3); for (const id of f.grupo) { expect(f.ids).toContain(id); expect(activables).toContain(id); } expect(ICON_KINDS).toContain(f.o); }
   });
   it("un grupo se añade a los hábitos que ya había y se puede retirar", () => {
-    const c = pon(base(), {}), f = FUNCIONES[0], a = pon(c, ponGrupo(c, f)); expect(a.habits).toHaveLength(c.habits.length + f.grupo.length); expect(pon(a, quitaGrupo(a, f)).habits).toEqual(c.habits);
+    const c = pon(base(), {}), f = OBJETIVOS[0], a = pon(c, ponGrupo(c, f)); expect(a.habits).toHaveLength(c.habits.length + f.grupo.length); expect(pon(a, quitaGrupo(a, f)).habits).toEqual(c.habits);
   });
 });

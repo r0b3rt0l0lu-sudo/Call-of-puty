@@ -7,7 +7,7 @@ import { MIN_HABITS } from "@midia/ui/components/HabitPicker";
 import Objeto3D from "@midia/ui/components/Objeto3D";
 import Partes, { irA } from "@midia/ui/components/Partes";
 import { loadCol, patchDoc } from "@midia/ui/lib/store";
-import { C, ESENCIAL, FUNCIONES, GRADOS, GUIAS, HABITOS, PARTE_DE, RETOS, TECNICAS, alternaTecnica, delGrupo, deSerie, idTecnica, isoDate, mondayOf, ponGrupo, ponGuia, quitaGrupo, ud, type AppConfig, type Funcion, type Grado, type Guia, type Reto, type Tecnica, type WGoal } from "@midia/core";
+import { C, ESENCIAL, OBJETIVOS, GRADOS, GUIAS, HABITOS, PARTE_DE, RETOS, TECNICAS, alternaTecnica, delGrupo, deSerie, idTecnica, isoDate, mondayOf, ponGrupo, ponGuia, quitaGrupo, ud, type AppConfig, type Objetivo, type Grado, type Guia, type Reto, type Tecnica, type WGoal } from "@midia/core";
 import { saveConfig, session } from "../../lib/account";
 
 type Parte = "guia" | "manana" | "tarde" | "noche" | "habitos" | "tecnicas" | "retos";
@@ -27,8 +27,8 @@ const INTRO: Record<Parte, () => string> = {
 const MAX_RETOS = 5, TODO: [string, Ficha[]][] = [["Rutinas de mañana", LISTA.manana], ["Rutinas de tarde", LISTA.tarde], ["Rutinas de noche", LISTA.noche], ["Hábitos", HABITOS], ["Técnicas", TECNICAS], ["Retos", RETOS]];
 
 function Crecimiento() {
-  const u = useSearchParams(), q = u.get("p"), cur = PARTES.find(([k]) => k === q)?.[0] ?? "guia", fn = cur === "guia" ? [ESENCIAL, ...FUNCIONES].find((f) => f.id === u.get("r")) : undefined, mon = mondayOf(isoDate(new Date()));
-  const [, pinta] = useState(0), [big, setBig] = useState<WGoal[] | null>(null), [ver, setVer] = useState<Ficha | null>(null), [av, setAv] = useState<Aviso | null>(null), [ir, setIr] = useState(0), [cambio, setCambio] = useState<Funcion | null>(null), [fil, setFil] = useState("");
+  const u = useSearchParams(), q = u.get("p"), cur = PARTES.find(([k]) => k === q)?.[0] ?? "guia", fn = cur === "guia" ? [ESENCIAL, ...OBJETIVOS].find((f) => f.id === u.get("r")) : undefined, mon = mondayOf(isoDate(new Date()));
+  const [, pinta] = useState(0), [big, setBig] = useState<WGoal[] | null>(null), [ver, setVer] = useState<Ficha | null>(null), [av, setAv] = useState<Aviso | null>(null), [ir, setIr] = useState(0), [cambio, setCambio] = useState<Objetivo | null>(null), [fil, setFil] = useState("");
   const t = useRef<ReturnType<typeof setTimeout>>(undefined);
   const avisa = (a: Aviso) => { clearTimeout(t.current); setAv(a); t.current = setTimeout(() => setAv(null), 9000); };
   const lee = () => loadCol("weeks").then((w): WGoal[] => w[mon]?.big ?? []);
@@ -56,23 +56,23 @@ function Crecimiento() {
     const { habits, weights, habitIcons, habitMin, habitGoals } = C;
     return guarda(alternaTecnica(C, f), { t: on ? `«${f.t}» ya no está entre los hábitos. Lo registrado se conserva.` : `«${f.t}» ya es uno de los hábitos.`, ir: on ? undefined : ["/", "Ver"], deshacer: () => void guarda({ habits, weights, habitIcons, habitMin, habitGoals }, { t: "Se ha deshecho el cambio." }) });
   };
-  const serie = deSerie(C), entero = (f: Funcion) => delGrupo(f).every(activa);
+  const serie = deSerie(C), entero = (f: Objetivo) => delGrupo(f).every(activa);
   const cambiaGrupo = (x: Partial<AppConfig>, a: Aviso) => { const { habits, weights, habitIcons, habitMin, habitGoals } = C; setCambio(null);
     return guarda(x, { ...a, deshacer: () => void guarda({ habits, weights, habitIcons, habitMin, habitGoals }, { t: "Se ha deshecho el cambio." }) }); };
-  const pon = (f: Funcion, sustituye = false) => { navigator.vibrate?.(12); void cambiaGrupo(ponGrupo(C, f, sustituye), { t: `Los hábitos de «${f.t}» ya están en Hoy.`, ir: ["/", "Ver"] }); };
-  const quita = (f: Funcion) => { const x = quitaGrupo(C, f);
+  const pon = (f: Objetivo, sustituye = false) => { navigator.vibrate?.(12); void cambiaGrupo(ponGrupo(C, f, sustituye), { t: `Los hábitos de «${f.t}» ya están en Hoy.`, ir: ["/", "Ver"] }); };
+  const quita = (f: Objetivo) => { const x = quitaGrupo(C, f);
     if (x.habits!.length < MIN_HABITS) return avisa({ t: `Son necesarios al menos ${MIN_HABITS} hábitos. ${ud("Añada", "Añade")} otros antes de retirar este grupo.`, ir: ["/personalizar?p=habitos", "Hábitos"] });
     void cambiaGrupo(x, { t: `Grupo «${f.t}» retirado. Lo registrado se conserva.` }); };
-  const n = (k: Parte) => LISTA[k].filter(activa).length, llenos = (f: Funcion) => delGrupo(f).filter(activa).length / f.grupo.length, nivel = (k: Parte) => (k === "guia" ? Math.max(...[ESENCIAL, ...FUNCIONES].map(llenos)) : "pasos" in LISTA[k][0] ? n(k) : Math.min(1, n(k) / 3));
+  const n = (k: Parte) => LISTA[k].filter(activa).length, llenos = (f: Objetivo) => delGrupo(f).filter(activa).length / f.grupo.length, nivel = (k: Parte) => (k === "guia" ? Math.max(...[ESENCIAL, ...OBJETIVOS].map(llenos)) : "pasos" in LISTA[k][0] ? n(k) : Math.min(1, n(k) / 3));
   const espera = (f: Ficha) => "obj" in f && !big;
   const celda = (f: Ficha) => { const on = activa(f), ve = "pasos" in f ? "Ver los pasos" : "En qué consiste"; return <li key={f.id} className={"hcell" + (on ? " on" : "")}>
     <button type="button" role="switch" aria-checked={on} aria-label={`${f.t}, ${f.de}`} className="hobj" disabled={espera(f)} onClick={() => toca(f)}>
       <Objeto3D kind={f.o} level={on ? 1 : 0.22} size={92} inv={on} /><span><b>{f.t}</b><small>{f.de}</small><small>{fn ? `${GRADOS[f.g][1]} · ` : ""}{f.dura}</small></span></button>
     <span className={"sw" + (on ? " on" : "")} style={{ ["--p" as string]: on ? 1 : 0 }} aria-hidden><i /></span>
     <button type="button" className="b b-text cr-v" aria-haspopup="dialog" aria-label={`${ve}: ${f.t}`} onClick={() => setVer(f)}>{ve}</button></li>; };
-  const objetivo = (f: Funcion) => { const on = entero(f), url = "/crecimiento?p=guia&r=" + f.id; return <li key={f.id} className={"hcell" + (on ? " on" : "")}>
+  const objetivo = (f: Objetivo) => { const on = entero(f), url = "/crecimiento?p=guia&r=" + f.id; return <li key={f.id} className={"hcell" + (on ? " on" : "")}>
     <a href={url} className="hobj" onClick={(e) => { if (irA(e, url)) { setIr(1); scrollTo(0, 0); } }}><Objeto3D kind={f.o} level={0.22 + llenos(f) * 0.78} size={92} inv={on} /><span><b>{f.t}</b><small>{f === ESENCIAL && "Para empezar sin tener que elegir. "}{on ? "Grupo activado" : `Grupo de ${f.grupo.length} hábitos`}</small></span></a></li>; };
-  const usadas = FUNCIONES.filter((x) => LISTA[cur].some((f) => x.ids.includes(f.id))), filtro = usadas.find((x) => x.id === fil), lista = filtro ? LISTA[cur].filter((f) => filtro.ids.includes(f.id)) : LISTA[cur];
+  const usadas = OBJETIVOS.filter((x) => LISTA[cur].some((f) => x.ids.includes(f.id))), filtro = usadas.find((x) => x.id === fil), lista = filtro ? LISTA[cur].filter((f) => filtro.ids.includes(f.id)) : LISTA[cur];
 
   return <main><h1 className="hl">Crecimiento</h1>
     <Partes label="Apartados de Crecimiento" cur={cur} partes={PARTES.map(([k, o, l]) => [k, o, l, nivel(k), "/crecimiento?p=" + k] as const)} onVe={(k) => { setFil(""); setIr(Math.sign(PARTES.findIndex(([x]) => x === k) - PARTES.findIndex(([x]) => x === cur))); }} />
@@ -84,7 +84,7 @@ function Crecimiento() {
         {TODO.map(([t, l]) => { const x = l.filter((f) => fn.ids.includes(f.id) && !fn.grupo.includes(f.id)); return x.length > 0 && <section key={t}><h2 className="ti cr-t2">{t}</h2><ul className="hgrid cr">{x.map(celda)}</ul></section>; })}
       </> : <>
       <p className="bd cr-i">{INTRO[cur]()}</p>
-      {cur === "guia" ? <><ul className="hgrid cr-o cr-e">{objetivo(ESENCIAL)}</ul><h2 className="ti cr-t2">Por objetivo</h2><ul className="hgrid cr-o">{FUNCIONES.map(objetivo)}</ul></> : <>
+      {cur === "guia" ? <><ul className="hgrid cr-o cr-e">{objetivo(ESENCIAL)}</ul><h2 className="ti cr-t2">Por objetivo</h2><ul className="hgrid cr-o">{OBJETIVOS.map(objetivo)}</ul></> : <>
       <div className="cr-c" role="group" aria-label="Filtrar por objetivo">{[["", "Todo"] as const, ...usadas.map((x) => [x.id, x.corto] as const)].map(([k, l]) => <button key={k} type="button" aria-pressed={(filtro?.id ?? "") === k} onClick={() => setFil(k)}>{l}</button>)}</div>
       {([1, 2, 3] as Grado[]).map((g) => { const l = lista.filter((f) => f.g === g), [o, nombre, criterio] = GRADOS[g]; return l.length > 0 && <section key={g} aria-labelledby={"cr-" + g}>
         <div className="cr-g"><Objeto3D kind={o} level={g / 3} size={64} /><div><h2 className="ti" id={"cr-" + g}>{nombre}</h2><p className="lb">{criterio}</p></div></div>

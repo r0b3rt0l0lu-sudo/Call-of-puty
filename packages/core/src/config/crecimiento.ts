@@ -291,8 +291,8 @@ export const RETOS: Reto[] = [
   { id: "sinalcohol", o: "copa", t: "Un mes sin alcohol", de: "Richard de Visser, Universidad de Sussex", g: 3, dura: "Un mes", que: "Entre los participantes que respondieron a la encuesta, el 71 % durmió mejor y el 88 % ahorró. Meses después bebían un día menos por semana. No hubo grupo de control.", aviso: "Quien bebe mucho a diario debe consultar con un médico antes: dejarlo de golpe puede ser peligroso.", obj: "Empezar un mes sin alcohol", fuente: ["Universidad de Sussex, 2019", "https://www.sussex.ac.uk/broadcast/read/47131"] },
 ];
 /** Para qué sirve cada ficha: `ids` las reúne todas (cada una, en un solo sitio) y `grupo` son los hábitos y técnicas que se activan de una vez. */
-export type Funcion = { id: string; o: string; t: string; corto: string; que: string; grupo: string[]; ids: string[] };
-export const FUNCIONES: Funcion[] = [
+export type Objetivo = { id: string; o: string; t: string; corto: string; que: string; grupo: string[]; ids: string[] };
+export const OBJETIVOS: Objetivo[] = [
   { id: "sueno", o: "luna", t: "Dormir mejor", corto: "Dormir", que: "Conciliar antes el sueño y levantarse con descanso.", grupo: ["cafe", "sinmovil", "hora", "dormir"], ids: ["huberman", "siesta", "scullin", "leer", "musica", "activas", "ducha", "higiene", "cafe", "sinmovil", "hora", "dormir", "taichi"] },
   { id: "calma", o: "hoja", t: "Tener más calma", corto: "Calma", que: "Bajar el estrés y recuperar la serenidad en los días difíciles.", grupo: ["suspiro", "etiquetar", "nombre"], ids: ["calma", "naturaleza", "arte", "neff", "escaner", "lenta", "muscular", "suspiro", "etiquetar", "nombre", "verde"] },
   { id: "movimiento", o: "zapatilla", t: "Moverse más", corto: "Moverse", que: "Ganar fuerza y energía, también con poco tiempo.", grupo: ["silla", "equilibrio", "once"], ids: ["yoga", "fuerza10", "activa", "sobremesa", "estirar", "baile", "circuito", "silla", "equilibrio", "once", "impulsos", "pasos", "fuerza"] },
@@ -303,8 +303,8 @@ export const FUNCIONES: Funcion[] = [
   { id: "metas", o: "bandera", t: "Cumplir las metas", corto: "Metas", que: "Convertir los propósitos en costumbre.", grupo: ["minimo", "sientonces", "seguimiento", "tentacion"], ids: ["elrod6", "minimo", "sientonces", "seguimiento", "woop", "tentacion", "semanal", "miedo"] },
 ];
 /** Para quien no sabe por dónde empezar: un poco de cada cosa. */
-export const ESENCIAL: Funcion = { id: "esencial", o: "estrella", t: "Lo esencial", corto: "Lo esencial", que: "Un poco de cada cosa: sueño, movimiento, comida, lectura y buena compañía.", grupo: ["pasos", "dormir", "hora", "raciones", "conversacion", "lectura30"], ids: [] };
-export const delGrupo = (f: Funcion): Tecnica[] => f.grupo.map((id) => [...HABITOS, ...TECNICAS].find((x) => x.id === id)!);
+export const ESENCIAL: Objetivo = { id: "esencial", o: "estrella", t: "Lo esencial", corto: "Lo esencial", que: "Un poco de cada cosa: sueño, movimiento, comida, lectura y buena compañía.", grupo: ["pasos", "dormir", "hora", "raciones", "conversacion", "lectura30"], ids: [] };
+export const delGrupo = (f: Objetivo): Tecnica[] => f.grupo.map((id) => [...HABITOS, ...TECNICAS].find((x) => x.id === id)!);
 
 /** Objetos 3D propios del apartado, además de los 35 de hábitos. */
 export const OBJ_CRECIMIENTO: string[] = [...Object.values(GRADOS).map(([o]) => o), "bandera", ...[...GUIAS, ...HABITOS, ...TECNICAS, ...RETOS].map((x) => x.o)];
@@ -325,9 +325,9 @@ export function alternaTecnica(c: AppConfig, t: Tecnica): Partial<AppConfig> {
 /** Hábitos que vienen de serie: ni los ha creado la persona (id «h» y siete caracteres) ni son de Crecimiento. */
 export const deSerie = (c: AppConfig) => c.habits.filter(([k]) => !/^cr-|^h[a-z0-9]{7}$/.test(k));
 /** Activa de una vez los hábitos de un grupo. Con `sustituye` se retiran los de serie; los creados por la persona y los elegidos en Crecimiento se quedan siempre. */
-export function ponGrupo(c: AppConfig, f: Funcion, sustituye = false): Partial<AppConfig> {
+export function ponGrupo(c: AppConfig, f: Objetivo, sustituye = false): Partial<AppConfig> {
   const fuera = new Set(sustituye ? deSerie(c).map(([k]) => k) : []); let n: AppConfig = { ...c, habits: c.habits.filter(([k]) => !fuera.has(k)) };
   for (const t of delGrupo(f)) if (!n.habits.some(([k]) => k === idTecnica(t))) n = { ...n, ...alternaTecnica(n, t) };
   const { habits, weights, habitIcons, habitMin, habitGoals } = n; return { habits, weights, habitIcons, habitMin, habitGoals };
 }
-export const quitaGrupo = (c: AppConfig, f: Funcion): Partial<AppConfig> => { const ids = delGrupo(f).map(idTecnica); return { habits: c.habits.filter(([k]) => !ids.includes(k)) }; };
+export const quitaGrupo = (c: AppConfig, f: Objetivo): Partial<AppConfig> => { const ids = delGrupo(f).map(idTecnica); return { habits: c.habits.filter(([k]) => !ids.includes(k)) }; };
