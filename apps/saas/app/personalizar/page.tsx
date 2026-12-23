@@ -7,7 +7,7 @@ import Interruptor from "@midia/ui/components/Interruptor";
 import Objeto3D from "@midia/ui/components/Objeto3D";
 import { sinEmoji } from "@midia/ui/lib/texto";
 import { guardaCrono, leeCrono } from "@midia/ui/lib/tiempo";
-import { conCrono, AM_STEPS, C, ajustes, soloEsencial, CUESTIONARIO, FUNCIONES, NIVELES, ORIGINAL, conOriginal, PARTES, PARTE_DE, PM_STEPS, QUESTION_SUGGESTIONS, SETUP_STEPS, TABS_BASE, TENT_NAMES, TONO_BASE, TONO_TU, cleanConfig, guiaDe, duracion, pantallas, pausa, pasoActivo, responde, textoDe, ud, type AppConfig } from "@midia/core";
+import { conCrono, AM_STEPS, C, ajustes, soloEsencial, CUESTIONARIO, FUNCIONES, NIVELES, ORIGINAL, conOriginal, PARTES, PARTE_DE, PM_STEPS, QUESTION_SUGGESTIONS, SETUP_STEPS, pasosDe, cleanSetup, veSetup, fromIso, isoDate, TABS_BASE, TENT_NAMES, TONO_BASE, TONO_TU, cleanConfig, guiaDe, duracion, pantallas, pausa, pasoActivo, responde, textoDe, ud, type AppConfig } from "@midia/core";
 import { saveConfig, session } from "../../lib/account";
 
 type Pair = [string, string];
@@ -169,7 +169,7 @@ const GRUPOS: [string, Apartado[]][] = [
 ];
 
 function Personalizar() {
-  const p = useSearchParams().get("p"), ap = GRUPOS.flatMap(([, l]) => l).find((x) => x.id === p);
+  const q = useSearchParams(), p = q.get("p"), g = q.get("g"), modo = g === "completo" || g === "al-dia" ? g : null, ap = GRUPOS.flatMap(([, l]) => l).find((x) => x.id === p);
   const [cfg, setCfg] = useState<AppConfig>(() => cleanConfig(C)), [st, setSt] = useState(""), pend = useRef<AppConfig | null>(null), t = useRef<ReturnType<typeof setTimeout>>(undefined), uid = useRef("");
   const falta = cfg.habits.length < MIN_HABITS;
   const guarda = useRef(async () => { clearTimeout(t.current); const c = pend.current; if (!c) return; pend.current = null;
@@ -179,18 +179,25 @@ function Personalizar() {
     if (s.habits.length < MIN_HABITS) { pend.current = null; return; } pend.current = s; setSt("Guardando…"); t.current = setTimeout(guarda, 500); };
   // La sesión se pide al entrar: así, al salir, el cambio queda apuntado antes de que la pantalla siguiente lea la configuración.
   useEffect(() => { session().then((s) => { uid.current = s?.id ?? ""; }).catch(() => {}); addEventListener("pagehide", guarda); return () => { removeEventListener("pagehide", guarda); guarda(); }; }, [guarda]);
-  // Abrir un apartado ya cuenta como verlo: deja de salir como pendiente en Hoy.
-  useEffect(() => { scrollTo(0, 0); setSt(""); if (p && cfg.setup && SETUP_STEPS.some((s) => s.id === p) && !cfg.setup.done.includes(p)) up({ setup: { ...cfg.setup, done: [...cfg.setup.done, p] } }); }, [p]); // eslint-disable-line
+  // Abrir un apartado ya cuenta como verlo: deja de estar pendiente en el onboarding completo.
+  useEffect(() => { scrollTo(0, 0); setSt(""); if (p && SETUP_STEPS.some((s) => s.id === p) && !cfg.setup?.done.includes(p)) up({ setup: veSetup(cfg, p, isoDate(new Date())) }); }, [p]); // eslint-disable-line
   // pushState y no <Link>: así los apartados se abren también sin conexión.
   const ve = (e: React.MouseEvent, h: string) => { if (e.metaKey || e.ctrlKey || e.shiftKey) return; e.preventDefault(); history.pushState(null, "", h); };
   const atras = <Trazo d="M19 12H5M11 6l-6 6 6 6" />;
+  const titulo = (id: string) => GRUPOS.flatMap(([, l]) => l).find((x) => x.id === id)!.t, setup = cleanSetup(cfg.setup), todos = pasosDe(cfg, "completo"), quedan = todos.filter((x) => !setup.done.includes(x)), hecho = !!setup.revisado;
+  const guiado = hecho ? `/personalizar?p=${pasosDe(cfg, "al-dia")[0]}&g=al-dia` : `/personalizar?p=${quedan[0] ?? todos[0]}&g=completo`;
   if (!ap) return <main><header className="dh"><Link className="ib" href="/ajustes" aria-label="Volver a Ajustes">{atras}</Link><h1 className="hl" style={{ flex: 1 }}>Personalizar</h1></header>
     {falta && <p className="msg" role="alert">Los hábitos no se han guardado: son necesarios al menos {MIN_HABITS}.</p>}
+    <div className="group"><a className="ar" href={guiado} onClick={(e) => ve(e, guiado)}><span className="ar-t"><b>{hecho ? "Puesta al día" : ud("Ritmia a su medida", "Ritmia a tu medida")}</b><span className="lb">{hecho ? `Repaso breve, en cualquier momento. Último: ${fromIso(setup.revisado!).toLocaleDateString("es-ES", { day: "numeric", month: "long" })}` : `Paso a paso, y se puede dejar a medias. ${todos.length - quedan.length} de ${todos.length} vistos`}</span></span><Trazo d="m9 5 7 7-7 7" /></a></div>
     {GRUPOS.map(([g, l]) => <div key={g} className="pz"><p className="lb">{g}</p><div className="group">{l.map((x) => <a key={x.id} className="ar" href={"/personalizar?p=" + x.id} onClick={(e) => ve(e, "/personalizar?p=" + x.id)}><span className="ar-t"><b>{x.t}</b><span className="lb pz-v">{x.de(cfg)}</span></span><Trazo d="m9 5 7 7-7 7" /></a>)}</div></div>)}</main>;
+  const l = modo ? pasosDe(cfg, modo) : [], i = l.indexOf(ap.id), a = (id: string) => `/personalizar?p=${id}&g=${modo}`;
   return <main><header className="dh"><a className="ib" href="/personalizar" aria-label="Volver a Personalizar" onClick={(e) => ve(e, "/personalizar")}>{atras}</a><h1 className="hl" style={{ flex: 1 }}>{ap.t}</h1>
       <span className="lb" role="status">{falta || st === "error" ? "" : st}</span></header>
     {falta && <p className="msg" role="alert">Son necesarios al menos {MIN_HABITS} hábitos para guardar.</p>}
     {st === "error" && <p className="msg" role="alert">No se ha podido guardar. <button type="button" className="link" onClick={guarda}>Reintentar</button></p>}
-    <ap.V cfg={cfg} up={up} /></main>;
+    {i >= 0 && <p className="lb">Paso {i + 1} de {l.length}. {ud("Puede dejarlo aquí: lo cambiado ya está guardado.", "Puedes dejarlo aquí: lo cambiado ya está guardado.")}</p>}
+    <ap.V cfg={cfg} up={up} />
+    {i >= 0 && <div className="cq-f">{i > 0 ? <a className="b b-text" href={a(l[i - 1])} onClick={(e) => ve(e, a(l[i - 1]))}>Paso anterior</a> : <span />}
+      {i < l.length - 1 ? <a className="b b-fill" href={a(l[i + 1])} onClick={(e) => ve(e, a(l[i + 1]))}>Seguir: {titulo(l[i + 1])}</a> : <Link className="b b-fill" href="/" onClick={() => up({ setup: { ...setup, revisado: isoDate(new Date()), pausa: undefined } })}>Terminar</Link>}</div>}</main>;
 }
 export default function Page() { return <Suspense><Personalizar /></Suspense>; }

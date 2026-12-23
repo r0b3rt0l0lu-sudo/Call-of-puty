@@ -1,23 +1,29 @@
-import { fromIso, isoDate } from "../dates";
+import { addDays } from "../dates";
+import { answered } from "../logic/nota";
+import type { Days } from "../types";
 import type { AppConfig } from "./runtime";
 
-type Paso = { id: string; title: string; why: string; /** Pantalla propia; sin ella, `id` = apartado de Personalizar (?p=). */ href?: string; boton?: string; /** Solo se ofrece si se cumple: así no se pregunta dos veces lo que ya se dijo al entrar. */ si?: (c: AppConfig) => boolean };
-/** Lo que la entrada deja para después: un paso cada vez, repartidos en los primeros días. El trato y el tono no están: se eligen al entrar. */
+/** `done`: pasos ya vistos. `revisado`: día en que se terminó o se puso al día. `pausa`: día en que se pulsó «Más adelante». */
+export type Setup = { done: string[]; revisado?: string; pausa?: string };
+export type Modo = "completo" | "al-dia";
+type Paso = { id: string; /** Solo se recorre si se cumple. */ si?: (c: AppConfig) => boolean; /** Cambia con el tiempo: se repasa en cada puesta al día. */ muda?: boolean };
+const suya = (c: AppConfig) => !c.previa; // la rutina del creador ya trae estos ajustes
+/** El onboarding completo, en orden. `id` = apartado de Personalizar (?p=). La entrada solo pide el tipo de día; todo lo demás está aquí. */
 export const SETUP_STEPS: Paso[] = [
-  { id: "idioma", title: "El idioma y el nivel", why: "El Tutor propone palabras y ejercicios a partir de estos dos datos.", si: (c) => c.features?.tutor !== false && !c.previa },
-  { id: "tutoriales", title: "Ritmia en vídeos breves", why: "Uno por sección, de menos de un minuto. El primero explica la nota del día.", href: "/tutoriales", boton: "Ver los vídeos" },
-  { id: "coach", title: "Doce preguntas para el Coach", why: "Un toque por respuesta y todas opcionales. Con ellas los consejos dejan de ser genéricos." },
-  { id: "preguntas", title: "Las preguntas de cada noche", why: "Son preguntas de sí o no para cerrar el día. Hay unas de ejemplo que se pueden cambiar o quitar.", si: (c) => !c.previa && c.partes?.includes("diario") !== false },
-  { id: "rutinas", title: "Las rutinas de mañana y noche", why: "Qué pasos incluir al empezar y al acabar el día, o una rutina ya preparada de Crecimiento.", si: (c) => !c.previa && !c.routine?.am?.guia && !c.routine?.pm?.guia },
-  { id: "tentaciones", title: "Lo que conviene evitar", why: "Móvil, excesos en la comida… La aplicación cuenta los días en que se han evitado.", si: (c) => !c.previa },
+  { id: "ia" }, { id: "coach", muda: true }, { id: "habitos", si: suya, muda: true }, { id: "horario", si: suya, muda: true }, { id: "tiempo", si: suya, muda: true },
+  { id: "rutinas", si: suya, muda: true }, { id: "preguntas", si: (c) => suya(c) && c.partes?.includes("diario") !== false }, { id: "tentaciones", si: suya }, { id: "idioma", si: suya }, { id: "hoy" },
 ];
-export type Setup = { start: string; done: string[] };
-export const cleanSetup = (x: any): Setup | undefined => /^\d{4}-\d{2}-\d{2}$/.test(String(x?.start)) ? { start: x.start, done: [...new Set<string>((Array.isArray(x.done) ? x.done : []).map(String))].filter((d) => SETUP_STEPS.some((s) => s.id === d)) } : undefined;
-
-/** Dos pasos disponibles al empezar y dos más cada día. Devuelve el siguiente sin ver, entre los que encajan con esa persona. */
-export function setupState(c: AppConfig, today: string) {
-  const s = c.setup; if (!s) return null;
-  const days = Math.max(0, Math.round((fromIso(today).getTime() - fromIso(s.start).getTime()) / 864e5)), l = SETUP_STEPS.filter((p) => p.si?.(c) !== false);
-  return { next: l.slice(0, 2 + 2 * days).find((p) => !s.done.includes(p.id)) ?? null, done: l.filter((p) => s.done.includes(p.id)).length, total: l.length };
+export const pasosDe = (c: AppConfig, modo: Modo) => SETUP_STEPS.filter((p) => (modo === "completo" || p.muda) && p.si?.(c) !== false).map((p) => p.id);
+const DIAS_USO = 3, CADA = 30, ESPERA = 14, dia = (v: unknown) => (/^\d{4}-\d{2}-\d{2}$/.test(String(v)) ? String(v) : undefined);
+/** Las cuentas del onboarding anterior (llevan `start`) empiezan este de nuevo: allí «Ahora no» también contaba como visto. */
+export const cleanSetup = (x: any): Setup => ({ done: x?.start ? [] : [...new Set<string>((Array.isArray(x?.done) ? x.done : []).map(String))].filter((d) => d === "tutoriales" || SETUP_STEPS.some((s) => s.id === d)), revisado: dia(x?.revisado), pausa: dia(x?.pausa) });
+/** Al abrir un paso queda visto; con todos vistos, el onboarding está completo. */
+export const veSetup = (c: AppConfig, id: string, today: string): Setup => { const s = cleanSetup(c.setup), done = [...new Set([...s.done, id])]; return { ...s, done, revisado: s.revisado ?? (pasosDe(c, "completo").every((p) => done.includes(p)) ? today : undefined) }; };
+/** Lo que Hoy ofrece: los vídeos al empezar, el onboarding completo cuando ya se usa la aplicación (tres días con algo registrado) y una puesta al día cada mes. */
+export function setupState(c: AppConfig, days: Days, today: string): "tutoriales" | Modo | null {
+  const s = cleanSetup(c.setup), hs = c.habits.map(([k]) => k), qs = c.questions.map(([k]) => k);
+  if (s.pausa && today < addDays(s.pausa, ESPERA)) return null;
+  if (s.revisado) return today >= addDays(s.revisado, CADA) ? "al-dia" : null;
+  if (Object.values(days).filter((d) => answered(d, hs, qs)).length >= DIAS_USO) return "completo";
+  return s.done.includes("tutoriales") ? null : "tutoriales";
 }
-export const newSetup = (d = new Date()): Setup => ({ start: isoDate(d), done: [] });

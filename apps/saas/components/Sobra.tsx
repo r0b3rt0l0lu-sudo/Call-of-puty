@@ -16,7 +16,7 @@ export default function Sobra() {
   if (hecho) return <section className="panel sec" role="status"><p>«{hecho.s.t}» se ha retirado. Se recupera en <Link className="link" href="/personalizar">Personalizar</Link>.</p>{aviso}
     <button type="button" className="b b-text" onClick={() => { guarda(hecho.antes); setHecho(null); }}>Deshacer</button></section>;
   const s = sobra(C, days, isoDate(new Date()));
-  if (!s) return <>{aviso}<SiguientePaso /></>;
+  if (!s) return <>{aviso}<SiguientePaso days={days} /></>;
   const antes = { ...C }, quita = () => { setHecho({ s, antes }); guarda(retira(antes, s.id)); };
   return <section className="panel sec" aria-labelledby="sb-t"><h2 className="ti" id="sb-t">{TXT[s.tipo](s.t)}</h2>
     <p className="lb" style={{ margin: "4px 0 12px" }}>{s.tipo === "pregunta" ? "Al retirarla deja de contar en la nota, también en la de los días anteriores." : "Se puede retirar para dejar solo lo que sirve. Lo registrado se conserva."}</p>

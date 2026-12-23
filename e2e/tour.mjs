@@ -10,11 +10,15 @@ const routes = app === "personal"
   : ["/", ...PARTES, "/semana", "/calendario", ...CAL, "/revision", "/coach", "/mas", "/tutoriales", "/progreso", "/rachas", "/historia", "/examenes", "/tutor", "/foco", ...["guia", "guia&r=sueno", "manana", "tarde", "noche", "habitos", "tecnicas", "retos"].map((x) => "/crecimiento?p=" + x), "/plan", "/ajustes", "/personalizar", ...["habitos", "horario", "rutinas", "preguntas", "tentaciones", "tiempo", "original", "meta", "idioma", "hoy", "barra", "coach", "ia"].map((x) => "/personalizar?p=" + x)];
 const b = await chromium.launch(), p = await (await b.newContext({ viewport: { width: 400, height: 860 } })).newPage(), errs = [];
 p.on("pageerror", (e) => errs.push(String(e))); p.on("console", (m) => m.type() === "error" && errs.push(m.text()));
-if (app === "saas") { // entrada corta en modo demo: elegir perfil (1 clic), y un ajuste diferido desde Hoy
+if (app === "saas") { // entrada corta en modo demo: elegir perfil (1 clic), y el onboarding completo desde Hoy
   await p.goto(base + "/"); await p.waitForURL("**/onboarding"); await p.getByRole("button", { name: /Opositor/ }).click(); await p.waitForURL(base + "/");
-  await p.getByRole("link", { name: "Ver los vídeos" }).waitFor(); await p.getByRole("button", { name: "Ahora no" }).click(); await p.getByRole("link", { name: "Ajustar ahora" }).click(); await p.waitForURL("**/personalizar?p=coach");
+  await p.getByRole("link", { name: "Ver los vídeos" }).waitFor(); await p.getByRole("button", { name: "Ahora no" }).click();
+  // con tres días registrados, Hoy ofrece el onboarding completo; se recorre entero
+  await p.evaluate(() => { for (const n of [1, 2, 3]) localStorage.setItem("day:" + new Date(Date.now() - n * 864e5).toLocaleDateString("sv"), '{"habits":{"estudio":true}}'); });
+  await p.goto(base + "/?p=habitos"); await p.getByRole("link", { name: "Empezar" }).click(); await p.getByText("Paso 1 de 10").waitFor(); await p.getByRole("link", { name: /^Seguir/ }).click();
   await p.getByRole("button", { name: "Cuidar mi salud" }).click(); await p.getByRole("button", { name: "Siguiente" }).click(); await p.locator("[aria-pressed=true]", { hasText: "Oposición" }).waitFor(); await p.getByRole("button", { name: "Siguiente" }).click(); await p.getByText("Pregunta 3 de 12").waitFor();
-  await p.goto(base + "/personalizar?p=preguntas"); await p.getByLabel("Añadir pregunta").fill("¿Has paseado?"); await p.getByRole("button", { name: "Añadir" }).first().click();
+  for (let n = 3; n <= 10; n++) { await p.getByRole("link", { name: /^Seguir/ }).click(); await p.getByText(`Paso ${n} de 10`).waitFor(); }
+  await p.getByRole("link", { name: "Terminar" }).click(); await p.waitForURL(base + "/"); await p.goto(base + "/personalizar"); await p.getByText("Puesta al día").waitFor();
 }
 for (const r of routes) {
   await p.goto(base + r); await p.waitForSelector("h1", { timeout: 8000 }); await p.waitForTimeout(500);

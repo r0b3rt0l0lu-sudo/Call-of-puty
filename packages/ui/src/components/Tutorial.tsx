@@ -7,7 +7,7 @@ const T: [string, string][] = [
   ["Progreso", "Los días seguidos en que se alcanza la meta de cada hábito, la nota media y lo que se quiere evitar. Para consultar un día concreto, basta con tocarlo en Calendario."],
   ["Crecimiento", "El único sitio donde se eligen y se crean hábitos. También hay rutinas, técnicas y retos ya preparados."],
   ["Coach", "Una conversación que tiene en cuenta los últimos días. Sirve para saber qué mejorar u organizar la semana. Responder a sus doce preguntas, en «Personalizar», afina mucho los consejos. Tiene un límite mensual de mensajes."],
-  ["Personalizar la app", "No es necesario configurarlo todo el primer día: Hoy propone un ajuste cada vez. Todos están en «Personalizar»: hábitos, horario, rutinas, partes visibles en Hoy, barra inferior, idiomas, y el trato y el tono del Coach."],
+  ["Personalizar la app", "No es necesario configurarlo todo el primer día: tras unos días de uso, Hoy propone un recorrido opcional por los ajustes. Todos están en «Personalizar»: hábitos, horario, rutinas, partes visibles en Hoy, barra inferior, idiomas, y el trato y el tono del Coach."],
   ["Datos", "«Exportar» descarga todo en un archivo. Nada se pierde al cambiar de móvil: basta con iniciar sesión."],
 ];
 /** Ayuda breve y plegable; cada entrada explica para qué sirve una parte de la app. */
