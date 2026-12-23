@@ -21,18 +21,18 @@ export default function Acciones() {
   const value = port.reduce((a, p) => { const c = rows[p.symbol]?.closes; return a + (c ? c[c.length - 1] * p.qty : 0); }, 0), loaded = port.length > 0 && port.every((p) => rows[p.symbol]?.closes);
   const review = () => { const r = [...reviews.filter((x) => x.date !== isoDate(new Date())), { date: isoDate(new Date()), value: Math.round(value * 100) / 100, cost }].slice(-52); setReviews(r); putDoc("stocks", "state", { portfolio: port, reviews: r }); };
   const analyse = async () => { setAiErr(""); setAi(""); const r = await fetch("/api/ai/acciones", { method: "POST", headers: { "content-type": "application/json" }, body: JSON.stringify({ data: port.map((p) => { const c = rows[p.symbol]?.closes; return c ? { simbolo: p.symbol, precio: c[c.length - 1], sma50: sma(c, 50), sma200: sma(c, 200), rsi14: rsi(c), volatilidad: volatility(c), caidaMax: maxDrawdown(c) } : { simbolo: p.symbol }; }) }) }); const j = await r.json(); r.ok ? setAi(j.text) : setAiErr(j.error); };
-  return <main><h1>Acciones</h1><p className="note" style={{ padding: "0 14px" }}>Información educativa, no recomendación de inversión.</p>
+  return <main><h1>Acciones</h1><p className="note">Información educativa, no recomendación de inversión.</p>
     <section className="card"><h2>Cartera <small>coste total {f(cost)}</small></h2>
-      <form className="add" style={{ flexWrap: "wrap" }} onSubmit={(e) => { e.preventDefault(); const s = nf.symbol.trim().toUpperCase(); if (/^[A-Z0-9.:-]{1,12}$/.test(s)) { save([...port.filter((p) => p.symbol !== s), { symbol: s, qty: +nf.qty || 0, cost: +nf.cost || 0 }]); setNf({ symbol: "", qty: "", cost: "" }); } }}>
+      <form className="add" onSubmit={(e) => { e.preventDefault(); const s = nf.symbol.trim().toUpperCase(); if (/^[A-Z0-9.:-]{1,12}$/.test(s)) { save([...port.filter((p) => p.symbol !== s), { symbol: s, qty: +nf.qty || 0, cost: +nf.cost || 0 }]); setNf({ symbol: "", qty: "", cost: "" }); } }}>
         <input value={nf.symbol} onChange={(e) => setNf({ ...nf, symbol: e.target.value })} placeholder="Símbolo (NVDA)" aria-label="Símbolo" /><input type="number" step="any" value={nf.qty} onChange={(e) => setNf({ ...nf, qty: e.target.value })} placeholder="Cantidad" aria-label="Cantidad" style={{ maxWidth: 100 }} /><input type="number" step="any" value={nf.cost} onChange={(e) => setNf({ ...nf, cost: e.target.value })} placeholder="Coste total" aria-label="Coste total" style={{ maxWidth: 110 }} /><button type="submit">Añadir</button></form></section>
-    {loaded && <section className="card"><h2>Evolución semanal</h2><p style={{ padding: "0 12px" }}><button className="btn" onClick={review}>Guardar revisión de hoy ({f(value)})</button> <button className="btn" onClick={analyse}>Análisis educativo (IA)</button></p>
-      {aiErr && <p className="msg" role="alert">{aiErr}</p>}{ai && <p style={{ padding: "0 14px", whiteSpace: "pre-wrap" }}>{ai}</p>}
-      <ul>{reviewDelta(reviews).reverse().map((r) => <li key={r.date} style={{ padding: "2px 14px" }}>{r.date} · {f(r.value)}{r.pct != null && <b style={{ color: r.pct >= 0 ? "#2E9E5B" : "#D13B3B" }}> {r.pct >= 0 ? "+" : ""}{f(r.pct, 1)} %</b>}</li>)}</ul></section>}
+    {loaded && <section className="card"><h2>Evolución semanal</h2><p><button className="btn" onClick={review}>Guardar revisión de hoy ({f(value)})</button> <button className="btn" onClick={analyse}>Análisis educativo (IA)</button></p>
+      {aiErr && <p className="msg" role="alert">{aiErr}</p>}{ai && <p style={{ whiteSpace: "pre-wrap" }}>{ai}</p>}
+      <ul>{reviewDelta(reviews).reverse().map((r) => <li key={r.date} style={{ padding: "2px 0" }}>{r.date} · {f(r.value)}{r.pct != null && <b style={{ color: r.pct >= 0 ? "#2E9E5B" : "#D13B3B" }}> {r.pct >= 0 ? "+" : ""}{f(r.pct, 1)} %</b>}</li>)}</ul></section>}
     {port.map((p) => { const r = rows[p.symbol], c = r?.closes, last = c?.[c.length - 1], val = last != null ? last * p.qty : null, rg = c && range52(c);
       return <section className="card" key={p.symbol}><h2>{p.symbol} <small>{r?.cur}</small></h2>
-        {r?.err ? <p className="msg" role="alert">{r.err}</p> : !c ? <p className="sub">Cargando…</p> : <div style={{ padding: "0 14px 10px" }}>
+        {r?.err ? <p className="msg" role="alert">{r.err}</p> : !c ? <p className="sub">Cargando…</p> : <div>
           <p>Precio <b>{f(last)}</b> · valor {f(val)} · {val != null && p.cost ? <b style={{ color: val >= p.cost ? "#2E9E5B" : "#D13B3B" }}>{f(((val - p.cost) / p.cost) * 100, 1)} %</b> : "–"}</p>
           <p className="sub">SMA 20/50/200: {f(sma(c, 20))} / {f(sma(c, 50))} / {f(sma(c, 200))} · RSI14 {f(rsi(c), 0)} · vol. {f(volatility(c), 0)} % · caída máx. {f(maxDrawdown(c), 0)} % · 52 sem. {f(rg?.lo)}–{f(rg?.hi)}</p>
           <Chart c={c} /><ul>{signals(c).map((s) => <li key={s}>{s}</li>)}</ul></div>}
-        <p style={{ padding: "0 12px" }}><button className="btn" onClick={() => save(port.filter((x) => x.symbol !== p.symbol))}>Quitar</button></p></section>; })}</main>;
+        <p><button className="btn" onClick={() => save(port.filter((x) => x.symbol !== p.symbol))}>Quitar</button></p></section>; })}</main>;
 }

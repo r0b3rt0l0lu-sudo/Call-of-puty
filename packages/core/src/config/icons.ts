@@ -18,7 +18,7 @@ export const ICON_DEFAULTS: Record<string, [string, string]> = {
   olla: ["cocinar", "Cocinar en casa"], maceta: ["plantas", "Cuidar las plantas"], escoba: ["orden", "Ordenar la casa"],
   libro: ["lectura", "Lectura"], lapiz: ["escribir", "Escribir"], nota: ["musica", "Practicar música"], paleta: ["crear", "Crear algo"], estrella: ["mio", "Algo para mí"], calendario: ["planificar", "Planificar el día"], crono: ["foco", "Sesión de foco"], llama: ["constancia", "Constancia diaria"],
 };
-const GUESS: [RegExp, string][] = [[/agua|beb/i, "vaso"], [/ejerc|entren|gym|gimn/i, "pesa"], [/estudi|trabaj|foco/i, "reloj"], [/le[ei]|libro|lectur/i, "libro"], [/idioma|ingl|alem|franc/i, "bocadillo"], [/medit|respir/i, "hoja"], [/sue|dorm/i, "luna"], [/corr|run/i, "zapatilla"], [/ahorr/i, "hucha"], [/cuidado|dent/i, "diente"]];
+const GUESS: [RegExp, string][] = [[/agua|beb/i, "vaso"], [/ejerc|entren|gym|gimn/i, "pesa"], [/estudi|trabaj|foco/i, "reloj"], [/le[ei]|libro|lectur/i, "libro"], [/idioma|ingl|alem|franc/i, "bocadillo"], [/medit|respir/i, "hoja"], [/sue|dorm/i, "luna"], [/corr|run/i, "zapatilla"], [/ahorr/i, "hucha"], [/cuidado|dent/i, "diente"], [/test|simulacro|examen/i, "lapiz"], [/repas/i, "calendario"], [/descone|pantalla|m[oó]vil/i, "movil"]];
 /** Icono de un hábito: el elegido, o uno que encaje con su nombre, o la estrella. */
 export const iconFor = (id: string, label: string, icons?: Record<string, string>): string => icons?.[id] ?? (ICON_KINDS.includes(id) ? id : GUESS.find(([r]) => r.test(id + " " + label))?.[1] ?? "estrella");
 const IMG = /^img:data:image\/(png|jpeg|webp);base64,[A-Za-z0-9+/=]+$/;

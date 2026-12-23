@@ -32,19 +32,19 @@ export default function Personaje() {
   const save = (n: Avatar) => { setAv(n); putDoc("avatar", "me", n).then(() => setErr(""), () => setErr("No se pudo guardar.")); };
   const coins = earned(days, H, Q, wd) - av.spent, today = new Date().toISOString().slice(0, 10);
   const open = (k: keyof typeof CHESTS) => { if (coins < CHESTS[k].cost || anim) return; setAnim(true); setRes("");
-    setTimeout(() => { const r = openChest(av, k); save(r.av); setRes(`${r.item.name} · ${RARITY[r.item.r]}${r.dup ? ` · repetida, +${r.refund} monedas` : " · ¡nueva!"}`); setAnim(false); }, matchMedia("(prefers-reduced-motion: reduce)").matches ? 0 : 700); };
-  if (!ready) return <main><p>Cargando…</p></main>;
+    setTimeout(() => { const r = openChest(av, k); save(r.av); setRes(`${r.item.name} · ${RARITY[r.item.r]}${r.dup ? ` · repetida, +${r.refund} monedas` : " · nueva"}`); setAnim(false); }, matchMedia("(prefers-reduced-motion: reduce)").matches ? 0 : 700); };
+  if (!ready) return <main aria-busy="true"><p>Cargando…</p></main>;
   const owned = ITEMS.filter((i) => av.inv[i.id]);
   return <main><h1>Personaje</h1>
     <section className="card" style={{ textAlign: "center" }}><div className={anim ? "shake" : ""} style={{ display: "inline-block", padding: 10 }}><Fig av={av} mood={(days[today] as any)?.mood} /></div>
-      <p><b>🪙 {coins}</b> monedas</p>
+      <p><b>{coins}</b> monedas</p>
       <div className="add" style={{ flexWrap: "wrap", justifyContent: "center" }}>{(Object.entries(CHESTS) as [keyof typeof CHESTS, (typeof CHESTS)[keyof typeof CHESTS]][]).map(([k, c]) => <button key={k} disabled={coins < c.cost || anim} onClick={() => open(k)}>Cofre {({ comun: "común", raro: "raro", epico: "épico" } as Record<string, string>)[k]} · {c.cost}</button>)}</div>
       <p role="status" aria-live="polite">{res}</p>{err && <p className="msg" role="alert">{err}</p>}</section>
-    <section className="card"><h2>Aspecto</h2><div className="add" style={{ flexWrap: "wrap" }}>
+    <section className="card"><h2>Aspecto</h2><div className="add">
       <select aria-label="Piel" value={av.base.skin} onChange={(e) => save({ ...av, base: { ...av.base, skin: +e.target.value } })}>{SKINS.map((_, i) => <option key={i} value={i}>Piel {i + 1}</option>)}</select>
       <select aria-label="Pelo" value={av.base.hair} onChange={(e) => save({ ...av, base: { ...av.base, hair: e.target.value } })}>{HAIRS.map((h) => <option key={h}>{h}</option>)}</select>
       <select aria-label="Color de pelo" value={av.base.hairc} onChange={(e) => save({ ...av, base: { ...av.base, hairc: +e.target.value } })}>{HAIRC.map((_, i) => <option key={i} value={i}>Color {i + 1}</option>)}</select></div></section>
     <section className="card"><h2>Armario</h2>{SLOTS.map((s) => <div key={s} className="add" style={{ alignItems: "center" }}><span style={{ minWidth: 86, textTransform: "capitalize" }}>{s}</span>
       <select aria-label={`Elegir ${s}`} value={av.eq[s] ?? ""} onChange={(e) => save({ ...av, eq: { ...av.eq, [s]: e.target.value || undefined } })}><option value="">—</option>{owned.filter((i) => i.slot === s).map((i: Item) => <option key={i.id} value={i.id}>{i.name} ({RARITY[i.r]}){av.inv[i.id] > 1 ? ` ×${av.inv[i.id]}` : ""}</option>)}</select></div>)}</section>
-    {av.log.length > 0 && <section className="card"><h2>Registro</h2><ul>{av.log.slice(0, 10).map((l, i) => <li key={i} style={{ padding: "2px 14px" }}>{l}</li>)}</ul></section>}</main>;
+    {av.log.length > 0 && <section className="card"><h2>Registro</h2><ul>{av.log.slice(0, 10).map((l, i) => <li key={i} style={{ padding: "2px 0" }}>{l}</li>)}</ul></section>}</main>;
 }

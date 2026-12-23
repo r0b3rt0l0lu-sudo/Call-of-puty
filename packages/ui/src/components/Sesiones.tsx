@@ -3,6 +3,7 @@ import { apiFetch } from "../lib/api";
 import { useEffect, useState } from "react";
 import { RATING, addMinutes, topicColor, topicMin, addDays, effHours, isoDate, prodHours, rate, type Exam, type Session } from "@midia/core";
 import { loadCol, patchDoc, putDoc } from "../lib/store";
+import { VALORA } from "../lib/texto";
 
 type Pool = Record<string, Record<string, number>>;
 export default function Sesiones() {
@@ -48,16 +49,16 @@ export default function Sesiones() {
     setEditing(""); setF({ ...f, title: "" }); };
   const startEdit = (s: Session) => { setEditing(s.id); setF({ title: s.title, min: s.min, start: s.start ?? "", exam: s.exam ?? "", topic: s.topic ?? "", subj: s.subj ?? "" }); };
   const topics = ex[f.exam]?.topics ?? [];
-  return <section className="card" aria-labelledby="se-t"><h2 id="se-t">📝 Sesiones de estudio</h2>
+  return <section className="card" aria-labelledby="se-t"><h2 id="se-t">Sesiones de estudio</h2>
     <div className="add"><input type="date" value={date} onChange={(e) => e.target.value && setDate(e.target.value)} aria-label="Día de las sesiones" /></div>
     <ul>{list.length ? list.map((s) => <li key={s.id}><label className="row"><input type="checkbox" checked={!!s.done} disabled={!canDo} onChange={() => toggle(s)} /><span className="box"><svg viewBox="0 0 24 24"><path d="M5 12.5l4.5 4.5L19 7.5" /></svg></span>
-      <button type="button" className="link" style={{ minWidth: 44 }} aria-label={`Editar ${s.title}`} onClick={(e) => { e.preventDefault(); startEdit(s); }}>✏️</button><span className="label">{s.start && <b>{s.start} · </b>}{s.title} <small>{s.min} min{s.topic ? ` · ${s.topic}` : ""}{s.exam && ex[s.exam] ? ` · ${ex[s.exam].subject}` : s.subj ? ` · ${s.subj}` : ""}</small></span>
+      <button type="button" className="link" style={{ minWidth: 44 }} aria-label={`Editar ${s.title}`} onClick={(e) => { e.preventDefault(); startEdit(s); }}>Editar</button><span className="label">{s.start && <b>{s.start} · </b>}{s.title} <small>{s.min} min{s.topic ? ` · ${s.topic}` : ""}{s.exam && ex[s.exam] ? ` · ${ex[s.exam].subject}` : s.subj ? ` · ${s.subj}` : ""}</small></span>
       <button type="button" className="del" style={del === s.id ? { width: "auto", padding: "0 10px" } : undefined} onClick={(e) => { e.preventDefault(); remove(s); }} aria-label={del === s.id ? `Pulsa otra vez para borrar ${s.title}` : `Borrar ${s.title}`}>{del === s.id ? "¿Seguro?" : "×"}</button></label>
-      {s.done && <div style={{ padding: "0 14px 6px" }}>{s.topic && <div className="pg" role="radiogroup" aria-label={`Cómo fue ${s.title}`}>{RATING.map((c) => <button key={c} role="radio" aria-checked={s.fb?.ratings?.[s.topic!] === c} aria-label={c} style={{ minWidth: 44, background: s.fb?.ratings?.[s.topic!] === c ? "var(--accent)" : "transparent" }} onClick={() => rateSes(s, c)}>{s.fb?.ratings?.[s.topic!] === c ? "✓" : c[0].toUpperCase()}</button>)}</div>}
+      {s.done && <div>{s.topic && <div className="pg" role="radiogroup" aria-label={`Cómo fue ${s.title}`}>{RATING.map((c) => <button key={c} role="radio" aria-checked={s.fb?.ratings?.[s.topic!] === c} onClick={() => rateSes(s, c)}>{VALORA[c][0]}</button>)}</div>}
         <input maxLength={400} defaultValue={s.fb?.note ?? ""} placeholder="Nota (opcional)" aria-label={`Nota de ${s.title}`} onBlur={(e) => e.target.value !== (s.fb?.note ?? "") && rateSes(s, null, e.target.value)} style={{ width: "100%" }} /></div>}</li>) : <li className="empty">No hay sesiones este día.</li>}</ul>
-    {list.some((s) => s.done) && <p className="sub" style={{ padding: "0 14px" }}>Estudio efectivo: {effHours(list).toLocaleString("es-ES", { maximumFractionDigits: 1 })} h · productivas: {prodHours(list).toLocaleString("es-ES", { maximumFractionDigits: 1 })} h</p>}
-    {!canDo && list.length > 0 && <p className="note" style={{ padding: "0 14px" }}>Solo se pueden marcar hoy y ayer.</p>}
-    <form className="add" style={{ flexWrap: "wrap" }} onSubmit={add}>
+    {list.some((s) => s.done) && <p className="sub">Estudio efectivo: {effHours(list).toLocaleString("es-ES", { maximumFractionDigits: 1 })} h · productivas: {prodHours(list).toLocaleString("es-ES", { maximumFractionDigits: 1 })} h</p>}
+    {!canDo && list.length > 0 && <p className="note">Solo se pueden marcar hoy y ayer.</p>}
+    <form className="add" onSubmit={add}>
       <input value={f.title} onChange={(e) => setF({ ...f, title: e.target.value })} placeholder="Qué vas a estudiar" aria-label="Título de la sesión" maxLength={80} />
       <input type="number" min={5} max={600} step={5} value={f.min} onChange={(e) => setF({ ...f, min: +e.target.value })} aria-label="Minutos" style={{ maxWidth: 90 }} />
       <input type="time" value={f.start} onChange={(e) => setF({ ...f, start: e.target.value })} aria-label="Hora" style={{ maxWidth: 120 }} />
@@ -65,6 +66,6 @@ export default function Sesiones() {
       {f.exam ? <select value={f.topic} onChange={(e) => setF({ ...f, topic: e.target.value })} aria-label="Tema"><option value="">Sin tema</option>{topics.map((t) => <option key={t.name}>{t.name}</option>)}</select>
         : <input value={f.subj} onChange={(e) => setF({ ...f, subj: e.target.value })} placeholder="Asignatura (bolsa)" aria-label="Asignatura" maxLength={60} />}
       <button type="submit">{editing ? "Guardar" : "Añadir"}</button>{editing && <button type="button" onClick={() => { setEditing(""); setF({ ...f, title: "" }); }}>Cancelar</button>}</form>
-    <p style={{ padding: "0 12px" }}><button type="button" className="btn" onClick={gen} disabled={busy}>{busy ? "Pensando…" : "✨ Generar sesiones con IA"}</button></p>
+    <p><button type="button" className="btn" onClick={gen} disabled={busy}>{busy ? "Pensando…" : "Generar sesiones con IA"}</button></p>
     {err && <p className="msg" role="alert">{err}</p>}</section>;
 }

@@ -29,12 +29,12 @@ export default function Indicadores({ days, today, onSet }: { days: Days; today:
     ["luna", "luna", moon, `Luna: ${sleep} horas dormidas, meta ${cfg.sueno}`, `Luna ${sleep || "–"} h${sAvg ? ` · media ${sAvg.toFixed(1)}` : ""}`],
     ["bateria", "movil", bat, `Batería: ${scr} minutos de pantalla, tope ${cfg.pantalla}`, `Batería ${Math.round(bat * 100)} %`],
   ];
-  return <section className="panel" aria-labelledby="ind-t"><h2 className="ti" id="ind-t" style={{ padding: "12px 16px 0" }}>Indicadores</h2>
+  return <section className="panel" aria-labelledby="ind-t"><h2 className="ti" id="ind-t">Indicadores</h2>
     <div className="ind">
       {cells.map(([k, kind, lv, label, cap]) => (k !== "escudo" || tent) && show(k) && <figure key={k}><div role="img" aria-label={label}><Objeto3D kind={kind} level={Math.min(1, Math.max(0, lv))} size={64} /></div><figcaption className="lb">{cap}</figcaption></figure>)}
     </div>
     <details className="ind-in"><summary>Ajustar indicadores</summary>
-      <fieldset style={{ border: 0, padding: 0 }}><legend>Mostrar</legend>{IND_ALL.map(([k, l]) => <label key={k}><input type="checkbox" checked={show(k)} onChange={() => toggle(k)} /> {l}</label>)}</fieldset>
+      <fieldset><legend>Mostrar</legend>{IND_ALL.map(([k, l]) => <label key={k}><input type="checkbox" checked={show(k)} onChange={() => toggle(k)} /> {l}</label>)}</fieldset>
       <div className="ind-g"><label>Ahorro hoy (€)<input type="number" inputMode="decimal" step="any" value={dayInd(days, today, "ahorro") || ""} onChange={(e) => onSet(["ind", "ahorro"], +e.target.value || 0, today)} /></label>
       <label>Sueño (h)<input type="number" inputMode="decimal" min={0} max={24} step="0.25" value={sleep || ""} onChange={(e) => onSet(["ind", "sueno"], Math.min(24, Math.max(0, +e.target.value || 0)), today)} /></label>
       <label>Pantalla (min)<input type="number" inputMode="numeric" min={0} max={1440} value={scr || ""} onChange={(e) => onSet(["ind", "pantalla"], Math.min(1440, Math.max(0, Math.round(+e.target.value || 0))), today)} /></label>

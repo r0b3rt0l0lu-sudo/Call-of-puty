@@ -1,5 +1,5 @@
 import MasList from "@midia/ui/components/MasList";
-const L = [["/revision", "semana", "Revisión semanal"], ["/rachas", "rachas", "Rachas"], ["/historia", "historia", "Historia"], ["/examenes", "examenes", "Exámenes"], ["/aleman", "tutor", "Alemán"], ["/resumen", "resumen", "Resumen de hoy"], ["/comunicacion", "coach", "Comunicación semanal"], ["/cuadrante", "semana", "Cuadrante de tareas"], ["/foco", "foco", "Foco (temporizador)"], ["/personaje", "hoy", "Personaje"], ["/ajustes", "ajustes", "Ajustes"]];
+const L = [["/revision", "calendario", "Revisión semanal"], ["/rachas", "llama", "Rachas"], ["/historia", "reloj", "Historia"], ["/examenes", "lapiz", "Exámenes"], ["/aleman", "bocadillo", "Alemán"], ["/resumen", "libro", "Resumen de hoy"], ["/comunicacion", "telefono", "Comunicación semanal"], ["/cuadrante", "diana", "Cuadrante de tareas"], ["/foco", "crono", "Foco"], ["/personaje", "estrella", "Personaje"], ["/ajustes", "paleta", "Ajustes"]];
 export default function Mas() {
-  return <MasList links={L} profile="Ajustes, datos y copia de seguridad" />;
+  return <MasList links={L} />;
 }

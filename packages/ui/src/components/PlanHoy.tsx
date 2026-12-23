@@ -18,5 +18,5 @@ export default function PlanHoy({ days, setDays, weeks, reto, exams }: { days: D
   const tick = (i: number, v: boolean) => plan && write({ ...plan, items: plan.items.map((x, j) => (j === i ? { ...x, done: v } : x)) });
   return <section className="card" aria-labelledby="pd-t"><h2 id="pd-t">Plan de hoy para tu semana</h2>
     <ul>{plan?.items?.map((x, i) => <li key={i}><label className="row"><input type="checkbox" checked={!!x.done} onChange={(e) => tick(i, e.target.checked)} /><span className="box"><svg viewBox="0 0 24 24"><path d="M5 12.5l4.5 4.5L19 7.5" /></svg></span><span className="label"><small>{x.cat}</small> {x.text}{x.why && <small> · {x.why}</small>}</span></label></li>)}</ul>
-    <p style={{ padding: "0 12px" }}><button className="btn" onClick={gen} disabled={busy}>{busy ? "Trazando…" : plan ? "Rehacer" : "Trazar"}</button></p>{err && <p className="msg" role="alert">{err}</p>}</section>;
+    <p><button className="btn" onClick={gen} disabled={busy}>{busy ? "Trazando…" : plan ? "Rehacer" : "Trazar"}</button></p>{err && <p className="msg" role="alert">{err}</p>}</section>;
 }

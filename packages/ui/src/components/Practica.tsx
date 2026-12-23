@@ -17,16 +17,16 @@ export default function Practica({ materia, tema, learner, onChange }: { materia
   const answer = (k: number) => { if (pick !== null || !q) return; setPick(k); const ok = k === q.answer; setScore(([a, b]) => [a + (ok ? 1 : 0), b + 1]); onChange(applyResult(l, { date: isoDate(new Date()), q: q.q, ok, gap: q.gap || tema })); };
   const explain = async () => { if (!q || pick === null) return; setBusy(true); setErr(""); try { setExpl((await post({ kind: "explicar", q: q.q, opciones: q.options, correcta: q.answer, elegida: pick, laguna: q.gap })).text); } catch (e) { setErr((e as Error).message); } setBusy(false); };
   const done = qs.length > 0 && i >= qs.length;
-  return <div className="practica"><button className="btn" aria-expanded={open} onClick={() => setOpen(!open)}>🧠 Practicar con IA{gaps.length ? ` · ${gaps.length} laguna${gaps.length > 1 ? "s" : ""}` : ""}</button>
+  return <div className="practica"><button className="btn" aria-expanded={open} onClick={() => setOpen(!open)}>Practicar con IA{gaps.length ? ` · ${gaps.length} laguna${gaps.length > 1 ? "s" : ""}` : ""}</button>
     {open && <div role="region" aria-label={`Práctica de ${tema}`}>
       <p className="sub">Nivel actual: {LV[diff]} · {l.known.length} dominado{l.known.length === 1 ? "" : "s"} · {l.weak.filter((w) => w.state === "resolved").length} resuelta{l.weak.filter((w) => w.state === "resolved").length === 1 ? "" : "s"}</p>
       {gaps.length > 0 && <p className="sub">A reforzar: {gaps.map((w) => w.text).join(" · ")}</p>}
       {!qs.length && <button className="btn" disabled={busy} onClick={gen}>{busy ? "Preparando…" : "Generar 4 preguntas"}</button>}
       {q && !done && <div><h3>Pregunta {i + 1} de {qs.length}</h3><p>{q.q}</p>
-        <div role="group" aria-label="Opciones" style={{ display: "grid", gap: 6 }}>{q.options.map((o, k) => <button key={k} className="btn" aria-pressed={pick === k} disabled={pick !== null} style={{ textAlign: "left", minHeight: 44, outline: pick !== null && k === q.answer ? "2px solid #2E9E5B" : pick === k ? "2px solid #D13B3B" : undefined }} onClick={() => answer(k)}>{String.fromCharCode(65 + k)}. {o}{pick !== null && k === q.answer ? " ✓" : pick === k ? " ✗" : ""}</button>)}</div>
-        {pick !== null && <div role="status"><p><b>{pick === q.answer ? "¡Correcto!" : "No es esa."}</b> {q.why}</p>
+        <div role="group" aria-label="Opciones" style={{ display: "grid", gap: 6 }}>{q.options.map((o, k) => <button key={k} className={"op" + (pick !== null && k === q.answer ? " ok" : pick === k ? " mal" : "")} aria-pressed={pick === k} disabled={pick !== null} onClick={() => answer(k)}>{String.fromCharCode(65 + k)}. {o}{pick !== null && k === q.answer ? " · correcta" : pick === k ? " · tu respuesta" : ""}</button>)}</div>
+        {pick !== null && <div role="status"><p><b>{pick === q.answer ? "Correcto." : "No es esa."}</b> {q.why}</p>
           {pick !== q.answer && !expl && <button className="btn" disabled={busy} onClick={explain}>{busy ? "Pensando…" : "Explícamelo paso a paso"}</button>}{expl && <p style={{ whiteSpace: "pre-wrap" }}>{expl}</p>}
           <button className="btn" onClick={() => { setI(i + 1); setPick(null); setExpl(""); }}>{i + 1 < qs.length ? "Siguiente" : "Terminar"}</button></div>}</div>}
       {done && <div role="status"><p><b>{score[0]} de {score[1]}</b> aciertos. {gaps.length ? "La siguiente tanda se centrará en tus lagunas." : "Sin lagunas abiertas por ahora."}</p><button className="btn" disabled={busy} onClick={() => { setQs([]); gen(); }}>Otra tanda</button></div>}
-      {note && <p className="sub">{note}</p>}{err && <p role="alert" className="err">{err}</p>}</div>}</div>;
+      {note && <p className="sub">{note}</p>}{err && <p role="alert" className="msg">{err}</p>}</div>}</div>;
 }
