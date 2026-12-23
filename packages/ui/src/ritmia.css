@@ -175,9 +175,10 @@ ul{list-style:none;margin:0;padding:0}
 .r2 .cristal::before{content:"";position:absolute;z-index:1;inset:0;padding:1.5px;border-radius:inherit;pointer-events:none;background:linear-gradient(135deg,var(--canto));-webkit-mask:linear-gradient(#000 0 0) content-box,linear-gradient(#000 0 0);-webkit-mask-composite:xor;mask:linear-gradient(#000 0 0) content-box exclude,linear-gradient(#000 0 0)}
 @supports not ((backdrop-filter:blur(1px)) or (-webkit-backdrop-filter:blur(1px))){:root .r2 .cristal.cristal.cristal{background:var(--vidrio-op)}}
 @media(prefers-reduced-transparency:reduce){:root .r2 .cristal.cristal.cristal{background:var(--vidrio-op);-webkit-backdrop-filter:none;backdrop-filter:none}}
-/* Bienvenida: los perfiles de ejemplo, en una barra de cristal */
+/* Partes de Hoy: seis objetos que se llenan con lo hecho */
 .r2 .partes{position:sticky;z-index:9;top:max(8px,env(safe-area-inset-top));display:flex;margin:4px -10px 14px;padding:5px;border-radius:26px}
 .r2 .partes :is(a,button){position:relative;flex:1 1 0;border:0;background:none;min-width:0;display:grid;justify-items:center;padding:4px 0 7px;border-radius:21px;color:var(--on);font-size:12px;line-height:15px;font-weight:600;text-decoration:none;transition:color .3s .1s}
+.r2 .partes:has(>:nth-child(8)) a{font-size:min(12px,2.9vw)}
 .r2 .partes :is([aria-current=page],[aria-pressed=true]){color:#fff}
 .r2 .partes .ob{transition:transform .35s var(--sale)}
 .r2 .partes :active>.ob{transform:scale(.88)}
@@ -218,7 +219,7 @@ ul{list-style:none;margin:0;padding:0}
 .r2 .cl-o li{display:grid;justify-items:center;align-content:start;gap:2px;text-align:center}
 .r2 .cl-o .lb{color:var(--on);font-size:13px;line-height:17px}
 .r2 .cl-p{padding:0}
-/* Barra de secciones: un interruptor con tantas posiciones como pestañas */
+/* Barra de secciones: un interruptor de cinco posiciones */
 .r2 .tabs{position:fixed;z-index:10;inset:auto 10px calc(10px + env(safe-area-inset-bottom));max-width:540px;margin:0 auto;padding:5px;border-radius:30px;view-transition-name:tabs}
 .r2 .tabs>div{position:relative;display:flex}
 .r2 .tabs a{position:relative;flex:1 1 0;min-width:0;display:grid;justify-items:center;align-content:center;gap:3px;height:58px;border-radius:25px;color:var(--on);font-size:12px;line-height:14px;font-weight:600;text-decoration:none;transition:color .3s .1s}
@@ -260,6 +261,7 @@ ul{list-style:none;margin:0;padding:0}
 .r2 .dn-f{display:flex;justify-content:space-between;align-items:center;gap:12px;margin-top:16px}
 .r2 .dn-f .chip{background:var(--pri);color:var(--on-pri)}
 
+/* Disposición sencilla de los primeros días */
 /* Hoy, arriba: qué toca ahora en una frase y, al lado, la nota. Todo lo demás de la nota está en su hoja */
 .r2 .ya{display:flex;align-items:flex-end;justify-content:space-between;gap:16px;padding:26px 0 40px}
 .r2 .ya-t{flex:1;min-width:0;display:grid;justify-items:start;gap:18px}
@@ -661,7 +663,9 @@ html[data-rm=on] *,html[data-rm=on] *::before,html[data-rm=on] *::after{animatio
 .r2 .cr .hobj b{font-size:17px;line-height:22px;margin-bottom:2px}
 .r2 .cr .hcell>.sw{top:18px;right:18px}
 .r2 .cr-v{position:absolute;left:108px;bottom:4px;min-height:44px}
+.r2 .cr-b{margin-left:-12px}
 .r2 .cr-u{margin:10px 0 4px}
+.r2 .cr-u+section .cr-s{margin:4px 0 16px}
 .r2 .cr-q{margin:14px 0 4px;font-size:22px;line-height:28px}
 .r2 .cr-m{margin:12px 0 16px}
 .r2 .mas .ti{display:block}.r2 .mas summary .lb{font-weight:400}.r2 .mas+.mas{margin-top:3px}
@@ -674,12 +678,16 @@ html[data-rm=on] *,html[data-rm=on] *::before,html[data-rm=on] *::after{animatio
 .r2 .hoja summary{display:flex;align-items:center;min-height:44px;font-weight:600}
 .r2 .hoja details p{padding:4px 0}
 .r2 .cr-t2{margin:26px 0 10px}
-.r2 .cr-u+section .cr-s{margin:4px 0 16px}
+.r2 .cr-g+section .cr-s{margin:4px 0 16px}
 .r2 .cr-e{margin-top:18px}
 .r2 .cr-o .hobj{padding:20px 14px 18px;align-items:center;text-align:center;text-decoration:none}
 .r2 .cr-o .hobj span{display:grid}
 .r2 .cr-e .hobj{flex-direction:row;gap:14px;text-align:left}
 .r2 .cr-e .hobj .ob{flex:none;margin:0}
+.r2 .cr-c{display:flex;gap:8px;margin:14px -20px 0;padding:4px 20px;overflow-x:auto;scrollbar-width:none}
+.r2 .cr-c::-webkit-scrollbar{display:none}
+.r2 .cr-c button{flex:none;min-height:44px;padding:0 16px;border:0;border-radius:99px;background:var(--s-high);color:var(--on);font:650 15px/1.2 var(--font-rf),sans-serif}
+.r2 .cr-c button[aria-pressed=true]{background:var(--pri);color:var(--on-pri)}
 .r2 .cr-f{margin-top:22px!important}
 .r2 .cr-h{display:flex;align-items:center;gap:14px}
 .r2 .cr-h .ob{flex:none}
@@ -699,3 +707,39 @@ html[data-rm=on] *,html[data-rm=on] *::before,html[data-rm=on] *::after{animatio
 .r2 .guia>.stretch{justify-content:center}
 .r2 .pasos-c{margin-top:10px;text-align:center}
 .r2 .cl-d1{display:grid;gap:8px;margin:0 0 14px;padding:0;list-style:none;font-size:15px;line-height:22px;overflow-wrap:anywhere}
+
+/* Primeros días: el hábito del compromiso ocupa todo el ancho, la guía y la firma */
+.r2 .hcell.gran{grid-column:1/-1}
+.r2 .hgrid:has(.gran):not(.tres)>:last-child:nth-child(even){grid-column:span 2}.r2 .hgrid:has(.gran):not(.tres)>:last-child:nth-child(odd){grid-column:auto}
+.r2 .gu{display:grid;gap:14px;margin-bottom:28px}
+.r2 .gu-d{display:flex;align-items:center;gap:6px}
+.r2 .gu-d .lb{flex:1}
+.r2 .gu-d i{width:26px;height:8px;border-radius:99px;background:var(--s-top)}
+.r2 .gu-d i.on{background:linear-gradient(90deg,var(--pri),#3FA9DD)}
+.r2 .gu-b{display:flex;flex-wrap:wrap;gap:4px 8px}
+.r2 .en{display:flex;flex-direction:column;min-height:calc(100svh - 60px)}
+.r2 main.en{padding-bottom:calc(24px + env(safe-area-inset-bottom))}
+.r2 :is(.en-p,.en-c,.en-f){width:100%}
+.r2 .en-p{display:flex;align-items:center;gap:12px;min-height:48px;margin-bottom:10px}
+.r2 .en-p>div{flex:1;height:8px;border-radius:99px;overflow:hidden;background:var(--fantasma)}
+.r2 .en-p>div i{display:block;height:100%;border-radius:99px;background:linear-gradient(90deg,var(--pri),#3FA9DD 60%,var(--oro));transition:width .6s var(--desliza)}
+.r2 .en-c{flex:1;animation:entra .45s var(--desliza)}
+.r2 .en-c>.hl{font-size:30px;line-height:35px}
+.r2 .en-c>.bd{margin:10px 0 22px}
+.r2 .en-c>.co-t{margin-top:14px}
+.r2 .en-c label{display:block;font-weight:650}
+.r2 .en-c label+label{margin-top:22px}
+.r2 .en-c label :is(input,textarea){margin-top:8px}
+.r2 .en-c label .lb{display:block;font-weight:400}
+.r2 .en-f{position:sticky;z-index:5;bottom:calc(12px + env(safe-area-inset-bottom));display:grid;gap:6px;margin-top:22px}
+.r2 .en-f .b{width:100%}
+.r2 .fi{position:relative;margin-top:14px;border-radius:18px;background:var(--s-high)}
+.r2 .fi svg{display:block;width:100%;touch-action:none;cursor:crosshair}
+.r2 .fi::after{content:"";position:absolute;inset:auto 24px 34px;height:1.5px;background:var(--outline);opacity:.5;pointer-events:none}
+.r2 .fi>.lb{position:absolute;inset:auto 0 10px;text-align:center;pointer-events:none}
+.r2 .fi-v{display:block;width:100%;max-width:300px;color:var(--pri)}
+.r2 .fi-t{margin:14px 0;color:var(--pri);font:italic 500 34px/1.2 "Snell Roundhand","Segoe Script","Brush Script MT",cursive;overflow-wrap:anywhere}
+.r2 .co-t{font:700 24px/30px var(--fd);font-stretch:108%;text-wrap:balance}
+.r2 .en-s{display:grid;justify-items:center;text-align:center}
+.r2 .en-s+.en-f{position:static}
+.r2 .en-s .ob{margin:7vh auto 14px}

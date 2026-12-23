@@ -19,14 +19,16 @@ export const I: Record<string, string> = {
   "/foco": "M19 13.500a7 7 0 1 1-14 0 7 7 0 0 1 14 0ZM12 10v3.500l2.2 1.500M9.5 3h5M12 3v3.5",
   "/personaje": "M16 8a4 4 0 1 1-8 0 4 4 0 0 1 8 0ZM4.5 20c.8-3.6 3.8-5.5 7.5-5.500s6.7 1.9 7.5 5.5",
   "/tutoriales": "M3 6a2 2 0 0 1 2-2h14a2 2 0 0 1 2 2v12a2 2 0 0 1-2 2H5a2 2 0 0 1-2-2ZM10 8.500v7l6-3.500Z",
+  "/medida": "M4 7h10M18 7h2M4 17h2M10 17h10M16 5v4M8 15v4M4 12h16",
+  "/compromiso": "M4 17c3-1 4-9 6.500-11 1.500-1 2.500 1 1 4C9.500 14 8 17 9.500 17.500s2.500-3 4-3 .5 2.500 2 2.500 2-1 4.500-1M4 21h16",
   "/plan": "M3 6h18v12H3V6ZM3 10h18M7 14.500h4",
   "/ajustes": "M4 7h9M17 7h3M4 17h3M11 17h9M17 7a2 2 0 1 1-4 0 2 2 0 0 1 4 0ZM11 17a2 2 0 1 1-4 0 2 2 0 0 1 4 0Z",
 };
 const Svg = ({ d, c }: { d: string; c?: string }) => <svg className={c} width="24" height="24" viewBox="0 0 24 24" fill="none" stroke="currentColor" strokeWidth="1.8" strokeLinecap="round" strokeLinejoin="round" aria-hidden><path d={d} /></svg>;
 /** Pantalla «Más»: filas como las de unos ajustes. links: [ruta, texto, para qué sirve]. */
-export default function MasList({ links }: { links: string[][] }) {
-  const cuenta = (h: string) => h === "/ajustes" || h === "/personalizar" || h === "/plan" || h === "/tutoriales", fila = ([h, l, d]: string[]) => <Link key={h} className="ar" href={h}><Svg c="ic" d={I[h]} /><span className="ar-t"><b>{l}</b>{d && <span className="lb">{d}</span>}</span><Svg d="m9 5 7 7-7 7" /></Link>;
+export default function MasList({ links, titulos = ["Progreso", "Cuenta"] }: { links: string[][]; titulos?: [string, string] }) {
+  const cuenta = (h: string) => h === "/ajustes" || h === "/personalizar" || h === "/plan" || h === "/tutoriales" || h === "/medida" || h === "/compromiso", fila = ([h, l, d]: string[]) => <Link key={h} className="ar" href={h}><Svg c="ic" d={I[h]} /><span className="ar-t"><b>{l}</b>{d && <span className="lb">{d}</span>}</span><Svg d="m9 5 7 7-7 7" /></Link>;
   return <main><h1 className="hl">Más</h1>
-    <div className="group">{links.filter(([h]) => !cuenta(h)).map(fila)}</div>
-    <p className="lb">La aplicación</p><div className="group">{links.filter(([h]) => cuenta(h)).map(fila)}</div></main>;
+    {titulos[0] && <p className="lb">{titulos[0]}</p>}<div className="group">{links.filter(([h]) => !cuenta(h)).map(fila)}</div>
+    <p className="lb">{titulos[1]}</p><div className="group">{links.filter(([h]) => cuenta(h)).map(fila)}</div></main>;
 }

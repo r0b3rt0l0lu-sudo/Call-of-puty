@@ -14,7 +14,7 @@ export * from "./config/saas"; export * from "./config/cuestionario";
 export * from "./config/routines"; export * from "./logic/indicators";
 export * from "./config/profiles"; export * from "./config/crecimiento"; export * from "./config/adapta"; export * from "./config/original";
 export * from "./config/icons";
-export * from "./config/goals"; export * from "./config/setup";
+export * from "./config/goals"; export * from "./config/setup"; export * from "./config/fase";
 export * from "./logic/patron"; export * from "./logic/cierre";
 export * from "./logic/revision";
 export * from "./logic/recordatorio";

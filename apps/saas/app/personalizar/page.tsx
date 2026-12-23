@@ -7,7 +7,7 @@ import Interruptor from "@midia/ui/components/Interruptor";
 import Objeto3D from "@midia/ui/components/Objeto3D";
 import { sinEmoji } from "@midia/ui/lib/texto";
 import { guardaCrono, leeCrono } from "@midia/ui/lib/tiempo";
-import { conCrono, AM_STEPS, LANGS, soloEsencial, CUESTIONARIO, FUNCIONES, NIVELES, ORIGINAL, conOriginal, PARTES, PARTE_DE, PM_STEPS, QUESTION_SUGGESTIONS, TABS_BASE, TENT_NAMES, TONO_BASE, TONO_TU, fromIso, guiaDe, duracion, pantallas, pausa, pasoActivo, textoDe, ud, type AppConfig } from "@midia/core";
+import { empezado, enLight, conCrono, AM_STEPS, LANGS, soloEsencial, CUESTIONARIO, FUNCIONES, NIVELES, ORIGINAL, conOriginal, PARTES, PARTE_DE, PM_STEPS, QUESTION_SUGGESTIONS, TABS_BASE, TENT_NAMES, TONO_BASE, TONO_TU, fromIso, guiaDe, duracion, pantallas, pausa, pasoActivo, textoDe, ud, type AppConfig } from "@midia/core";
 import { Encaja, Preguntas } from "../../components/Cuestionario";
 import { useConfig, type P } from "../../lib/useConfig";
 
@@ -42,7 +42,7 @@ const Habitos = ({ cfg, up }: P) => <><p><Link className="b b-fill cr-s" href="/
 
 function Horario({ cfg, up }: P) {
   const h = cfg.horas!, [lo, hi] = cfg.goalsWindow;
-  return <><section className="card"><p className="sub">Hoy propone la rutina de cada momento según estas horas.</p>
+  return <><section className="card"><p className="sub">La app se abre en la parte del día que corresponde según estas horas.</p>
     <div className="hrs"><Sel label="Comienzo del día" v={h.am} opts={rango(3, 14)} onChange={(am) => up({ horas: { ...h, am } })} /><Sel label="Comienzo de la noche" v={h.pm} opts={rango(15, 23)} onChange={(pm) => up({ horas: { ...h, pm } })} /></div>
     <h2>Los objetivos del día</h2><p className="sub">Se escriben en la rutina de mañana, solo en esta franja, y pasan a Tareas con importancia alta.</p>
     <div className="hrs"><Sel label="Cuántos" v={cfg.objetivosDia ?? 3} opts={[1, 2, 3]} fmt={String} onChange={(objetivosDia) => up({ objetivosDia })} /><Sel label="Desde las" v={lo} opts={rango(0, 22)} onChange={(d) => up({ goalsWindow: [d, Math.max(d + 1, hi)] })} /><Sel label="Hasta las" v={hi} opts={rango(lo + 1, 24)} onChange={(x) => up({ goalsWindow: [lo, x] })} /></div></section><Entreno cfg={cfg} up={up} /></>;
@@ -78,7 +78,7 @@ function Tiempo({ cfg, up }: P) {
 
 /** Apagarlo oculta los idiomas en toda la app; lo registrado se conserva por si se vuelve a encender. */
 const Idioma = ({ cfg, up }: P) => { const on = cfg.features?.tutor !== false;
-  return <><div className="group"><Fila t="Estudio un idioma" s="Tutor, minutos dedicados e indicador" on={on} onChange={(tutor) => up({ features: { ...cfg.features, tutor } })} /></div>
+  return <><div className="group"><Fila t="Estudio un idioma" s="Tutor, minutos en Registro y Estudio, e indicador" on={on} onChange={(tutor) => up({ features: { ...cfg.features, tutor } })} /></div>
     {on ? <section className="card"><h2>Idioma</h2><Elige label="Idioma" opts={LANGS} v={cfg.lang?.name} onChange={(name) => up({ lang: { ...cfg.lang, name } })} /><h2>Nivel</h2><Elige label="Nivel" opts={NIVELES} v={cfg.lang?.nivel} onChange={(nivel) => up({ lang: { ...cfg.lang!, nivel } })} /></section>
       : <p className="lb">Los idiomas no aparecen en ninguna pantalla. Lo registrado se conserva.{cfg.habits.some(([k]) => k === "idioma") && " El hábito de practicar un idioma sigue en la lista y se puede quitar en Hábitos."}</p>}</>; };
 
@@ -86,7 +86,7 @@ const Entreno = ({ cfg, up }: P) => <section className="card"><h2>Días de entre
 
 /** Con más de una contestada (la ocupación puede venir del perfil elegido al entrar), se abre por el resumen; cada fila cambia solo su respuesta. */
 function Cuestionario({ cfg, up }: P) {
-  const r = cfg.ai?.perfil ?? {}, N = CUESTIONARIO.length, hechas = Object.keys(r).length, [ids, setIds] = useState<string[] | null>(() => (hechas > 1 ? null : CUESTIONARIO.map((p) => p.id)));
+  const r = cfg.ai?.perfil ?? {}, N = CUESTIONARIO.length, hechas = Object.keys(r).length, [ids, setIds] = useState<string[] | null>(() => (empezado(cfg) ? null : CUESTIONARIO.map((p) => p.id)));
   if (ids) return <Preguntas key={ids.join()} cfg={cfg} up={up} ids={ids} fin={() => setIds(null)} />;
   return <><section className="card"><h2>{hechas === N ? "Cuestionario completo" : `${hechas} de ${N} respondidas`}</h2><p className="sub">El Coach y el resto de la IA tienen en cuenta estas respuestas. Se envían a Claude con cada consulta y se pueden cambiar o borrar en cualquier momento.</p>
       <div className="add">{hechas < N && <button type="button" className="b b-fill" onClick={() => setIds(CUESTIONARIO.filter((p) => !r[p.id]).map((p) => p.id))}>Continuar</button>}<Link className="b b-tonal" href="/coach">Ir al Coach</Link></div></section><Encaja cfg={cfg} up={up} />
@@ -102,7 +102,7 @@ function Hoy({ cfg, up }: P) {
   const vis = cfg.partes ?? PARTES.map(([k]) => k as string), ninguna = soloEsencial(cfg), queda = FUNCIONES.some((f) => f.on(cfg) && !f.on(ninguna));
   const filas = [...vis, ...PARTES.map(([k]) => k as string).filter((k) => !vis.includes(k))].filter((k) => k !== "habitos");
   const sube = (k: string) => { const l = [...vis], i = l.indexOf(k); [l[i - 1], l[i]] = [l[i], l[i - 1]]; up({ partes: l }); };
-  return <><p className="lb">El resto del día</p><div className="group">
+  return <><p className="lb">Partes del día</p><div className="group">
       <div className="ar"><Objeto3D kind="diana" level={1} size={40} /><span className="ar-t"><b>Hábitos</b><span className="lb">Siempre visible</span></span></div>
       {filas.map((k) => { const [, o, l] = PARTES.find(([x]) => x === k)!, on = vis.includes(k), i = vis.indexOf(k); return <div key={k} className="ar"><Objeto3D kind={o} level={on ? 1 : 0.12} size={40} /><span className="ar-t"><b>{l}</b>{k === "tarde" && !cfg.routine?.md?.guia && <span className="lb">Se ve al elegir una rutina de tarde</span>}</span>
         {on && i > 1 && <button type="button" className="ib" aria-label={`Subir ${l}`} onClick={() => sube(k)}><Trazo d="M12 19V5M6 11l6-6 6 6" /></button>}<Interruptor on={on} label={`Mostrar ${l}`} onChange={(v) => up({ partes: v ? [...vis, k] : sin(vis, k) })} /></div>; })}</div>
@@ -114,9 +114,9 @@ function Hoy({ cfg, up }: P) {
 
 function Barra({ cfg, up }: P) {
   const tabs = cfg.tabs ?? TABS_BASE, ops = pantallas(cfg.features);
-  const pon = (i: number, h: string) => { const l = [...tabs], j = l.indexOf(h); if (!h) l.splice(i, 1); else { if (j >= 0 && i < l.length) l[j] = l[i]; else if (j >= 0) return; l[i] = h; } up({ tabs: l }); };
-  return <section className="card"><p className="sub">Hoy y Más son fijos. Entre ambos caben hasta tres pestañas; cuantas menos, más fácil es orientarse. El resto queda en Más o en Progreso.</p>
-    <div className="txt">{["Primera", "Segunda", "Tercera"].slice(0, tabs.length + 1).map((t, i) => <label key={t} className="lb">{t}<select value={tabs[i] ?? ""} onChange={(e) => pon(i, e.target.value)}>{(i > 0 || tabs.length > 1) && <option value="">Ninguna</option>}{ops.filter(([h]) => i < tabs.length || !tabs.includes(h)).map(([h, l]) => <option key={h} value={h}>{l}</option>)}</select></label>)}</div></section>;
+  const pon = (i: number, h: string) => { const l = [...tabs], j = l.indexOf(h); if (j >= 0) l[j] = l[i]; l[i] = h; up({ tabs: l }); };
+  return <section className="card"><p className="sub">Hoy y Más son fijos. Las tres pestañas del centro se pueden elegir; el resto queda en Más.</p>
+    <div className="txt">{["Izquierda", "Centro", "Derecha"].map((t, i) => <label key={t} className="lb">{t}<select value={tabs[i]} onChange={(e) => pon(i, e.target.value)}>{ops.map(([h, l]) => <option key={h} value={h}>{l}</option>)}</select></label>)}</div></section>;
 }
 
 /** La rutina de quien creó Ritmia, con sus ajustes. Lo anterior se guarda y vuelve al desactivarla. */
@@ -158,10 +158,10 @@ function Personalizar() {
   // pushState y no <Link>: así los apartados se abren también sin conexión.
   const ve = (e: React.MouseEvent, h: string) => { if (e.metaKey || e.ctrlKey || e.shiftKey) return; e.preventDefault(); history.pushState(null, "", h); };
   const atras = <Trazo d="M19 12H5M11 6l-6 6 6 6" />;
-  if (!ap) return <main><header className="dh"><Link className="ib" href="/mas" aria-label="Volver a Más">{atras}</Link><h1 className="hl" style={{ flex: 1 }}>Personalizar</h1></header>
+  if (!ap) return <main><header className="dh"><Link className="ib" href="/ajustes" aria-label="Volver a Ajustes">{atras}</Link><h1 className="hl" style={{ flex: 1 }}>Personalizar</h1></header>
     {falta && <p className="msg" role="alert">Los hábitos no se han guardado: son necesarios al menos {MIN_HABITS}.</p>}
     <div className="group"><Link className="ar" href="/medida"><span className="ar-t"><b>{rev ? "Puesta al día" : ud("Ritmia a su medida", "Ritmia a tu medida")}</b><span className="lb">{rev ? `Último repaso: ${fromIso(rev).toLocaleDateString("es-ES", { day: "numeric", month: "long" })}` : "Preguntas de un toque que ajustan la aplicación"}</span></span><Trazo d="m9 5 7 7-7 7" /></Link></div>
-    {GRUPOS.map(([g, l]) => <div key={g} className="pz"><p className="lb">{g}</p><div className="group">{l.map((x) => <a key={x.id} className="ar" href={"/personalizar?p=" + x.id} onClick={(e) => ve(e, "/personalizar?p=" + x.id)}><span className="ar-t"><b>{x.t}</b><span className="lb pz-v">{x.de(cfg)}</span></span><Trazo d="m9 5 7 7-7 7" /></a>)}</div></div>)}</main>;
+    {GRUPOS.map(([g, l]) => <div key={g} className="pz"><p className="lb">{g}</p><div className="group">{l.filter((x) => x.id !== "barra" || !enLight()).map((x) => <a key={x.id} className="ar" href={"/personalizar?p=" + x.id} onClick={(e) => ve(e, "/personalizar?p=" + x.id)}><span className="ar-t"><b>{x.t}</b><span className="lb pz-v">{x.de(cfg)}</span></span><Trazo d="m9 5 7 7-7 7" /></a>)}</div></div>)}</main>;
   return <main><header className="dh"><a className="ib" href="/personalizar" aria-label="Volver a Personalizar" onClick={(e) => ve(e, "/personalizar")}>{atras}</a><h1 className="hl" style={{ flex: 1 }}>{ap.t}</h1>
       <span className="lb" role="status">{falta || st === "error" ? "" : st}</span></header>
     {falta && <p className="msg" role="alert">Son necesarios al menos {MIN_HABITS} hábitos para guardar.</p>}

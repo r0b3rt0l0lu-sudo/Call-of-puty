@@ -3,10 +3,10 @@ import { useEffect, useRef, useState } from "react";
 import Link from "next/link";
 import { refracta } from "../lib/refraccion";
 import { usePathname, useRouter } from "next/navigation";
-import { C, EN_PROGRESO, PANTALLAS, TABS_BASE } from "@midia/core";
+import { C, EN_PROGRESO, PANTALLAS, TABS_BASE, TABS_LIGHT, enLight } from "@midia/core";
 import { I } from "./MasList";
-/** Hoy y Más son fijas; las del centro, de una a tres, las elige el usuario en Personalizar. [ruta, texto] */
-const misTabs = (): [string, string][] => [["/", "Hoy"], ...(C.tabs ?? TABS_BASE).map((h): [string, string] => [h, PANTALLAS.find(([x]) => x === h)![2]]), ["/mas", "Más"]];
+/** Hoy y Más son fijas; las tres del centro las elige el usuario en Personalizar. En la disposición sencilla son dos y no se eligen. [ruta, texto] */
+const misTabs = (): [string, string][] => [["/", "Hoy"], ...(enLight() ? TABS_LIGHT : C.tabs ?? TABS_BASE).map((h): [string, string] => [h, PANTALLAS.find(([x]) => x === h)![2]]), ["/mas", "Más"]];
 const espera = (ms: number) => new Promise<void>((r) => setTimeout(r, ms));
 /** Barra de secciones: la pastilla azul viaja a la pestaña elegida y la pantalla se desliza en el mismo sentido (View Transitions; sin soporte, cambia al momento). */
 export default function Nav() {
@@ -15,13 +15,13 @@ export default function Nav() {
   const [, pinta] = useState(0), TABS = misTabs();
   useEffect(() => { const f = () => pinta((n) => n + 1); addEventListener("cfg", f); return () => removeEventListener("cfg", f); }, []); // al cambiarla en Personalizar se ve al momento
   ruta.current = p;
-  // Lo que se abre desde Progreso mantiene su pestaña; el resto de pantallas sin pestaña (Coach, Ajustes…) cuelga de "Más"
-  const en = (r: string) => TABS.findIndex(([h]) => h.split("?")[0] === r), i = en(p) < 0 && EN_PROGRESO.includes(p) ? en("/progreso") : en(p), cur = i >= 0 ? i : TABS.length - 1;
+  // Las secciones que no son pestaña (Progreso, Ajustes…) cuelgan de "Más"; en la sencilla, las que se abren desde Progreso mantienen la suya
+  const en = (r: string) => TABS.findIndex(([h]) => h.split("?")[0] === r), i = enLight() && EN_PROGRESO.includes(p) ? en("/progreso") : en(p), cur = i >= 0 ? i : TABS.length - 1;
   useEffect(() => { if (prev.current !== null && prev.current !== cur) setAnim((a) => ({ dx: (prev.current! - cur) * 100, k: a.k + 1 })); prev.current = cur; }, [cur]);
   if (["/acceso", "/legal", "/bienvenida", "/eliminar-cuenta", "/onboarding"].includes(p)) return null; // pantallas previas a la app: sin barra de secciones
   const ve = (e: React.MouseEvent, h: string, n: number) => {
     const d = document as Document & { startViewTransition?: (f: () => Promise<void>) => unknown }, raiz = document.documentElement;
-    if (e.metaKey || e.ctrlKey || e.shiftKey || h === p || !d.startViewTransition || raiz.dataset.rm === "on" || matchMedia("(prefers-reduced-motion: reduce)").matches) return;
+    if (e.metaKey || e.ctrlKey || e.shiftKey || (enLight() ? h === p : n === cur) || !d.startViewTransition || raiz.dataset.rm === "on" || matchMedia("(prefers-reduced-motion: reduce)").matches) return;
     e.preventDefault(); raiz.style.setProperty("--ir", String(n > cur ? 1 : -1));
     // Se espera a que la pantalla nueva esté pintada (como mucho 0,6 s: la vista queda congelada mientras tanto)
     d.startViewTransition(async () => { r.push(h); for (let t = 0; t < 30 && (ruta.current !== h.split("?")[0] || document.querySelector("main[aria-busy=true]")); t++) await espera(20); });

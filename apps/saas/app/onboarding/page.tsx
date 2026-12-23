@@ -1,23 +1,71 @@
 "use client";
-import { useEffect, useState } from "react";
+import { useEffect, useRef, useState } from "react";
 import { useRouter } from "next/navigation";
-import { C, PROFILES, cleanConfig, profileConfig, soloEsencial } from "@midia/core";
+import { C, OBJETIVOS, PROFILES, configEntrada, habitosEntrada, iconFor, isoDate, mondayOf, type WGoal } from "@midia/core";
+import Interruptor from "@midia/ui/components/Interruptor";
 import Objeto3D from "@midia/ui/components/Objeto3D";
+import { loadCol, patchDoc } from "@midia/ui/lib/store";
+import { FirmaVista, Firmar } from "../../components/Firma";
+import PasoTotal from "../../components/PasoTotal";
 import { saveConfig, session } from "../../lib/account";
 import { OBJ, olvidaPerfil, perfilVisto } from "../../lib/perfiles";
+import { olvidaVistas } from "../../lib/vistas";
 
-/** Entrada de una sola pregunta: eliges cómo es tu día y ya estás dentro, con lo esencial. «Empezar de cero» sigue en Crecimiento, donde se eligen los hábitos. El resto llega con el onboarding completo (config/setup.ts). */
+/** Lo que trae a la persona, dicho por ella; un ejemplo de objetivo y la acción diaria que se propone. Los ids son los de OBJETIVOS. */
+const MOTIVO: Record<string, [string, string, string]> = {
+  sueno: ["Quiero dormir mejor", "Levantarme con energía todos los días", "Acostarme a mi hora"],
+  calma: ["Vivo con demasiado estrés", "Que el trabajo deje de quitarme la calma", "Reservar diez minutos de calma"],
+  movimiento: ["Quiero ponerme fuerte", "Correr diez kilómetros antes del verano", "Entrenar treinta minutos"],
+  cuidado: ["Quiero cuidarme más", "Sentirme bien con mi cuerpo", "Comer bien en las tres comidas"],
+  foco: ["Quiero concentrarme", "Terminar el proyecto que llevo años aplazando", "Una hora sin distracciones"],
+  relaciones: ["Quiero estar más con los míos", "Recuperar el tiempo con mi familia", "Un rato de atención plena a alguien"],
+  animo: ["Quiero sentirme mejor", "Volver a disfrutar de mis días", "Hacer algo que disfrute"],
+  metas: ["No cumplo lo que me propongo", "Abrir mi propio negocio este año", "Dar un paso hacia mi meta"],
+  otro: ["Es otra cosa", "Eso que llevo tiempo queriendo cambiar", "Dar un paso hacia mi meta"],
+};
+type Paso = "dia" | "motivo" | "objetivo" | "habitos" | "firma" | "hecho";
+/** Entrada: qué le trae, su objetivo principal escrito por la persona, los primeros hábitos y una firma simbólica. Quien ya eligió su tipo de día en la portada no lo repite. */
 export default function Onboarding() {
-  const r = useRouter(), [busy, setBusy] = useState(""), [err, setErr] = useState(""), [visto, setVisto] = useState("");
-  useEffect(() => { if (C.onboarded) r.replace("/personalizar"); setVisto(perfilVisto()); }, []); // eslint-disable-line
-  const entra = async (id: string) => { setBusy(id); setErr(""); try {
+  const r = useRouter(), [pasos, setPasos] = useState<Paso[]>([]), [n, setN] = useState(0), [perfil, setPerfil] = useState(""), [motivo, setMotivo] = useState(""), [texto, setTexto] = useState(""), [diario, setDiario] = useState("");
+  const [hab, setHab] = useState<string[]>([]), [firma, setFirma] = useState(""), [escribe, setEscribe] = useState(false), [busy, setBusy] = useState(false), [err, setErr] = useState(""), [total, setTotal] = useState(false), h1 = useRef<HTMLHeadingElement>(null);
+  useEffect(() => { if (C.onboarded) { r.replace("/"); return; } const v = perfilVisto(), hay = PROFILES.some((p) => p.id === v); if (hay) setPerfil(v); setPasos([...(hay ? [] : ["dia" as const]), "motivo", "objetivo", "habitos", "firma", "hecho"]); }, []); // eslint-disable-line
+  const ve = (k: number) => { setN(k); setErr(""); };
+  useEffect(() => { if (n) { scrollTo(0, 0); h1.current?.focus({ preventScroll: true }); } }, [n]);
+  if (!pasos.length) return <main aria-busy="true"><p>Cargando…</p></main>;
+  const paso = pasos[n], sig = () => ve(n + 1), M = MOTIVO[motivo] ?? MOTIVO.otro, o = OBJETIVOS.find((x) => x.id === motivo)?.o ?? "estrella", lista = perfil ? habitosEntrada(perfil, motivo) : [];
+  const eligeMotivo = (id: string) => { if (id !== motivo) { setMotivo(id); setDiario(MOTIVO[id][2]); const l = habitosEntrada(perfil, id); setHab([...l.slice(0, 2), ...l.filter(([k]) => !k.startsWith("cr-")).slice(0, 1)].map(([k]) => k)); } sig(); };
+  const sella = async () => { setBusy(true); setErr(""); try {
     const s = await session(); if (!s) { r.replace("/acceso"); return; }
-    const c = soloEsencial(profileConfig(id));
-    await saveConfig(s.id, cleanConfig({ ...c, features: { ...c.features, tutor: false }, onboarded: true }));
-    olvidaPerfil(); try { localStorage.removeItem("hwPref"); } catch { /* sin almacenamiento */ } // los pesos cambiados en este navegador con otra cuenta no pasan a la nueva
-    r.replace(id === "libre" ? "/crecimiento" : "/");
-  } catch { setErr("No se ha podido guardar. Inténtelo de nuevo."); setBusy(""); } };
-  return <main><h1>¿Cómo es su día?</h1><p className="sub">Toque lo que más se le parezca y entrará en la aplicación. Todo se puede cambiar después.</p>{err && <p className="msg" role="alert">{err}</p>}
-    <section className="card"><ul style={{ display: "grid", gap: 8 }}>{[...PROFILES].sort((a, b) => +(b.id === visto) - +(a.id === visto)).map((p) => <li key={p.id}><button type="button" className="op op-o" disabled={!!busy} aria-busy={busy === p.id} onClick={() => entra(p.id)}>
-      <Objeto3D kind={OBJ[p.id] ?? "estrella"} level={busy === p.id ? 1 : 0.6} size={64} /><span><b>{p.name}</b><br /><small>{busy === p.id ? "Preparando la aplicación…" : p.id === visto ? "El que probó en la portada. " + p.desc : p.desc}</small></span></button></li>)}</ul></section></main>;
+    const hoy = isoDate(new Date()), mon = mondayOf(hoy), t = texto.trim(), big: WGoal[] = (await loadCol("weeks"))[mon]?.big ?? [];
+    if (big.length < 5 && !big.some((g) => g.text === t)) await patchDoc("weeks", mon, ["big"], [...big, { text: t, done: false }]); // también es el objetivo disruptivo de la semana
+    await saveConfig(s.id, configEntrada({ perfil, objetivo: motivo, texto, diario, habitos: hab, firma, hoy }));
+    olvidaPerfil(); olvidaVistas(); try { localStorage.removeItem("hwPref"); } catch { /* sin almacenamiento */ } // los pesos cambiados en este navegador con otra cuenta no pasan a la nueva
+    sig();
+  } catch { setErr("No se ha podido guardar. Compruebe la conexión e inténtelo de nuevo."); } setBusy(false); };
+  const Hl = (t: string) => <h1 className="hl" ref={h1} tabIndex={-1}>{t}</h1>, valida = firma.startsWith("t:") ? firma.trim().length > 3 : firma.length > 40;
+  const pie = (b: string, ok: boolean, f: () => void) => <div className="en-f">{err && <p className="msg" role="alert">{err}</p>}<button type="button" className="b b-fill" disabled={!ok || busy} aria-busy={busy} onClick={f}>{b}</button></div>;
+  if (paso === "hecho") return <main className="en"><div className="en-c en-s"><Objeto3D kind={o} level={1} size={150} />{Hl("Compromiso sellado")}<p className="co-t">{texto.trim()}</p><FirmaVista v={firma} />
+      <p className="bd">Durante tres días la aplicación se muestra en su versión sencilla y le descubre una parte cada vez. Después se pasa a la versión total.</p></div>
+    <div className="en-f"><button type="button" className="b b-fill" onClick={() => r.replace("/")}>Empezar mi primer día</button><button type="button" className="b b-text" onClick={() => setTotal(true)}>Ir ya a la versión total</button></div>
+    {total && <PasoTotal onClose={() => setTotal(false)} />}</main>;
+  return <main className="en">
+    <div className="en-p">{n > 0 && <button type="button" className="ib" aria-label="Volver al paso anterior" onClick={() => ve(n - 1)}><svg width="24" height="24" viewBox="0 0 24 24" fill="none" stroke="currentColor" strokeWidth="2" strokeLinecap="round" strokeLinejoin="round" aria-hidden><path d="M19 12H5M11 6l-6 6 6 6" /></svg></button>}<div role="progressbar" aria-label="Pasos de la entrada" aria-valuemin={1} aria-valuemax={pasos.length - 1} aria-valuenow={n + 1}><i style={{ width: `${((n + 1) / (pasos.length - 1)) * 100}%` }} /></div></div>
+    <div key={paso} className="en-c">
+      {paso === "dia" && <>{Hl("¿Cómo es su día?")}<p className="bd">Con esto se preparan las rutinas. Todo se puede cambiar después.</p>
+        {PROFILES.map((p) => <button key={p.id} type="button" className="op op-o" onClick={() => { if (p.id !== perfil) { setPerfil(p.id); setMotivo(""); } sig(); }}><Objeto3D kind={OBJ[p.id] ?? "estrella"} level={perfil === p.id ? 1 : 0.6} size={60} /><span><b>{p.name}</b><br /><small>{p.desc}</small></span></button>)}</>}
+      {paso === "motivo" && <>{Hl("¿Qué le preocupa o qué quiere mejorar?")}<p className="bd">La razón por la que ha abierto Ritmia.</p>
+        {Object.entries(MOTIVO).map(([id, [t]]) => <button key={id} type="button" className="op op-o" onClick={() => eligeMotivo(id)}><Objeto3D kind={OBJETIVOS.find((x) => x.id === id)?.o ?? "estrella"} level={motivo === id ? 1 : 0.6} size={60} /><b>{t}</b></button>)}</>}
+      {paso === "objetivo" && <>{Hl("Escriba su objetivo principal")}<p className="bd">Uno solo, y que importe de verdad, aunque hoy parezca demasiado.</p>
+        <label>Mi objetivo<textarea rows={3} maxLength={160} value={texto} placeholder={M[1]} onChange={(e) => setTexto(e.target.value)} /></label>
+        <label>Lo que haré cada día para acercarme<span className="lb">Será el hábito que más pese en la nota.</span><input value={diario} maxLength={40} onChange={(e) => setDiario(e.target.value)} /></label><p className="lb" style={{ marginTop: 16 }}>El Coach, que funciona con Claude, tendrá en cuenta el objetivo en cada consulta.</p></>}
+      {paso === "habitos" && <>{Hl("Sus primeros hábitos")}<p className="bd">Acompañan a su objetivo. Bastan dos o tres para empezar.</p>
+        <div className="group">{lista.map(([k, ob, l]) => { const on = hab.includes(k); return <div key={k} className="ar"><Objeto3D kind={ob || iconFor(k, l)} level={on ? 1 : 0.15} size={44} /><span className="ar-t"><b>{l}</b></span><Interruptor on={on} label={l} onChange={(v) => setHab(v ? [...hab, k] : hab.filter((x) => x !== k))} /></div>; })}</div>
+        {hab.length < 2 && <p className="lb" role="status">Elija al menos dos.</p>}</>}
+      {paso === "firma" && <>{Hl("Selle su compromiso")}<p className="co-t">{texto.trim()}</p><p className="bd">Cada día: {diario.trim()}</p>
+        {escribe ? <label>Su nombre, como firma<input autoFocus value={firma.slice(2)} maxLength={40} autoComplete="name" onChange={(e) => setFirma("t:" + e.target.value)} /></label> : <Firmar v={firma} onChange={setFirma} />}
+        <div className="gu-b">{!escribe && firma && <button type="button" className="b b-text" onClick={() => setFirma("")}>Borrar</button>}<button type="button" className="b b-text" onClick={() => { setEscribe(!escribe); setFirma(escribe ? "" : "t:"); }}>{escribe ? "Prefiero dibujarla" : "Prefiero escribir mi nombre"}</button></div>
+        <p className="lb">Es una firma simbólica, sin valor legal.</p></>}
+    </div>
+    {paso === "objetivo" && pie("Continuar", !!texto.trim() && !!diario.trim(), sig)}{paso === "habitos" && pie("Continuar", hab.length >= 2, sig)}{paso === "firma" && pie(busy ? "Sellando…" : "Sellar mi compromiso", valida, sella)}
+  </main>;
 }
