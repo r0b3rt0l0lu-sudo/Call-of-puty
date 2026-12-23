@@ -226,31 +226,7 @@ ul{list-style:none;margin:0;padding:0}
 .r2 .tres .hstar{padding:0 6px 0 8px}
 .r2 .hgrid+.panel{margin-top:0}
 
-/* Objeto 3D */
-.ob{display:inline-block;touch-action:manipulation;line-height:0;perspective:340px}
-.ob svg{transform:rotateX(var(--rx,0deg)) rotateY(var(--ry,0deg));transition:transform .2s ease-out;transform-style:preserve-3d;animation:obFloat 4.2s ease-in-out infinite,obTurn 7s ease-in-out infinite;animation-delay:var(--dl,0s)}
-@keyframes obFloat{50%{translate:0 -5px}}
-@keyframes obTurn{0%,100%{rotate:y -14deg}50%{rotate:y 14deg}}
-.ob .wave{animation:obWave 2.4s linear infinite}
-@keyframes obWave{to{transform:translateX(-60px)}}
-.ob .stream{animation:obStream .9s linear infinite}
-@keyframes obStream{from{opacity:.9}50%{opacity:.35}to{opacity:.9}}
-.ob .body,.ob .shad{transform-box:fill-box;transform-origin:50% 100%}
-.ob.pA .body{animation:liftA .44s cubic-bezier(.16,1,.3,1)}.ob.pB .body{animation:liftB .44s cubic-bezier(.16,1,.3,1)}
-.ob.pA .shad{animation:shadA .42s ease}.ob.pB .shad{animation:shadB .42s ease}
-.ob .shad{fill:rgba(0,31,46,.32)}
-:root[data-theme=dark] .ob .shad{fill:rgba(0,0,0,.7)}
-.ob .lvl{transition:transform .55s cubic-bezier(.16,1,.3,1)}
-.ob .slosh{transform-box:view-box;transform-origin:50px 0}
-.ob.pA .slosh{animation:sloshA .8s ease-out}.ob.pB .slosh{animation:sloshB .8s ease-out}
-.ob .burst circle{opacity:0;transform-box:fill-box;transform-origin:center}
-.ob.bA .burst circle{animation:dropA .7s cubic-bezier(.16,1,.3,1)}.ob.bB .burst circle{animation:dropB .7s cubic-bezier(.16,1,.3,1)}
-.ob.bA .burst circle:first-child{animation:ringA .6s ease-out}.ob.bB .burst circle:first-child{animation:ringB .6s ease-out}
-@keyframes liftA{35%{transform:translateY(-10px) scale(1.05)}}@keyframes liftB{35%{transform:translateY(-10px) scale(1.05)}}
-@keyframes shadA{35%{transform:scale(.75);opacity:.45}}@keyframes shadB{35%{transform:scale(.75);opacity:.45}}
-@keyframes sloshA{20%{transform:rotate(-6deg)}50%{transform:rotate(4deg)}78%{transform:rotate(-1.5deg)}}@keyframes sloshB{20%{transform:rotate(-6deg)}50%{transform:rotate(4deg)}78%{transform:rotate(-1.5deg)}}
-@keyframes dropA{0%{opacity:1;transform:translate(0,0) scale(1)}100%{opacity:0;transform:translate(var(--dx),var(--dy)) scale(.3)}}@keyframes dropB{0%{opacity:1;transform:translate(0,0) scale(1)}100%{opacity:0;transform:translate(var(--dx),var(--dy)) scale(.3)}}
-@keyframes ringA{0%{opacity:.9;transform:scale(.6)}100%{opacity:0;transform:scale(1.5)}}@keyframes ringB{0%{opacity:.9;transform:scale(.6)}100%{opacity:0;transform:scale(1.5)}}
+.ob{display:block;max-width:100%;touch-action:manipulation}
 
 /* Selector de hábitos */
 .r2 .pick{display:grid;grid-template-columns:repeat(auto-fill,minmax(92px,1fr));gap:4px;margin:8px 0 20px}
