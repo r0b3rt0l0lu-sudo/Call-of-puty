@@ -62,7 +62,7 @@ export function sobra(c: AppConfig, days: Days, today: string): Sobra | null {
     else if (preg && c.questions.length > 1) out.push(...c.questions.filter(([k]) => !l.some((d) => d.answers?.[k])).map(([k, t]) => ({ id: "pregunta:" + k, tipo: "pregunta" as const, t })));
   }
   for (const [r, parte] of [["am", "manana"], ["pm", "noche"]] as const) {
-    if (!ve(parte) || (c.routine?.[r] as { guia?: string } | undefined)?.guia) continue; // con una rutina de Crecimiento no se ven los pasos de serie
+    if (!ve(parte) || c.routine?.[r]?.guia) continue; // con una rutina de Crecimiento no se ven los pasos de serie
     const on = PASOS[r].filter(([k]) => stepOn(c.routine?.[r], k)), sin = on.filter(([k]) => !l.some((d) => lleno(USO[k](d, (d.routine as any)?.[r] ?? {})))), propios = l.some((d) => lleno((d.routine as any)?.[r]?.custom));
     if (!on.length) continue;
     if (sin.length === on.length && !propios) out.push({ id: "parte:" + parte, tipo: "parte", t: nombre(parte) });

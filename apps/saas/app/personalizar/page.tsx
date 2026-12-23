@@ -6,7 +6,7 @@ import HabitPicker, { MIN_HABITS } from "@midia/ui/components/HabitPicker";
 import Interruptor from "@midia/ui/components/Interruptor";
 import Objeto3D from "@midia/ui/components/Objeto3D";
 import { sinEmoji } from "@midia/ui/lib/texto";
-import { AM_STEPS, C, ajustes, soloEsencial, CUESTIONARIO, HABIT_SUGGESTIONS, FUNCIONES, NIVELES, PARTES, PM_STEPS, PROFILES, QUESTION_SUGGESTIONS, SAAS_DEFAULT, SETUP_STEPS, TABS_BASE, TENT_NAMES, TONO_BASE, TONO_TU, cleanConfig, pantallas, responde, sumaPerfil, textoDe, ud, type AppConfig } from "@midia/core";
+import { AM_STEPS, C, ajustes, soloEsencial, CUESTIONARIO, HABIT_SUGGESTIONS, FUNCIONES, NIVELES, PARTES, PARTE_DE, PM_STEPS, PROFILES, QUESTION_SUGGESTIONS, SAAS_DEFAULT, SETUP_STEPS, TABS_BASE, TENT_NAMES, TONO_BASE, TONO_TU, cleanConfig, guiaDe, pantallas, responde, sumaPerfil, textoDe, ud, type AppConfig } from "@midia/core";
 import { saveConfig, session } from "../../lib/account";
 import { OBJ } from "../../lib/perfiles";
 
@@ -49,10 +49,12 @@ function Horario({ cfg, up }: P) {
     <div className="hrs"><Sel label="Cuántos" v={cfg.objetivosDia ?? 3} opts={[1, 2, 3]} fmt={String} onChange={(objetivosDia) => up({ objetivosDia })} /><Sel label="Desde las" v={lo} opts={rango(0, 22)} onChange={(d) => up({ goalsWindow: [d, Math.max(d + 1, hi)] })} /><Sel label="Hasta las" v={hi} opts={rango(lo + 1, 24)} onChange={(x) => up({ goalsWindow: [lo, x] })} /></div></section><Entreno cfg={cfg} up={up} /></>;
 }
 
-const Rutinas = ({ cfg, up }: P) => <>{(["am", "pm"] as const).map((r) => { const rc = cfg.routine?.[r] ?? {}, setR = (v: Partial<typeof rc>) => up({ routine: { ...cfg.routine, [r]: { ...rc, ...v } } }), off = rc.off ?? [];
-  return <section key={r} className="card"><h2>{r === "am" ? "Mañana" : "Noche"}</h2>
-    {(r === "am" ? AM_STEPS : PM_STEPS).map(([k, l]) => <Casilla key={k} on={!off.includes(k)} onChange={(v) => setR({ off: v ? sin(off, k) : [...off, k] })}>{k === "pepis" ? cfg.tentName : l}</Casilla>)}
-    <Lista label="paso propio" list={rc.custom ?? []} max={6} onChange={(custom) => setR({ custom })} />
+const Rutinas = ({ cfg, up }: P) => <>{(["am", "md", "pm"] as const).map((r) => { const rc = cfg.routine?.[r] ?? {}, setR = (v: Partial<typeof rc>) => up({ routine: { ...cfg.routine, [r]: { ...rc, ...v } } }), off = rc.off ?? [], G = guiaDe(r, rc.guia);
+  return <section key={r} className="card"><h2>{{ am: "Mañana", md: "Tarde", pm: "Noche" }[r]}</h2>
+    <p className="sub">{G ? `Ahora se sigue «${G.t}», de Crecimiento.${r === "md" ? "" : " Los pasos de esta lista volverán al quitarla."}` : r === "md" ? "La tarde es opcional: aparece en Hoy al elegir una rutina." : "También se puede seguir una rutina ya preparada."}</p>
+    <p><Link className="b b-tonal" href={"/crecimiento?p=" + PARTE_DE[r]}>{G ? "Cambiar o quitar la rutina" : "Ver rutinas en Crecimiento"}</Link></p>
+    {r !== "md" && <>{(r === "am" ? AM_STEPS : PM_STEPS).map(([k, l]) => <Casilla key={k} on={!off.includes(k)} onChange={(v) => setR({ off: v ? sin(off, k) : [...off, k] })}>{k === "pepis" ? cfg.tentName : l}</Casilla>)}
+    <Lista label="paso propio" list={rc.custom ?? []} max={6} onChange={(custom) => setR({ custom })} /></>}
     {r === "pm" && !off.includes("stretch") && <div className="hrs"><Sel label="Estiramiento" v={cfg.routine?.stretchMin ?? 5} opts={rango(1, 30)} fmt={(n) => `${n} min`} onChange={(stretchMin) => up({ routine: { ...cfg.routine, stretchMin } })} /></div>}
     {r === "pm" && !off.includes("thanks") && <div className="hrs"><label>Nombre del momento de agradecimiento<input value={cfg.thanksLabel} maxLength={40} onChange={(e) => up({ thanksLabel: e.target.value })} /></label></div>}</section>; })}</>;
 
@@ -121,7 +123,7 @@ function Hoy({ cfg, up }: P) {
   const sube = (k: string) => { const l = [...vis], i = l.indexOf(k); [l[i - 1], l[i]] = [l[i], l[i - 1]]; up({ partes: l }); };
   return <><p className="lb">Partes del día</p><div className="group">
       <div className="ar"><Objeto3D kind="diana" level={1} size={40} /><span className="ar-t"><b>Hábitos</b><span className="lb">Siempre visible</span></span></div>
-      {filas.map((k) => { const [, o, l] = PARTES.find(([x]) => x === k)!, on = vis.includes(k), i = vis.indexOf(k); return <div key={k} className="ar"><Objeto3D kind={o} level={on ? 1 : 0.12} size={40} /><span className="ar-t"><b>{l}</b></span>
+      {filas.map((k) => { const [, o, l] = PARTES.find(([x]) => x === k)!, on = vis.includes(k), i = vis.indexOf(k); return <div key={k} className="ar"><Objeto3D kind={o} level={on ? 1 : 0.12} size={40} /><span className="ar-t"><b>{l}</b>{k === "tarde" && !cfg.routine?.md?.guia && <span className="lb">Se ve al elegir una rutina de tarde</span>}</span>
         {on && i > 1 && <button type="button" className="ib" aria-label={`Subir ${l}`} onClick={() => sube(k)}><Trazo d="M12 19V5M6 11l6-6 6 6" /></button>}<Interruptor on={on} label={`Mostrar ${l}`} onChange={(v) => up({ partes: v ? [...vis, k] : sin(vis, k) })} /></div>; })}</div>
     <p className="lb">Lo que se oculta no se borra. Sin Diario, sus preguntas dejan de contar en la nota. Tareas vuelve a aparecer si queda alguna pendiente.</p>
     {vis.includes("registro") && <><p className="lb">Dentro de Registro</p><div className="group"><Fila t="Páginas leídas" on={f("paginas")} onChange={(v) => setF("paginas", v)} /><Fila t="Horas de estudio y trabajo" on={f("horas")} onChange={(v) => setF("horas", v)} /></div></>}
@@ -152,7 +154,7 @@ const GRUPOS: [string, Apartado[]][] = [
   ["El día", [
     { id: "habitos", t: "Hábitos", de: (c) => frase(c.habits.map(([, l]) => l)), V: Habitos },
     { id: "horario", t: "Horario y entrenamiento", de: (c) => `De ${c.horas!.am}:00 a ${c.horas!.pm}:00, ${n(c.gymDays?.length ?? 0, "día de entrenamiento", "días de entrenamiento")}`, V: Horario },
-    { id: "rutinas", t: "Rutinas", de: (c) => { const k = (r: "am" | "pm", l: Pair[]) => n(l.length - (c.routine?.[r]?.off?.length ?? 0) + (c.routine?.[r]?.custom?.length ?? 0), "paso", "pasos"); return `Mañana ${k("am", AM_STEPS)}, noche ${k("pm", PM_STEPS)}`; }, V: Rutinas },
+    { id: "rutinas", t: "Rutinas", de: (c) => { const k = (r: "am" | "pm", l: Pair[]) => guiaDe(r, c.routine?.[r]?.guia)?.t ?? n(l.length - (c.routine?.[r]?.off?.length ?? 0) + (c.routine?.[r]?.custom?.length ?? 0), "paso", "pasos"); return `Mañana: ${k("am", AM_STEPS)}. Noche: ${k("pm", PM_STEPS)}`; }, V: Rutinas },
     { id: "preguntas", t: "Preguntas de cada noche", de: (c) => n(c.questions.length, "pregunta", "preguntas"), V: Preguntas }]],
   ["Valores y metas", [
     { id: "tentaciones", t: "Lo que se evita", de: (c) => frase(c.pepis.map(([, , l]) => l)) || "Nada por ahora", V: Tentaciones },
@@ -161,7 +163,7 @@ const GRUPOS: [string, Apartado[]][] = [
     { id: "meta", t: "Meta de la nota", de: (c) => `${c.meta} de 10`, V: Meta },
     { id: "idioma", t: "Idiomas", de: (c) => (c.features?.tutor !== false ? c.lang!.name.replace(/^./, (x) => x.toUpperCase()) : "Desactivado"), V: Idioma }]],
   ["La aplicación", [
-    { id: "hoy", t: "Pantalla de Hoy", de: (c) => (c.partes ? PARTES.filter(([k]) => c.partes!.includes(k)).length === PARTES.length ? "Todas las partes" : frase(c.partes.map((k) => PARTES.find(([x]) => x === k)![2])) : "Todas las partes"), V: Hoy },
+    { id: "hoy", t: "Pantalla de Hoy", de: (c) => (c.partes ? PARTES.every(([k]) => k === "tarde" || c.partes!.includes(k)) ? "Todas las partes" : frase(c.partes.map((k) => PARTES.find(([x]) => x === k)![2])) : "Todas las partes"), V: Hoy },
     { id: "barra", t: "Barra inferior", de: (c) => frase((c.tabs ?? TABS_BASE).map((h) => pantallas().find(([x]) => x === h)![2])), V: Barra },
     { id: "coach", t: "Preguntas del Coach", de: (c) => `${Object.keys(c.ai?.perfil ?? {}).length} de ${CUESTIONARIO.length} respondidas`, V: Cuestionario },
     { id: "ia", t: "Trato y tono", de: (c) => `De ${c.trato === "tu" ? "tú" : "usted"}, ${c.ai?.tone}`, V: Ia },

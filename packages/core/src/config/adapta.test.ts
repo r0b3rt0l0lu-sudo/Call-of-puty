@@ -35,7 +35,7 @@ describe("lo que no se usa", () => {
   it("los días anteriores al último cambio no cuentan", () => expect(sobra({ ...c, cambio: addDays(HOY, -5) }, dias(10, uso), HOY)).toBeNull());
   it("si no se toca una parte entera, ofrece la parte y no sus piezas; con rutina guiada, no", () => {
     const d = dias(10, { ...uso, routine: { pm: uso.routine.pm }, goals: undefined, answers: { ...uso.answers, ayuda: "si" } }); expect(sobra(c, d, HOY)!.id).toBe("parte:manana");
-    expect(retira(c, "parte:manana").partes).not.toContain("manana"); expect(sobra({ ...c, routine: { ...c.routine, am: { guia: "x" } as object } }, d, HOY)).toBeNull();
+    expect(retira(c, "parte:manana").partes).not.toContain("manana"); expect(sobra({ ...c, routine: { ...c.routine, am: { guia: "x" } } }, d, HOY)).toBeNull();
   });
   it("un paso suelto", () => { const d = dias(12, { ...uso, answers: { ...uso.answers, ayuda: "si" }, v: undefined }), s = sobra(c, d, HOY)!; expect(s.id).toBe("paso:pm:virtues"); expect(retira(c, s.id).routine?.pm?.off).toContain("virtues"); });
 });
