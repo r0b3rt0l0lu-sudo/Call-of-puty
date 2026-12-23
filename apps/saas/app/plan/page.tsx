@@ -8,7 +8,7 @@ const FREE = 10, PRO = 300;
 const ROWS: [string, string, string][] = [
   ["Hábitos, tareas, rutinas, semana, calendario, rachas y exámenes", "Sí", "Sí"],
   ["Copia de los datos y modo oscuro", "Sí", "Sí"],
-  ["Mensajes de IA al mes (Coach, planes, estudio, resumen y revisión semanal)", String(FREE), String(PRO)],
+  ["Mensajes de IA al mes (Coach, planes, resumen y revisión semanal)", String(FREE), String(PRO)],
 ];
 export default function Plan() {
   const [msg, setMsg] = useState("");

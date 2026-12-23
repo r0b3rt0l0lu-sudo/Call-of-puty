@@ -118,13 +118,12 @@
   "t": "Exámenes",
   "o": "tablilla",
   "ruta": "/examenes",
-  "seg": 27,
+  "seg": 24,
   "texto": [
    "Exámenes organiza el estudio por asignaturas y le recuerda cuántos días quedan.",
    "Para añadir uno, escriba la asignatura, el título y la fecha.",
    "Dentro de cada examen se guardan los temas. Aquí se suman los minutos dedicados a cada uno.",
-   "Indique también cómo lo lleva, de «No» a «Lo sé». El color muestra qué conviene repasar.",
-   "Y en «Practicar con IA» puede generar preguntas de ese tema."
+   "Indique también cómo lo lleva, de «No» a «Lo sé». El color muestra qué conviene repasar."
   ]
  },
  {

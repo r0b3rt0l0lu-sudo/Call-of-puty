@@ -276,29 +276,3 @@ describe("perfiles de onboarding", () => {
   });
 });
 
-import { applyResult, difficulty, focus, parseQuestions, EMPTY_LEARNER } from "../src";
-describe("memoria del alumno (DeepTutor)", () => {
-  const r = (ok: boolean, gap = "Signo del discriminante") => ({ date: "2026-01-01", q: "p", ok, gap });
-  it("un fallo abre laguna, dos aciertos seguidos la resuelven y un fallo posterior la reabre", () => {
-    let l = applyResult(EMPTY_LEARNER, r(false)); expect(l.weak[0]).toMatchObject({ state: "active", seen: 1 });
-    l = applyResult(l, r(true)); expect(l.weak[0].state).toBe("active"); expect(l.weak[0].streak).toBe(1);
-    l = applyResult(l, r(true)); expect(l.weak[0].state).toBe("resolved"); expect(l.known).toContain("Signo del discriminante");
-    l = applyResult(l, r(false)); expect(l.weak[0]).toMatchObject({ state: "active", seen: 2, streak: 0 }); expect(l.known).toEqual([]);
-  });
-  it("un fallo entre aciertos reinicia la racha", () => {
-    let l = applyResult(EMPTY_LEARNER, r(false)); l = applyResult(l, r(true)); l = applyResult(l, r(false)); l = applyResult(l, r(true)); expect(l.weak[0].state).toBe("active");
-  });
-  it("acierto sin laguna previa marca lo dominado; sin concepto solo guarda huella", () => {
-    expect(applyResult(EMPTY_LEARNER, r(true)).known).toEqual(["Signo del discriminante"]); const l = applyResult(EMPTY_LEARNER, { date: "d", q: "p", ok: true }); expect(l.traces).toHaveLength(1); expect(l.weak).toEqual([]);
-  });
-  it("dificultad según precisión reciente y foco por lagunas más falladas", () => {
-    const mk = (oks: boolean[]) => oks.reduce((l, ok, i) => applyResult(l, { date: "d" + i, q: "q", ok }), EMPTY_LEARNER);
-    expect(difficulty(EMPTY_LEARNER)).toBe(2); expect(difficulty(mk([false, false, false, true]))).toBe(1); expect(difficulty(mk([true, true, true, true]))).toBe(3);
-    let l = applyResult(EMPTY_LEARNER, r(false, "A")); l = applyResult(l, r(false, "B")); l = applyResult(l, r(false, "B")); expect(focus(l).map((w) => w.text)).toEqual(["B", "A"]);
-  });
-  it("parseQuestions descarta lo mal formado", () => {
-    const ok = { q: "¿2+2?", opciones: ["1", "2", "3", "4"], correcta: 3, explicacion: "x", laguna: "suma" };
-    const t = JSON.stringify({ preguntas: [ok, { ...ok, correcta: 4 }, { ...ok, opciones: ["1", "1", "2", "3"] }, { ...ok, opciones: ["a"] }, { q: 5 }] });
-    expect(parseQuestions("basura " + t)).toHaveLength(1); expect(parseQuestions("sin json")).toEqual([]);
-  });
-});

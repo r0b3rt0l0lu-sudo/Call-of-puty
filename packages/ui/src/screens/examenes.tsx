@@ -1,17 +1,16 @@
 "use client";
 import { useEffect, useState } from "react";
-import { ud, RATING, addMinutes, alMenos, daysLeft, dayMin, examMin, hoursFmt, isoDate, poolToTopic, rate, topicColor, topicMin, type Exam, type Learner, type Topic } from "@midia/core";
+import { ud, RATING, addMinutes, alMenos, daysLeft, dayMin, examMin, hoursFmt, isoDate, poolToTopic, rate, topicColor, topicMin, type Exam, type Topic } from "@midia/core";
 import { deleteDoc, loadCol, patchDoc, putDoc } from "../lib/store";
 import { cambiaHoras } from "../lib/tiempo";
-import Practica from "../components/Practica";
 import { VALORA } from "../lib/texto";
 
 type Pool = Record<string, Record<string, number>>; // subjhours/main.pool: asignatura → {fecha: min}
 export default function Examenes() {
   const today = isoDate(new Date());
   const [ex, setEx] = useState<Record<string, Exam>>({}), [pool, setPool] = useState<Pool>({}), [ready, setReady] = useState(false), [err, setErr] = useState("");
-  const [f, setF] = useState({ subject: "", title: "", sub: "", date: "" }), [open, setOpen] = useState(""), [nt, setNt] = useState(""), [del, setDel] = useState(""), [lm, setLm] = useState<Record<string, Learner>>({});
-  useEffect(() => { Promise.all([loadCol("exams").then(setEx), loadCol("subjhours").then((s) => setPool(s.main?.pool ?? {})), loadCol("learner").then(setLm)]).catch(() => setErr("No se pudieron cargar los datos.")).finally(() => setReady(true)); }, []);
+  const [f, setF] = useState({ subject: "", title: "", sub: "", date: "" }), [open, setOpen] = useState(""), [nt, setNt] = useState(""), [del, setDel] = useState("");
+  useEffect(() => { Promise.all([loadCol("exams").then(setEx), loadCol("subjhours").then((s) => setPool(s.main?.pool ?? {}))]).catch(() => setErr("No se pudieron cargar los datos.")).finally(() => setReady(true)); }, []);
   const fail = () => setErr("No se pudo guardar.");
   const local = (id: string, e: Exam) => setEx((p) => ({ ...p, [id]: e }));
   /** Guardado por campo: solo se escribe la ruta que cambia. */
@@ -20,7 +19,6 @@ export default function Examenes() {
   const savePool = (p: Pool) => { setPool(p); putDoc("subjhours", "main", { pool: p }).catch(fail); };
   /** Los minutos repartidos hoy entre exámenes y asignaturas ya cuentan en las horas del día; solo las suben si son más. */
   const alDia = (e = ex, p = pool) => void cambiaHoras(today, (h) => alMenos(h, Object.values(e).reduce((a, x) => a + dayMin(x, today), 0) + Object.values(p).reduce((a, x) => a + (x[today] ?? 0), 0))).catch(fail);
-  const saveL = (k: string, l: Learner) => { setLm((p) => ({ ...p, [k]: l })); putDoc("learner", k, l).catch(fail); }; // memoria del alumno por tema
   const arm = (k: string, go: () => void) => { if (del !== k) { setDel(k); setTimeout(() => setDel(""), 3000); return; } setDel(""); go(); }; // doble toque
   const remove = (id: string) => arm(id, async () => { const { [id]: _, ...rest } = ex; setEx(rest); try { await deleteDoc("exams", id); } catch { setErr("No se pudo borrar."); } });
   const add = (e: React.FormEvent) => { e.preventDefault(); const subject = f.subject.trim(), title = f.title.trim(); if (!subject || !title || !f.date) return;
@@ -56,8 +54,7 @@ export default function Examenes() {
             <button className="del" aria-label={del === `${id}:${i}` ? ud(`Pulse de nuevo para borrar ${t.name}`, `Pulsa otra vez para borrar ${t.name}`) : `Borrar tema ${t.name}`} style={del === `${id}:${i}` ? { width: "auto", padding: "0 10px" } : undefined} onClick={() => arm(`${id}:${i}`, () => topics(id, e, e.topics!.filter((_, j) => j !== i)))}>{del === `${id}:${i}` ? "¿Seguro?" : "×"}</button></div>
             <div className="bar" role="img" aria-label={`${hoursFmt(topicMin(t))}`} style={{ margin: "2px 0" }}><div style={{ width: `${(topicMin(t) / max) * 100}%`, background: c ? VALORA[c][1] : undefined }} /></div>
             <div className="pg">{[15, 30, 45, 60, -15].map((m) => <button key={m} aria-label={`${m > 0 ? "Sumar" : "Restar"} ${Math.abs(m)} minutos a ${t.name}`} onClick={() => patchTopic(id, e, i, (x) => addMinutes(x, today, m))}>{m > 0 ? "+" : "−"}{Math.abs(m)}</button>)}</div>
-            <div className="pg" role="radiogroup" aria-label={`Valoración de ${t.name}`}>{RATING.map((k) => <button key={k} role="radio" aria-checked={tc === k} onClick={() => patchTopic(id, e, i, (x) => rate(x, today, k))}>{VALORA[k][0]}</button>)}</div>
-            <Practica materia={e.subject} tema={t.name} learner={lm[`${id}_${t.id ?? i}`]} onChange={(l) => saveL(`${id}_${t.id ?? i}`, l)} /></div>; })}
+            <div className="pg" role="radiogroup" aria-label={`Valoración de ${t.name}`}>{RATING.map((k) => <button key={k} role="radio" aria-checked={tc === k} onClick={() => patchTopic(id, e, i, (x) => rate(x, today, k))}>{VALORA[k][0]}</button>)}</div></div>; })}
           {(e.topics ?? []).length > 0 && (() => { const ds = [...new Set([today, ...(e.topics ?? []).flatMap((t) => Object.keys(t.cells ?? {}))])].sort().slice(-14);
             return <div style={{ overflowX: "auto" }}><table style={{ borderCollapse: "collapse", fontSize: 14 }}><caption className="sub">Minutos por tema y día (solo se edita hoy)</caption><thead><tr><th scope="col">Tema</th>{ds.map((d) => <th key={d} scope="col">{d.slice(8)}/{d.slice(5, 7)}</th>)}<th scope="col">Total</th></tr></thead>
               <tbody>{e.topics!.map((t, i) => <tr key={i}><th scope="row" style={{ textAlign: "left" }}>{t.name}</th>{ds.map((d) => { const c = t.cells?.[d]; return <td key={d} style={{ textAlign: "center", padding: "2px 6px", borderBottom: `3px solid ${c?.color ? VALORA[c.color][1] : "transparent"}`, fontWeight: d === today ? 700 : 400 }}>{c?.min || "·"}</td>; })}<td><b>{topicMin(t)}</b></td></tr>)}

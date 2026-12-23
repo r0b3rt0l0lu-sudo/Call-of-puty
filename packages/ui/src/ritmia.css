@@ -635,6 +635,7 @@ html[data-rm=on] *,html[data-rm=on] *::before,html[data-rm=on] *::after{animatio
 .r2 .cr-v{position:absolute;left:108px;bottom:4px;min-height:44px}
 .r2 .cr-b{margin-left:-12px}
 /* Tutoriales */
+.r2 .fold{display:flex;align-items:center;justify-content:space-between;gap:12px;width:100%;min-height:48px;padding:0;border:0;background:none;color:inherit;text-align:left}.r2 .fold h2{margin:0}
 .r2 .tu{margin-top:18px}.r2 main>.tu>li+li{margin-top:0}
 .r2 .tu-v{display:block;width:auto;max-width:100%;height:min(62dvh,640px);aspect-ratio:9/16;margin:12px auto 4px;border-radius:22px;background:#A6D8F1}
 .r2 .hoja details{margin-top:10px}
