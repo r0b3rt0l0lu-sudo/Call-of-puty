@@ -6,7 +6,8 @@ import HabitPicker, { MIN_HABITS } from "@midia/ui/components/HabitPicker";
 import Interruptor from "@midia/ui/components/Interruptor";
 import Objeto3D from "@midia/ui/components/Objeto3D";
 import { sinEmoji } from "@midia/ui/lib/texto";
-import { AM_STEPS, C, ajustes, soloEsencial, CUESTIONARIO, FUNCIONES, NIVELES, PARTES, PARTE_DE, PM_STEPS, QUESTION_SUGGESTIONS, SETUP_STEPS, TABS_BASE, TENT_NAMES, TONO_BASE, TONO_TU, cleanConfig, guiaDe, duracion, pantallas, pasoActivo, responde, textoDe, ud, type AppConfig } from "@midia/core";
+import { guardaCrono, leeCrono } from "@midia/ui/lib/tiempo";
+import { conCrono, AM_STEPS, C, ajustes, soloEsencial, CUESTIONARIO, FUNCIONES, NIVELES, PARTES, PARTE_DE, PM_STEPS, QUESTION_SUGGESTIONS, SETUP_STEPS, TABS_BASE, TENT_NAMES, TONO_BASE, TONO_TU, cleanConfig, guiaDe, duracion, pantallas, pausa, pasoActivo, responde, textoDe, ud, type AppConfig } from "@midia/core";
 import { saveConfig, session } from "../../lib/account";
 
 type Pair = [string, string];
@@ -66,14 +67,14 @@ const Meta = ({ cfg, up }: P) => <section className="card"><p className="sub">Al
   <Elige label="Meta de la nota" opts={rango(5, 10).map(String)} v={String(cfg.meta)} onChange={(o) => up({ meta: +o })} /></section>;
 
 const MINUTOS = [...rango(0, 8).map((x) => x * 15), ...rango(5, 24).map((x) => x * 30)];
-/** Minutos efectivos previstos cada día de la semana, para el cronómetro. */
+/** Minutos efectivos previstos cada día de la semana, y el cronómetro, que es opcional. */
 function Tiempo({ cfg, up }: P) {
   const t = cfg.tiempo!, f = (k: string) => cfg.features?.[k] !== false, setF = (k: string, v: boolean) => up({ features: { ...cfg.features, [k]: v } }), sem = [1, 2, 3, 4, 5, 6, 0];
-  return <><div className="group"><Fila t="Tiempo de estudio y trabajo" s="Cronómetro y registro de horas" on={f("horas")} onChange={(v) => setF("horas", v)} /><Fila t="Exámenes y sesiones" s="Temas, fechas y sesiones de estudio" on={f("examenes")} onChange={(v) => setF("examenes", v)} /></div>
+  return <><div className="group"><Fila t="Tiempo de estudio y trabajo" s="Registro de horas y objetivo de cada día" on={f("horas")} onChange={(v) => setF("horas", v)} />{f("horas") && <Fila t="Cronómetro" s="Opcional. Mide el tiempo efectivo y las pausas" on={conCrono(cfg.features)} onChange={(v) => { const x = leeCrono(); if (!v && x) guardaCrono(pausa(x, Date.now())); setF("crono", v); }} />}<Fila t="Exámenes y sesiones" s="Temas, fechas y sesiones de estudio" on={f("examenes")} onChange={(v) => setF("examenes", v)} /></div>
     {f("horas") && <section className="card"><h2>Objetivo de cada día</h2><p className="sub">Tiempo efectivo de estudio o trabajo, sin contar las pausas.</p>
       <div className="hrs">{sem.map((d) => <Sel key={d} label={DIAS[d][1].replace(/^./, (x) => x.toUpperCase())} v={t[d]} opts={[...new Set([...MINUTOS, t[d]])].sort((a, b) => a - b)} fmt={(n) => (n ? duracion(n) : "Descanso")} onChange={(v) => up({ tiempo: t.map((x, i) => (i === d ? v : x)) })} />)}</div>
       <p className="sub">En total, {duracion(t.reduce((a, b) => a + b, 0))} a la semana.</p>
-      <div className="add"><button type="button" onClick={() => up({ tiempo: t.map((x, i) => (i > 0 && i < 6 ? t[1] : x)) })}>De lunes a viernes, como el lunes</button><Link className="b b-tonal" href="/foco">Abrir el cronómetro</Link></div></section>}</>;
+      <div className="add"><button type="button" onClick={() => up({ tiempo: t.map((x, i) => (i > 0 && i < 6 ? t[1] : x)) })}>De lunes a viernes, como el lunes</button>{conCrono(cfg.features) && <Link className="b b-tonal" href="/foco">Abrir el cronómetro</Link>}</div></section>}</>;
 }
 
 /** Lo que las doce respuestas permiten ajustar en el resto de la aplicación. Nada cambia hasta aplicarlo. */

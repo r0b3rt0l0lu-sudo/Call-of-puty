@@ -1,7 +1,7 @@
 "use client";
 import { useEffect, useRef, useState } from "react";
 import Link from "next/link";
-import { C, addDays, duracion, isoDate, mide, mondayOf, nuevoCrono, objetivoDe, pausa, rangeHours, sigue, sumaHoras, ud, type Crono, type Session } from "@midia/core";
+import { conCrono, C, addDays, duracion, isoDate, mide, mondayOf, nuevoCrono, objetivoDe, pausa, rangeHours, sigue, sumaHoras, ud, type Crono, type Session } from "@midia/core";
 import Objeto3D from "../components/Objeto3D";
 import { useDays } from "../lib/useDays";
 import { loadCol } from "../lib/store";
@@ -16,7 +16,7 @@ export default function Tiempo() {
     const id = new URLSearchParams(location.search).get("s"); if (id) loadCol("sessions").then((s) => setSes(s[today]?.list?.find((z: Session) => z.id === id) ?? null)).catch(() => {}); }, []); // eslint-disable-line
   const on = c?.desde != null, m = c ? mide(c, now) : { efectivo: 0, total: 0 }, h = days[today]?.hours ?? {}, deHoy = c?.iso === today;
   useEffect(() => { if (!on) return; const t = setInterval(() => setNow(Date.now()), 500); return () => clearInterval(t); }, [on]);
-  useEffect(() => { document.title = on ? `${reloj(m.efectivo)} · Tiempo` : "Tiempo"; });
+  useEffect(() => { document.title = on ? `${reloj(m.efectivo)} · Cronómetro` : "Cronómetro"; });
   const meta = objetivoDe(C.tiempo, today), efectivo = (h.ep ?? 0) * 60 + (deHoy ? m.efectivo / MIN : 0), total = (h.et ?? 0) * 60 + (deHoy ? m.total / MIN : 0), cumplido = meta > 0 && efectivo >= meta;
   const antes = useRef(cumplido); useEffect(() => { if (on && cumplido && !antes.current) navigator.vibrate?.([200, 100, 200]); antes.current = cumplido; }, [on, cumplido]);
   const lunes = mondayOf(today), semana = rangeHours(days, lunes, 7).ep * 60 + (c && c.iso >= lunes ? m.efectivo / MIN : 0), metaSemana = Array.from({ length: 7 }, (_, i) => objetivoDe(C.tiempo, addDays(lunes, i))).reduce((a, x) => a + x, 0);
@@ -29,10 +29,11 @@ export default function Tiempo() {
       setMsg(`Se han sumado ${duracion(ef)} de tiempo efectivo y ${duracion(to)} en total.`);
       if (f.ses) await cierraSesion(f.iso, f.ses, ef).catch(() => setMsg("El tiempo se ha sumado, pero la sesión no se ha podido marcar como hecha."));
     } catch { setMsg("No se ha podido guardar. El tiempo sigue aquí para intentarlo de nuevo."); } finally { setBusy(false); } };
-  if (!ready) return <main aria-busy="true"><p>Cargando…</p></main>;
+  const hay = conCrono(C.features); useEffect(() => { if (ready && !hay) location.replace("/calendario?p=estudio"); }, [ready, hay]);
+  if (!ready || !hay) return <main aria-busy="true"><p>Cargando…</p></main>;
   const titulo = c?.titulo ?? ses?.title, est = C.features?.examenes !== false;
   return <main className="foco">
-    <header className="dh"><h1 className="hl" style={{ flex: 1 }}>Tiempo</h1>{C.onboarded && <Link className="b b-text" href="/personalizar?p=tiempo">Cambiar objetivo</Link>}</header>
+    <header className="dh"><h1 className="hl" style={{ flex: 1 }}>Cronómetro</h1>{C.onboarded && <Link className="b b-text" href="/personalizar?p=tiempo">Cambiar objetivo</Link>}</header>
     <div className="fobj"><Objeto3D kind="reloj" level={Math.min(1, efectivo / (meta || 60))} size={210} /></div>
     <div role="timer" aria-live="off" aria-label="Tiempo efectivo" className={"num3d fotime" + (m.efectivo >= 36e5 ? " lg" : "")}>{reloj(m.efectivo)}</div>
     <p className="lb fo-l">{c ? `${on ? "En curso" : "En pausa"} · ${c.tipo === "trabajo" ? "trabajo" : "estudio"} · ${duracion(m.total / MIN)} con pausas` : "El cronómetro cuenta solo el tiempo efectivo"}{titulo && <><br />{titulo}</>}</p>

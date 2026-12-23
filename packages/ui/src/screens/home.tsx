@@ -1,5 +1,5 @@
 "use client";
-import { ud, langName, cap, goalStep, duracion, objetivoDe } from "@midia/core";
+import { conCrono, ud, langName, cap, goalStep, duracion, objetivoDe } from "@midia/core";
 import Link from "next/link";
 import Horario from "../components/Horario";
 import Indicadores from "../components/Indicadores";
@@ -103,7 +103,7 @@ export default function MiDia({ extra }: { extra?: React.ReactNode } = {}) {
         <div className="dh-t"><h1 className="hl">{rel}</h1>
           <p className="lb dh-d"><button className="ib dh-n" onClick={() => shift(-1)} aria-label="Día anterior"><svg width="20" height="20" viewBox="0 0 24 24" fill="none" stroke="currentColor" strokeWidth="2.4" strokeLinecap="round" strokeLinejoin="round" aria-hidden><path d="m14 6-6 6 6 6" /></svg></button><button className="link dh-c" aria-haspopup="dialog" onClick={() => setCal(current.slice(0, 7))}>{fromIso(current).toLocaleDateString("es-ES", { weekday: "long", day: "numeric", month: "short" }).replace(/^./, (c) => c.toUpperCase())}</button><button className="ib dh-n" onClick={() => shift(1)} aria-label="Día siguiente"><svg width="20" height="20" viewBox="0 0 24 24" fill="none" stroke="currentColor" strokeWidth="2.4" strokeLinecap="round" strokeLinejoin="round" aria-hidden><path d="m10 6 6 6-6 6" /></svg></button>
             {diff !== 0 && <button className="b b-text" onClick={() => setCurrent(today)}>Volver a hoy</button>}</p></div>
-        {C.features?.horas !== false && <Link className="ib" aria-label="Tiempo" href="/foco"><svg width="24" height="24" viewBox="0 0 24 24" fill="none" stroke="currentColor" strokeWidth="2" strokeLinecap="round" strokeLinejoin="round" aria-hidden><circle cx="12" cy="13.5" r="7" /><path d="M12 10v3.5l2.2 1.5M9.5 3h5M12 3v3.5" /></svg></Link>}
+        {conCrono(C.features) && <Link className="ib" aria-label="Cronómetro" href="/foco"><svg width="24" height="24" viewBox="0 0 24 24" fill="none" stroke="currentColor" strokeWidth="2" strokeLinecap="round" strokeLinejoin="round" aria-hidden><circle cx="12" cy="13.5" r="7" /><path d="M12 10v3.5l2.2 1.5M9.5 3h5M12 3v3.5" /></svg></Link>}
         <Link className="ib" aria-label="Ajustes" href="/ajustes"><svg width="24" height="24" viewBox="0 0 24 24" fill="none" stroke="currentColor" strokeWidth="2" strokeLinecap="round" strokeLinejoin="round" aria-hidden><circle cx="12" cy="8" r="4" /><path d="M4.5 20c.8-3.6 3.8-5.5 7.5-5.5s6.7 1.9 7.5 5.5" /></svg></Link>
       </header>
 
@@ -165,7 +165,7 @@ export default function MiDia({ extra }: { extra?: React.ReactNode } = {}) {
 
       {C.features?.horas !== false && (() => { const ef = (d.hours?.ep ?? 0) * 60, meta = objetivoDe(C.tiempo, current); return <section className="panel sec" aria-labelledby="h-hr"><h2 className="ti" id="h-hr">Tiempo de estudio y trabajo</h2>
         <dl className="dat"><div><dt>Tiempo efectivo</dt><dd>{meta > 0 && <small>de {duracion(meta)}</small>}{duracion(ef)}</dd></div><div><dt>Tiempo total dedicado</dt><dd>{duracion((d.hours?.et ?? 0) * 60)}</dd></div></dl>
-        <p className="add"><Link className="b b-fill" href="/foco">Abrir el cronómetro</Link><Link className="b b-text" href="/calendario?p=estudio">Corregir horas</Link></p></section>; })()}
+        <p className="add">{conCrono(C.features) && <Link className="b b-fill" href="/foco">Abrir el cronómetro</Link>}<Link className={"b " + (conCrono(C.features) ? "b-text" : "b-fill")} href="/calendario?p=estudio">{conCrono(C.features) ? "Corregir horas" : "Apuntar horas"}</Link></p></section>; })()}
       {C.features?.tutor !== false && <section className="panel sec"><div className="hrs"><label>{cap(langName())} (min)<input type="number" min={0} max={600} step={5} inputMode="numeric" disabled={dis} value={d.hours?.at != null ? Math.round(d.hours.at * 60) : ""} onChange={(e) => set(["hours", "at"], Math.min(600, Math.max(0, +e.target.value || 0)) / 60)} /></label></div></section>}
 
       <Indicadores days={days} today={today} /></>}

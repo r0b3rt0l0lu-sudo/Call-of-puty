@@ -1,11 +1,11 @@
 "use client";
 import { useState } from "react";
 import Link from "next/link";
-import { C, addDays, duracion, isoDate, langName, cap, mondayOf, objetivoDe, rangeHours, sumaHoras, weekLog, type Days } from "@midia/core";
+import { conCrono, C, addDays, duracion, isoDate, langName, cap, mondayOf, objetivoDe, rangeHours, sumaHoras, weekLog, type Days } from "@midia/core";
 import { cambiaHoras } from "../lib/tiempo";
 
 const f1 = (n: number) => n.toLocaleString("es-ES", { maximumFractionDigits: 1 }), n2 = (n?: number) => (n == null ? "" : Math.round(n * 100) / 100);
-/** El registro de horas: aquí se corrige a mano cualquier día. El cronómetro y las sesiones suman en el mismo sitio. */
+/** El registro de horas: aquí se apunta o corrige cualquier día. Las sesiones y el cronómetro, si está activado, suman en el mismo sitio. */
 export default function HorasCal({ days, setDays, month }: { days: Days; setDays: (u: (d: Days) => Days) => void; month: string }) {
   const today = isoDate(new Date()), [date, setDate] = useState(today), [err, setErr] = useState("");
   const h = days[date]?.hours ?? {}, idi = C.features?.tutor !== false;
@@ -18,7 +18,7 @@ export default function HorasCal({ days, setDays, month }: { days: Days; setDays
   return <section className="card" aria-labelledby="hc-t"><h2 id="hc-t">Registro de horas</h2>
     {tot.et + (idi ? tot.at : 0) > 0 && <p className="sub">Este mes: {f1(tot.et)} h en total, {f1(tot.ep)} efectivas{idi && `, y ${Math.round(tot.at * 60)} min de ${langName()}`}.</p>}
     {meta > 0 && <p className="sub">{llevo >= meta ? "El objetivo de esta semana está cumplido." : `Esta semana: ${duracion(llevo)} efectivos de ${duracion(meta)}.`}</p>}
-    <p><Link className="b b-tonal" href="/foco">Abrir el cronómetro</Link></p>
+    {conCrono(C.features) && <p><Link className="b b-tonal" href="/foco">Abrir el cronómetro</Link></p>}
     <div className="hrs"><label>Día<input type="date" max={today} value={date} onChange={(e) => e.target.value && setDate(e.target.value)} /></label>
       {campo("ep", "Tiempo efectivo (h)", n2(h.ep))}{campo("et", "Tiempo total (h)", n2(h.et))}
       {idi && campo("at", `${cap(langName())} (min)`, h.at != null ? Math.round(h.at * 60) : "")}</div>

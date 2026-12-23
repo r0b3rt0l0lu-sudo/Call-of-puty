@@ -11,12 +11,14 @@ export const QUESTION_SUGGESTIONS: [string, string][] = [["ayuda", "¿He ayudado
 /** Partes de Hoy, en su orden de serie: [clave, objeto, texto]. Hábitos siempre está y va primero; Tarde solo se ve con una rutina elegida. */
 export const PARTES = [["habitos", "diana", "Hábitos"], ["manana", "sol", "Mañana"], ["tarde", "ocaso", "Tarde"], ["tareas", "lapiz", "Tareas"], ["registro", "reloj", "Registro"], ["diario", "libro", "Diario"], ["noche", "luna", "Noche"]] as const;
 /** Pantallas que pueden ir en la barra inferior, entre Hoy y Más: [ruta, nombre, texto corto de la barra]. */
-export const PANTALLAS: [string, string, string][] = [["/crecimiento", "Crecimiento", "Crecimiento"], ["/semana", "Semana", "Semana"], ["/calendario", "Calendario", "Calendario"], ["/coach", "Coach", "Coach"], ["/calendario?p=revision", "Revisión semanal", "Revisión"], ["/progreso", "Progreso", "Progreso"], ["/examenes", "Exámenes", "Exámenes"], ["/tutor", "Tutor de idiomas", "Tutor"], ["/foco", "Tiempo", "Tiempo"]];
+export const PANTALLAS: [string, string, string][] = [["/crecimiento", "Crecimiento", "Crecimiento"], ["/semana", "Semana", "Semana"], ["/calendario", "Calendario", "Calendario"], ["/coach", "Coach", "Coach"], ["/calendario?p=revision", "Revisión semanal", "Revisión"], ["/progreso", "Progreso", "Progreso"], ["/examenes", "Exámenes", "Exámenes"], ["/tutor", "Tutor de idiomas", "Tutor"], ["/foco", "Cronómetro", "Cronómetro"]];
 export const TABS_BASE = ["/crecimiento", "/semana", "/calendario"];
 /** Una hora de lunes a viernes, hasta que cada persona ponga la suya. */
 export const TIEMPO_BASE = [0, 60, 60, 60, 60, 60, 0];
+/** El cronómetro distrae a algunas personas: solo está si se activa. */
+export const conCrono = (f?: Record<string, boolean>) => !f || (f.crono === true && f.horas !== false);
 /** Pantallas disponibles: las ayudas apagadas no aparecen. */
-export const pantallas = (f?: Record<string, boolean>) => PANTALLAS.filter(([h]) => f?.[h === "/foco" ? "horas" : h.slice(1)] !== false);
+export const pantallas = (f?: Record<string, boolean>) => PANTALLAS.filter(([h]) => (h === "/foco" ? conCrono(f) : f?.[h.slice(1)] !== false));
 export const NIVELES = ["A1", "A2", "B1", "B2", "C1"];
 const num = (v: unknown, d: number, lo: number, hi: number) => (v == null || !Number.isFinite(+(v as number)) ? d : Math.min(hi, Math.max(lo, Math.round(+(v as number)))));
 const cleanPartes = (v: unknown) => (Array.isArray(v) ? ["habitos", ...new Set(v.filter((k) => k !== "habitos" && PARTES.some(([p]) => p === k)))] as string[] : undefined);
@@ -46,7 +48,7 @@ export function cleanConfig(x: any): AppConfig {
   const habits = pairs(x?.habits, SAAS_DEFAULT.habits, 60), pepisIn = pairs(x?.pepis?.map?.((p: any) => [p[0], `${p[1]}|${p[2]}`]), []).map(([k, v]) => [k, ...v.split("|")] as [string, string, string]);
   const pepis = Array.isArray(x?.pepis) ? pepisIn.filter(([k]) => k !== "liar").map(([k, e, l]) => [k, (e || "•").slice(0, 4), nuevo((l || k).slice(0, 80))] as [string, string, string]) : SAAS_DEFAULT.pepis;
   const weights = Object.fromEntries(habits.map(([k]) => [k, Math.min(3, Math.max(1, Math.round(+x?.weights?.[k] || 2)))]));
-  const features = Object.fromEntries(["tutor", "horas", "examenes", "comunicacion"].map((k) => [k, x?.features?.[k] !== false])), desde = num(x?.goalsWindow?.[0], 6, 0, 22);
+  const features = { ...Object.fromEntries(["tutor", "horas", "examenes", "comunicacion"].map((k) => [k, x?.features?.[k] !== false])), crono: x?.features?.crono === true }, desde = num(x?.goalsWindow?.[0], 6, 0, 22);
   return { ...SAAS_DEFAULT, promises: pairs(x?.promises, SAAS_DEFAULT.promises, 6), glasses: num(x?.glasses, 8, 1, 20), meta: num(x?.meta, 8, 5, 10), horas: { am: num(x?.horas?.am, 5, 3, 14), pm: num(x?.horas?.pm, 20, 15, 23) }, goalsWindow: [desde, num(x?.goalsWindow?.[1], Math.max(8, desde + 1), desde + 1, 24)],
     partes: cleanPartes(x?.partes), tabs: cleanTabs(x?.tabs, features), rejilla: ["grande", "compacta"].includes(x?.rejilla) ? x.rejilla : undefined, habits, weights, questions: pairs(x?.questions, SAAS_DEFAULT.questions, 15), pepis, virtues: pairs(x?.virtues, SAAS_DEFAULT.virtues, 7),
     thanksLabel: nuevo(String(x?.thanksLabel ?? "Agradecimiento").slice(0, 40)) || "Agradecimiento", lang: { name: String(x?.lang?.name ?? "inglés").slice(0, 30) || "inglés", nivel: NIVELES.includes(x?.lang?.nivel) ? x.lang.nivel : "B1" }, objetivosDia: num(x?.objetivosDia, 3, 1, 3), tiempo: TIEMPO_BASE.map((m, i) => num(x?.tiempo?.[i], m, 0, 720)), vistos: [...new Set<string>((Array.isArray(x?.vistos) ? x.vistos : []).map((v: unknown) => String(v).slice(0, 50)))].slice(-60), cambio: /^\d{4}-\d{2}-\d{2}$/.test(String(x?.cambio)) ? x.cambio : undefined, trato: x?.trato === "tu" ? "tu" : "usted", ai: { tone: !x?.ai?.tone || (!x.trato && x.ai.tone === TONO_TU) ? TONO_BASE : String(x.ai.tone).slice(0, 80), about: String(x?.ai?.about ?? "").slice(0, 600), perfil: cleanPerfil(x?.ai?.perfil) },

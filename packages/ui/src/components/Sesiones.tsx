@@ -1,7 +1,7 @@
 "use client";
 import { apiFetch } from "../lib/api";
 import { useEffect, useState } from "react";
-import { ud, RATING, topicColor, topicMin, addDays, duracion, isoDate, rate, type Exam, type Session } from "@midia/core";
+import { conCrono, C, ud, RATING, topicColor, topicMin, addDays, duracion, isoDate, rate, type Exam, type Session } from "@midia/core";
 import Link from "next/link";
 import { loadCol, patchDoc } from "../lib/store";
 import { acredita } from "../lib/tiempo";
@@ -51,7 +51,7 @@ export default function Sesiones({ alCambiar }: { alCambiar?: () => void }) {
     <ul>{list.length ? list.map((s) => <li key={s.id}><label className="row"><input type="checkbox" checked={!!s.done} disabled={!canDo} onChange={() => toggle(s)} /><span className="box"><svg viewBox="0 0 24 24"><path d="M5 12.5l4.5 4.5L19 7.5" /></svg></span>
       <button type="button" className="link" style={{ minWidth: 44 }} aria-label={`Editar ${s.title}`} onClick={(e) => { e.preventDefault(); startEdit(s); }}>Editar</button><span className="label">{s.start && <b>{s.start} · </b>}{s.title} <small>{s.min} min{s.topic ? ` · ${s.topic}` : ""}{s.exam && ex[s.exam] ? ` · ${ex[s.exam].subject}` : s.subj ? ` · ${s.subj}` : ""}</small></span>
       <button type="button" className="del" style={del === s.id ? { width: "auto", padding: "0 10px" } : undefined} onClick={(e) => { e.preventDefault(); remove(s); }} aria-label={del === s.id ? ud(`Pulse de nuevo para borrar ${s.title}`, `Pulsa otra vez para borrar ${s.title}`) : `Borrar ${s.title}`}>{del === s.id ? "¿Seguro?" : "×"}</button></label>
-      {!s.done && date === today && <Link className="b b-text" href={"/foco?s=" + s.id} aria-label={`Cronometrar ${s.title}`}>Cronometrar</Link>}
+      {!s.done && date === today && conCrono(C.features) && <Link className="b b-text" href={"/foco?s=" + s.id} aria-label={`Cronometrar ${s.title}`}>Cronometrar</Link>}
       {s.done && <div>{s.topic && <div className="pg" role="radiogroup" aria-label={`Cómo fue ${s.title}`}>{RATING.map((c) => <button key={c} role="radio" aria-checked={s.fb?.ratings?.[s.topic!] === c} onClick={() => rateSes(s, c)}>{VALORA[c][0]}</button>)}</div>}
         <input maxLength={400} defaultValue={s.fb?.note ?? ""} placeholder="Nota (opcional)" aria-label={`Nota de ${s.title}`} onBlur={(e) => e.target.value !== (s.fb?.note ?? "") && rateSes(s, null, e.target.value)} style={{ width: "100%" }} /></div>}</li>) : <li className="empty">No hay sesiones este día.</li>}</ul>
     {list.some((s) => s.done) && <p className="sub">Hechas: {duracion(list.filter((s) => s.done).reduce((a, s) => a + s.min, 0))}. Ya están sumadas en el registro de horas.</p>}
