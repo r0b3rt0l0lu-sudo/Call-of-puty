@@ -1,19 +1,36 @@
 import Link from "next/link";
 import { BRAND } from "@midia/core";
-import Demo from "./Demo";
+import Objeto3D from "@midia/ui/components/Objeto3D";
+import Barra from "./Barra";
+import Dia from "./Dia";
+import Pruebe from "./Pruebe";
 
-export const metadata = { title: `${BRAND.name}: la nota de su día`, description: "Una nota de 0 a 10 para cada día, rutinas a su medida y un estudio que insiste en lo que falla." };
-// shortcut: textos y precio provisionales, hasta fijar nombre definitivo y plan de pago.
+const description = "Ritmia convierte sus hábitos en una nota de 0 a 10. Usted decide cuáles cuentan y cuánto pesa cada uno.";
+export const metadata = { title: `${BRAND.name}: póngale nota a su día`, description, openGraph: { title: `${BRAND.name}: póngale nota a su día`, description, locale: "es_ES", type: "website" } };
+// shortcut: precio provisional, hasta que exista el plan de pago.
 export default function Bienvenida() {
   return <main className="lp">
-    <Demo />
-    <section className="lp-facts" aria-label="Cómo funciona">
-      <p>Cada hábito pesa lo que usted decida, de 1 a 3. Estudiar puede valer el triple que beber agua.</p>
-      <p>Hasta las diez de la mañana puede volver a ayer y corregirlo, con el motivo por escrito. Pasadas las diez, ayer se queda como fue.</p>
-      <p>Los objetivos del día se escriben en la franja que elija, de seis a ocho si no la cambia. Después ya no.</p>
-      <p>Si estudia, cada tema tiene sus propias preguntas. La que falla vuelve a aparecer; con dos aciertos seguidos se da por resuelta.</p>
-      <p>Elija cómo es su día (estudio, oposición, deporte, trabajo, bienestar, familia o en blanco) y empiece. Después puede combinar perfiles y cambiarlo todo.</p>
-      <p>Es gratis con un cupo mensual de IA. El plan de pago todavía no existe.</p>
+    <Barra />
+    <section className="lp-h">
+      <Objeto3D kind="sol" level={1} size={210} />
+      <h1>Póngale nota a su día</h1>
+      <div><p>{BRAND.name} convierte sus hábitos en una cifra de 0 a 10. Usted decide cuáles cuentan y cuánto pesa cada uno.</p>
+        <Link className="lp-go" href="/acceso?alta=1">Crear mi cuenta</Link>
+        <p className="lp-m">Es gratis. Basta un correo y una contraseña.</p></div>
+    </section>
+    <Dia />
+    <Pruebe />
+    <section className="lp-r" aria-label="Cómo le acompaña">
+      <article><div><h2>El pasado no se retoca</h2><p>Puede corregir el día de ayer hasta las diez de la mañana, dejando escrito el motivo. Después queda como fue, y por eso la media de su mes es de fiar.</p></div><Objeto3D kind="calendario" level={1} size={150} /></article>
+      <article><div><h2>El Coach ya ha leído su semana</h2><p>Antes de responder consulta sus últimos siete días. Doce preguntas opcionales, de un toque cada una, le explican cómo vive usted y qué temas prefiere no tratar.</p></div><Objeto3D kind="bocadillo" level={1} size={150} /></article>
+      <article><div><h2>Sus datos se van con usted</h2><p>Puede descargarlos completos o borrar la cuenta desde Ajustes. No hay publicidad ni cookies de seguimiento.</p></div><Objeto3D kind="maleta" level={1} size={150} /></article>
+    </section>
+    <section className="lp-f">
+      <h2>Mañana la nota vuelve a 0,0</h2>
+      <div><p>Elija su tipo de día y empiece por ahí. Los hábitos, los pesos y la meta se pueden cambiar cuando quiera.</p>
+        <Link className="lp-go" href="/acceso?alta=1">Crear mi cuenta</Link>
+        <Link className="lp-ya" href="/acceso">Ya tengo cuenta</Link>
+        <p className="lp-m">Gratis, con un cupo mensual de consultas de IA. El plan de pago todavía no existe. Al continuar acepta las <Link href="/legal">condiciones y la política de privacidad</Link>.</p></div>
     </section>
   </main>;
 }
