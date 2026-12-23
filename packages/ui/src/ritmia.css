@@ -478,6 +478,9 @@ html[data-txt="1"] .r2 .co{min-height:calc(100svh/1.12)}html[data-txt="2"] .r2 .
 .r2 .lp-b>b{flex:1;font:750 18px/22px var(--fd);font-stretch:116%}
 .r2 .lp-b>a:not(.b){display:grid;place-items:center;min-height:48px;padding:0 10px;color:var(--on);font-weight:600;font-size:15px;white-space:nowrap;text-decoration:none}
 .r2 .lp-b .b{padding:0 18px;white-space:nowrap}
+/* De noche el cristal también se oscurece: blanco sobre negro quedaría gris */
+.r2 .lp:has(.dia[data-noche]) .lp-b{--vidrio:rgba(3,30,46,.6);--canto:rgba(160,225,255,.5),rgba(255,255,255,.06) 45%,rgba(217,169,63,.6);--on:#F0FCFF;--pri:#F0FCFF;--on-pri:#00334D;color:var(--on)}
+@media(max-width:339px){.r2 .lp-b.lp-b{gap:0;padding-left:12px}.r2 .lp-b>b{font-size:16px}.r2 .lp-b.lp-b>a{padding-inline:7px}.r2 .lp-b.lp-b>.b{padding-inline:11px}}
 @media(max-width:389px){.r2 .lp-b{padding-left:16px}.r2 .lp-b>a:not(.b){padding:0 6px;font-size:14px}.r2 .lp-b .b{padding:0 13px;font-size:14px}}
 
 .r2 .lp-h{overflow-x:clip;display:flex;flex-direction:column;justify-content:flex-end;gap:22px;min-height:calc(100svh - 47vw);padding:104px var(--lado) 34px;background:radial-gradient(120% 60% at 88% 4%,#F3DA9B,rgba(252,247,232,.85) 46%,transparent 78%),linear-gradient(#FCF7E8,#D9EEF8 52%,#A6D8F1)}
@@ -548,6 +551,7 @@ html[data-txt="1"] .r2 .co{min-height:calc(100svh/1.12)}html[data-txt="2"] .r2 .
 .r2 .dia-t>li{padding:84px var(--lado) 40px 48px}
 .r2 .dia-c .noc{background:radial-gradient(50% 60% at 20% 100%,rgba(217,169,63,.34),transparent),linear-gradient(#000C14,#00304B)}
 .r2 .dia-x{min-height:0}
+@media(max-height:520px){.r2 .lp-h>.ob{display:none}}
 .r2 .lp h1{font-size:min(14.2vw,24svh,128px)}
 .r2 .pr{display:grid;grid-template-columns:minmax(0,5fr) minmax(0,7fr);gap:56px;padding-block:120px}
 .r2 .pr-c{position:sticky;top:110px;align-self:start}
