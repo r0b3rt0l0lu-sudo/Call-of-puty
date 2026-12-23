@@ -65,7 +65,7 @@ export default function Semana() {
     {pat && <section className="panel sec" aria-label="Patrón detectado"><p className="lb">Patrón de las últimas 8 semanas</p><p className="ti">Los {DIAS_PL[pat.dow]} te cuesta «{labelOf(pat.id)}»: {pat.miss} de {pat.total} veces no.</p><p className="lb">Prueba a ponerlo el día antes o a bajar la meta ese día. Mejor un hábito pequeño que cumples que uno entero que se cae.</p></section>}
     <Dias days={days as any} mon={mon} today={today} />
     <h2 className="ti">Objetivos de la semana {nota != null && <span className="chip pri" style={{ marginLeft: 6 }}>{f(nota)} · {sinEmoji(weekRank(nota))}</span>}</h2>
-    {sunday && <p className="msg">Es domingo: prepara los objetivos de la semana siguiente. <Link href="/revision" className="link">Hacer la revisión semanal</Link> · <button className="link" onClick={() => setMon(addDays(mon, 7))}>Preparar la semana del {fmt(addDays(mon, 7))}</button></p>}
+    {sunday && <p className="msg">Es domingo: prepara los objetivos de la semana siguiente. <Link href="/calendario?p=revision" className="link">Hacer la revisión semanal</Link> · <button className="link" onClick={() => setMon(addDays(mon, 7))}>Preparar la semana del {fmt(addDays(mon, 7))}</button></p>}
     {locked && <p className="lock">Semana pasada: solo lectura</p>}
     {!locked && weeks[prevMon] && <p><button className="btn" onClick={copyPrev}>Copiar de la semana anterior</button></p>}
     <div className="group areas">{C.weekCats.map(([k, l]) => <section key={k}><h2>{sinEmoji(l)}{catNota(w.cats?.[k]) != null && <span className="lb">{f(catNota(w.cats?.[k]))} de 10</span>}</h2>

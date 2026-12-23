@@ -10,7 +10,7 @@ export const QUESTION_SUGGESTIONS: [string, string][] = [["ayuda", "¿Has ayudad
 /** Partes de Hoy, en su orden de serie: [clave, objeto, texto]. Hábitos siempre está y va primero. */
 export const PARTES = [["habitos", "diana", "Hábitos"], ["manana", "sol", "Mañana"], ["tareas", "lapiz", "Tareas"], ["registro", "reloj", "Registro"], ["diario", "libro", "Diario"], ["noche", "luna", "Noche"]] as const;
 /** Pantallas que pueden ir en la barra inferior, entre Hoy y Más: [ruta, nombre, texto corto de la barra]. */
-export const PANTALLAS: [string, string, string][] = [["/semana", "Semana", "Semana"], ["/calendario", "Calendario", "Calendario"], ["/coach", "Coach", "Coach"], ["/revision", "Revisión semanal", "Revisión"], ["/rachas", "Rachas", "Rachas"], ["/historia", "Historia", "Historia"], ["/examenes", "Exámenes", "Exámenes"], ["/tutor", "Tutor de idiomas", "Tutor"], ["/resumen", "Resumen de hoy", "Resumen"], ["/foco", "Foco", "Foco"]];
+export const PANTALLAS: [string, string, string][] = [["/semana", "Semana", "Semana"], ["/calendario", "Calendario", "Calendario"], ["/coach", "Coach", "Coach"], ["/calendario?p=revision", "Revisión semanal", "Revisión"], ["/rachas", "Rachas", "Rachas"], ["/historia", "Historia", "Historia"], ["/examenes", "Exámenes", "Exámenes"], ["/tutor", "Tutor de idiomas", "Tutor"], ["/resumen", "Resumen de hoy", "Resumen"], ["/foco", "Foco", "Foco"]];
 export const TABS_BASE = ["/semana", "/calendario", "/coach"];
 /** Pantallas disponibles: las ayudas apagadas no aparecen. */
 export const pantallas = (f?: Record<string, boolean>) => PANTALLAS.filter(([h]) => f?.[h.slice(1)] !== false);
