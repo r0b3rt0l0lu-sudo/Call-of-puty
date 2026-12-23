@@ -94,10 +94,10 @@ const Idioma = ({ cfg, up }: P) => { const on = cfg.features?.tutor !== false;
 
 const Entreno = ({ cfg, up }: P) => <section className="card"><h2>Días de entrenamiento</h2><div className="add" role="group" aria-label="Días de entrenamiento">{DIAS.map(([d, n], i) => ({ d, n, i })).sort((a, b) => ((a.i + 6) % 7) - ((b.i + 6) % 7)).map(({ d, n, i }) => <button key={i} type="button" style={{ padding: 0, width: 44, flex: "none" }} aria-pressed={!!cfg.gymDays?.includes(i)} aria-label={n} onClick={() => up({ gymDays: cfg.gymDays?.includes(i) ? sin(cfg.gymDays, i) : [...(cfg.gymDays ?? []), i] })}>{d}</button>)}</div></section>;
 
-/** Una pregunta por pantalla: las de una sola respuesta avanzan solas. Con alguna contestada, se abre por el resumen. */
+/** Una pregunta por pantalla: las de una sola respuesta avanzan solas. Con más de una contestada (la ocupación puede venir del perfil elegido al entrar), se abre por el resumen. */
 function Cuestionario({ cfg, up }: P) {
   const r = cfg.ai?.perfil ?? {}, N = CUESTIONARIO.length, hechas = CUESTIONARIO.filter((p) => r[p.id]).length, falta = CUESTIONARIO.findIndex((p) => !r[p.id]);
-  const [i, setI] = useState(() => (hechas ? N : 0)), t = useRef<ReturnType<typeof setTimeout>>(undefined), p = CUESTIONARIO[i];
+  const [i, setI] = useState(() => (hechas > 1 ? N : 0)), t = useRef<ReturnType<typeof setTimeout>>(undefined), p = CUESTIONARIO[i];
   const ve = (n: number) => { clearTimeout(t.current); setI(n); };
   useEffect(() => () => clearTimeout(t.current), []);
   const di = (id: string) => { const v = responde(p, r[p.id], id), { [p.id]: _, ...resto } = r; up({ ai: { ...cfg.ai!, perfil: v.length ? { ...resto, [p.id]: v } : resto } }); clearTimeout(t.current); if ((p.n ?? 1) === 1 && v.length) t.current = setTimeout(() => setI(i + 1), 220); };
