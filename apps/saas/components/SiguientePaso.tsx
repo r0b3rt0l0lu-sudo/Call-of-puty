@@ -4,7 +4,7 @@ import { useState } from "react";
 import { C, CUESTIONARIO, cleanConfig, isoDate, setupState, ud, type Days, type Setup } from "@midia/core";
 import { saveConfig, session } from "../lib/account";
 
-/** Una sola propuesta en Hoy: los vídeos al empezar, «A su medida» tras unos días de uso y la puesta al día de cada mes. Todo se abre también, cuando se quiera, desde Más. */
+/** Una sola propuesta en Hoy: los vídeos al empezar, «A su medida» tras unos días de uso y la puesta al día de cada mes. Todo se abre también, cuando se quiera, desde Más o Personalizar. */
 export default function SiguientePaso({ days }: { days: Days }) {
   const [, bump] = useState(0), hoy = isoDate(new Date()), que = setupState(C, days, hoy);
   if (!que) return null;

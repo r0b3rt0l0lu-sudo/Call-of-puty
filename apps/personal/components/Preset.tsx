@@ -3,6 +3,7 @@ import { setConfig } from "@midia/core";
 // Preset de la versión PERSONAL. Vive aquí, y no en packages/core, para que no viaje en el JavaScript de Ritmia (apps/saas).
 setConfig({
   tentName: "Pepis",
+  tabs: ["/progreso", "/calendario"],
   habits: [["deporte", "Deporte"], ["estudio", "Estudio"], ["aleman", "Alemán"], ["lectura", "Lectura"], ["agua", "Beber 2 l de agua"], ["skincare", "Skin-care"], ["comunicacion", "Comunicación humana"]],
   weights: { estudio: 3, deporte: 3, aleman: 2, lectura: 2, comunicacion: 2, skincare: 1, agua: 1 },
   questions: [["ayuda", "¿Has ayudado a 2 personas?"], ["amable", "¿Has sido amable?"], ["sincero", "¿Has sido sincero?"], ["agobio", "¿Has evitado agobiarte?"], ["culpa", "¿Has evitado echar la culpa a otros?"], ["mensaje", "¿Has dedicado un mensaje especial a alguien?"], ["momento", "¿Has creado un momento especial?"], ["pepis", "¿Has cumplido los pepis y pepos?"], ["palabra", "¿Has aprendido una palabra nueva?"], ["rutina", "¿Has mejorado tu rutina?"], ["mejor", "¿Has sido mejor que ayer?"]],

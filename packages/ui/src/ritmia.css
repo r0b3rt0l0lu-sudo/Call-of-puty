@@ -175,10 +175,9 @@ ul{list-style:none;margin:0;padding:0}
 .r2 .cristal::before{content:"";position:absolute;z-index:1;inset:0;padding:1.5px;border-radius:inherit;pointer-events:none;background:linear-gradient(135deg,var(--canto));-webkit-mask:linear-gradient(#000 0 0) content-box,linear-gradient(#000 0 0);-webkit-mask-composite:xor;mask:linear-gradient(#000 0 0) content-box exclude,linear-gradient(#000 0 0)}
 @supports not ((backdrop-filter:blur(1px)) or (-webkit-backdrop-filter:blur(1px))){:root .r2 .cristal.cristal.cristal{background:var(--vidrio-op)}}
 @media(prefers-reduced-transparency:reduce){:root .r2 .cristal.cristal.cristal{background:var(--vidrio-op);-webkit-backdrop-filter:none;backdrop-filter:none}}
-/* Partes de Hoy: seis objetos que se llenan con lo hecho */
+/* Bienvenida: los perfiles de ejemplo, en una barra de cristal */
 .r2 .partes{position:sticky;z-index:9;top:max(8px,env(safe-area-inset-top));display:flex;margin:4px -10px 14px;padding:5px;border-radius:26px}
 .r2 .partes :is(a,button){position:relative;flex:1 1 0;border:0;background:none;min-width:0;display:grid;justify-items:center;padding:4px 0 7px;border-radius:21px;color:var(--on);font-size:12px;line-height:15px;font-weight:600;text-decoration:none;transition:color .3s .1s}
-.r2 .partes:has(>:nth-child(8)) a{font-size:min(12px,2.9vw)}
 .r2 .partes :is([aria-current=page],[aria-pressed=true]){color:#fff}
 .r2 .partes .ob{transition:transform .35s var(--sale)}
 .r2 .partes :active>.ob{transform:scale(.88)}
@@ -219,12 +218,12 @@ ul{list-style:none;margin:0;padding:0}
 .r2 .cl-o li{display:grid;justify-items:center;align-content:start;gap:2px;text-align:center}
 .r2 .cl-o .lb{color:var(--on);font-size:13px;line-height:17px}
 .r2 .cl-p{padding:0}
-/* Barra de secciones: un interruptor de cinco posiciones */
+/* Barra de secciones: un interruptor con tantas posiciones como pestañas */
 .r2 .tabs{position:fixed;z-index:10;inset:auto 10px calc(10px + env(safe-area-inset-bottom));max-width:540px;margin:0 auto;padding:5px;border-radius:30px;view-transition-name:tabs}
 .r2 .tabs>div{position:relative;display:flex}
 .r2 .tabs a{position:relative;flex:1 1 0;min-width:0;display:grid;justify-items:center;align-content:center;gap:3px;height:58px;border-radius:25px;color:var(--on);font-size:12px;line-height:14px;font-weight:600;text-decoration:none;transition:color .3s .1s}
 .r2 .tabs a[aria-current=page]{color:#fff}
-.r2 .tabs .bub{position:absolute;inset:0 auto 0 0;width:20%;border-radius:25px;background:linear-gradient(160deg,#0079B8,#004B77);transform:translateX(calc(var(--i)*100%))}
+.r2 .tabs .bub{position:absolute;inset:0 auto 0 0;width:calc(100%/var(--n));border-radius:25px;background:linear-gradient(160deg,#0079B8,#004B77);transform:translateX(calc(var(--i)*100%))}
 .r2 .tabs .bub.slide{animation:viaja .52s var(--desliza)}
 @keyframes viaja{0%{transform:translateX(calc(var(--i)*100% + var(--dx)))}45%{transform:translateX(calc(var(--i)*100% + var(--dx)*.5)) scaleX(1.45)}100%{transform:translateX(calc(var(--i)*100%))}}
 /* La pantalla entera se desliza con la pastilla, en el mismo sentido */
@@ -260,6 +259,33 @@ ul{list-style:none;margin:0;padding:0}
 .r2 .strip b.on{transform:none}
 .r2 .dn-f{display:flex;justify-content:space-between;align-items:center;gap:12px;margin-top:16px}
 .r2 .dn-f .chip{background:var(--pri);color:var(--on-pri)}
+
+/* Hoy, arriba: qué toca ahora en una frase y, al lado, la nota. Todo lo demás de la nota está en su hoja */
+.r2 .ya{display:flex;align-items:flex-end;justify-content:space-between;gap:16px;padding:26px 0 40px}
+.r2 .ya-t{flex:1;min-width:0;display:grid;justify-items:start;gap:18px}
+.r2 .ya-t .hl{font-size:26px;line-height:31px}
+.r2 .ya-n{flex:none;display:grid;justify-items:end;gap:10px;min-width:88px;padding:0;border:0;background:none;text-align:right}
+.r2 .ya :is(.ya-n) .dn-n{font-size:min(25vw,116px)}
+.r2 .ya-n .lb{text-decoration:underline;text-underline-offset:4px}
+.r2 .ya-r{margin:40px 0 12px!important}
+.r2 .ya-h{display:flex;align-items:flex-end;gap:18px;padding:6px 0 4px}
+.r2 .ya-h .dn-n{font-size:96px;--fantasma:var(--s-top)}
+.r2 .hoja .strip i{background:var(--s-top)}
+.r2 .hoja h3{margin-top:26px}
+.r2 .ya-p li{display:flex;align-items:center;justify-content:space-between;gap:12px;min-height:48px}
+.r2 .ya-p li+li{border-top:1px solid var(--outline-var)}
+.r2 .ya-p .hstar{position:static;padding:0 4px 0 16px}.r2 .ya-p .hstar i{width:12px;height:12px}
+/* Lo que no hace falta ver de entrada: se abre con un toque */
+.r2 .mas>summary{display:flex;align-items:center;justify-content:space-between;gap:12px;min-height:56px;list-style:none;color:var(--on);font-weight:650}
+.r2 .mas>summary::-webkit-details-marker{display:none}
+.r2 .mas>summary::after{content:"";flex:none;width:9px;height:9px;margin:-5px 6px 0 0;border:solid currentColor;border-width:0 2px 2px 0;transform:rotate(45deg);transition:transform .3s var(--sale)}
+.r2 .mas[open]>summary::after{margin-top:5px;transform:rotate(225deg)}
+.r2 .mas>summary>.cr-g{flex:1;margin:8px 0}
+.r2 .cr-i+.mas{margin-top:14px}
+/* Filas que abren otra pantalla */
+.r2 .fila{min-height:84px;padding-left:12px;gap:12px}
+.r2 .fila .ob{flex:none}
+.r2 .fila b{font-size:17px;line-height:22px}
 
 /* Tablero de hábitos */
 .r2 .hp-h{display:flex;justify-content:space-between;align-items:center;gap:12px;margin-bottom:12px}
@@ -635,7 +661,11 @@ html[data-rm=on] *,html[data-rm=on] *::before,html[data-rm=on] *::after{animatio
 .r2 .cr .hobj b{font-size:17px;line-height:22px;margin-bottom:2px}
 .r2 .cr .hcell>.sw{top:18px;right:18px}
 .r2 .cr-v{position:absolute;left:108px;bottom:4px;min-height:44px}
-.r2 .cr-b{margin-left:-12px}
+.r2 .cr-u{margin:10px 0 4px}
+.r2 .cr-q{margin:14px 0 4px;font-size:22px;line-height:28px}
+.r2 .cr-m{margin:12px 0 16px}
+.r2 .mas .ti{display:block}.r2 .mas+.mas{margin-top:3px}
+.r2 .cr-ob{margin-top:3px}
 /* Tutoriales */
 .r2 .fold{display:flex;align-items:center;justify-content:space-between;gap:12px;width:100%;min-height:48px;padding:0;border:0;background:none;color:inherit;text-align:left}.r2 .fold h2{margin:0}
 .r2 .tu{margin-top:18px}.r2 main>.tu>li+li{margin-top:0}
@@ -644,16 +674,12 @@ html[data-rm=on] *,html[data-rm=on] *::before,html[data-rm=on] *::after{animatio
 .r2 .hoja summary{display:flex;align-items:center;min-height:44px;font-weight:600}
 .r2 .hoja details p{padding:4px 0}
 .r2 .cr-t2{margin:26px 0 10px}
-.r2 .cr-g+section .cr-s{margin:4px 0 16px}
+.r2 .cr-u+section .cr-s{margin:4px 0 16px}
 .r2 .cr-e{margin-top:18px}
 .r2 .cr-o .hobj{padding:20px 14px 18px;align-items:center;text-align:center;text-decoration:none}
 .r2 .cr-o .hobj span{display:grid}
 .r2 .cr-e .hobj{flex-direction:row;gap:14px;text-align:left}
 .r2 .cr-e .hobj .ob{flex:none;margin:0}
-.r2 .cr-c{display:flex;gap:8px;margin:14px -20px 0;padding:4px 20px;overflow-x:auto;scrollbar-width:none}
-.r2 .cr-c::-webkit-scrollbar{display:none}
-.r2 .cr-c button{flex:none;min-height:44px;padding:0 16px;border:0;border-radius:99px;background:var(--s-high);color:var(--on);font:650 15px/1.2 var(--font-rf),sans-serif}
-.r2 .cr-c button[aria-pressed=true]{background:var(--pri);color:var(--on-pri)}
 .r2 .cr-f{margin-top:22px!important}
 .r2 .cr-h{display:flex;align-items:center;gap:14px}
 .r2 .cr-h .ob{flex:none}

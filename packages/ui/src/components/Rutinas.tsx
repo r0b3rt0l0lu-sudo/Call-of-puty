@@ -6,6 +6,7 @@ import { sinEmoji } from "../lib/texto";
 import { C, iconFor, pasoActivo, type Day, type Task } from "@midia/core";
 import Objeto3D from "./Objeto3D";
 import SiNo from "./SiNo";
+import { irA } from "./Camino";
 const cust = (r: Momento) => C.routine?.[r]?.custom ?? [];
 type P = { d: Day; set: (path: string[], v: unknown) => void; dis: boolean; hour: number; isToday: boolean };
 const nObj = () => C.objetivosDia ?? 3;
@@ -44,10 +45,10 @@ const Pasos = ({ title, hechos, cuerpo, r, d, set, dis }: { title: string; hecho
   // iOS no quita el foco al tocar un botón: sin este blur, lo escrito en el paso se perdería al cambiarlo
   const ve = (n: number) => { (document.activeElement as HTMLElement | null)?.blur(); setIr(n > i ? 1 : -1); setI(n); if (sec.current!.getBoundingClientRect().top < 0) sec.current!.scrollIntoView(); };
   if (!p) return null;
-  return <section ref={sec} className="panel pasos" aria-label={title}><p className="lb">{G?.t ?? title} · {hechos.filter(([, ok]) => ok).length} de {pasos.length}</p>
+  return <section ref={sec} className="panel pasos" aria-label={title}><p className="lb">{G && `${G.t} · `}{hechos.filter(([, ok]) => ok).length} de {pasos.length}</p>
     <div className="pasos-n">{pasos.map((x, n) => <button key={x.id} type="button" aria-label={`${x.t}: ${x.ok ? "hecho" : "pendiente"}`} aria-current={n === i ? "step" : undefined} onClick={() => ve(n)}><i className={x.ok ? "on" : undefined} /></button>)}</div>
     <div key={p.id} className="paso" style={{ ["--ir" as string]: ir }}><Objeto3D kind={p.obj} level={p.ok ? 1 : 0.12} size={132} /><h2 className="ti">{p.t}</h2>{p.body}</div>
-    <div className="pasos-f"><button type="button" className="b b-tonal" disabled={i === 0} onClick={() => ve(i - 1)}>Anterior</button><button type="button" className="b" disabled={i >= pasos.length - 1} onClick={() => ve(i + 1)}>Siguiente</button></div>
+    <div className="pasos-f"><button type="button" className="b b-tonal" disabled={i === 0} onClick={() => ve(i - 1)}>Anterior</button>{i < pasos.length - 1 ? <button type="button" className="b" onClick={() => ve(i + 1)}>Siguiente</button> : <a className="b" href="/" onClick={(e) => irA(e, "/")}>Terminar</a>}</div>
     {C.onboarded && <p className="pasos-c"><Link className="b b-text" href={"/crecimiento?p=" + PARTE_DE[r]}>{G ? "Cambiar de rutina" : "Elegir una rutina en Crecimiento"}</Link></p>}</section>;
 };
 

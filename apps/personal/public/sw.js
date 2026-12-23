@@ -10,7 +10,7 @@ self.addEventListener("fetch", (e) => {
 });
 
 // Precarga: descarga cada pantalla y los archivos que enlaza, para que la app abra entera sin conexión. La pide la página al abrirse y cada hora, y Chrome (si lo permite) con la app cerrada.
-const ROUTES = ["/", "/semana", "/calendario", "/coach", "/mas", "/ajustes", "/foco", "/progreso", "/examenes", "/resumen", "/tutor", "/plan", "/aleman", "/comunicacion", "/cuadrante", "/personaje", "/acciones"];
+const ROUTES = ["/", "/semana", "/calendario", "/coach", "/mas", "/ajustes", "/foco", "/progreso", "/rachas", "/examenes", "/resumen", "/tutor", "/plan", "/aleman", "/comunicacion", "/cuadrante", "/personaje", "/acciones"];
 async function warm() {
   const c = await caches.open(C);
   for (const p of ROUTES) {

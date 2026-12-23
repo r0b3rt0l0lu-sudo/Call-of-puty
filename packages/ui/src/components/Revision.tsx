@@ -5,7 +5,7 @@ import { flecha } from "./Mes";
 import Goals from "./Goals";
 import HabitGrid from "./HabitGrid";
 import Objeto3D from "./Objeto3D";
-import { irA } from "./Partes";
+import { irA, Volver } from "./Camino";
 import { apiFetch } from "../lib/api";
 import { loadCol, patchDoc, setIn } from "../lib/store";
 
@@ -55,7 +55,7 @@ export default function Revision({ r: sub, ir, days, exams }: { r: (typeof REVS)
   const area = (k: "bien" | "mal" | "notas" | "cargas", label: string) => <label className="rv-f">{label}<textarea key={cur + k} rows={3} maxLength={1200} defaultValue={(r as any)[k] ?? ""} onBlur={(e) => e.target.value !== ((r as any)[k] ?? "") && setRv(cur, { [k]: e.target.value })} /></label>;
   const semana = `Semana del ${fmt(mon)} al ${fmt(addDays(mon, 6))}`, estado = <p className="status" role="status">{err || (saved ? "Guardado." : "")}</p>;
   if (!sub) return <div key="indice" style={{ ["--ir" as string]: ir }}>
-    <header className="dh"><div className="dh-t"><h1 className="hl">Revisión semanal</h1><p className="lb">{semana}</p></div></header>
+    <header className="dh"><Volver href="/progreso" a="Progreso" /><div className="dh-t"><h1 className="hl">Revisión semanal</h1><p className="lb">{semana}</p></div></header>
     <nav className="group" aria-label="Revisiones">{revs().map((k) => <a key={k} className="ar rv-i" href={url(k)} onClick={(e) => irA(e, url(k))}><Objeto3D kind={OBJ[k]} level={info[k][1]} size={76} /><span className="ar-t"><b>{info[k][0]}</b><span className="lb">{info[k][2]}</span></span>{flecha("m9 5 7 7-7 7")}</a>)}</nav>
     <h2 className="ti">Qué mejorar</h2>
     <section className="panel sec ia" aria-label="Análisis de la semana" aria-busy={busy}>
@@ -78,7 +78,7 @@ export default function Revision({ r: sub, ir, days, exams }: { r: (typeof REVS)
     <p className="lb">{avg == null ? "No hay ningún día registrado esa semana." : `Nota media ${avg.toLocaleString("es-ES")}/10 en ${notas.length} ${notas.length === 1 ? "día" : "días"}.`}{wn != null && ` Objetivos de la semana: ${wn.toLocaleString("es-ES")}/10.`}</p>
     <h2 className="ti">Objetivos de esa semana</h2>
     {objs.length ? <div className="group areas">{objs.map(([l, path, list]) => <section key={path.join()}><h2>{l}</h2><Goals title={l} list={list!} locked={locked} onChange={(g) => put(mon, path, path[0] === "cats" ? aCats(g) : g)} /></section>)}</div>
-      : <section className="panel sec"><p>Esa semana no tenía objetivos. Se añaden en <Link className="link" href="/semana">Semana</Link>.</p></section>}
+      : <section className="panel sec"><p>Esa semana no tenía objetivos. Se añaden en <Link className="link" href="/semana">Objetivos de la semana</Link>.</p></section>}
     <h2 className="ti">Objetivos disruptivos para la semana que viene</h2>
     <section className="panel sec"><p className="lb">Hasta cinco metas de crecimiento, fuera de la rutina habitual. El plan de hoy y el Coach las tendrán en cuenta.</p>
       <Goals title="disruptivos" list={nw.big ?? []} locked={false} onChange={(g) => put(next, ["big"], g.slice(0, 5))} /></section>
@@ -94,7 +94,7 @@ export default function Revision({ r: sub, ir, days, exams }: { r: (typeof REVS)
       {area("notas", "Valoración general de la semana")}
     </section>
     <h2 className="ti">{TXT[cur][2]}</h2>
-    <section className="panel sec"><p className="lb">Es la misma lista que aparecerá en Semana.</p><Goals title="rutinarios" list={rutinarios(nw)} locked={false} onChange={(g) => put(next, ["cats"], aCats(g))} /></section>
+    <section className="panel sec"><p className="lb">Es la misma lista que aparecerá en «Objetivos de la semana».</p><Goals title="rutinarios" list={rutinarios(nw)} locked={false} onChange={(g) => put(next, ["cats"], aCats(g))} /></section>
     </>}
     <p className="rv-s"><a className="b b-fill" href={url(sig || "")} onClick={(e) => irA(e, url(sig || ""))}>{sig ? `Seguir con ${info[sig][0].toLowerCase()}` : "Terminar la revisión"}</a></p>
     {estado}</div>;
