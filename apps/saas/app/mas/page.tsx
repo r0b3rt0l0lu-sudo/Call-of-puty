@@ -2,6 +2,6 @@
 import { C } from "@midia/core";
 import MasList from "@midia/ui/components/MasList";
 export default function Mas() {
-  const L = [["/revision", "calendario", "Revisión semanal"], ["/rachas", "llama", "Rachas"], ["/historia", "reloj", "Historia"], ["/examenes", "lapiz", "Exámenes"], C.features?.tutor !== false && ["/tutor", "bocadillo", "Tutor de idiomas"], C.features?.resumen !== false && ["/resumen", "libro", "Resumen de hoy"], ["/foco", "crono", "Foco"], ["/plan", "billete", "Plan y facturación"], ["/ajustes", "paleta", "Ajustes"]].filter(Boolean) as string[][];
+  const L = [["/revision", "Revisión semanal"], ["/rachas", "Rachas"], ["/historia", "Historia"], ["/examenes", "Exámenes"], C.features?.tutor !== false && ["/tutor", "Tutor de idiomas"], C.features?.resumen !== false && ["/resumen", "Resumen de hoy"], ["/foco", "Foco"], ["/plan", "Plan y facturación"], ["/ajustes", "Ajustes"]].filter(Boolean) as string[][];
   return <MasList links={L} />;
 }

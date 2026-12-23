@@ -1,7 +1,25 @@
 import Link from "next/link";
-import Objeto3D from "./Objeto3D";
-/** Pantalla «Más»: tablero de secciones con los mismos objetos que los hábitos. links: [ruta, objeto, texto]. */
+// Iconos de línea 24×24, por ruta
+const I: Record<string, string> = {
+  "/revision": "M4 9h16M8 3v4M16 3v4M6 5h12a2 2 0 0 1 2 2v12a2 2 0 0 1-2 2H6a2 2 0 0 1-2-2V7a2 2 0 0 1 2-2ZM9 15l2 2 4-4",
+  "/rachas": "M12 3c1 4 5.5 5.5 5.5 11a5.5 5.5 0 0 1-11 0c0-2 .9-3.4 2-4.5.3 1.6 1 2.4 1.9 2.6C10 9 10.4 6 12 3Z",
+  "/historia": "M4 12a8 8 0 1 0 2.5-5.800L4 8.500M4 4v4.500h4.500M12 8v4.500l3 1.8",
+  "/examenes": "M4 20l1-4.500L16 4.500l3.5 3.500L8.5 19 4 20ZM13.5 7l3.5 3.5",
+  "/tutor": "M20 11.500a7.5 7.5 0 0 1-10.9 6.700L4.5 19.500l1.3-4.200A7.5 7.5 0 1 1 20 11.500Z",
+  "/aleman": "M20 11.500a7.5 7.5 0 0 1-10.9 6.700L4.5 19.500l1.3-4.200A7.5 7.5 0 1 1 20 11.500Z",
+  "/resumen": "M6 3h12v18l-3-2-3 2-3-2-3 2V3ZM9.5 8h5M9.5 12h5",
+  "/comunicacion": "M4 5h11v8H9l-3 3v-3H4V5ZM18 9h2v8h-2v3l-3-3h-4",
+  "/cuadrante": "M4 4h16v16H4V4ZM12 4v16M4 12h16",
+  "/foco": "M19 13.500a7 7 0 1 1-14 0 7 7 0 0 1 14 0ZM12 10v3.500l2.2 1.500M9.5 3h5M12 3v3.5",
+  "/personaje": "M16 8a4 4 0 1 1-8 0 4 4 0 0 1 8 0ZM4.5 20c.8-3.6 3.8-5.5 7.5-5.500s6.7 1.9 7.5 5.5",
+  "/plan": "M3 6h18v12H3V6ZM3 10h18M7 14.500h4",
+  "/ajustes": "M4 7h9M17 7h3M4 17h3M11 17h9M17 7a2 2 0 1 1-4 0 2 2 0 0 1 4 0ZM11 17a2 2 0 1 1-4 0 2 2 0 0 1 4 0Z",
+};
+const Svg = ({ d, c }: { d: string; c?: string }) => <svg className={c} width="24" height="24" viewBox="0 0 24 24" fill="none" stroke="currentColor" strokeWidth="1.8" strokeLinecap="round" strokeLinejoin="round" aria-hidden><path d={d} /></svg>;
+/** Pantalla «Más»: filas como las de unos ajustes. links: [ruta, texto]. */
 export default function MasList({ links }: { links: string[][] }) {
+  const cuenta = (h: string) => h === "/ajustes" || h === "/plan", fila = ([h, l]: string[]) => <Link key={h} className="ar" href={h}><Svg c="ic" d={I[h]} /><span className="ar-t"><b>{l}</b></span><Svg d="m9 5 7 7-7 7" /></Link>;
   return <main><h1 className="hl">Más</h1>
-    <div className="mas">{links.map(([h, o, l]) => <Link key={h} className="hcell" href={h}><Objeto3D kind={o} level={1} size={92} />{l}</Link>)}</div></main>;
+    <p className="lb">Tu progreso</p><div className="group">{links.filter(([h]) => !cuenta(h)).map(fila)}</div>
+    <p className="lb">Cuenta</p><div className="group">{links.filter(([h]) => cuenta(h)).map(fila)}</div></main>;
 }

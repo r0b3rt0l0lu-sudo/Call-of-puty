@@ -1,5 +1,5 @@
 const T: [string, string][] = [
-  ["Hoy: lo que haces cada día", "Toca un hábito para sumar: el objeto se llena y, al completarlo, su plancha pasa a azul. La nota de arriba (0 a 10) sube con hábitos, tareas y preguntas. Los tres puntos marcan cuánto pesa ese hábito en la nota."],
+  ["Hoy: lo que haces cada día", "Hoy se divide en partes: Hábitos, Mañana, Tareas, Registro, Diario y Noche. Cada objeto de la fila de arriba se llena según lo que llevas hecho, y al abrir la app sales en la que toca a esa hora. Toca un hábito para sumar: el objeto se llena y, al completarlo, su plancha pasa a azul. La nota de arriba (0 a 10) sube con hábitos, tareas y preguntas. Los tres puntos marcan cuánto pesa ese hábito en la nota."],
   ["Hábitos con meta (vasos, minutos…)", "Si le pones una meta, cada toque suma una parte y el objeto se llena al llegar. Se cambia en «Editar», dentro de Hábitos."],
   ["Tareas, rutinas y diario", "«Añadir» crea una tarea del día. Las rutinas son listas de pasos para la mañana y la noche. El diario es para escribir cómo ha ido; la cara de ánimo cuenta para tus rachas."],
   ["Semana y Calendario", "Semana te enseña la nota de cada día y avisa si un hábito se te cae siempre el mismo día. Calendario marca estudio, entreno y planes de cada fecha."],

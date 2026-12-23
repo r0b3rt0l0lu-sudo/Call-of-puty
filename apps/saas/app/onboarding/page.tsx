@@ -3,10 +3,12 @@ import { useEffect, useState } from "react";
 import { useRouter } from "next/navigation";
 import HabitPicker, { MIN_HABITS } from "@midia/ui/components/HabitPicker";
 import { AM_STEPS, C, PROFILES, profileConfig, PM_STEPS, HABIT_SUGGESTIONS, QUESTION_SUGGESTIONS, SAAS_DEFAULT, SETUP_STEPS, TENT_NAMES, cleanConfig, newSetup, type AppConfig } from "@midia/core";
+import Objeto3D from "@midia/ui/components/Objeto3D";
 import { sinEmoji } from "@midia/ui/lib/texto";
 import { saveConfig, session } from "../../lib/account";
 
 const STEPS = ["Hábitos", "Preguntas", "Tentaciones", "Semana", "Idioma y gimnasio", "IA", "Rutinas", "Listo"], TONES = ["cercano y directo", "suave y motivador", "exigente", "con humor"], LANGS = ["inglés", "alemán", "francés", "italiano", "portugués", "otro"], DAYS = ["D", "L", "M", "X", "J", "V", "S"];
+const OBJ: Record<string, string> = { estudiante: "libro", opositor: "lapiz", deportista: "pesa", profesional: "portatil", bienestar: "hoja", libre: "estrella" };
 type Pair = [string, string];
 /** Lista editable: sugerencias marcables + añadir propios + quitar. */
 function PairList({ label, list, sugg, onChange }: { label: string; list: Pair[]; sugg: Pair[]; onChange: (l: Pair[]) => void }) {
@@ -27,7 +29,7 @@ export default function Onboarding() {
     await saveConfig(uid, cleanConfig({ ...cfg, onboarded: true, setup })); r.replace("/"); } catch { setErr("No se pudo guardar. Inténtalo de nuevo."); setBusy(false); } };
   const tent = cfg.pepis.filter((p) => p[0] !== "liar"), setTent = (l: [string, string][]) => up({ pepis: [...l.map(([k, t]) => [k, "•", t] as [string, string, string]), ...cfg.pepis.filter((p) => p[0] === "liar")] });
   if (!picked) return <main><h1>¿Cómo es tu día?</h1><p className="sub">Elige un punto de partida. Luego podrás cambiarlo todo.</p>
-    <section className="card"><ul style={{ listStyle: "none", margin: 0, display: "grid", gap: 8 }}>{PROFILES.map((p) => <li key={p.id}><button type="button" className="op" onClick={() => { setCfg(profileConfig(p.id)); setPicked(true); setOnly(0); setI(0); }}><b>{p.name}</b><br /><small>{p.desc}</small></button></li>)}</ul></section></main>;
+    <section className="card"><ul style={{ listStyle: "none", margin: 0, display: "grid", gap: 8 }}>{PROFILES.map((p) => <li key={p.id}><button type="button" className="op op-o" onClick={() => { setCfg(profileConfig(p.id)); setPicked(true); setOnly(0); setI(0); }}><Objeto3D kind={OBJ[p.id] ?? "estrella"} level={0.6} size={64} /><span><b>{p.name}</b><br /><small>{p.desc}</small></span></button></li>)}</ul></section></main>;
   return <main><h1>{only === 0 && !C.onboarded ? "Tus hábitos" : only != null ? STEPS[i] : "Configura tu día"}</h1><p className="sub" role="status">{only === 0 && !C.onboarded ? "Ya hemos marcado los de tu perfil. Quita o añade los que quieras; podrás cambiarlos cuando quieras." : only != null ? "Un solo ajuste; vuelves a Hoy al guardar." : `Paso ${i + 1} de ${STEPS.length}: ${STEPS[i]}`}</p>
     <section className="card">
       {i === 0 && <><h2>¿Qué hábitos quieres seguir?</h2><HabitPicker habits={cfg.habits} icons={cfg.habitIcons} goals={cfg.habitGoals} mins={cfg.habitMin} onChange={(c) => up(c)} /></>}
