@@ -1,0 +1,157 @@
+[
+ {
+  "id": "hoy",
+  "t": "La pantalla Hoy",
+  "o": "diana",
+  "ruta": "/",
+  "seg": 36,
+  "texto": [
+   "Hoy es el centro de Ritmia. La cifra grande es la nota del día, de cero a diez.",
+   "Un toque completa un hábito: el objeto se llena, el fondo pasa a azul y la nota sube.",
+   "Algunos tienen una meta. Al beber agua, cada toque suma un vaso.",
+   "Los tres puntos indican cuánto pesa cada hábito en la nota. Tóquelos para cambiarlo.",
+   "También cuentan las tareas y las preguntas de la noche. Al alcanzar la meta, la cifra pasa a dorado.",
+   "Con las flechas puede consultar otros días."
+  ]
+ },
+ {
+  "id": "partes",
+  "t": "Rutinas, tareas y diario",
+  "o": "sol",
+  "ruta": "/?p=manana",
+  "seg": 33,
+  "texto": [
+   "El día se divide en partes, y Ritmia se abre en la que corresponde a cada hora.",
+   "Por la mañana se escriben los objetivos del día, que pasan directamente a Tareas.",
+   "En Tareas puede añadir otras y decidir su importancia. Lo que quede pendiente pasa al día siguiente.",
+   "En Registro se anotan las páginas leídas y se consulta el tiempo de estudio o trabajo.",
+   "El Diario guarda cómo ha ido el día, el estado de ánimo y unas preguntas de sí o no.",
+   "Y la rutina de noche le ayuda a cerrar el día, paso a paso."
+  ]
+ },
+ {
+  "id": "crecimiento",
+  "t": "Crecimiento",
+  "o": "brujula",
+  "ruta": "/crecimiento",
+  "seg": 30,
+  "texto": [
+   "En Crecimiento se eligen los hábitos, las rutinas y los retos.",
+   "La Guía le pregunta qué desea mejorar. Por ejemplo, dormir mejor.",
+   "Cada objetivo incluye un grupo de hábitos preparado, que se activa de una vez.",
+   "También hay rutinas de mañana, de tarde y de noche. Al elegir una, sus pasos aparecen en Hoy.",
+   "En «Ver los pasos» se explica en qué consiste y se enlaza la fuente en la que se basa.",
+   "Si prefiere un hábito propio, puede crearlo en el apartado Hábitos."
+  ]
+ },
+ {
+  "id": "semana",
+  "t": "Semana",
+  "o": "grafica",
+  "ruta": "/semana",
+  "seg": 25,
+  "texto": [
+   "Semana le muestra cómo avanza, día a día.",
+   "Si un hábito suele fallar el mismo día, Ritmia lo detecta y le propone cómo resolverlo.",
+   "Cada columna es la nota de un día, y la línea de puntos señala su meta.",
+   "Más abajo se anotan los objetivos rutinarios, los que conviene mantener cada semana.",
+   "Y los disruptivos: hasta cinco metas fuera de lo habitual."
+  ]
+ },
+ {
+  "id": "calendario",
+  "t": "Calendario y tiempo",
+  "o": "calendario",
+  "ruta": "/calendario",
+  "seg": 25,
+  "texto": [
+   "Calendario conserva todo lo registrado. Los puntos señalan sus hábitos de mayor peso.",
+   "Toque un día para ver su nota y los hábitos que cumplió.",
+   "Debajo, la cuadrícula resume los últimos siete días. Puede compartirla como imagen.",
+   "En Tiempo se apuntan las horas de estudio o de trabajo, y se comparan con su objetivo.",
+   "Si desea medirlas al momento, puede activar un cronómetro en Personalizar."
+  ]
+ },
+ {
+  "id": "revision",
+  "t": "Revisión semanal",
+  "o": "lapiz",
+  "ruta": "/calendario?p=revision",
+  "seg": 27,
+  "texto": [
+   "Una vez a la semana conviene hacer balance. La revisión está en Calendario.",
+   "Primero se repasan los objetivos y los hábitos cumplidos.",
+   "Después, la comunicación con los demás, puntuada por aspectos.",
+   "Y por último, el trabajo o el estudio. Lo que fije como objetivo aparecerá en Semana.",
+   "Al terminar, la inteligencia artificial compara la semana y le propone hasta tres cambios concretos."
+  ]
+ },
+ {
+  "id": "progreso",
+  "t": "Progreso",
+  "o": "llama",
+  "ruta": "/progreso",
+  "seg": 23,
+  "texto": [
+   "Progreso está en Más, y responde a una pregunta: ¿cuántos días seguidos lleva?",
+   "Arriba aparece su mejor hábito del momento y cuánto falta para la próxima meta.",
+   "Debajo está la racha de cada hábito, junto a la mejor que ha conseguido.",
+   "Y al final, lo que desea evitar: los días que lleva sin recaer y las últimas dos semanas."
+  ]
+ },
+ {
+  "id": "coach",
+  "t": "Coach",
+  "o": "bocadillo",
+  "ruta": "/coach",
+  "seg": 27,
+  "texto": [
+   "El Coach es un asistente de inteligencia artificial que conoce sus hábitos y sus últimos siete días.",
+   "Escriba su consulta o toque una de las que propone.",
+   "La respuesta parte de sus propios registros, no de consejos generales.",
+   "En Personalizar hay doce preguntas de un toque. Cuantas más responda, más precisos serán los consejos.",
+   "Los mensajes de cada mes son limitados, y el Coach puede equivocarse: no sustituye a un profesional."
+  ]
+ },
+ {
+  "id": "examenes",
+  "t": "Exámenes",
+  "o": "tablilla",
+  "ruta": "/examenes",
+  "seg": 24,
+  "texto": [
+   "Exámenes organiza el estudio por asignaturas y le recuerda cuántos días quedan.",
+   "Para añadir uno, escriba la asignatura, el título y la fecha.",
+   "Dentro de cada examen se guardan los temas. Aquí se suman los minutos dedicados a cada uno.",
+   "Indique también cómo lo lleva, de «No» a «Lo sé». El color muestra qué conviene repasar."
+  ]
+ },
+ {
+  "id": "idiomas",
+  "t": "Tutor de idiomas",
+  "o": "planeta",
+  "ruta": "/tutor",
+  "seg": 27,
+  "texto": [
+   "Si estudia un idioma, el Tutor le propone una palabra nueva cada día.",
+   "Márquela como aprendida o guárdela en el cuaderno.",
+   "En Test puede practicar gramática y vocabulario. Las preguntas insisten en lo que ha fallado.",
+   "El Cuaderno reúne sus apuntes, y el Asesor corrige las frases que escriba.",
+   "El idioma y el nivel se eligen en Personalizar. Si no estudia ninguno, puede ocultarlo."
+  ]
+ },
+ {
+  "id": "personalizar",
+  "t": "Personalizar la aplicación",
+  "o": "paleta",
+  "ruta": "/personalizar",
+  "seg": 26,
+  "texto": [
+   "Todo en Ritmia se puede adaptar. Abra Más y toque Personalizar.",
+   "Están los hábitos, el horario, las rutinas y las preguntas de cada noche.",
+   "En «Pantalla de Hoy» decide qué partes desea ver. Lo que se oculta no se borra.",
+   "En «Trato y tono» elige si la aplicación le habla de usted o de tú.",
+   "Y en Ajustes puede cambiar el tema, aumentar el texto y descargar una copia de sus datos."
+  ]
+ }
+]

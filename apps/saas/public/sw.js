@@ -4,7 +4,7 @@ self.addEventListener("install", (e) => { e.waitUntil(caches.open(C).then((c) =>
 self.addEventListener("activate", (e) => { e.waitUntil(caches.keys().then((k) => Promise.all(k.filter((x) => x !== C).map((x) => caches.delete(x)))).then(() => self.clients.claim())); });
 self.addEventListener("fetch", (e) => {
   const r = e.request, u = new URL(r.url);
-  if (r.method !== "GET" || u.origin !== location.origin || u.pathname.startsWith("/api/")) return; // nunca cachea la API ni datos
+  if (r.method !== "GET" || u.origin !== location.origin || u.pathname.startsWith("/api/") || u.pathname.endsWith(".mp4")) return; // nunca cachea la API ni datos; los vídeos se piden a trozos y ocuparían demasiado
   if (u.pathname.startsWith("/_next/static/")) { e.respondWith(caches.match(r).then((m) => m || fetch(r).then((x) => { const y = x.clone(); caches.open(C).then((c) => c.put(r, y)); return x; }))); return; }
   e.respondWith(fetch(r).then((x) => { const y = x.clone(); caches.open(C).then((c) => c.put(r, y)); return x; }).catch(() => caches.match(r).then((m) => m || caches.match(u.pathname)).then((m) => m || caches.match("/"))));
 });
@@ -14,7 +14,7 @@ self.addEventListener("push", (e) => { let d = {}; try { d = e.data.json(); } ca
 self.addEventListener("notificationclick", (e) => { e.notification.close(); const u = e.notification.data?.url || "/"; e.waitUntil(clients.matchAll({ type: "window", includeUncontrolled: true }).then((l) => { const w = l.find((c) => "focus" in c); return w ? (w.navigate(u), w.focus()) : clients.openWindow(u); })); });
 
 // Precarga: descarga cada pantalla y los archivos que enlaza, para que la app abra entera sin conexión. La pide la página al abrirse y cada hora, y Chrome (si lo permite) con la app cerrada.
-const ROUTES = ["/", "/semana", "/calendario", "/coach", "/crecimiento", "/mas", "/ajustes", "/personalizar", "/foco", "/progreso", "/examenes", "/tutor", "/plan", "/aleman", "/comunicacion", "/cuadrante", "/personaje", "/acciones"];
+const ROUTES = ["/", "/semana", "/calendario", "/coach", "/crecimiento", "/mas", "/ajustes", "/personalizar", "/foco", "/progreso", "/examenes", "/tutor", "/plan", "/tutoriales", "/aleman", "/comunicacion", "/cuadrante", "/personaje", "/acciones"];
 async function warm() {
   const c = await caches.open(C);
   for (const p of ROUTES) {
