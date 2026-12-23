@@ -6,7 +6,6 @@ export const SETUP_STEPS = [
   { id: "preguntas", title: "Las preguntas de cada noche", why: "Son preguntas de sí o no para cerrar el día. Hay unas de ejemplo que se pueden cambiar o quitar." },
   { id: "rutinas", title: "Las rutinas de mañana y noche", why: "Qué pasos incluir al empezar y al acabar el día. Admite pasos propios." },
   { id: "tentaciones", title: "Lo que conviene evitar", why: "Móvil, excesos en la comida… La aplicación cuenta los días en que se han evitado." },
-  { id: "semana", title: "Las áreas de la semana", why: "Trabajo, salud, familia… Cada semana tendrá un objetivo en cada una." },
   { id: "idioma", title: "Idiomas", why: "Para quien estudia alguno: activa el Tutor y el registro de minutos. Si no, todo eso queda oculto." },
   { id: "ia", title: "El trato y el tono", why: "De usted o de tú, y un Coach formal, motivador o exigente." },
 ] as const;

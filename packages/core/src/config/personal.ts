@@ -11,5 +11,4 @@ export const PERSONAL = {
   promises: [["lie", "¿Prometes no mentir hoy?"], ["gossip", "¿Prometes no hablar mal de nadie?"], ["tempt", "¿Prometes evitar tus tentaciones?"]] as [string, string][],
   thanksLabel: "Da gracias a Dios",
   goalsWindow: [6, 8] as [number, number],
-  weekCats: [["estudio", "📚 Estudio"], ["familia", "👨‍👩‍👧 Familia"], ["deportista", "🏋️ Deportista"], ["amigo", "🤝 Amigo"], ["novio", "❤️ Novio"], ["crecimiento", "🌱 Crecimiento"]] as [string, string][],
 };

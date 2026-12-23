@@ -2,7 +2,7 @@ import { addDays } from "../dates";
 import { notaOf } from "../logic/nota";
 import { habitGrid } from "../logic/revision";
 import { currentStreak } from "../logic/streaks";
-import type { Week, WGoal } from "../logic/week";
+import { rutinarios, type Week, type WGoal } from "../logic/week";
 import type { Days } from "../types";
 
 /** Resumen compacto de los últimos 7 días para el Coach (lo único que se envía a la IA). */
@@ -33,6 +33,6 @@ export function weekData(days: Days, week: Week | undefined, mon: string, today:
   return {
     semana: { desde: mon, hasta: sun, hoy: today }, dias: coachData(days, sun, habits, questions).dias,
     habitos: habits.map(([, l], i) => ({ habito: l, esta_semana: `${now[i].done}/${now[i].total}`, semana_anterior: `${prev[i].done}/${prev[i].total}` })),
-    objetivos: { ...byKey(week?.cats), ...byKey(week?.rev), disruptivos: goals(week?.big) }, revision: week?.review ?? null,
+    objetivos: { rutinarios: goals(rutinarios(week)), ...byKey(week?.rev), disruptivos: goals(week?.big) }, revision: week?.review ?? null,
   };
 }

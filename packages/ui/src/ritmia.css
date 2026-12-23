@@ -619,4 +619,5 @@ html[data-rm=on] *,html[data-rm=on] *::before,html[data-rm=on] *::after{animatio
 .cq-o button{min-height:52px;padding:10px 18px;border:1px solid var(--outline-var);border-radius:16px;background:transparent;color:var(--on);font:inherit;font-weight:600;text-align:left}
 .cq-o button[aria-pressed=true]{background:var(--pri);border-color:var(--pri);color:var(--on-pri)}
 .cq-f{display:flex;justify-content:space-between;gap:8px;margin-top:16px}
+.en{display:flex;align-items:center;gap:12px;flex-wrap:wrap;padding:12px 0}.en .ar-t{flex:1 1 180px}.en .add{margin:0;flex:none}
 .r2 .co-q{border-radius:20px;background:var(--s-low,var(--s-high));margin-bottom:12px}

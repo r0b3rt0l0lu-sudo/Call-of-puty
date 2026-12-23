@@ -1,5 +1,5 @@
 /** Pasos de las rutinas y su título. La SaaS deja activar/desactivar cada uno y añadir pasos propios; personal usa todos. */
-export const AM_STEPS: [string, string][] = [["plan", "Plan del día"], ["brief", "Resumen diario"], ["goals", "Tres objetivos del día"], ["promise", "Promesa de honestidad"]];
+export const AM_STEPS: [string, string][] = [["plan", "Plan del día"], ["brief", "Resumen diario"], ["goals", "Objetivos del día"], ["promise", "Promesa de honestidad"]];
 export const PM_STEPS: [string, string][] = [["auto", "Autosugestión"], ["review", "Repaso del plan de la mañana"], ["pepis", "Tentaciones"], ["virtues", "Virtudes"], ["goalsReview", "Objetivos y estudio"], ["stretch", "Estiramiento"], ["thanks", "Agradecimiento"]];
 export type RoutineCfg = { off?: string[]; custom?: [string, string][] };
 export type Routines = { am?: RoutineCfg; pm?: RoutineCfg; stretchMin?: number };

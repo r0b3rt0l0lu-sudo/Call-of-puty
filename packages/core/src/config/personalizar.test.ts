@@ -15,6 +15,6 @@ describe("personalizar", () => {
   it("sumar un perfil añade sin quitar ni repetir", () => {
     const a = { ...profileConfig("profesional"), weights: { ...profileConfig("profesional").weights, ejercicio: 1 } }, b = sumaPerfil(a, "familia");
     expect(b.habits.slice(0, a.habits.length)).toEqual(a.habits); expect(b.habits.map(([k]) => k)).toEqual(expect.arrayContaining(["familia", "orden"])); expect(b.habits.filter(([k]) => k === "ejercicio")).toHaveLength(1);
-    expect(b.weights.ejercicio).toBe(1); expect(b.weights.familia).toBe(3); expect(b.habitIcons?.familia).toBe("corazon"); expect(b.weekCats.filter(([, l]) => /Familia/.test(l))).toHaveLength(1); expect(b.tabs).toEqual(a.tabs); expect(sumaPerfil(b, "familia")).toEqual(b);
+    expect(b.weights.ejercicio).toBe(1); expect(b.weights.familia).toBe(3); expect(b.habitIcons?.familia).toBe("corazon"); expect(b.tabs).toEqual(a.tabs); expect(sumaPerfil(b, "familia")).toEqual(b);
   });
 });

@@ -10,8 +10,11 @@ type Note = { id: string; title: string; text: string; cat: string; at: number; 
 type Quiz = { at: number; topic: string; score: number; total: number; missed: string[] };
 type Q = { q: string; opciones: string[]; correcta: number; explicacion: string };
 type State = { notes: Note[]; quizzes: Quiz[] };
-const CATS = ["Gramática", "Vocabulario", "Expresiones", "Otros"], TOPICS = ["Mezcla", "Verbos", "Casos (Akkusativ/Dativ)", "Preposiciones", "Subordinadas", "Vocabulario cotidiano"];
-const ai = async (body: object) => { const r = await apiFetch("/api/ai/tutor", { method: "POST", headers: { "content-type": "application/json" }, body: JSON.stringify({ lang: C.lang?.name, ...body }) }); const j = await r.json(); if (!r.ok) throw new Error(j.error ?? "Error de la IA."); return j; };
+const CATS = ["Gramática", "Vocabulario", "Expresiones", "Otros"], TOPICS = ["Mezcla", "Verbos", "Preposiciones", "Vocabulario cotidiano"];
+/** Temas propios de cada idioma. */
+const PROPIOS: Record<string, string[]> = { alemán: ["Casos (Akkusativ/Dativ)", "Subordinadas"], inglés: ["Phrasal verbs", "Tiempos del pasado"], francés: ["Pronombres", "Pasado (passé composé e imparfait)"], italiano: ["Pronombres", "Pasado (passato prossimo e imperfetto)"], portugués: ["Pronombres", "Infinitivo personal"] };
+const nivel = () => C.lang?.nivel ?? "B1";
+const ai = async (body: object) => { const r = await apiFetch("/api/ai/tutor", { method: "POST", headers: { "content-type": "application/json" }, body: JSON.stringify({ lang: C.lang?.name, nivel: nivel(), ...body }) }); const j = await r.json(); if (!r.ok) throw new Error(j.error ?? "Error de la IA."); return j; };
 const shuffle = (q: Q): Q => { const o = q.opciones.map((t, i) => [t, i] as const).sort(() => Math.random() - 0.5); return { ...q, opciones: o.map((x) => x[0]), correcta: o.findIndex((x) => x[1] === q.correcta) }; };
 
 export default function Aleman() {
@@ -52,9 +55,9 @@ export default function Aleman() {
         <button className="btn" type="button" onClick={() => save({ ...st, notes: [{ id: "n" + Date.now().toString(36), title: `${word.de.articulo} ${word.de.palabra}`, text: `${word.de.traduccion}. ${word.de.ejemplo}`, cat: "Vocabulario", at: Date.now(), day: today, src: "ia" }, ...st.notes] })}>Guardar en el cuaderno</button></div>}
       {word?.es && <div><h3>{word.es.palabra} <small>{word.es.tipo}</small></h3><p>{word.es.definicion}</p><p><i>{word.es.ejemplo}</i></p>
         <label className="row"><input type="checkbox" checked={!!word.es.learned} onChange={(e) => learned("es", e.target.checked)} /><span className="box"><svg viewBox="0 0 24 24"><path d="M5 12.5l4.5 4.5L19 7.5" /></svg></span><span className="label">Aprendida</span></label></div>}</section>}
-    {tab === "test" && <section className="card"><h2>Test B1</h2>
+    {tab === "test" && <section className="card"><h2>Test {nivel()}</h2>
       {!qs.length || fin ? <div>{fin && <p role="status"><b>Resultado: {score}/{qs.length}</b></p>}
-        <div className="add"><select value={topic} onChange={(e) => setTopic(e.target.value)} aria-label="Tema del test">{TOPICS.map((t) => <option key={t}>{t}</option>)}</select><button type="button" disabled={busy} onClick={start}>{busy ? "Preparando…" : "Empezar"}</button></div>
+        <div className="add"><select value={topic} onChange={(e) => setTopic(e.target.value)} aria-label="Tema del test">{[...TOPICS, ...(PROPIOS[langName()] ?? [])].map((t) => <option key={t}>{t}</option>)}</select><button type="button" disabled={busy} onClick={start}>{busy ? "Preparando…" : "Empezar"}</button></div>
         {st.quizzes.length > 0 && <><h3>Historial</h3><ul>{st.quizzes.slice(-30).reverse().map((z) => <li key={z.at} style={{ padding: "2px 0" }}>{new Date(z.at).toLocaleDateString("es-ES")} · {z.topic} · <b>{z.score}/{z.total}</b></li>)}</ul></>}</div>
         : <div><p className="sub">Pregunta {qi + 1} de {qs.length}</p><p><b>{qs[qi].q}</b></p>
           {qs[qi].opciones.map((o, i) => <button key={i} type="button" className={"op" + (pick != null && i === qs[qi].correcta ? " ok" : i === pick ? " mal" : "")} disabled={pick != null} onClick={() => answer(i)}>{o}</button>)}

@@ -146,13 +146,17 @@ describe("rutina de noche", () => {
   });
 });
 
-import { weekNota, catNota, copyGoals, weekRank } from "../src/logic/week";
+import { aCats, rutinarios, weekNota, catNota, copyGoals, weekRank } from "../src/logic/week";
 describe("semana", () => {
   const w = { cats: { estudio: [{ text: "a", done: true }, { text: "b" }], familia: [{ text: "c", done: true }], amigo: [] } };
   it("nota por categoría y media solo de las que tienen objetivos", () => {
     expect(catNota(w.cats.estudio)).toBe(5); expect(catNota([])).toBeNull();
-    expect(weekNota(w, ["estudio", "familia", "amigo", "novio"])).toBe(7.5);
-    expect(weekNota({}, ["estudio"])).toBeNull();
+    expect(weekNota(w)).toBe(7.5);
+    expect(weekNota({})).toBeNull();
+  });
+  it("los objetivos de las áreas antiguas pasan a rutinarios sin perderse ni cambiar de sitio", () => {
+    const l = rutinarios(w); expect(l.map((g) => g.text)).toEqual(["a", "b", "c"]);
+    expect(aCats([...l, { text: "nuevo" }])).toEqual({ estudio: w.cats.estudio, familia: w.cats.familia, rutina: [{ text: "nuevo" }] });
   });
   it("copiar no duplica por texto y desmarca", () => {
     expect(copyGoals([{ text: "A", done: true }], [{ text: "a", done: true }, { text: "b", done: true }])).toEqual([{ text: "A", done: true }, { text: "b", done: false }]);
@@ -171,7 +175,7 @@ describe("coach", () => {
     const d = { habits: { deporte: true } }, r = weekData({ "2026-12-13": d, "2026-12-14": d, "2026-12-15": { habits: {} }, "2026-12-21": d }, { cats: { reto: [{ text: "Correr", done: true }] }, big: [{ text: "Viajar" }], review: { trabajo: { bien: "ok" } } }, "2026-12-14", "2026-12-18", [["deporte", "Deporte"]], []);
     expect(r.dias.map((x) => x.fecha)).toEqual(["2026-12-14", "2026-12-15"]);
     expect(r.habitos).toEqual([{ habito: "Deporte", esta_semana: "1/2", semana_anterior: "1/1" }]);
-    expect(r.objetivos).toEqual({ reto: ["hecho: Correr"], disruptivos: ["sin hacer: Viajar"] }); expect(r.revision).toEqual({ trabajo: { bien: "ok" } });
+    expect(r.objetivos).toEqual({ rutinarios: ["hecho: Correr"], disruptivos: ["sin hacer: Viajar"] }); expect(r.revision).toEqual({ trabajo: { bien: "ok" } });
   });
 });
 
