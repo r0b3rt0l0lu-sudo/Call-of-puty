@@ -664,7 +664,7 @@ html[data-rm=on] *,html[data-rm=on] *::before,html[data-rm=on] *::after{animatio
 .r2 .cr-u{margin:10px 0 4px}
 .r2 .cr-q{margin:14px 0 4px;font-size:22px;line-height:28px}
 .r2 .cr-m{margin:12px 0 16px}
-.r2 .mas .ti{display:block}.r2 .mas+.mas{margin-top:3px}
+.r2 .mas .ti{display:block}.r2 .mas summary .lb{font-weight:400}.r2 .mas+.mas{margin-top:3px}
 .r2 .cr-ob{margin-top:3px}
 /* Tutoriales */
 .r2 .fold{display:flex;align-items:center;justify-content:space-between;gap:12px;width:100%;min-height:48px;padding:0;border:0;background:none;color:inherit;text-align:left}.r2 .fold h2{margin:0}
