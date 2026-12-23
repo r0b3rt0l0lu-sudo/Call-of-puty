@@ -1,6 +1,6 @@
 import type { AppConfig } from "./runtime";
 import { AM_STEPS, PM_STEPS, pasoActivo, stepOn } from "./routines";
-import { cleanConfig, PARTES } from "./saas";
+import { cleanConfig, PARTES, TONO_BASE, TONO_TU } from "./saas";
 import { answered } from "../logic/nota";
 import { addDays } from "../dates";
 import type { Day, Days } from "../types";
@@ -21,25 +21,30 @@ export const FUNCIONES: Funcion[] = [
 export const soloEsencial = (c: AppConfig): AppConfig => cleanConfig(FUNCIONES.reduce((x, f) => (f.propia?.(x) ? x : f.pon(x, false)), c));
 
 export type Ajuste = { id: string; t: string; por: string; pon: (c: AppConfig) => AppConfig };
-const HORAS_SERIE = ["6-8", "6-10", "6-11"], DIAS_SERIE = ["1,3,5", "1,2,3,4,5"];
+/** Valores de serie o puestos por `ajustes`: si cambia la respuesta, se pueden volver a proponer. */
+const HORAS_SERIE = ["6-8", "6-10", "6-11", "9-13", "14-18", "6-14"], DIAS_SERIE = ["1,3,5", "1,2,3,4,5", "1,4"];
 /** Cambios que encajan con las doce respuestas del cuestionario y que aún no están hechos. Solo se proponen, y nunca sobre algo que la persona ya haya ajustado a mano. */
 export function ajustes(c: AppConfig): Ajuste[] {
   const p = c.ai?.perfil ?? {}, dijo = (id: string, ...ops: string[]) => ops.some((o) => p[id]?.includes(o)), out: Ajuste[] = [];
   const ofrece = (si: boolean, a: Ajuste) => { if (si && !c.vistos?.includes("a:" + a.id)) out.push(a); };
   const franja: [number, number] | null = dijo("jornada", "tarde") ? [9, 13] : dijo("jornada", "noche") ? [14, 18] : dijo("jornada", "turnos", "flexible") ? [6, 14] : null;
-  ofrece(!!franja && HORAS_SERIE.includes(c.goalsWindow.join("-")), { id: "franja", t: `Escribir los objetivos del día de ${franja?.[0]}:00 a ${franja?.[1]}:00`, por: "Por su horario", pon: (x) => ({ ...x, goalsWindow: franja! }) });
-  ofrece(dijo("freno", "exceso") && (c.objetivosDia ?? 3) > 1, { id: "uno", t: "Un solo objetivo al día en lugar de tres", por: "Por tener demasiados objetivos a la vez", pon: (x) => ({ ...x, objetivosDia: 1 }) });
+  ofrece(!!franja && franja.join("-") !== c.goalsWindow.join("-") && HORAS_SERIE.includes(c.goalsWindow.join("-")), { id: "franja", t: `Escribir los objetivos del día de ${franja?.[0]}:00 a ${franja?.[1]}:00`, por: "Por el horario", pon: (x) => ({ ...x, goalsWindow: franja! }) });
+  ofrece((dijo("freno", "exceso") || dijo("tiempo", "15")) && (c.objetivosDia ?? 3) > 1, { id: "uno", t: `Un solo objetivo al día en lugar de ${c.objetivosDia === 2 ? "dos" : "tres"}`, por: dijo("freno", "exceso") ? "Por tener demasiados objetivos a la vez" : "Por el tiempo libre disponible", pon: (x) => ({ ...x, objetivosDia: 1 }) });
   const evita = (id: string, l: string): Ajuste => ({ id, t: `Seguir «${l}» entre lo que se evita`, por: "Por lo que dificulta cumplir", pon: (x) => ({ ...x, pepis: [...x.pepis, [id, "•", l]] }) });
   ofrece(dijo("freno", "movil") && !c.pepis.some(([k, , l]) => /m[oó]vil/i.test(k + l)), evita("movil", "Uso excesivo del móvil"));
   ofrece(dijo("freno", "posponer") && !c.pepis.some(([k, , l]) => /procr|pospon/i.test(k + l)), evita("posponer", "Posponer las tareas"));
   const habito = (id: string, l: string, por: string): Ajuste => ({ id, t: `Añadir el hábito «${l}»`, por, pon: (x) => ({ ...x, habits: [...x.habits, [id, l]], weights: { ...x.weights, [id]: 2 } }) });
-  ofrece(dijo("sueno", "5", "6") && !c.habits.some(([k, l]) => /sue[nñ]o|dormir/i.test(k + l)), habito("sueno", "Dormir bien", "Por las horas que duerme"));
+  ofrece(dijo("sueno", "5", "6") && !c.habits.some(([k, l]) => /sue[nñ]o|dormir/i.test(k + l)), habito("sueno", "Dormir bien", "Por las horas de sueño"));
   ofrece(dijo("hogar", "pequenos") && !dijo("evitar", "pareja") && !c.habits.some(([k, l]) => /famil/i.test(k + l)), habito("familia", "Tiempo en familia", "Por tener hijos pequeños"));
+  ofrece(dijo("objetivo", "estres") && !c.habits.some(([k, l]) => /medit|respir|calma|cr-/i.test(k + l)), habito("meditacion", "Meditar", "Por querer reducir el estrés"));
   const dias = dijo("actividad", "0", "2") ? [1, 4] : dijo("actividad", "5") ? [1, 2, 3, 4, 5] : null, act = [...(c.gymDays ?? [])].sort().join();
-  ofrece(!!dias && dias.join() !== act && DIAS_SERIE.includes(act), { id: "entreno", t: dias?.length === 2 ? "Entrenar dos días, lunes y jueves" : "Entrenar de lunes a viernes", por: "Por el ejercicio que hace ahora", pon: (x) => ({ ...x, gymDays: dias! }) });
-  ofrece(dijo("evitar", "peso") && c.pepis.some(([, , l]) => /comer/i.test(l)), { id: "peso", t: "Quitar «Comer en exceso» de lo que se evita", por: "Por los temas que prefiere no tratar", pon: (x) => ({ ...x, pepis: x.pepis.filter(([, , l]) => !/comer/i.test(l)) }) });
+  ofrece(!!dias && dias.join() !== act && DIAS_SERIE.includes(act), { id: "entreno", t: dias?.length === 2 ? "Entrenar dos días, lunes y jueves" : "Entrenar de lunes a viernes", por: "Por el ejercicio actual", pon: (x) => ({ ...x, gymDays: dias! }) });
+  ofrece(dijo("evitar", "peso") && c.pepis.some(([, , l]) => /comer/i.test(l)), { id: "peso", t: "Quitar «Comer en exceso» de lo que se evita", por: "Por los temas que es mejor no tratar", pon: (x) => ({ ...x, pepis: x.pepis.filter(([, , l]) => !/comer/i.test(l)) }) });
   const est = FUNCIONES.find((f) => f.id === "estudio")!;
-  ofrece(!!p.ocupacion?.length && est.on(c) && !estudia(c), { id: "estudio", t: "Retirar los exámenes y las sesiones de estudio", por: "Por su ocupación", pon: (x) => est.pon(x, false) });
+  ofrece(!!p.ocupacion?.length && est.on(c) && !estudia(c), { id: "estudio", t: "Retirar los exámenes y las sesiones de estudio", por: "Por la ocupación", pon: (x) => est.pon(x, false) });
+  ofrece(dijo("ocupacion", "estudios", "oposicion") && !est.on(c), { id: "examenes", t: "Activar los exámenes y las sesiones de estudio", por: "Por la ocupación", pon: (x) => est.pon(x, true) });
+  const tono = dijo("fallo", "exigencia") ? "exigente" : dijo("fallo", "animo") ? "suave y motivador" : null;
+  ofrece(!!tono && [TONO_BASE, TONO_TU].includes(c.ai?.tone ?? TONO_BASE), { id: "tono", t: `Un Coach ${tono}`, por: "Por la ayuda preferida ante un fallo", pon: (x) => ({ ...x, ai: { ...x.ai, tone: tono! } }) });
   return out;
 }
 

@@ -1,16 +1,20 @@
 import { describe, it, expect } from "vitest";
-import { cleanSetup, setupState, SETUP_STEPS } from "./setup";
+import { cleanSetup, MUDAN, setupState } from "./setup";
+import { CUESTIONARIO } from "./cuestionario";
+import { profileConfig } from "./profiles";
+import { cleanConfig } from "./saas";
+import type { Days } from "../types";
 describe("setup", () => {
-  const s = { start: "2026-12-20", done: [] as string[] };
-  it("dos pasos el primer día, los seis al tercero", () => {
-    expect(setupState(s, "2026-12-20")!.next!.id).toBe("coach");
-    expect(setupState({ ...s, done: ["coach", "preguntas"] }, "2026-12-20")!.next).toBeNull();
-    expect(setupState({ ...s, done: ["coach", "preguntas"] }, "2026-12-21")!.next!.id).toBe("rutinas");
-    expect(setupState({ ...s, done: SETUP_STEPS.slice(0, 5).map((p) => p.id) }, "2026-12-23")!.next!.id).toBe("ia");
+  const con = (setup: object = {}) => cleanConfig({ ...profileConfig("profesional"), setup });
+  const uso = (n: number) => Object.fromEntries(Array.from({ length: n }, (_, i) => [`2026-12-0${i + 1}`, { habits: { foco: true } }])) as Days, HOY = "2026-12-20";
+  it("al empezar solo los vídeos; «A su medida», tras tres días con algo registrado", () => {
+    expect(setupState(con(), {}, HOY)).toBe("videos"); expect(setupState(con({ videos: true }), uso(2), HOY)).toBeNull(); expect(setupState(con({ videos: true }), uso(3), HOY)).toBe("medida");
+    expect(setupState(con(), { "2026-12-01": { hw: {} }, "2026-12-02": {}, "2026-12-03": {} } as Days, HOY)).toBe("videos");
   });
-  it("nivel por pasos hechos y sin setup no hay nada", () => {
-    expect(setupState({ ...s, done: SETUP_STEPS.map((p) => p.id) }, "2026-12-30")!.level).toBe(3);
-    expect(setupState(undefined, "2026-12-20")).toBeNull();
-  });
-  it("limpia basura", () => { expect(cleanSetup({ start: "x" })).toBeUndefined(); expect(cleanSetup({ start: "2026-12-20", done: ["ia", "zzz", "ia"] })!.done).toEqual(["ia"]); });
+  it("quien lo hace antes de tiempo no vuelve a verlo hasta el mes", () => expect(setupState(con({ revisado: HOY }), uso(9), HOY)).toBeNull());
+  it("«Más adelante» lo aparta dos semanas", () => { expect(setupState(con({ pausa: "2026-12-07" }), uso(5), HOY)).toBeNull(); expect(setupState(con({ pausa: "2026-12-06" }), uso(5), HOY)).toBe("medida"); });
+  it("al mes, puesta al día", () => { expect(setupState(con({ revisado: "2026-11-21" }), uso(5), HOY)).toBeNull(); expect(setupState(con({ revisado: "2026-11-20" }), uso(5), HOY)).toBe("al-dia"); });
+  it("limpia basura y olvida el formato anterior", () => { expect(cleanSetup(undefined)).toEqual({}); expect(cleanSetup({ start: "2026-12-20", done: ["coach"], videos: 1, revisado: "x" })).toEqual({}); });
+  it("la puesta al día solo repasa preguntas que existen", () => expect(MUDAN.every((id) => CUESTIONARIO.some((p) => p.id === id))).toBe(true));
+  it("quien entra como estudiante u opositor ya ha dicho a qué se dedica", () => { expect(profileConfig("estudiante").ai?.perfil).toEqual({ ocupacion: ["estudios"] }); expect(profileConfig("opositor").ai?.perfil).toEqual({ ocupacion: ["oposicion"] }); expect(profileConfig("libre").ai?.perfil).toEqual({}); });
 });

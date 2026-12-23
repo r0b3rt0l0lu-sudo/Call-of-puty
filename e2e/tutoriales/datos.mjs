@@ -6,7 +6,7 @@ const CFG = {
   habits: [["foco", "Trabajo profundo"], ["ejercicio", "Ejercicio"], ["lectura", "Lectura"], ["meditacion", "Meditar"], ["agua", "Beber agua"]], weights: { foco: 3, ejercicio: 2, lectura: 2, meditacion: 1, agua: 1 },
   questions: [["ayuda", "¿He ayudado a alguien?"], ["amable", "¿He sido amable?"], ["agobio", "¿He mantenido la calma?"], ["momento", "¿He disfrutado de un buen momento?"]],
   glasses: 8, pepis: [["movil", "📱", "Distracciones"], ["tarde", "🌙", "Trabajar de noche"]], tentName: "Distracciones", goalsWindow: [6, 11], gymDays: [1, 3, 5], tiempo: [0, 120, 120, 120, 120, 90, 0], meta: 8, trato: "usted", onboarded: true,
-  lang: { name: "inglés", nivel: "B1" }, features: { tutor: false, horas: true, examenes: true, comunicacion: true, crono: false }, cambio: HOY, setup: { start: "2026-09-01", done: ["coach", "preguntas", "tentaciones", "habitos", "horario", "idioma", "ia", "meta", "rutinas", "hoy", "barra", "tiempo"] },
+  lang: { name: "inglés", nivel: "B1" }, features: { tutor: false, horas: true, examenes: true, comunicacion: true, crono: false }, cambio: HOY, setup: { videos: true, revisado: HOY },
 };
 /** Lo que hay guardado en el navegador al empezar cada vídeo. `cfg` y `hoy` cambian los ajustes y el día en curso. */
 export function semilla({ cfg = {}, hoy = {}, extra = {} } = {}) {

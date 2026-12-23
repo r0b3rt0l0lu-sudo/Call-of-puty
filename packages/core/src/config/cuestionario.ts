@@ -23,6 +23,8 @@ export const responde = (p: Pregunta, cur: string[] = [], id: string): string[] 
   cur.includes(id) ? cur.filter((x) => x !== id) : (p.n ?? 1) === 1 || SOLA.includes(id) ? [id] : [...cur.filter((x) => !SOLA.includes(x)), id].slice(-p.n!);
 /** Saneado: solo preguntas y respuestas de la lista; lo demás no llega a la IA. */
 export const cleanPerfil = (x: any): Record<string, string[]> => Object.fromEntries(CUESTIONARIO.map((p) => [p.id, (Array.isArray(x?.[p.id]) ? [...new Set<string>(x[p.id])] : []).filter((r) => p.ops.some(([k]) => k === r)).slice(0, p.n ?? 1)] as const).filter(([, l]) => l.length));
+/** Con esta respuesta la pregunta ya está completa: se pasa sola a la siguiente. */
+export const cierra = (p: Pregunta, r: string[]) => r.length > 0 && ((p.n ?? 1) === 1 || SOLA.includes(r[0]));
 export const textoDe = (p: Pregunta, r: string[] = []) => r.map((k) => p.ops.find(([x]) => x === k)![1]).join(", ");
 /** Lo que se adjunta a cada consulta a la IA: trato, tono, respuestas del cuestionario y texto libre. Recibe una config ya saneada. */
 export const iaCtx = (c: AppConfig) => ({ trato: c.trato, tone: c.ai?.tone, about: [...CUESTIONARIO.filter((p) => c.ai?.perfil?.[p.id]).map((p) => `${p.t}: ${textoDe(p, c.ai!.perfil![p.id])}.`), c.ai?.about].filter(Boolean).join(" ") });

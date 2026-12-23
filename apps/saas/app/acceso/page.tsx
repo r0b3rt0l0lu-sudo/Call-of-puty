@@ -17,7 +17,8 @@ export default function Acceso() {
   const go = async (e: React.FormEvent) => { e.preventDefault(); if (!supabase) { r.replace("/"); return; } setBusy(true); setMsg("");
     const { data, error } = up ? await supabase.auth.signUp({ email, password: pw }) : await supabase.auth.signInWithPassword({ email, password: pw });
     setBusy(false); if (error) { setMsg(es(error.message)); return; }
-    if (up && !data.session) { setMsg("Le hemos enviado un correo para confirmar la cuenta."); return; } r.replace("/"); };
+    if (up && !data.session) { if (data.user && !data.user.identities?.length) { setMsg("Ese correo ya tiene una cuenta. Inicie sesión."); return; } // Supabase no da error en este caso, y el correo de confirmación nunca llegaría
+      setMsg("Le hemos enviado un correo para confirmar la cuenta."); return; } r.replace("/"); };
   return <div className="ac"><main>
     <div className="ac-v"><Logo3D size={170} /></div>
     <p className="ac-n">{BRAND.name}</p>

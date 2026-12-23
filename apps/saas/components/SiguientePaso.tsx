@@ -1,15 +1,19 @@
 "use client";
 import Link from "next/link";
 import { useState } from "react";
-import { C, LEVELS, cleanConfig, isoDate, setupState } from "@midia/core";
+import { C, CUESTIONARIO, cleanConfig, isoDate, setupState, ud, type Days, type Setup } from "@midia/core";
 import { saveConfig, session } from "../lib/account";
 
-/** Un solo ajuste pendiente a la vez, con su porqué. «Ahora no» lo aparca (sigue disponible en Ajustes → Personalizar). */
-export default function SiguientePaso() {
-  const [, bump] = useState(0), st = setupState(C.setup, isoDate(new Date()));
-  if (!st?.next) return null;
-  const n = st.next, later = async () => { const s = await session(); if (!s || !C.setup) return; await saveConfig(s.id, cleanConfig({ ...C, setup: { ...C.setup, done: [...C.setup.done, n.id] } })); bump((x) => x + 1); };
-  return <section className="panel sec" aria-labelledby="sp-t"><p className="lb">Nivel {st.level} de 3 · {LEVELS[st.level - 1]} · {st.done} de {st.total} ajustes</p>
-    <h2 className="ti" id="sp-t">{n.title}</h2><p className="lb" style={{ margin: "4px 0 12px" }}>{n.why}</p>
-    <div style={{ display: "flex", gap: 8, flexWrap: "wrap" }}><Link className="b b-fill" href={`/personalizar?p=${n.id}`}>Ajustar ahora</Link><button type="button" className="b b-text" onClick={later}>Ahora no</button></div></section>;
+/** Una sola propuesta en Hoy: los vídeos al empezar, «A su medida» tras unos días de uso y la puesta al día de cada mes. Todo se abre también, cuando se quiera, desde Más. */
+export default function SiguientePaso({ days }: { days: Days }) {
+  const [, bump] = useState(0), hoy = isoDate(new Date()), que = setupState(C, days, hoy);
+  if (!que) return null;
+  const guarda = (x: Partial<Setup>) => void (async () => { const u = await session(); if (!u) return; await saveConfig(u.id, cleanConfig({ ...C, setup: { ...C.setup, ...x } })); bump((n) => n + 1); })().catch(() => {});
+  const n = Object.keys(C.ai?.perfil ?? {}).length, a = n > 1; // la ocupación puede venir del perfil elegido al entrar
+  const [t, d, b, href] = que === "videos" ? ["Ritmia en vídeos breves", "Uno por sección, de menos de un minuto. El primero explica la nota del día.", "Ver los vídeos", "/tutoriales"]
+    : que === "al-dia" ? ["Puesta al día", "¿Ha cambiado algo este mes? Si todo sigue igual, basta un toque.", "Repasar", "/medida"]
+    : [ud("Ritmia a su medida", "Ritmia a tu medida"), a ? `${n} de ${CUESTIONARIO.length} preguntas respondidas.` : ud("Ya conoce lo básico. Con unas preguntas de un toque, la aplicación se ajusta a usted.", "Ya conoces lo básico. Con unas preguntas de un toque, la aplicación se ajusta a ti."), a ? "Continuar" : "Empezar", "/medida"];
+  return <section className="panel sec" aria-labelledby="sp-t"><h2 className="ti" id="sp-t">{t}</h2><p className="lb" style={{ margin: "4px 0 12px" }}>{d}</p>
+    <div style={{ display: "flex", gap: 8, flexWrap: "wrap" }}><Link className="b b-fill" href={href} onClick={que === "videos" ? () => guarda({ videos: true }) : undefined}>{b}</Link>
+      <button type="button" className="b b-text" onClick={() => guarda(que === "videos" ? { videos: true } : { pausa: hoy })}>{que === "videos" ? "Ahora no" : "Más adelante"}</button></div></section>;
 }
