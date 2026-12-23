@@ -5,13 +5,13 @@ import { setConfig } from "@midia/core";
 import { loadConfig, session } from "../lib/account";
 
 const INFO = ["/legal", "/bienvenida", "/eliminar-cuenta"], PUBLIC = ["/acceso", ...INFO]; // informativas: las ve cualquiera, con o sin sesión, y salen ya escritas del servidor
-/** Puerta: sin sesión → /acceso; sin onboarding → /onboarding; con ambos carga la config del usuario ANTES de pintar nada. */
+/** Puerta: sin sesión → /bienvenida desde la portada y /acceso desde el resto; sin onboarding → /onboarding; con ambos carga la config del usuario ANTES de pintar nada. */
 export default function AuthGate({ children }: { children: React.ReactNode }) {
   const path = usePathname(), r = useRouter(), [ok, setOk] = useState(INFO.includes(path)), [bad, setBad] = useState(false);
   useEffect(() => { let off = false; (async () => {
     if (INFO.includes(path)) { setOk(true); return; }
     const s = await session(); if (off) return;
-    if (!s) { setOk(PUBLIC.includes(path)); if (!PUBLIC.includes(path)) r.replace("/acceso"); return; }
+    if (!s) { setOk(PUBLIC.includes(path)); if (!PUBLIC.includes(path)) r.replace(path === "/" ? "/bienvenida" : "/acceso"); return; }
     const cfg = await loadConfig(s.id).catch(() => undefined); if (off) return;
     if (cfg === undefined) { setBad(true); return; }
     if (!cfg?.onboarded) { if (path !== "/onboarding") r.replace("/onboarding"); setOk(path === "/onboarding"); return; }
