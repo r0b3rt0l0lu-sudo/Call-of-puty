@@ -1,0 +1,14 @@
+<svg xmlns="http://www.w3.org/2000/svg" viewBox="0 0 512 512">
+  <!-- Original del icono de Ritmia (apps/saas/public/icon-*.png): el amanecer del fondo de la app y las cuatro cintas de Logo3D. En los maskable, scale(1.2). -->
+  <defs>
+    <linearGradient id="cielo" x1=".45" y1="0" x2=".55" y2="1"><stop offset=".04" stop-color="#6DB5E0"/><stop offset=".3" stop-color="#A6D8F1"/><stop offset=".52" stop-color="#F6FBFD"/><stop offset=".66" stop-color="#FCF7E8"/><stop offset=".84" stop-color="#EFD697"/><stop offset="1" stop-color="#D9A93F"/></linearGradient>
+    <linearGradient id="azul" gradientUnits="userSpaceOnUse" x1="0" y1="100" x2="0" y2="290"><stop stop-color="#0079B8"/><stop offset="1" stop-color="#004B77"/></linearGradient>
+  </defs>
+  <rect width="512" height="512" fill="url(#cielo)"/>
+  <g transform="translate(256 256) scale(1.35) translate(-160 -192)" fill="none" stroke="url(#azul)" stroke-width="28" stroke-linecap="round">
+    <path d="M30 120C80 74 120 166 170 120S250 74 290 120"/>
+    <path d="M30 168C80 122 120 214 170 168S250 122 290 168"/>
+    <path d="M30 216C80 170 120 262 170 216S250 170 290 216"/>
+    <path d="M30 264C80 218 120 310 170 264S250 218 290 264"/>
+  </g>
+</svg>
