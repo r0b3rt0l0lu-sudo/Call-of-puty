@@ -153,7 +153,11 @@ describe("coach", () => {
   it("resume solo días con datos y calcula rachas", () => {
     const hb: [string, string][] = [["deporte", "Deporte"]];
     const r = coachData({ "2026-12-13": { habits: { deporte: true }, journal: "x".repeat(900) }, "2026-12-12": { habits: { deporte: true } } }, "2026-12-13", hb, []);
-    expect(r.dias).toHaveLength(2); expect(r.dias[1].diario.length).toBe(600); expect(r.rachas.Deporte).toBe(2);
+    expect(r.dias).toHaveLength(2); expect(r.dias[1].diario!.length).toBe(600); expect(r.rachas.Deporte).toBe(2);
+  });
+  it("lo no registrado no se envía: un ánimo desmarcado (0) no es un mal ánimo", () => {
+    const [d] = JSON.parse(JSON.stringify(coachData({ "2026-12-15": { habits: {}, mood: 0, water: 0, tasks: [] } }, "2026-12-15", [["deporte", "Deporte"]], ["q"]))).dias;
+    expect(d).toEqual({ fecha: "2026-12-15", dia: "martes", nota: 0, habitos_hechos: [], habitos_no: ["Deporte"] });
   });
   it("semana: solo sus días, comparada con la anterior y con los objetivos marcados", () => {
     const d = { habits: { deporte: true } }, r = weekData({ "2026-12-13": d, "2026-12-14": d, "2026-12-15": { habits: {} }, "2026-12-21": d }, { cats: { reto: [{ text: "Correr", done: true }] }, big: [{ text: "Viajar" }], review: { trabajo: { bien: "ok" } } }, "2026-12-14", "2026-12-18", [["deporte", "Deporte"]], []);
