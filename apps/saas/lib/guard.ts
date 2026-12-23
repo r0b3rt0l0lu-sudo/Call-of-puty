@@ -25,7 +25,7 @@ export const guard: Guard = async (req, kind, fn) => {
   if (!ok) return j(pro ? "Has alcanzado tu límite de IA de este mes." : `Has usado tus ${limit} usos de IA gratis de este mes. Pásate a Pro para tener más.`, 429);
   const refund = () => sb.rpc("refund_ai", { p_user: uid, p_month: month(), p_kind: kind });
   let res: Response;
-  try { res = await reqCtx.run({ tone: prof?.config ? cleanConfig(prof.config).ai?.tone : undefined }, fn); } catch (e) { await refund(); throw e; }
+  try { res = await reqCtx.run(prof?.config ? { ...cleanConfig(prof.config).ai } : {}, fn); } catch (e) { await refund(); throw e; }
   if (!res.ok) await refund();
   return res;
 };

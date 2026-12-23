@@ -5,7 +5,7 @@ const T: [string, string][] = [
   ["Semana y Calendario", "Semana te enseña la nota de cada día y avisa si un hábito se te cae siempre el mismo día. Calendario marca estudio, entreno y planes de cada fecha."],
   ["Rachas y Foco", "Rachas cuenta los días seguidos que llegas a tu meta. Foco es un reloj de arena para estudiar o trabajar sin móvil: 15, 25 o 50 minutos."],
   ["Coach", "Un chat que conoce tus últimos días. Pregúntale qué mejorar o cómo organizar la semana. Tiene un límite mensual de mensajes."],
-  ["Cambiar la app a tu gusto", "No hace falta configurarlo todo hoy: en Hoy irá saliendo un ajuste cada vez. Todos están también en «Personaliza» (más abajo) para hacerlos cuando quieras."],
+  ["Cambiar la app a tu gusto", "No hace falta configurarlo todo hoy: en Hoy irá saliendo un ajuste cada vez. Todos están en «Personalizar»: hábitos, horario, rutinas, qué partes ves en Hoy, qué hay en la barra de abajo y cómo te habla el Coach. También puedes sumar otro perfil al tuyo."],
   ["Tus datos", "«Exportar» descarga todo en un archivo. Nada se pierde si cambias de móvil: inicia sesión y estará ahí."],
 ];
 /** Ayuda breve y plegable; cada entrada explica para qué sirve una parte de la app. */

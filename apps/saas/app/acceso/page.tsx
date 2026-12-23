@@ -1,17 +1,19 @@
 "use client";
-import { useState } from "react";
+import { useEffect, useState } from "react";
 import { useRouter } from "next/navigation";
 import { BRAND } from "@midia/core";
 import Logo3D from "@midia/ui/components/Logo3D";
-import { supabase } from "@midia/ui/lib/store";
+import { conGoogle, supabase } from "@midia/ui/lib/store";
 
 const ES: [RegExp, string][] = [[/invalid login/i, "Correo o contraseña incorrectos."], [/already registered|already been registered/i, "Ese correo ya tiene cuenta. Prueba a entrar."], [/rate limit|too many/i, "Demasiados intentos. Espera un minuto."], [/email not confirmed/i, "Falta confirmar el correo: mira tu bandeja de entrada."], [/password/i, "La contraseña necesita al menos 8 caracteres."]];
 const es = (m: string) => ES.find(([r]) => r.test(m))?.[1] ?? "No se pudo completar. Inténtalo de nuevo.";
 
-/** Logo sobre azul eléctrico: marca primero, formulario de dos campos después. */
+/** Marca primero; Google de un toque (si está activado) y formulario de dos campos. */
 export default function Acceso() {
   const r = useRouter(), [mode, setMode] = useState<"in" | "up">("in"), [email, setEmail] = useState(""), [pw, setPw] = useState(""), [see, setSee] = useState(false), [msg, setMsg] = useState(""), [busy, setBusy] = useState(false);
-  const up = mode === "up";
+  const [google, setGoogle] = useState(false), up = mode === "up";
+  useEffect(() => { if (new URLSearchParams(location.search).has("alta")) setMode("up"); conGoogle().then(setGoogle); }, []);
+  const conG = async () => { setBusy(true); setMsg(""); const { error } = await supabase!.auth.signInWithOAuth({ provider: "google", options: { redirectTo: location.origin + "/" } }); if (error) { setMsg(es(error.message)); setBusy(false); } };
   const go = async (e: React.FormEvent) => { e.preventDefault(); if (!supabase) { r.replace("/"); return; } setBusy(true); setMsg("");
     const { data, error } = up ? await supabase.auth.signUp({ email, password: pw }) : await supabase.auth.signInWithPassword({ email, password: pw });
     setBusy(false); if (error) { setMsg(es(error.message)); return; }
@@ -20,7 +22,8 @@ export default function Acceso() {
     <div className="ac-v"><Logo3D size={170} /></div>
     <p className="ac-n">{BRAND.name}</p>
     <h1>{up ? "Crea tu cuenta" : "Hola otra vez"}</h1>
-    <p className="ac-s">{up ? "Son dos campos. Lo demás lo ajustas ya dentro, poco a poco." : "Tus hábitos siguen como los dejaste."}</p>
+    <p className="ac-s">{up ? google ? "Un toque con Google, o correo y contraseña." : "Solo correo y contraseña. Lo demás lo ajustas ya dentro." : "Tus hábitos siguen como los dejaste."}</p>
+    {google && <><button type="button" className="ac-go ac-g" disabled={busy} onClick={conG}><svg width="20" height="20" viewBox="0 0 48 48" aria-hidden><path fill="#EA4335" d="M24 9.5c3.5 0 6.700 1.200 9.200 3.600l6.900-6.900C35.900 2.400 30.500 0 24 0 14.600 0 6.500 5.400 2.600 13.200l8 6.200C12.400 13.700 17.700 9.500 24 9.500z" /><path fill="#4285F4" d="M47 24.600c0-1.600-.2-3.100-.4-4.600H24v9h12.900c-.6 3-2.300 5.500-4.800 7.200l7.700 6C44.400 38 47 31.800 47 24.600z" /><path fill="#FBBC05" d="M10.500 28.600a14.500 14.500 0 0 1 0-9.200l-8-6.200a24 24 0 0 0 0 21.600l8-6.200z" /><path fill="#34A853" d="M24 48c6.500 0 11.900-2.100 15.900-5.800l-7.700-6c-2.200 1.500-4.900 2.300-8.200 2.300-6.300 0-11.600-4.200-13.500-9.900l-8 6.200C6.500 42.600 14.600 48 24 48z" /></svg>Continuar con Google</button><p className="ac-o">o con tu correo</p></>}
     <form onSubmit={go} noValidate={false}>
       <label>Correo<input type="email" required autoComplete="email" inputMode="email" value={email} onChange={(e) => setEmail(e.target.value)} /></label>
       <label>Contraseña<span className="ac-pw"><input type={see ? "text" : "password"} required minLength={8} autoComplete={up ? "new-password" : "current-password"} value={pw} onChange={(e) => setPw(e.target.value)} aria-describedby="ac-h" />

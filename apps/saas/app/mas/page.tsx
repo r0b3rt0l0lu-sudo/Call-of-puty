@@ -1,7 +1,8 @@
 "use client";
-import { C } from "@midia/core";
+import { C, TABS_BASE, pantallas } from "@midia/core";
 import MasList from "@midia/ui/components/MasList";
+/** Todo lo que no está en la barra inferior. */
 export default function Mas() {
-  const L = [["/revision", "Revisión semanal"], ["/rachas", "Rachas"], ["/historia", "Historia"], ["/examenes", "Exámenes"], C.features?.tutor !== false && ["/tutor", "Tutor de idiomas"], C.features?.resumen !== false && ["/resumen", "Resumen de hoy"], ["/foco", "Foco"], ["/plan", "Plan y facturación"], ["/ajustes", "Ajustes"]].filter(Boolean) as string[][];
-  return <MasList links={L} />;
+  const barra = C.tabs ?? TABS_BASE;
+  return <MasList links={[...pantallas(C.features).filter(([h]) => !barra.includes(h)).map(([h, l]) => [h, l]), ["/personalizar", "Personalizar"], ["/plan", "Plan y facturación"], ["/ajustes", "Ajustes"]]} />;
 }

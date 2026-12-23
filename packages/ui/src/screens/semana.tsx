@@ -9,7 +9,7 @@ import { sinEmoji } from "../lib/texto";
 import { useDays } from "../lib/useDays";
 import { loadCol, patchDoc } from "../lib/store";
 
-const CATS = catIds, META = 8;
+const CATS = catIds, meta = () => C.meta ?? 8;
 const f = (n: number | null) => (n == null ? "–" : n.toLocaleString("es-ES", { maximumFractionDigits: 1 }));
 const DN = ["L", "M", "X", "J", "V", "S", "D"];
 const DIAS_PL = ["domingos", "lunes", "martes", "miércoles", "jueves", "viernes", "sábados"];
@@ -28,11 +28,11 @@ function Dias({ days, mon, today }: { days: Record<string, any>; mon: string; to
       <clipPath id="tq">{rows.map((r) => <rect key={r.i} x={5 + r.i * 45.6} y={TOP} width={BW} height={H} rx={BW / 2} />)}</clipPath>
       <g clipPath="url(#tq)">{rows.map((r) => { const x = 5 + r.i * 45.6, h = H * (r.n ?? 0) / 10; return <g key={r.d}><rect x={x} y={TOP} width={BW} height={H} fill="var(--s-high)" />
         {r.n != null && <rect x={x} y={TOP + H - h} width={BW} height={h} fill={r.d === today ? "var(--on)" : "var(--pri)"} />}</g>; })}</g>
-      <line x1="0" x2="320" y1={TOP + H - H * META / 10} y2={TOP + H - H * META / 10} stroke="var(--on)" strokeWidth="1.5" strokeDasharray="2 4" />
+      <line x1="0" x2="320" y1={TOP + H - H * meta() / 10} y2={TOP + H - H * meta() / 10} stroke="var(--on)" strokeWidth="1.5" strokeDasharray="2 4" />
       {rows.map((r) => { const x = 5 + r.i * 45.6 + BW / 2, y = TOP + H - H * (r.n ?? 0) / 10; return <g key={r.d} textAnchor="middle" fontSize="13" fontWeight="700">
         {r.n != null && <text x={x} y={r.n >= 2 ? y + 24 : y - 7} fill={r.n >= 2 ? (r.d === today ? "var(--s-high)" : "var(--on-pri)") : "var(--on)"}>{f(r.n)}</text>}
         <text x={x} y={TOP + H + 20} fill={r.d === today ? "var(--on)" : "var(--on-var)"}>{DN[r.i]}</text></g>; })}
-    </svg><p className="lb" style={{ textAlign: "center" }}>La línea marca tu meta: {f(META)}</p></section>
+    </svg><p className="lb" style={{ textAlign: "center" }}>La línea marca tu meta: {f(meta())}</p></section>
     {ok.length > 0 && <><h2 className="ti">Día a día</h2>
     <div className="group">{ok.map((r) => { const hb = habitIds.filter((k) => r.x?.habits?.[k]).length, t = r.x?.tasks ?? []; return <div key={r.d} className="li pad">
       <div style={{ flex: 1 }}><p className="ti">{fromIso(r.d).toLocaleDateString("es-ES", { weekday: "long", day: "numeric" }).replace(/^./, (c) => c.toUpperCase())}

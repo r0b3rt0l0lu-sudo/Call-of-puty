@@ -51,6 +51,7 @@ ul{list-style:none;margin:0;padding:0}
 .r2 .group>*+*{border-top:1px solid var(--outline-var)}
 .r2 .card>h2,.r2 .panel>h2{margin-bottom:10px}
 .r2 .card>*+*,.r2 .sec>*+*{margin-top:10px}
+.r2 .card>*+h2{margin-top:28px}
 .r2 main>:is(h2,.lb,.tk-h,.cl-h){margin:28px 0 12px!important}
 .r2 main>.sub{margin:0 0 16px}
 .r2 main>h1+.lb{margin:0 0 16px!important}
@@ -296,7 +297,8 @@ ul{list-style:none;margin:0;padding:0}
 .r2 .pick button:hover{background:var(--s-high)}
 .r2 .pick button[aria-pressed=true]{background:var(--e);color:#fff}
 .r2 .hsel{display:flex;flex-wrap:wrap;align-items:center;gap:8px;padding:10px 0}
-.r2 .hsel>input{flex:1 1 60%;width:auto}
+.r2 .hsel>input{flex:1 1 40%;width:auto}
+.r2 .hs-m{width:100%}.r2 .hs-m summary{display:flex;align-items:center;min-height:44px;font-size:14px;color:var(--link)}.r2 .hs-m input{margin-bottom:6px}
 .r2 .hsel>.hobj{flex:none;padding:0}
 .r2 .hsel .row{padding:0}
 
@@ -429,6 +431,15 @@ ul{list-style:none;margin:0;padding:0}
 .r2 .fotime{text-align:center;font-size:96px;font-stretch:118%}
 .r2 .fo-b{display:flex;gap:12px}
 
+/* Personalizar: cada fila enseña su valor actual en una línea */
+.r2 main>.pz>.lb:first-child{margin:28px 0 12px;font:700 19px/24px var(--fd);font-stretch:106%;color:var(--on)}
+.r2 .pz-v{display:block;overflow:hidden;white-space:nowrap;text-overflow:ellipsis}
+.r2 .group+p.lb{margin-top:14px!important}
+/* Tamaño del texto (Ajustes): agranda la pantalla, no la barra */
+html[data-txt="1"] .r2 main{zoom:1.12}html[data-txt="2"] .r2 main{zoom:1.25}
+html[data-txt="2"] .r2 main :is(h1,.hl){font-size:25px;line-height:30px}html[data-txt="2"] .r2 .cl{padding-inline:4px}html[data-txt="2"] .r2 .cl-d>span{width:36px;height:36px}html[data-txt="2"] .r2 .dh-n{width:32px}
+html[data-txt="1"] .r2 .co{min-height:calc(100svh/1.12)}html[data-txt="2"] .r2 .co{min-height:calc(100svh/1.25)}
+
 /* Entrada y bienvenida */
 .r2 .ac main{max-width:420px;padding-bottom:40px}
 .r2 .ac-v{display:grid;place-items:center;padding:28px 0 12px}
@@ -445,6 +456,8 @@ ul{list-style:none;margin:0;padding:0}
 .r2 .ac-h{margin:-8px 0 0;min-height:20px;font-size:14px;color:var(--on-var)}
 .r2 :is(.ac-go,.lp-go){display:flex;align-items:center;justify-content:center;width:100%;min-height:58px;border:0;border-radius:99px;background:var(--pri);color:var(--on-pri);font:700 17px/1 var(--font-rf),sans-serif;text-decoration:none;transition:transform .2s var(--sale)}
 .r2 :is(.ac-go,.lp-go):active{transform:scale(.97)}
+.r2 .ac-g{gap:12px;background:#fff;color:#00182A}
+.r2 .ac-o{margin:16px 0;text-align:center;font-size:14px;color:var(--on-var)}
 .r2 .ac-go:disabled{opacity:.7}
 .r2 .ac-m{margin:16px 0 0;padding:14px 16px;border-radius:12px;background:#fff;color:#A3131B;font-weight:550}
 .r2 .ac-sw{margin:22px 0 0;text-align:center}

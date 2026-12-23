@@ -6,18 +6,18 @@ const [app, base] = process.argv.slice(2), out = new URL("../docs/capturas/", im
 const PARTES = ["manana", "tareas", "registro", "diario", "noche"].map((p) => "/?p=" + p);
 const routes = app === "personal"
   ? ["/", ...PARTES, "/semana", "/calendario", "/revision", "/rachas", "/coach", "/mas", "/historia", "/examenes", "/aleman", "/resumen", "/comunicacion", "/cuadrante", "/personaje", "/acciones", "/ajustes"]
-  : ["/", ...PARTES, "/semana", "/calendario", "/revision", "/coach", "/mas", "/rachas", "/historia", "/examenes", "/tutor", "/resumen", "/foco", "/plan", "/ajustes"];
+  : ["/", ...PARTES, "/semana", "/calendario", "/revision", "/coach", "/mas", "/rachas", "/historia", "/examenes", "/tutor", "/resumen", "/foco", "/plan", "/ajustes", "/personalizar", ...["habitos", "horario", "rutinas", "preguntas", "tentaciones", "virtudes", "semana", "meta", "idioma", "hoy", "barra", "ia", "perfil"].map((x) => "/personalizar?p=" + x)];
 const b = await chromium.launch(), p = await (await b.newContext({ viewport: { width: 400, height: 860 } })).newPage(), errs = [];
 p.on("pageerror", (e) => errs.push(String(e))); p.on("console", (m) => m.type() === "error" && errs.push(m.text()));
-if (app === "saas") { // entrada corta en modo demo: perfil + Empezar (2 clics), y un ajuste diferido desde Hoy
-  await p.goto(base + "/"); await p.waitForURL("**/onboarding"); await p.getByRole("button", { name: /Opositor/ }).click(); await p.getByRole("button", { name: "Empezar" }).click(); await p.waitForURL(base + "/");
-  await p.getByRole("button", { name: "Ahora no" }).waitFor(); await p.getByRole("link", { name: "Ajustar ahora" }).click(); await p.waitForURL("**/onboarding?paso=1");
-  await p.getByLabel("Añadir pregunta").fill("¿Has paseado?"); await p.getByRole("button", { name: "Añadir" }).first().click(); await p.getByRole("button", { name: "Guardar" }).click(); await p.waitForURL(base + "/");
+if (app === "saas") { // entrada corta en modo demo: elegir perfil (1 clic), y un ajuste diferido desde Hoy
+  await p.goto(base + "/"); await p.waitForURL("**/onboarding"); await p.getByRole("button", { name: /Opositor/ }).click(); await p.waitForURL(base + "/");
+  await p.getByRole("button", { name: "Ahora no" }).waitFor(); await p.getByRole("link", { name: "Ajustar ahora" }).click(); await p.waitForURL("**/personalizar?p=preguntas");
+  await p.getByLabel("Añadir pregunta").fill("¿Has paseado?"); await p.getByRole("button", { name: "Añadir" }).first().click(); await p.goto(base + "/");
   await p.getByText("Tus rutinas de mañana y noche").waitFor();
 }
 for (const r of routes) {
   await p.goto(base + r); await p.waitForSelector("h1", { timeout: 8000 }); await p.waitForTimeout(500);
   const h = await p.evaluate(() => document.documentElement.scrollWidth - innerWidth); if (h > 0) errs.push(`${r}: desborda ${h}px en horizontal`);
-  await p.screenshot({ path: `${out}${app}${r === "/" ? "-hoy" : r.replace("/?p=", "-hoy-").replace("/", "-")}.png` });
+  await p.screenshot({ path: `${out}${app}${r === "/" ? "-hoy" : r.replace("/?p=", "-hoy-").replace("/", "-").replace("?p=", "-")}.png` });
 }
 await b.close(); console.log(errs.length ? "FALLO\n" + errs.join("\n") : `OK: ${routes.length} pantallas sin errores (${app})`); process.exit(errs.length ? 1 : 0);

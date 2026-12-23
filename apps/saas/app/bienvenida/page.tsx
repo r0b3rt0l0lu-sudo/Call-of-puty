@@ -10,9 +10,9 @@ export default function Bienvenida() {
     <section className="lp-facts" aria-label="Cómo funciona">
       <p>Cada hábito pesa lo que tú digas, de 1 a 3. Estudiar puede valer el triple que beber agua.</p>
       <p>Hasta las diez de la mañana puedes volver a ayer y corregirlo, con el motivo por escrito. Pasadas las diez, ayer se queda como fue.</p>
-      <p>Los objetivos del día se escriben entre las seis y las ocho de la mañana. Después ya no.</p>
+      <p>Los objetivos del día se escriben en la franja que elijas, de seis a ocho si no la cambias. Después ya no.</p>
       <p>Si estudias, cada tema tiene sus propias preguntas. Fallas una y vuelve. La aciertas dos veces seguidas y se da por resuelta.</p>
-      <p>Empiezas como estudiante, opositor, deportista, trabajador, desde el bienestar o en blanco, y cambias lo que no te sirva.</p>
+      <p>Eliges cómo es tu día (estudio, oposición, deporte, trabajo, bienestar, familia o en blanco) y entras. Luego puedes combinar perfiles y cambiarlo todo.</p>
       <p>Es gratis con un cupo mensual de IA. El plan de pago todavía no existe.</p>
     </section>
   </main>;

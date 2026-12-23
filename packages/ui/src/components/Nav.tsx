@@ -3,19 +3,17 @@ import { useEffect, useRef, useState } from "react";
 import Link from "next/link";
 import { refracta } from "../lib/refraccion";
 import { usePathname, useRouter } from "next/navigation";
-// [ruta, texto, trazado del icono 24×24]
-const TABS: [string, string, string][] = [
-  ["/", "Hoy", "M4 11.5 12 5l8 6.5V19a1 1 0 0 1-1 1h-4v-5h-6v5H5a1 1 0 0 1-1-1v-7.5Z"],
-  ["/semana", "Semana", "M4 20V12h4v8H4ZM10 20V6h4v14h-4ZM16 20v-9h4v9h-4Z"],
-  ["/calendario", "Calendario", "M4 9h16M8 3v4M16 3v4M6 5h12a2 2 0 0 1 2 2v12a2 2 0 0 1-2 2H6a2 2 0 0 1-2-2V7a2 2 0 0 1 2-2Z"],
-  ["/coach", "Coach", "M20 11.5a7.5 7.5 0 0 1-10.9 6.7L4.5 19.5l1.3-4.2A7.5 7.5 0 1 1 20 11.5Z"],
-  ["/mas", "Más", "M5 5h5v5H5zM14 5h5v5h-5zM5 14h5v5H5zM14 14h5v5h-5z"],
-];
+import { C, PANTALLAS, TABS_BASE } from "@midia/core";
+import { I } from "./MasList";
+/** Hoy y Más son fijas; las tres del centro las elige el usuario en Personalizar. [ruta, texto] */
+const misTabs = (): [string, string][] => [["/", "Hoy"], ...(C.tabs ?? TABS_BASE).map((h): [string, string] => [h, PANTALLAS.find(([x]) => x === h)![2]]), ["/mas", "Más"]];
 const espera = (ms: number) => new Promise<void>((r) => setTimeout(r, ms));
 /** Barra de secciones: la pastilla azul viaja a la pestaña elegida y la pantalla se desliza en el mismo sentido (View Transitions; sin soporte, cambia al momento). */
 export default function Nav() {
   const p = usePathname(), r = useRouter(), ruta = useRef(p), prev = useRef<number | null>(null), [anim, setAnim] = useState({ dx: 0, k: 0 }), limpia = useRef<() => void>(undefined);
   const cristal = useRef((el: HTMLElement | null) => { limpia.current?.(); limpia.current = el ? refracta(el) : undefined; }).current;
+  const [, pinta] = useState(0), TABS = misTabs();
+  useEffect(() => { const f = () => pinta((n) => n + 1); addEventListener("cfg", f); return () => removeEventListener("cfg", f); }, []); // al cambiarla en Personalizar se ve al momento
   ruta.current = p;
   // Las secciones que no son pestaña (Rachas, Ajustes…) cuelgan de "Más"
   const i = TABS.findIndex(([h]) => h === p), cur = i >= 0 ? i : 4;
@@ -30,6 +28,6 @@ export default function Nav() {
   };
   return <nav ref={cristal} className="tabs cristal" aria-label="Secciones"><div>
     <span key={anim.k} className={"bub" + (anim.k ? " slide" : "")} style={{ ["--i" as string]: cur, ["--dx" as string]: anim.dx + "%" }} aria-hidden />
-    {TABS.map(([h, l, d], n) => <Link key={h} href={h} aria-current={n === cur ? "page" : undefined} onClick={(e) => ve(e, h, n)}><svg width="24" height="24" viewBox="0 0 24 24" fill={n === cur ? "currentColor" : "none"} stroke="currentColor" strokeWidth="2" strokeLinecap="round" strokeLinejoin="round" aria-hidden><path d={d} /></svg>{l}</Link>)}
+    {TABS.map(([h, l], n) => <Link key={h} href={h} aria-current={n === cur ? "page" : undefined} onClick={(e) => ve(e, h, n)}><svg width="24" height="24" viewBox="0 0 24 24" fill={n === cur ? "currentColor" : "none"} stroke="currentColor" strokeWidth="2" strokeLinecap="round" strokeLinejoin="round" aria-hidden><path d={I[h]} /></svg>{l}</Link>)}
   </div></nav>;
 }

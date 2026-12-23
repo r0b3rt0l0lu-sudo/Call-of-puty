@@ -14,7 +14,8 @@ export const mode = sb ? "supabase" : "local";
 const QK = "midia:q", CK = "midia:c:";
 const rd = <T,>(k: string, d: T): T => { try { return JSON.parse(localStorage.getItem(k) ?? "null") ?? d; } catch { return d; } };
 const wr = (k: string, v: unknown) => { try { localStorage.setItem(k, JSON.stringify(v)); } catch { /* disco lleno: se sigue sin copia */ } };
-const isNet = (e: any) => !navigator.onLine || /fetch|network|load failed/i.test(String(e?.message ?? e));
+/** ¿El fallo es de la red (y no un rechazo del servidor)? */
+export const esRed = (e: any) => !navigator.onLine || /fetch|network|load failed/i.test(String(e?.message ?? e));
 const queue = () => rd<Op[]>(QK, []);
 let flushing: Promise<void> | null = null;
 /** Reenvía en orden lo pendiente; se para en cuanto vuelve a fallar la red. Un cambio que el servidor rechaza se aparta en midia:dead para no bloquear la cola. */
@@ -24,13 +25,13 @@ export const flush = (): Promise<void> => {
 };
 async function run() {
   for (let q = queue(); q.length && navigator.onLine; q = queue()) {
-    try { await exec(q[0]); } catch (e) { if (isNet(e)) return; wr("midia:dead", [...rd<Op[]>("midia:dead", []), q[0]]); }
+    try { await exec(q[0]); } catch (e) { if (esRed(e)) return; wr("midia:dead", [...rd<Op[]>("midia:dead", []), q[0]]); }
     wr(QK, queue().slice(1));
   }
 }
 async function write(op: Op) {
   if (queue().length) await flush();
-  if (!queue().length && navigator.onLine) { try { await exec(op); return; } catch (e) { if (!isNet(e)) throw e; } }
+  if (!queue().length && navigator.onLine) { try { await exec(op); return; } catch (e) { if (!esRed(e)) throw e; } }
   wr(QK, pushOp(queue(), op));
 }
 if (sb && typeof window !== "undefined") {
@@ -44,7 +45,7 @@ async function cached(col: string, net: () => Promise<Record<string, any>>): Pro
     if (!navigator.onLine) throw new Error("network offline");
     const d = await Promise.race([net(), new Promise<never>((_, no) => setTimeout(() => no(new Error("network timeout")), 10_000))]);
     wr(CK + col, d); return d;
-  } catch (e) { if (!isNet(e)) throw e; return applyOps(rd(CK + col, {}), col, queue()); }
+  } catch (e) { if (!esRed(e)) throw e; return applyOps(rd(CK + col, {}), col, queue()); }
 }
 
 // Supabase corta cada consulta en 1000 filas: se pide por páginas (ordenadas, para que no se repitan ni se salten filas).
@@ -99,6 +100,8 @@ export const deleteDoc = async (col: string, id: string): Promise<void> => {
 /** Token de la sesión de Supabase (null en modo local o sin sesión). */
 export const getToken = async (): Promise<string | null> => (sb ? (await sb.auth.getSession()).data.session?.access_token ?? null : null);
 export const supabase = sb;
+/** ¿Está activado «Entrar con Google» en Supabase? Se pregunta al servidor: el botón aparece solo cuando funciona. */
+export const conGoogle = async (): Promise<boolean> => { if (!sb) return false; try { const r = await fetch(url + "/auth/v1/settings", { headers: { apikey: key! } }); return !!(await r.json()).external?.google; } catch { return false; } };
 /** Usuario de la sesión guardada en el móvil, sin tocar la red: con el token caducado y sin conexión getSession() devuelve null aunque sigas dentro. */
 export const localUser = (): { id: string; email: string } | null => {
   const k = Object.keys(localStorage).find((x) => /^sb-.+-auth-token$/.test(x)); const u = k ? rd<any>(k, null)?.user : null;
