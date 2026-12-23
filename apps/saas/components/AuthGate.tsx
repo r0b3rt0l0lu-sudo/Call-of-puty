@@ -2,6 +2,7 @@
 import { useEffect, useState } from "react";
 import { usePathname, useRouter } from "next/navigation";
 import { setConfig } from "@midia/core";
+import { enlace } from "@midia/ui/lib/store";
 import { loadConfig, session } from "../lib/account";
 
 const INFO = ["/legal", "/bienvenida", "/eliminar-cuenta"], PUBLIC = ["/acceso", ...INFO]; // informativas: las ve cualquiera, con o sin sesión, y salen ya escritas del servidor
@@ -10,8 +11,9 @@ export default function AuthGate({ children }: { children: React.ReactNode }) {
   const path = usePathname(), r = useRouter(), [ok, setOk] = useState(INFO.includes(path)), [bad, setBad] = useState(false);
   useEffect(() => { let off = false; (async () => {
     if (INFO.includes(path)) { setOk(true); return; }
+    if (enlace === "nueva") { if (path === "/acceso") setOk(true); else r.replace("/acceso"); return; } // el enlace ya abre sesión: antes de entrar se pide la contraseña nueva
     const s = await session(); if (off) return;
-    if (!s) { setOk(PUBLIC.includes(path)); if (!PUBLIC.includes(path)) r.replace(path === "/" ? "/bienvenida" : "/acceso"); return; }
+    if (!s) { setOk(PUBLIC.includes(path)); if (!PUBLIC.includes(path)) r.replace(path === "/" && !enlace ? "/bienvenida" : "/acceso"); return; }
     const cfg = await loadConfig(s.id).catch(() => undefined); if (off) return;
     if (cfg === undefined) { setBad(true); return; }
     if (!cfg?.onboarded) { if (path !== "/onboarding") r.replace("/onboarding"); setOk(path === "/onboarding"); return; }
