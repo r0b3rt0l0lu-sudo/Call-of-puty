@@ -8,4 +8,4 @@ export type Day = {
 };
 export type Days = Record<string, Day>;
 export const DEFAULT_HABIT_WEIGHTS: Record<string, number> = { estudio: 3, deporte: 3, aleman: 2, lectura: 2, comunicacion: 2, skincare: 1, agua: 1 };
-export const RANKS: [number, string][] = [[9, "Día legendario 🏆"], [7.5, "Gran día 🔥"], [6, "Buen día 💪"], [4, "Día a medias 🌱"], [2, "Día flojo 🌧️"], [0, "Día de arranque 🚀"]];
+export const RANKS: [number, string][] = [[9, "Día excelente 🏆"], [7.5, "Muy buen día 🔥"], [6, "Buen día 💪"], [4, "Día aceptable 🌱"], [2, "Día por debajo de lo previsto 🌧️"], [0, "Día sin completar 🚀"]];

@@ -530,3 +530,11 @@ html[data-txt="1"] .r2 .co{min-height:calc(100svh/1.12)}html[data-txt="2"] .r2 .
 /* Menos movimiento: los estados cambian de color, nada se desplaza */
 @media(prefers-reduced-motion:reduce){*,*::before,*::after,::view-transition-old(root),::view-transition-new(root){animation:none!important;transition-duration:.01s!important;transition-delay:0s!important}}
 html[data-rm=on] *,html[data-rm=on] *::before,html[data-rm=on] *::after{animation:none!important;transition-duration:.01s!important;transition-delay:0s!important}
+/* Cuestionario del Coach: una pregunta por pantalla, respuestas a todo el ancho */
+.cq-b{height:4px;border-radius:2px;background:var(--s-high);overflow:hidden}.cq-b i{display:block;height:100%;border-radius:2px;background:var(--pri);transition:width .25s}
+.r2 .cq h2{margin:16px 0 12px}
+.cq-o{display:grid;gap:8px}
+.cq-o button{min-height:52px;padding:10px 18px;border:1px solid var(--outline-var);border-radius:16px;background:transparent;color:var(--on);font:inherit;font-weight:600;text-align:left}
+.cq-o button[aria-pressed=true]{background:var(--pri);border-color:var(--pri);color:var(--on-pri)}
+.cq-f{display:flex;justify-content:space-between;gap:8px;margin-top:16px}
+.r2 .co-q{border-radius:20px;background:var(--s-low,var(--s-high));margin-bottom:12px}

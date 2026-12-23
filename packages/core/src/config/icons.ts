@@ -10,13 +10,13 @@ export const ICON_AREAS: [string, string[]][] = [
 export const ICON_KINDS: string[] = ICON_AREAS.flatMap(([, k]) => k);
 /** Al elegir un icono del catálogo: id del hábito (algunos ids los usa la app: agua, lectura…) y nombre propuesto. */
 export const ICON_DEFAULTS: Record<string, [string, string]> = {
-  pesa: ["ejercicio", "Ejercicio"], zapatilla: ["correr", "Salir a correr"], huella: ["pasear", "Pasear"], bici: ["bici", "Ir en bici"], manzana: ["fruta", "Comer fruta"],
+  pesa: ["ejercicio", "Ejercicio"], zapatilla: ["correr", "Salir a correr"], huella: ["pasear", "Pasear"], bici: ["bici", "Bicicleta"], manzana: ["fruta", "Alimentación sana"],
   vaso: ["agua", "Beber agua"], gota: ["piel", "Cuidar la piel"], pastilla: ["medicacion", "Tomar la medicación"], diente: ["cuidado", "Cuidado personal"],
-  cama: ["cama", "Hacer la cama"], luna: ["sueno", "Dormir bien"], hoja: ["meditacion", "Meditar"], sol: ["sol", "Salir al sol"], movil: ["pantalla", "Menos móvil"], auriculares: ["podcast", "Escuchar un podcast"],
+  cama: ["cama", "Hacer la cama"], luna: ["sueno", "Dormir bien"], hoja: ["meditacion", "Meditar"], sol: ["sol", "Tomar el sol"], movil: ["pantalla", "Reducir el móvil"], auriculares: ["podcast", "Escuchar un podcast"],
   reloj: ["estudio", "Estudio o trabajo profundo"], portatil: ["trabajo", "Avanzar en mi proyecto"], hucha: ["ahorro", "Ahorrar"], billete: ["gastos", "Revisar mis gastos"], maleta: ["preparar", "Preparar el día siguiente"], diana: ["objetivo", "Objetivo del día"],
-  bocadillo: ["idioma", "Practicar un idioma"], corazon: ["gratitud", "Cuidar de alguien"], telefono: ["llamar", "Llamar a alguien"],
+  bocadillo: ["idioma", "Practicar un idioma"], corazon: ["gratitud", "Cuidar de un ser querido"], telefono: ["llamar", "Llamar a un ser querido"],
   olla: ["cocinar", "Cocinar en casa"], maceta: ["plantas", "Cuidar las plantas"], escoba: ["orden", "Ordenar la casa"],
-  libro: ["lectura", "Lectura"], lapiz: ["escribir", "Escribir"], nota: ["musica", "Practicar música"], paleta: ["crear", "Crear algo"], estrella: ["mio", "Algo para mí"], calendario: ["planificar", "Planificar el día"], crono: ["foco", "Sesión de foco"], llama: ["constancia", "Constancia diaria"],
+  libro: ["lectura", "Lectura"], lapiz: ["escribir", "Escribir"], nota: ["musica", "Practicar música"], paleta: ["crear", "Actividad creativa"], estrella: ["mio", "Tiempo para mí"], calendario: ["planificar", "Planificar el día"], crono: ["foco", "Sesión de foco"], llama: ["constancia", "Constancia diaria"],
 };
 const GUESS: [RegExp, string][] = [[/agua|beb/i, "vaso"], [/ejerc|entren|gym|gimn/i, "pesa"], [/estudi|trabaj|foco/i, "reloj"], [/le[ei]|libro|lectur/i, "libro"], [/idioma|ingl|alem|franc/i, "bocadillo"], [/medit|respir/i, "hoja"], [/sue|dorm/i, "luna"], [/corr|run/i, "zapatilla"], [/ahorr/i, "hucha"], [/cuidado|dent/i, "diente"], [/test|simulacro|examen/i, "lapiz"], [/repas/i, "calendario"], [/descone|pantalla|m[oó]vil/i, "movil"]];
 /** Icono de un hábito: el elegido, o uno que encaje con su nombre, o la estrella. */

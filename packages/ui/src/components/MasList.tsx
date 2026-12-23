@@ -26,6 +26,6 @@ const Svg = ({ d, c }: { d: string; c?: string }) => <svg className={c} width="2
 export default function MasList({ links }: { links: string[][] }) {
   const cuenta = (h: string) => h === "/ajustes" || h === "/personalizar" || h === "/plan", fila = ([h, l]: string[]) => <Link key={h} className="ar" href={h}><Svg c="ic" d={I[h]} /><span className="ar-t"><b>{l}</b></span><Svg d="m9 5 7 7-7 7" /></Link>;
   return <main><h1 className="hl">Más</h1>
-    <p className="lb">Tu progreso</p><div className="group">{links.filter(([h]) => !cuenta(h)).map(fila)}</div>
+    <p className="lb">Progreso</p><div className="group">{links.filter(([h]) => !cuenta(h)).map(fila)}</div>
     <p className="lb">Cuenta</p><div className="group">{links.filter(([h]) => cuenta(h)).map(fila)}</div></main>;
 }

@@ -20,7 +20,7 @@ export function coachData(days: Days, today: string, habits: [string, string][],
   }
   return { semana_que_viene: semana ?? null, dias: out, rachas: Object.fromEntries(habits.map(([k, l]) => [l, currentStreak(days, k, today)])) };
 }
-export const COACH_SYSTEM = "Eres un coach cercano y directo. Responde SIEMPRE en español de España, tuteando, en ≤170 palabras, con este formato exacto: ✅ va bien · ⚠️ falla · 🎯 para mañana (UNA sola acción concreta) · 💬 una frase final. Usa solo los datos dados; si hay `semana_que_viene` (objetivos de su revisión semanal y objetivos disruptivos), tenlos en cuenta en el 🎯; si faltan, dilo.";
+export const COACH_SYSTEM = "Eres un coach profesional, claro y directo. Responde SIEMPRE en español de España, en ≤170 palabras, con este formato exacto: ✅ va bien · ⚠️ falla · 🎯 para mañana (UNA sola acción concreta) · 💬 una frase final. Usa solo los datos dados; si hay `semana_que_viene` (objetivos de su revisión semanal y objetivos disruptivos), tenlos en cuenta en el 🎯; si faltan, dilo.";
 export const coachPrompt = (data: unknown) => `Datos de mis últimos días (JSON):\n${JSON.stringify(data)}\n\nAnaliza mi semana.`;
 
 /** Análisis de la IA de una semana; se guarda en el documento de esa semana, en `ia`. */

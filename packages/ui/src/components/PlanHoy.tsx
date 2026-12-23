@@ -5,7 +5,7 @@ import { addDays, daysLeft, isoDate, mondayOf, pendingRev, type Rev, type Days, 
 import { patchDay } from "../lib/store";
 
 type Item = { cat: string; text: string; why?: string; done?: boolean };
-/** Plan de hoy para tu semana (IA): usa objetivos, disruptivos, reto y exámenes próximos. */
+/** Plan de hoy (IA): usa objetivos, disruptivos, reto y exámenes próximos. */
 export default function PlanHoy({ days, setDays, weeks, reto, exams }: { days: Days; setDays: (u: (d: Days) => Days) => void; weeks: Record<string, Week>; reto?: string; exams: Record<string, any> }) {
   const today = isoDate(new Date()), plan = (days[today] as any)?.wplan as { at?: string; by?: string; items: Item[] } | undefined, [busy, setBusy] = useState(false), [err, setErr] = useState("");
   const write = (p: object) => { setDays((d) => ({ ...d, [today]: { ...d[today], wplan: p } })); return patchDay(today, days[today] ?? {}, ["wplan"], p).catch(() => setErr("No se pudo guardar.")); };
@@ -16,7 +16,7 @@ export default function PlanHoy({ days, setDays, weeks, reto, exams }: { days: D
     await write({ at: new Date().toISOString(), by: "ia", items: j.items });
   } catch (e) { setErr((e as Error).message); } finally { setBusy(false); } };
   const tick = (i: number, v: boolean) => plan && write({ ...plan, items: plan.items.map((x, j) => (j === i ? { ...x, done: v } : x)) });
-  return <section className="card" aria-labelledby="pd-t"><h2 id="pd-t">Plan de hoy para tu semana</h2>
+  return <section className="card" aria-labelledby="pd-t"><h2 id="pd-t">Plan de hoy</h2>
     <ul>{plan?.items?.map((x, i) => <li key={i}><label className="row"><input type="checkbox" checked={!!x.done} onChange={(e) => tick(i, e.target.checked)} /><span className="box"><svg viewBox="0 0 24 24"><path d="M5 12.5l4.5 4.5L19 7.5" /></svg></span><span className="label"><small>{x.cat}</small> {x.text}{x.why && <small> · {x.why}</small>}</span></label></li>)}</ul>
     <p><button className="btn" onClick={gen} disabled={busy}>{busy ? "Trazando…" : plan ? "Rehacer" : "Trazar"}</button></p>{err && <p className="msg" role="alert">{err}</p>}</section>;
 }

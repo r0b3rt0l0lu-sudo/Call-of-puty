@@ -7,14 +7,14 @@ const PARTES = ["manana", "tareas", "registro", "diario", "noche"].map((p) => "/
 const CAL = ["estudio", "revision", "revision&r=habitos", "revision&r=comunicacion", "revision&r=trabajo"].map((p) => "/calendario?p=" + p);
 const routes = app === "personal"
   ? ["/", ...PARTES, "/semana", "/calendario", ...CAL, "/revision", "/rachas", "/coach", "/mas", "/historia", "/examenes", "/aleman", "/resumen", "/comunicacion", "/cuadrante", "/personaje", "/acciones", "/ajustes"]
-  : ["/", ...PARTES, "/semana", "/calendario", ...CAL, "/revision", "/coach", "/mas", "/rachas", "/historia", "/examenes", "/tutor", "/resumen", "/foco", "/plan", "/ajustes", "/personalizar", ...["habitos", "horario", "rutinas", "preguntas", "tentaciones", "virtudes", "semana", "meta", "idioma", "hoy", "barra", "ia", "perfil"].map((x) => "/personalizar?p=" + x)];
+  : ["/", ...PARTES, "/semana", "/calendario", ...CAL, "/revision", "/coach", "/mas", "/rachas", "/historia", "/examenes", "/tutor", "/resumen", "/foco", "/plan", "/ajustes", "/personalizar", ...["habitos", "horario", "rutinas", "preguntas", "tentaciones", "virtudes", "semana", "meta", "idioma", "hoy", "barra", "coach", "ia", "perfil"].map((x) => "/personalizar?p=" + x)];
 const b = await chromium.launch(), p = await (await b.newContext({ viewport: { width: 400, height: 860 } })).newPage(), errs = [];
 p.on("pageerror", (e) => errs.push(String(e))); p.on("console", (m) => m.type() === "error" && errs.push(m.text()));
 if (app === "saas") { // entrada corta en modo demo: elegir perfil (1 clic), y un ajuste diferido desde Hoy
   await p.goto(base + "/"); await p.waitForURL("**/onboarding"); await p.getByRole("button", { name: /Opositor/ }).click(); await p.waitForURL(base + "/");
-  await p.getByRole("button", { name: "Ahora no" }).waitFor(); await p.getByRole("link", { name: "Ajustar ahora" }).click(); await p.waitForURL("**/personalizar?p=preguntas");
-  await p.getByLabel("Añadir pregunta").fill("¿Has paseado?"); await p.getByRole("button", { name: "Añadir" }).first().click(); await p.goto(base + "/");
-  await p.getByText("Tus rutinas de mañana y noche").waitFor();
+  await p.getByRole("button", { name: "Ahora no" }).waitFor(); await p.getByRole("link", { name: "Ajustar ahora" }).click(); await p.waitForURL("**/personalizar?p=coach");
+  await p.getByRole("button", { name: "Cuidar mi salud" }).click(); await p.getByRole("button", { name: "Siguiente" }).click(); await p.getByRole("button", { name: "Oposición" }).click(); await p.getByText("Pregunta 3 de 12").waitFor();
+  await p.goto(base + "/"); await p.getByText("Las preguntas de cada noche").waitFor(); await p.getByRole("link", { name: "Ajustar ahora" }).click(); await p.getByLabel("Añadir pregunta").fill("¿Has paseado?"); await p.getByRole("button", { name: "Añadir" }).first().click();
 }
 for (const r of routes) {
   await p.goto(base + r); await p.waitForSelector("h1", { timeout: 8000 }); await p.waitForTimeout(500);

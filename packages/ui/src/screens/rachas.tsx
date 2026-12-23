@@ -8,7 +8,7 @@ export default function Rachas() {
   const { days, ready } = useDays(), today = isoDate(new Date()), s = savesUsed(days, today);
   if (!ready) return <main aria-busy="true"><p>Cargando…</p></main>;
   const rows = C.habits.map(([k, l]) => { const c = currentStreak(days, k, today), b = bestStreak(days, k, today), next = MILESTONES.find((m) => m > c) ?? 0; return { k, l, c, b, next }; }), top = [...rows].sort((a, b) => b.c - a.c)[0];
-  if (!top) return <main><header className="dh"><Link className="ib" href="/mas" aria-label="Volver"><svg width="24" height="24" viewBox="0 0 24 24" fill="none" stroke="currentColor" strokeWidth="2" strokeLinecap="round" strokeLinejoin="round" aria-hidden><path d="M19 12H5M11 6l-6 6 6 6" /></svg></Link><h1 className="hl">Rachas</h1></header><p className="empty">Aún no tienes hábitos.</p></main>;
+  if (!top) return <main><header className="dh"><Link className="ib" href="/mas" aria-label="Volver"><svg width="24" height="24" viewBox="0 0 24 24" fill="none" stroke="currentColor" strokeWidth="2" strokeLinecap="round" strokeLinejoin="round" aria-hidden><path d="M19 12H5M11 6l-6 6 6 6" /></svg></Link><h1 className="hl">Rachas</h1></header><p className="empty">Todavía no hay hábitos.</p></main>;
   const mon = mondayOf(today), pct = top.next ? Math.min(100, Math.round((top.c / top.next) * 100)) : 100;
   return <main>
     <header className="dh"><Link className="ib" href="/mas" aria-label="Volver a Más"><svg width="24" height="24" viewBox="0 0 24 24" fill="none" stroke="currentColor" strokeWidth="2" strokeLinecap="round" strokeLinejoin="round" aria-hidden><path d="M19 12H5M11 6l-6 6 6 6" /></svg></Link><h1 className="hl" style={{ flex: 1 }}>Rachas</h1></header>

@@ -1,7 +1,7 @@
 "use client";
 import { apiFetch } from "../lib/api";
 import { useEffect, useState } from "react";
-import { RATING, addMinutes, topicColor, topicMin, addDays, effHours, isoDate, prodHours, rate, type Exam, type Session } from "@midia/core";
+import { ud, RATING, addMinutes, topicColor, topicMin, addDays, effHours, isoDate, prodHours, rate, type Exam, type Session } from "@midia/core";
 import { loadCol, patchDoc, putDoc } from "../lib/store";
 import { VALORA } from "../lib/texto";
 
@@ -53,13 +53,13 @@ export default function Sesiones() {
     <div className="add"><input type="date" value={date} onChange={(e) => e.target.value && setDate(e.target.value)} aria-label="Día de las sesiones" /></div>
     <ul>{list.length ? list.map((s) => <li key={s.id}><label className="row"><input type="checkbox" checked={!!s.done} disabled={!canDo} onChange={() => toggle(s)} /><span className="box"><svg viewBox="0 0 24 24"><path d="M5 12.5l4.5 4.5L19 7.5" /></svg></span>
       <button type="button" className="link" style={{ minWidth: 44 }} aria-label={`Editar ${s.title}`} onClick={(e) => { e.preventDefault(); startEdit(s); }}>Editar</button><span className="label">{s.start && <b>{s.start} · </b>}{s.title} <small>{s.min} min{s.topic ? ` · ${s.topic}` : ""}{s.exam && ex[s.exam] ? ` · ${ex[s.exam].subject}` : s.subj ? ` · ${s.subj}` : ""}</small></span>
-      <button type="button" className="del" style={del === s.id ? { width: "auto", padding: "0 10px" } : undefined} onClick={(e) => { e.preventDefault(); remove(s); }} aria-label={del === s.id ? `Pulsa otra vez para borrar ${s.title}` : `Borrar ${s.title}`}>{del === s.id ? "¿Seguro?" : "×"}</button></label>
+      <button type="button" className="del" style={del === s.id ? { width: "auto", padding: "0 10px" } : undefined} onClick={(e) => { e.preventDefault(); remove(s); }} aria-label={del === s.id ? ud(`Pulse de nuevo para borrar ${s.title}`, `Pulsa otra vez para borrar ${s.title}`) : `Borrar ${s.title}`}>{del === s.id ? "¿Seguro?" : "×"}</button></label>
       {s.done && <div>{s.topic && <div className="pg" role="radiogroup" aria-label={`Cómo fue ${s.title}`}>{RATING.map((c) => <button key={c} role="radio" aria-checked={s.fb?.ratings?.[s.topic!] === c} onClick={() => rateSes(s, c)}>{VALORA[c][0]}</button>)}</div>}
         <input maxLength={400} defaultValue={s.fb?.note ?? ""} placeholder="Nota (opcional)" aria-label={`Nota de ${s.title}`} onBlur={(e) => e.target.value !== (s.fb?.note ?? "") && rateSes(s, null, e.target.value)} style={{ width: "100%" }} /></div>}</li>) : <li className="empty">No hay sesiones este día.</li>}</ul>
     {list.some((s) => s.done) && <p className="sub">Estudio efectivo: {effHours(list).toLocaleString("es-ES", { maximumFractionDigits: 1 })} h · productivas: {prodHours(list).toLocaleString("es-ES", { maximumFractionDigits: 1 })} h</p>}
     {!canDo && list.length > 0 && <p className="note">Solo se pueden marcar hoy y ayer.</p>}
     <form className="add" onSubmit={add}>
-      <input value={f.title} onChange={(e) => setF({ ...f, title: e.target.value })} placeholder="Qué vas a estudiar" aria-label="Título de la sesión" maxLength={80} />
+      <input value={f.title} onChange={(e) => setF({ ...f, title: e.target.value })} placeholder="Tema de la sesión" aria-label="Título de la sesión" maxLength={80} />
       <input type="number" min={5} max={600} step={5} value={f.min} onChange={(e) => setF({ ...f, min: +e.target.value })} aria-label="Minutos" style={{ maxWidth: 90 }} />
       <input type="time" value={f.start} onChange={(e) => setF({ ...f, start: e.target.value })} aria-label="Hora" style={{ maxWidth: 120 }} />
       <select value={f.exam} onChange={(e) => setF({ ...f, exam: e.target.value, topic: "" })} aria-label="Examen"><option value="">Sin examen</option>{Object.entries(ex).map(([id, e]) => <option key={id} value={id}>{e.subject} · {e.title}</option>)}</select>

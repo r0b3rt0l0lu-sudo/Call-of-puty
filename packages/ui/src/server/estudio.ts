@@ -21,13 +21,13 @@ async function run(req: Request) {
       // Validador estructuralmente separado: resuelve cada pregunta sin ver la respuesta propuesta; solo se conservan las coincidentes.
       const v = await claude(`Eres un revisor independiente. Para cada pregunta tipo test indica qué opción es la correcta según tu propio razonamiento, o -1 si hay más de una correcta, ninguna, o la pregunta es dudosa. Responde SOLO con JSON: {"respuestas":[número,...]} en el mismo orden.`, qs.map((q, i) => `${i + 1}. ${q.q}\n${q.options.map((o, k) => `${k}) ${o}`).join("\n")}`).join("\n\n"), 300);
       const m = v.match(/\{[\s\S]*\}/); let r: number[] = []; try { r = JSON.parse(m?.[0] ?? "{}").respuestas ?? []; } catch { /* sin validación fiable: se descarta todo */ }
-      const good = qs.filter((q, i) => r[i] === q.answer); if (!good.length) throw new Error("Ninguna pregunta pasó la revisión. Inténtalo de nuevo.");
+      const good = qs.filter((q, i) => r[i] === q.answer); if (!good.length) throw new Error("Ninguna pregunta pasó la revisión.");
       return Response.json({ preguntas: good, descartadas: qs.length - good.length });
     }
     if (b.kind === "explicar") {
       const q = cut(b.q, 400), ops = arr(b.opciones, 4, 200), ok = Math.round(+b.correcta), chosen = Math.round(+b.elegida);
       if (!q || ops.length !== 4 || !(ok >= 0 && ok <= 3) || !(chosen >= 0 && chosen <= 3)) return Response.json({ error: "Datos no válidos." }, { status: 400 });
-      const t = await claude(`Eres un tutor que guía paso a paso, nivel ${LV[diff]}. Explica en español de España, tuteando, máximo 130 palabras: 1) por qué la opción elegida no es correcta (qué confusión suele haber detrás), 2) el razonamiento correcto en pasos cortos, 3) una pregunta breve para que el alumno compruebe que lo ha entendido. Sin inventar datos.`, `Tema: ${tema}\nPregunta: ${q}\n${ops.map((o, k) => `${k}) ${o}`).join("\n")}\nCorrecta: ${ok}\nElegida: ${chosen}\nLaguna: ${cut(b.laguna, 80)}`, 500);
+      const t = await claude(`Eres un tutor que guía paso a paso, nivel ${LV[diff]}. Explica en español de España, máximo 130 palabras: 1) por qué la opción elegida no es correcta (qué confusión suele haber detrás), 2) el razonamiento correcto en pasos cortos, 3) una pregunta breve para que el alumno compruebe que lo ha entendido. Sin inventar datos.`, `Tema: ${tema}\nPregunta: ${q}\n${ops.map((o, k) => `${k}) ${o}`).join("\n")}\nCorrecta: ${ok}\nElegida: ${chosen}\nLaguna: ${cut(b.laguna, 80)}`, 500);
       return Response.json({ text: t });
     }
     return Response.json({ error: "Tipo no válido." }, { status: 400 });

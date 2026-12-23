@@ -16,7 +16,7 @@ export default function Nav() {
   useEffect(() => { const f = () => pinta((n) => n + 1); addEventListener("cfg", f); return () => removeEventListener("cfg", f); }, []); // al cambiarla en Personalizar se ve al momento
   ruta.current = p;
   // Las secciones que no son pestaña (Rachas, Ajustes…) cuelgan de "Más"
-  const i = TABS.findIndex(([h]) => h === p), cur = i >= 0 ? i : 4;
+  const i = TABS.findIndex(([h]) => h.split("?")[0] === p), cur = i >= 0 ? i : 4;
   useEffect(() => { if (prev.current !== null && prev.current !== cur) setAnim((a) => ({ dx: (prev.current! - cur) * 100, k: a.k + 1 })); prev.current = cur; }, [cur]);
   if (["/acceso", "/legal", "/bienvenida", "/eliminar-cuenta", "/onboarding"].includes(p)) return null; // pantallas previas a la app: sin barra de secciones
   const ve = (e: React.MouseEvent, h: string, n: number) => {
@@ -24,7 +24,7 @@ export default function Nav() {
     if (e.metaKey || e.ctrlKey || e.shiftKey || n === cur || !d.startViewTransition || raiz.dataset.rm === "on" || matchMedia("(prefers-reduced-motion: reduce)").matches) return;
     e.preventDefault(); raiz.style.setProperty("--ir", String(n > cur ? 1 : -1));
     // Se espera a que la pantalla nueva esté pintada (como mucho 0,6 s: la vista queda congelada mientras tanto)
-    d.startViewTransition(async () => { r.push(h); for (let t = 0; t < 30 && (ruta.current !== h || document.querySelector("main[aria-busy=true]")); t++) await espera(20); });
+    d.startViewTransition(async () => { r.push(h); for (let t = 0; t < 30 && (ruta.current !== h.split("?")[0] || document.querySelector("main[aria-busy=true]")); t++) await espera(20); });
   };
   return <nav ref={cristal} className="tabs cristal" aria-label="Secciones"><div>
     <span key={anim.k} className={"bub" + (anim.k ? " slide" : "")} style={{ ["--i" as string]: cur, ["--dx" as string]: anim.dx + "%" }} aria-hidden />

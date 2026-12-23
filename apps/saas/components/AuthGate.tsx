@@ -17,5 +17,5 @@ export default function AuthGate({ children }: { children: React.ReactNode }) {
     if (!cfg?.onboarded) { if (path !== "/onboarding") r.replace("/onboarding"); setOk(path === "/onboarding"); return; }
     setConfig(cfg); if (path === "/acceso") { r.replace("/"); return; } setOk(true);
   })(); return () => { off = true; }; }, [path, r]);
-  return ok ? <>{children}</> : bad ? <main><p role="alert">No se pudo cargar tu cuenta. Comprueba la conexión: la primera vez hace falta internet.</p><p><button className="b b-tonal" onClick={() => location.reload()}>Reintentar</button></p></main> : <main aria-busy="true"><p>Cargando…</p></main>;
+  return ok ? <>{children}</> : bad ? <main><p role="alert">No se ha podido cargar la cuenta. Compruebe la conexión: la primera vez hace falta internet.</p><p><button className="b b-tonal" onClick={() => location.reload()}>Reintentar</button></p></main> : <main aria-busy="true"><p>Cargando…</p></main>;
 }
