@@ -5,6 +5,7 @@ import Horario from "../components/Horario";
 import Indicadores from "../components/Indicadores";
 import { useCallback, useEffect, useRef, useState } from "react";
 import Objeto3D from "../components/Objeto3D";
+import Partes from "../components/Partes";
 import Cara from "../components/Cara";
 import { sinEmoji } from "../lib/texto";
 import { cierreDia, iconFor, habitIds, questionIds, C, addDays, computeCarry, dayLocked, editWin, fromIso, habPts, hwOf, impOf, isoDate, makeEdit, notaOf, rankOf, taskPts, taskShare, type Day, type Days, type Task } from "@midia/core";
@@ -12,7 +13,6 @@ import { Manana, Noche, hechosAm, hechosPm } from "../components/Rutinas";
 import Cristal from "../components/Cristal";
 import Mes, { CalNav } from "../components/Mes";
 import SiNo from "../components/SiNo";
-import { refracta } from "../lib/refraccion";
 import { loadDays, mode, patchDay, setIn } from "../lib/store";
 
 const HIDS = habitIds, QIDS = questionIds;
@@ -37,7 +37,7 @@ export default function MiDia({ extra }: { extra?: React.ReactNode } = {}) {
   const [current, setCurrent] = useState(today);
   useEffect(() => { const q = new URLSearchParams(location.search).get("d"); if (q && /^\d{4}-\d{2}-\d{2}$/.test(q)) setCurrent(q); }, []);
   const [days, setDays] = useState<Days>({});
-  const [parte, setParte] = useState<Parte>("habitos"), [ir, setIr] = useState(0), [cal, setCal] = useState<string | null>(null), barra = useRef<HTMLElement>(null), inicio = useRef<Parte>("habitos");
+  const [parte, setParte] = useState<Parte>("habitos"), [ir, setIr] = useState(0), [cal, setCal] = useState<string | null>(null), inicio = useRef<Parte>("habitos");
   const abre = (k: Parte) => { setIr(Math.sign(PARTES.findIndex(([x]) => x === k) - PARTES.findIndex(([x]) => x === parte))); setParte(k); };
   const [ready, setReady] = useState(false);
   const [status, setStatus] = useState("");
@@ -56,7 +56,6 @@ export default function MiDia({ extra }: { extra?: React.ReactNode } = {}) {
   useEffect(() => { loadDays().then((x) => { const q = new URLSearchParams(location.search).get("d"); inicio.current = toca(x, q ?? today, today, hour); setParte(enUrl() ?? inicio.current); setDays(x); setReady(true); }, () => { setStatus("No se pudieron cargar los datos."); setReady(true); }); }, []);
 
   useEffect(() => { const f = () => { if (location.pathname === "/") abre(enUrl() ?? inicio.current); }; addEventListener("popstate", f); return () => removeEventListener("popstate", f); });
-  useEffect(() => (ready && mounted && barra.current ? refracta(barra.current) : undefined), [ready, mounted]);
 
   // Arrastre de tareas pendientes a hoy (una vez cargado) y peso de hábitos copiado al día
   const carried = useRef(false);
@@ -92,9 +91,6 @@ export default function MiDia({ extra }: { extra?: React.ReactNode } = {}) {
   const media = (l: number[]) => (l.length ? l.reduce((a, x) => a + x, 0) / l.length : 0), am = hechosAm(d), pm = hechosPm(d), bin = (l: unknown[]) => media(l.map((x) => (x ? 1 : 0)));
   const nivel: Record<Parte, number> = { habitos: bin(HIDS.map((k) => d.habits?.[k])), manana: bin(am.map(([, ok]) => ok)), tareas: bin(tasks.map((t) => t.done)), registro: bin([pages, d.hours?.et, (d.hours as any)?.ep, d.hours?.at]), diario: bin([(d.journal as string)?.trim(), mood, ...QIDS.map((k) => ans[k])]), noche: bin(pm.map(([, ok]) => ok)) };
   const partes = PARTES.filter(([k]) => (k !== "manana" || am.length) && (k !== "noche" || pm.length));
-  const ve = (e: React.MouseEvent, k: Parte) => { if (e.metaKey || e.ctrlKey || e.shiftKey) return; e.preventDefault(); if (k === parte) return;
-    (document.activeElement as HTMLElement | null)?.blur(); // guarda lo que se estuviera escribiendo antes de cambiar
-    history.pushState(null, "", "/?p=" + k); abre(k); scrollTo(0, Math.min(scrollY, barra.current!.offsetTop - 8)); };
 
   // La hora/fecha solo existen en el cliente: sin esto el HTML prerenderizado no coincide al hidratar (React #418).
   if (!mounted || !ready) return <main aria-busy="true"><p>Cargando…</p></main>;
@@ -108,8 +104,7 @@ export default function MiDia({ extra }: { extra?: React.ReactNode } = {}) {
         <Link className="ib" aria-label="Ajustes" href="/ajustes"><svg width="24" height="24" viewBox="0 0 24 24" fill="none" stroke="currentColor" strokeWidth="2" strokeLinecap="round" strokeLinejoin="round" aria-hidden><circle cx="12" cy="8" r="4" /><path d="M4.5 20c.8-3.6 3.8-5.5 7.5-5.5s6.7 1.9 7.5 5.5" /></svg></Link>
       </header>
 
-      <nav ref={barra} className="partes cristal" aria-label="Partes del día" style={{ ["--n" as string]: partes.length, ["--i" as string]: partes.findIndex(([k]) => k === parte) }}><span className="bub" aria-hidden />
-        {partes.map(([k, o, l]) => <a key={k} href={"/?p=" + k} aria-current={k === parte ? "page" : undefined} onClick={(e) => ve(e, k)}><Objeto3D kind={o} level={nivel[k]} size={46} inv={k === parte} />{l}</a>)}</nav>
+      <Partes label="Partes del día" partes={partes.map(([k, o, l]) => [k, o, l, nivel[k], "/?p=" + k] as const)} cur={parte} onVe={(k) => abre(k as Parte)} />
 
       {locked && !win && <p className="lock">Día cerrado: solo lectura</p>}
       {win && !unlocked && (

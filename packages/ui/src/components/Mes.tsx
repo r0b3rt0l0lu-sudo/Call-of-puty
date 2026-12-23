@@ -9,7 +9,7 @@ export default function Mes({ m, today, sel, onPick, marca, children }: { m: str
       return <button key={iso} type="button" className={"cl-d" + (iso === today ? " t" : "") + (iso === sel ? " s" : "")} aria-label={fromIso(iso).toLocaleDateString("es-ES", { day: "numeric", month: "long" })} aria-pressed={iso === sel} onClick={() => onPick(iso)}><span>{i + 1}</span><em>{marca(iso)}</em></button>; })}
     {children}</div>;
 }
-const flecha = (d: string) => <svg width="24" height="24" viewBox="0 0 24 24" fill="none" stroke="currentColor" strokeWidth="2" strokeLinecap="round" strokeLinejoin="round" aria-hidden><path d={d} /></svg>;
+export const flecha = (d: string) => <svg width="24" height="24" viewBox="0 0 24 24" fill="none" stroke="currentColor" strokeWidth="2" strokeLinecap="round" strokeLinejoin="round" aria-hidden><path d={d} /></svg>;
 /** Nombre del mes con flechas para cambiarlo. */
 export function CalNav({ m, setM, h: H = "h2", children }: { m: string; setM: (m: string) => void; h?: "h1" | "h2"; children?: React.ReactNode }) {
   const f = fromIso(m + "-01"), ve = (k: number) => setM(isoDate(new Date(f.getFullYear(), f.getMonth() + k, 1)).slice(0, 7));
