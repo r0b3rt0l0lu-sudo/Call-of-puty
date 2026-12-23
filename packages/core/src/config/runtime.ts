@@ -1,7 +1,7 @@
-import { PERSONAL } from "./personal";
-export type AppConfig = typeof PERSONAL & { lang?: { name: string; nivel?: string }; objetivosDia?: number; /** Minutos efectivos previstos cada día de la semana, empezando por el domingo. */ tiempo?: number[]; /** Ofertas ya contestadas con «Conservar» o «Ahora no». */ vistos?: string[]; /** Día del último cambio de ajustes. */ cambio?: string; /** Lo que había antes de activar la rutina original; solo existe mientras está activa. */ previa?: Partial<AppConfig>; trato?: "usted" | "tu"; ai?: { tone: string; about?: string; perfil?: Record<string, string[]> }; meta?: number; horas?: { am: number; pm: number }; partes?: string[]; tabs?: string[]; rejilla?: "grande" | "compacta"; gymDays?: number[]; tentName?: string; features?: Record<string, boolean>; habitIcons?: Record<string, string>; habitGoals?: Record<string, import("./goals").HabitGoal>; habitMin?: Record<string, string>; onboarded?: boolean; setup?: import("./setup").Setup; routine?: import("./routines").Routines };
-/** Configuración viva de la app. En personal es el preset fijo; en la SaaS se sustituye por la del usuario (setConfig) antes de pintar. */
-export const C: AppConfig = { ...PERSONAL };
+import { BASE } from "./base";
+export type AppConfig = typeof BASE & { lang?: { name: string; nivel?: string }; objetivosDia?: number; /** Minutos efectivos previstos cada día de la semana, empezando por el domingo. */ tiempo?: number[]; /** Ofertas ya contestadas con «Conservar» o «Ahora no». */ vistos?: string[]; /** Día del último cambio de ajustes. */ cambio?: string; /** Lo que había antes de activar la rutina original; solo existe mientras está activa. */ previa?: Partial<AppConfig>; trato?: "usted" | "tu"; ai?: { tone: string; about?: string; perfil?: Record<string, string[]> }; meta?: number; horas?: { am: number; pm: number }; partes?: string[]; tabs?: string[]; rejilla?: "grande" | "compacta"; gymDays?: number[]; tentName?: string; features?: Record<string, boolean>; habitIcons?: Record<string, string>; habitGoals?: Record<string, import("./goals").HabitGoal>; habitMin?: Record<string, string>; onboarded?: boolean; setup?: import("./setup").Setup; routine?: import("./routines").Routines };
+/** Configuración viva de la app. Empieza neutra; cada app pone la suya con setConfig antes de pintar (la personal, su preset; la SaaS, la del usuario). */
+export const C: AppConfig = { ...BASE };
 /** Listas de ids con identidad estable: se mutan en sitio para que los `const H = habitIds` de nivel de módulo sigan vigentes. */
 export const habitIds: string[] = [], questionIds: string[] = [];
 const sync = () => { habitIds.splice(0, Infinity, ...C.habits.map(([k]) => k)); questionIds.splice(0, Infinity, ...(C.partes && !C.partes.includes("diario") ? [] : C.questions.map(([k]) => k))); // sin Diario no se pueden contestar: no cuentan en la nota
@@ -13,5 +13,5 @@ export const ud = (usted: string, tu: string) => (C.trato === "tu" ? tu : usted)
 /** Idioma que se practica: personal = alemán fijo; SaaS = el elegido en el onboarding. */
 export const langName = () => C.lang?.name ?? "alemán";
 export const langIcon = () => (C.lang ? "🗣️" : "🇩🇪");
-export const tentName = () => C.tentName ?? "Pepis";
+export const tentName = () => C.tentName ?? "Tentaciones";
 export const cap = (s: string) => s.charAt(0).toUpperCase() + s.slice(1);

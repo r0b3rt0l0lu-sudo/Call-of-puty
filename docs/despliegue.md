@@ -17,3 +17,11 @@ El botón «Continuar con Google» aparece solo cuando el proveedor está activa
 1. En Google Cloud crea un cliente OAuth de tipo «Aplicación web», con el dominio de la app como origen autorizado y `https://<ref>.supabase.co/auth/v1/callback` como URI de redirección.
 2. En Supabase, en Authentication → proveedores → Google, activa el proveedor y pega el ID y el secreto del cliente.
 3. En Authentication → URL Configuration comprueba que `APP_URL` con barra final (`https://…/`) está entre las direcciones permitidas.
+
+## Correos de la cuenta (alta y «He olvidado mi contraseña»)
+Sin un servidor de correo propio, Supabase solo entrega a los miembros del equipo del proyecto (a los demás, «Email address not authorized») y envía dos correos por hora. Hace falta antes de invitar a nadie. Guía oficial: https://supabase.com/docs/guides/auth/auth-smtp
+1. En https://supabase.com/dashboard/project/_/auth/smtp activa el SMTP propio: servidor, puerto, usuario, contraseña y dirección de envío. Con él, el límite de serie pasa a 30 correos por hora.
+2. En Authentication → URL Configuration, Site URL = `APP_URL`, y `APP_URL` con barra final entre las direcciones permitidas: el enlace de recuperación vuelve ahí.
+3. Prueba con un correo que no sea del equipo: crear cuenta, pedir el enlace, abrirlo y elegir otra contraseña.
+
+Prueba automática con Supabase simulado: `e2e/acceso.mjs` (instrucciones en su cabecera).

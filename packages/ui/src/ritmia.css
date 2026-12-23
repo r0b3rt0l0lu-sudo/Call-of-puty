@@ -462,6 +462,8 @@ html[data-txt="1"] .r2 .co{min-height:calc(100svh/1.12)}html[data-txt="2"] .r2 .
 .r2 .ac-o{margin:16px 0;text-align:center;font-size:14px;color:var(--on-var)}
 .r2 .ac-go:disabled{opacity:.7}
 .r2 .ac-m{margin:16px 0 0;padding:14px 16px;border-radius:12px;background:#fff;color:#A3131B;font-weight:550}
+.r2 .ac-bien{color:#00182A}
+.r2 .ac-ol{justify-self:start;min-height:44px;margin:-10px 0 -6px;padding:0;border:0;background:none;color:inherit;font-weight:650;text-decoration:underline;text-underline-offset:4px}
 .r2 .ac-sw{margin:22px 0 0;text-align:center}
 .r2 .ac-sw button{min-height:44px;padding:0 6px;border:0;background:none;font-weight:700;text-decoration:underline;text-underline-offset:4px}
 .r2 .ac-l{margin:6px 0 0;text-align:center;font-size:14px;color:var(--on-var)}

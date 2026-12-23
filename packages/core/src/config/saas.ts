@@ -1,4 +1,5 @@
 import type { AppConfig } from "./runtime";
+import { BASE } from "./base";
 import { cleanRoutines } from "./routines";
 import { cleanIcons } from "./icons";
 import { cleanGoals, cleanMins } from "./goals";
@@ -8,7 +9,6 @@ import { cleanPrevia } from "./original";
 // Preset NEUTRO de la versión SaaS: nada personal. El onboarding lo reemplaza y el usuario puede editarlo todo.
 export const TENT_NAMES = ["Tentaciones", "Tropiezos", "Distracciones", "Excesos"]; // propuestas para el antiguo "pepis"
 export const HABIT_SUGGESTIONS: [string, string][] = [["ejercicio", "Ejercicio"], ["estudio", "Estudio o trabajo profundo"], ["lectura", "Lectura"], ["agua", "Beber agua"], ["cuidado", "Cuidado personal"], ["meditacion", "Meditar"], ["sueno", "Dormir bien"], ["idioma", "Practicar un idioma"], ["social", "Hablar con un ser querido"]];
-export const QUESTION_SUGGESTIONS: [string, string][] = [["ayuda", "¿He ayudado a alguien?"], ["amable", "¿He sido amable?"], ["sincero", "¿He dicho la verdad?"], ["agobio", "¿He mantenido la calma?"], ["culpa", "¿He evitado culpar a otros?"], ["mensaje", "¿He dedicado un mensaje especial a alguien?"], ["momento", "¿He disfrutado de un buen momento?"], ["rutina", "¿He seguido mi rutina?"], ["mejor", "¿He mejorado respecto a ayer?"]];
 /** Partes de Hoy, en su orden de serie: [clave, objeto, texto]. Hábitos siempre está y va primero; Tarde solo se ve con una rutina elegida. */
 export const PARTES = [["habitos", "diana", "Hábitos"], ["manana", "sol", "Mañana"], ["tarde", "ocaso", "Tarde"], ["tareas", "lapiz", "Tareas"], ["registro", "reloj", "Registro"], ["diario", "libro", "Diario"], ["noche", "luna", "Noche"]] as const;
 /** Pantallas que pueden ir en la barra inferior, entre Hoy y Más: [ruta, nombre, texto corto de la barra]. */
@@ -27,17 +27,7 @@ const cleanPartes = (v: unknown) => (Array.isArray(v) ? ["habitos", ...new Set(v
 const cleanTabs = (v: unknown, f: Record<string, boolean>) => { const ok = pantallas(f).map(([h]) => h), mias = (Array.isArray(v) ? v : []).map((h) => (h === "/rachas" || h === "/historia" ? "/progreso" : h)); return [...new Set([...mias, ...TABS_BASE, ...ok])].filter((h) => ok.includes(h)).slice(0, 3) as string[]; };
 export const TONO_BASE = "formal y respetuoso", TONO_TU = "cercano y directo";
 export const SAAS_DEFAULT: AppConfig = {
-  habits: [["ejercicio", "Ejercicio"], ["estudio", "Estudio o trabajo profundo"], ["lectura", "Lectura"], ["agua", "Beber agua"], ["cuidado", "Cuidado personal"]],
-  weights: { ejercicio: 3, estudio: 3, lectura: 2, agua: 1, cuidado: 1 },
-  questions: QUESTION_SUGGESTIONS.slice(0, 7),
-  moods: [[1, "😞", "Muy mal"], [2, "🙁", "Mal"], [3, "😐", "Normal"], [4, "🙂", "Bien"], [5, "😄", "Muy bien"]],
-  imps: { 1: { n: "Baja", s: "!" }, 2: { n: "Media", s: "!!" }, 3: { n: "Alta", s: "!!!" } },
-  glasses: 8,
-  pepis: [["t1", "😤", "Exigirme demasiado"], ["t2", "🍔", "Comer en exceso"], ["t3", "📱", "Uso excesivo del móvil"]],
-  virtues: [["valentia", "Valentía"], ["disciplina", "Disciplina"], ["confianza", "Confianza"], ["resiliencia", "Resiliencia"], ["constancia", "Constancia"]],
-  promises: [["lie", "¿Me comprometo hoy a decir la verdad?"], ["gossip", "¿Me comprometo a no hablar mal de nadie?"], ["tempt", "¿Me comprometo a evitar lo que me perjudica?"]],
-  thanksLabel: "Agradecimiento",
-  goalsWindow: [6, 8],
+  ...BASE,
   lang: { name: "inglés" }, ai: { tone: TONO_BASE }, gymDays: [1, 3, 5], tentName: "Tentaciones", tiempo: TIEMPO_BASE, features: { tutor: true }, onboarded: false, routine: cleanRoutines({}),
 };
 /** Los textos de fábrica anteriores, más informales, se cambian por los nuevos; lo que escribió el usuario no se toca. */

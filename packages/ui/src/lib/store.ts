@@ -6,6 +6,8 @@ import { applyOps, pushOp, type Day, type Days, type Op } from "@midia/core";
 // sin él, localStorage (modo local / pruebas).
 // Tolera una URL pegada con espacios, barra final o /rest/v1 (error típico que da "Invalid path specified in request URL").
 const url = process.env.NEXT_PUBLIC_SUPABASE_URL?.trim().replace(/\/(rest|auth)\/v1.*$/, "").replace(/\/+$/, ""), key = process.env.NEXT_PUBLIC_SUPABASE_ANON_KEY?.trim();
+/** Con qué enlace de correo se ha abierto la app: "nueva" (cambiar la contraseña) o "caducado". Se lee antes de crear el cliente, que borra el hash. */
+export const enlace = typeof window === "undefined" ? "" : /[#&]type=recovery\b/.test(location.hash) ? "nueva" : /[#&]error_code=otp_expired\b/.test(location.hash) ? "caducado" : "";
 const sb = url && key ? createClient(url, key) : null;
 export const mode = sb ? "supabase" : "local";
 
