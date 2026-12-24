@@ -12,12 +12,12 @@ import { cleanEntrenos, cleanSuave, diasEntreno } from "./entrenos";
 export const TENT_NAMES = ["Tentaciones", "Tropiezos", "Distracciones", "Excesos"]; // propuestas para el antiguo "pepis"
 export const HABIT_SUGGESTIONS: [string, string][] = [["ejercicio", "Ejercicio"], ["estudio", "Estudio o trabajo profundo"], ["lectura", "Lectura"], ["agua", "Beber agua"], ["cuidado", "Cuidado personal"], ["meditacion", "Meditar"], ["sueno", "Dormir bien"], ["idioma", "Practicar un idioma"], ["social", "Hablar con un ser querido"]];
 /** Partes de Hoy, en su orden de serie: [clave, objeto, texto]. Hábitos siempre está y va primero; Tarde solo se ve con una rutina elegida, y Entreno, con algún deporte. */
-export const PARTES = [["habitos", "diana", "Hábitos"], ["manana", "sol", "Mañana"], ["tarde", "ocaso", "Tarde"], ["entreno", "pesa", "Entreno"], ["tareas", "lapiz", "Tareas"], ["registro", "reloj", "Registro"], ["diario", "libro", "Diario"], ["noche", "luna", "Noche"]] as const;
-/** Pantallas que pueden ir en la barra inferior, entre Hoy y Más: [ruta, nombre, texto corto de la barra]. */
-export const PANTALLAS: [string, string, string][] = [["/crecimiento", "Crecimiento", "Crecimiento"], ["/semana", "Semana", "Semana"], ["/calendario", "Calendario", "Calendario"], ["/coach", "Coach", "Coach"], ["/calendario?p=revision", "Revisión semanal", "Revisión"], ["/progreso", "Progreso", "Progreso"], ["/examenes", "Exámenes", "Exámenes"], ["/tutor", "Tutor de idiomas", "Tutor"], ["/foco", "Cronómetro", "Cronómetro"]];
-export const TABS_BASE = ["/crecimiento", "/semana", "/calendario"];
-/** Disposición sencilla: barra fija y, dentro de Progreso, estas pantallas. */
-export const TABS_LIGHT = ["/progreso", "/crecimiento"], EN_PROGRESO = ["/semana", "/calendario", "/calendario?p=revision", "/rachas"];
+export const PARTES = [["habitos", "diana", "Hábitos"], ["manana", "sol", "Rutina de mañana"], ["tarde", "ocaso", "Rutina de tarde"], ["entreno", "pesa", "Entreno"], ["tareas", "lapiz", "Tareas"], ["registro", "reloj", "Lectura y tiempo"], ["diario", "libro", "Diario"], ["noche", "luna", "Rutina de noche"]] as const;
+/** Pantallas que pueden ir en la barra, entre Hoy y Más: [ruta, nombre, texto corto de la barra]. La semana, el calendario, las rachas, la revisión y el tiempo están dentro de Progreso. */
+export const PANTALLAS: [string, string, string][] = [["/progreso", "Progreso", "Progreso"], ["/crecimiento", "Crecimiento", "Crecimiento"], ["/coach", "Coach", "Coach"], ["/examenes", "Exámenes", "Exámenes"], ["/tutor", "Tutor de idiomas", "Tutor"], ["/foco", "Cronómetro", "Cronómetro"]];
+export const TABS_BASE = ["/progreso", "/crecimiento", "/coach"];
+/** Los primeros días la barra es fija: las dos primeras de la total, en el mismo sitio. */
+export const TABS_LIGHT = ["/progreso", "/crecimiento"], EN_PROGRESO = ["/semana", "/calendario", "/rachas"];
 /** Una hora de lunes a viernes, hasta que cada persona ponga la suya. */
 export const TIEMPO_BASE = [0, 60, 60, 60, 60, 60, 0];
 /** El cronómetro distrae a algunas personas: solo está si se activa. */
@@ -28,7 +28,8 @@ export const LANGS = ["inglés", "alemán", "francés", "italiano", "portugués"
 export const NIVELES = ["A1", "A2", "B1", "B2", "C1"];
 const num = (v: unknown, d: number, lo: number, hi: number) => (v == null || !Number.isFinite(+(v as number)) ? d : Math.min(hi, Math.max(lo, Math.round(+(v as number)))));
 const cleanPartes = (v: unknown) => (Array.isArray(v) ? ["habitos", ...new Set(v.filter((k) => k !== "habitos" && PARTES.some(([p]) => p === k)))] as string[] : undefined);
-const cleanTabs = (v: unknown, f: Record<string, boolean>) => { const ok = pantallas(f).map(([h]) => h), mias = (Array.isArray(v) ? v : []).map((h) => (h === "/rachas" || h === "/historia" ? "/progreso" : h)); return [...new Set([...mias, ...TABS_BASE, ...ok])].filter((h) => ok.includes(h)).slice(0, 3) as string[]; };
+/** Las barras guardadas con Semana, Calendario, Revisión o Rachas pasan a tener Progreso, que las reúne, en primer lugar. */
+const cleanTabs = (v: unknown, f: Record<string, boolean>) => { const ok = pantallas(f).map(([h]) => h), mias = Array.isArray(v) ? v : [], vieja = mias.some((h) => h === "/historia" || EN_PROGRESO.includes(String(h).split("?")[0])); return [...new Set([...(vieja ? ["/progreso"] : []), ...mias, ...TABS_BASE, ...ok])].filter((h) => ok.includes(h)).slice(0, 3) as string[]; };
 export const TONO_BASE = "formal y respetuoso", TONO_TU = "cercano y directo";
 export const SAAS_DEFAULT: AppConfig = {
   ...BASE,

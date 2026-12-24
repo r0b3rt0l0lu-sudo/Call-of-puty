@@ -1,36 +1,38 @@
 "use client";
-import Link from "next/link";
-import { C, enLight, iconFor, addDays, bestStreak, currentStreak, cleanStreak, falls, habitIds, notaOf, pepiState, questionIds, tentName, isoDate, mondayOf, MILESTONES, savesUsed, SAVES_MAX } from "@midia/core";
+import { useEffect, useMemo, useState } from "react";
+import { ud, habitIds, C, addDays, currentStreak, rutinarios, patronFlojo, fromIso, isoDate, mondayOf, type Rev, type Week } from "@midia/core";
+import { Fila } from "../components/Camino";
 import Indicadores from "../components/Indicadores";
-import Objeto3D from "../components/Objeto3D";
-import { sinEmoji } from "../lib/texto";
+import { Dias } from "./semana";
+import { flecha } from "../components/Mes";
 import { useDays } from "../lib/useDays";
-const DN = ["L", "M", "X", "J", "V", "S", "D"];
-/** En la disposición sencilla es la pantalla Rachas, dentro de Progreso. Rachas de los hábitos, nota media y lo que se evita. El detalle de cada día está en Calendario. */
+import { loadCol } from "../lib/store";
+
+const DIAS_PL = ["domingos", "lunes", "martes", "miércoles", "jueves", "viernes", "sábados"];
+const labelOf = (id: string) => C.habits.find(([k]) => k === id)?.[1] ?? id;
+/** ¿Cómo voy? Todo lo que mira hacia atrás está aquí: la semana de un vistazo y una puerta a cada detalle (objetivos, calendario, rachas, revisión y tiempo). */
 export default function Progreso() {
-  const { days, ready } = useDays(), today = isoDate(new Date()), s = savesUsed(days, today), L = enLight();
+  const today = isoDate(new Date()), esta = mondayOf(today), [mon, setMon] = useState(esta), { days, ready } = useDays(), [weeks, setWeeks] = useState<Record<string, Week>>({});
+  useEffect(() => { loadCol("weeks").then(setWeeks).catch(() => {}); }, []);
+  const pat = useMemo(() => patronFlojo(days as any, today, habitIds), [days, today]);
   if (!ready) return <main aria-busy="true"><p>Cargando…</p></main>;
-  const rows = C.habits.map(([k, l]) => { const c = currentStreak(days, k, today), b = bestStreak(days, k, today), next = MILESTONES.find((m) => m > c) ?? 0; return { k, l, c, b, next }; }), top = [...rows].sort((a, b) => b.c - a.c)[0];
-  if (!top) return <main><header className="dh"><Link className="ib" href={L ? "/progreso" : "/mas"} aria-label={L ? "Volver a Progreso" : "Volver a Más"}><svg width="24" height="24" viewBox="0 0 24 24" fill="none" stroke="currentColor" strokeWidth="2" strokeLinecap="round" strokeLinejoin="round" aria-hidden><path d="M19 12H5M11 6l-6 6 6 6" /></svg></Link><h1 className="hl">{L ? "Rachas" : "Progreso"}</h1></header><p className="empty">Todavía no hay hábitos.</p></main>;
-  const w = Array.from({ length: 7 }, (_, i) => days[addDays(today, -i)]).filter(Boolean).map((d) => notaOf(d, habitIds, questionIds)), dia = (n: number, t: string) => `${n} ${n === 1 ? "día" : "días"} ${t}`;
-  const mon = mondayOf(today), pct = top.next ? Math.min(100, Math.round((top.c / top.next) * 100)) : 100;
+  const w = weeks[esta] ?? {}, obj = [...rutinarios(w), ...(w.big ?? []), ...Object.values((w.rev as Rev | undefined) ?? {}).flatMap((l) => l ?? [])], hechos = obj.filter((g) => g.done).length;
+  const top = C.habits.map(([k, l]) => ({ l, n: currentStreak(days, k, today) })).sort((a, b) => b.n - a.n)[0], fmt = (i: string) => fromIso(i).toLocaleDateString("es-ES", { day: "numeric", month: "long" });
+  const tiempo = C.features?.horas !== false || C.features?.examenes !== false, reg = Object.keys(days).length;
   return <main>
-    <header className="dh"><Link className="ib" href={L ? "/progreso" : "/mas"} aria-label={L ? "Volver a Progreso" : "Volver a Más"}><svg width="24" height="24" viewBox="0 0 24 24" fill="none" stroke="currentColor" strokeWidth="2" strokeLinecap="round" strokeLinejoin="round" aria-hidden><path d="M19 12H5M11 6l-6 6 6 6" /></svg></Link><h1 className="hl" style={{ flex: 1 }}>{L ? "Rachas" : "Progreso"}</h1></header>
-    <section className="rc-hero"><Objeto3D kind={iconFor(top.k, top.l, C.habitIcons)} level={top.next ? top.c / top.next : 1} size={150} />
-      <div><p style={{ margin: 0 }}><span className="num3d" style={{ fontSize: 116 }}>{top.c}</span> <span className="hl" style={{ fontSize: 20 }}>{top.c === 1 ? "día" : "días"}</span></p>
-        <p className="ti">{top.l}, sin fallar</p><p className="lb">Mejor racha: {top.b} {top.b === 1 ? "día" : "días"}</p></div></section>
-    <section className="panel-lo"><p className="ti" style={{ display: "flex", justifyContent: "space-between" }}><span>{top.next ? `Próxima meta: ${top.next} días` : "Todas las metas cumplidas"}</span>{top.next > 0 && <span className="lb">faltan {top.next - top.c}</span>}</p>
-      <div className="bar" role="progressbar" aria-valuenow={pct} aria-valuemin={0} aria-valuemax={100} aria-label="Progreso hacia la próxima meta" style={{ margin: "10px 0 14px" }}><i style={{ width: pct + "%" }} /></div>
-      <div className="rc-w">{DN.map((n, i) => { const iso = addDays(mon, i), ok = !!days[iso]?.habits?.[top.k], fut = iso > today; return <div key={n}><p className="lb">{n}</p><span role="img" className={"rc-c" + (ok ? " ok" : "") + (iso === today && !ok ? " now" : "")} aria-label={`${n}: ${ok ? "hecho" : fut ? "pendiente" : "no hecho"}`}>{ok && <svg width="16" height="16" viewBox="0 0 24 24" fill="none" stroke="currentColor" strokeWidth="3.4" strokeLinecap="round" strokeLinejoin="round" aria-hidden><path d="m5 12.5 4.5 4.5L19 7.5" /></svg>}</span></div>; })}</div></section>
-    <h2 className="ti">Por hábito</h2>
-    <div className="group">{rows.map((r) => <div key={r.k} className="li pad"><Objeto3D kind={iconFor(r.k, r.l, C.habitIcons)} level={r.next ? r.c / r.next : 1} size={44} />
-      <div style={{ flex: 1 }}><p className="ti">{r.l}</p><p className="lb">{r.c} {r.c === 1 ? "día" : "días"} · mejor {r.b}</p></div>
-      <div style={{ textAlign: "right" }}><p className="lb">{r.next ? "meta" : ""}</p><p className="ti">{r.next || "Lograda"}</p></div></div>)}</div>
-    {s.used > 0 && <p className="lb">Salvavidas usados en 30 días: {s.used}/{SAVES_MAX}</p>}
-    {!L && w.length > 0 && <section className="card"><h2>Últimos 7 días</h2><dl className="dat"><div><dt>Nota media</dt><dd>{(w.reduce((a, b) => a + b, 0) / w.length).toLocaleString("es-ES", { maximumFractionDigits: 1 })}</dd></div></dl></section>}
-    {C.pepis.length > 0 && <section className="card"><h2>{tentName()}</h2><ul>{C.pepis.map(([k, , l]) => { const n = falls(days, today, k, 30); return <li key={k} className="fuga"><p className="ti">{sinEmoji(l)}<span>{dia(cleanStreak(days, today, k), "sin recaer")}</span></p>
-      <div aria-label="Últimos 14 días" role="img" className="tira">{Array.from({ length: 14 }, (_, i) => <i key={i} className={pepiState(days[addDays(today, -13 + i)], k) ?? undefined} />)}</div>
-      {n > 0 && <p className="sub">{n} {n === 1 ? "recaída" : "recaídas"} en 30 días, {falls(days, today, k, 7)} en los últimos 7</p>}</li>; })}</ul></section>}
-    {L ? <Indicadores days={days} today={today} /> : <p><Link className="b b-tonal cr-s" href="/calendario">Consultar un día en Calendario</Link></p>}
+    <header className="dh"><div className="dh-t"><h1 className="hl">Progreso</h1><p className="lb">{mon === esta ? "Esta semana" : `Semana del ${fmt(mon)}`}</p></div>
+      <button className="ib" onClick={() => setMon(addDays(mon, -7))} aria-label="Semana anterior">{flecha("m15 5-7 7 7 7")}</button>
+      <button className="ib" onClick={() => setMon(addDays(mon, 7))} disabled={mon >= esta} aria-label="Semana siguiente">{flecha("m9 5 7 7-7 7")}</button></header>
+    <div className="dos"><div><Dias days={days as any} mon={mon} today={today} />
+    {pat && <section className="panel sec" aria-label="Patrón detectado"><p className="lb">En las últimas 8 semanas</p><p className="ti">Los {DIAS_PL[pat.dow]} suele fallar «{labelOf(pat.id)}»: {pat.miss} de {pat.total} veces sin hacer.</p><p className="lb">{ud("Pruebe a adelantarlo al día anterior o a reducir la meta ese día. Un hábito pequeño que se cumple vale más que uno exigente que se abandona.", "Prueba a ponerlo el día antes o a bajar la meta ese día. Mejor un hábito pequeño que cumples que uno entero que se cae.")}</p></section>}</div>
+    <div><h2 className="ti ya-r">Con más detalle</h2>
+    <div className="group">
+      <Fila href="/semana" o="puerta" lv={obj.length ? Math.max(.12, hechos / obj.length) : .12} t="Objetivos de la semana" d={obj.length ? `${hechos} de ${obj.length} ${obj.length === 1 ? "cumplido" : "cumplidos"}` : "Sin objetivos por ahora"} />
+      <Fila href="/calendario" o="calendario" lv={Math.min(1, reg / 30)} t="Calendario" d="Lo registrado cada día" />
+      <Fila href="/rachas" o="llama" lv={top ? Math.max(.12, Math.min(1, top.n / 7)) : .12} t="Rachas" d={top?.n ? `${top.l}, ${top.n} ${top.n === 1 ? "día" : "días seguidos"}` : "Días seguidos de cada hábito"} />
+      <Fila href="/calendario?p=revision" o="lapiz" lv={w.review ? 1 : .12} t="Revisión semanal" d="Balance de la semana, con calma" />
+      {tiempo && <Fila href="/calendario?p=estudio" o="reloj" lv={.5} t="Tiempo" d={C.features?.examenes !== false ? "Horas dedicadas y sesiones de estudio" : "Horas de estudio y trabajo"} />}
+    </div>
+    <Indicadores days={days} today={today} /></div></div>
   </main>;
 }
