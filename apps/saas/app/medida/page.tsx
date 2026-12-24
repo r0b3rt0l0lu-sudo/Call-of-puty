@@ -2,7 +2,7 @@
 import { useEffect, useState } from "react";
 import Link from "next/link";
 import { useRouter } from "next/navigation";
-import { CUESTIONARIO, FUNCIONES, LANGS, MUDAN, NIVELES, TONO_BASE, TONO_TU, ajustes, isoDate, textoDe, ud } from "@midia/core";
+import { empezado, CUESTIONARIO, FUNCIONES, LANGS, MUDAN, NIVELES, TONO_BASE, TONO_TU, ajustes, isoDate, textoDe, ud } from "@midia/core";
 import Interruptor from "@midia/ui/components/Interruptor";
 import { Encaja, Preguntas } from "../../components/Cuestionario";
 import { useConfig } from "../../lib/useConfig";
@@ -10,7 +10,7 @@ import { useConfig } from "../../lib/useConfig";
 /** «A su medida» la primera vez y puesta al día después. Se abre cuando se quiera; Hoy solo lo ofrece (config/setup.ts). */
 export default function Medida() {
   const r = useRouter(), { cfg, up, st, guarda } = useConfig(), R = cfg.ai?.perfil ?? {}, falta = CUESTIONARIO.filter((p) => !R[p.id]).map((p) => p.id);
-  const [dia] = useState(() => !!cfg.setup?.revisado), [paso, setPaso] = useState<"basico" | "preguntas" | "propuesta">(() => (Object.keys(R).length > 1 ? (falta.length ? "preguntas" : "propuesta") : "basico")), [abre, setAbre] = useState(""), [toco, setToco] = useState(false);
+  const [dia] = useState(() => !!cfg.setup?.revisado), [paso, setPaso] = useState<"basico" | "preguntas" | "propuesta">(() => (empezado(cfg) ? (falta.length ? "preguntas" : "propuesta") : "basico")), [abre, setAbre] = useState(""), [toco, setToco] = useState(false);
   useEffect(() => { scrollTo(0, 0); }, [paso, abre]);
   const fin = () => { up({ setup: { ...cfg.setup, revisado: isoDate(new Date()), pausa: undefined } }); r.push("/"); };
   const hay = ajustes(cfg).length > 0, trato = cfg.trato === "tu" ? "tu" : "usted", idioma = cfg.features?.tutor !== false;
