@@ -1,4 +1,4 @@
-import Link from "next/link";
+import Ir from "./Ir";
 // Iconos de línea 24×24, por ruta
 export const I: Record<string, string> = {
   "/": "M4 11.5 12 5l8 6.5V19a1 1 0 0 1-1 1h-4v-5h-6v5H5a1 1 0 0 1-1-1v-7.5Z",
@@ -26,10 +26,8 @@ export const I: Record<string, string> = {
   "/ajustes": "M4 7h9M17 7h3M4 17h3M11 17h9M17 7a2 2 0 1 1-4 0 2 2 0 0 1 4 0ZM11 17a2 2 0 1 1-4 0 2 2 0 0 1 4 0Z",
 };
 const Svg = ({ d, c }: { d: string; c?: string }) => <svg className={c} width="24" height="24" viewBox="0 0 24 24" fill="none" stroke="currentColor" strokeWidth="1.8" strokeLinecap="round" strokeLinejoin="round" aria-hidden><path d={d} /></svg>;
-/** Pantalla «Más»: filas como las de unos ajustes. links: [ruta, texto, para qué sirve]. */
-export default function MasList({ links, titulos = ["Progreso", "Cuenta"] }: { links: string[][]; titulos?: [string, string] }) {
-  const cuenta = (h: string) => h === "/ajustes" || h === "/personalizar" || h === "/plan" || h === "/tutoriales" || h === "/medida" || h === "/compromiso" || h === "/widgets", fila = ([h, l, d]: string[]) => <Link key={h} className="ar" href={h}><Svg c="ic" d={I[h]} /><span className="ar-t"><b>{l}</b>{d && <span className="lb">{d}</span>}</span><Svg d="m9 5 7 7-7 7" /></Link>;
-  return <main><h1 className="hl">Más</h1>
-    {titulos[0] && <p className="lb">{titulos[0]}</p>}<div className="group">{links.filter(([h]) => !cuenta(h)).map(fila)}</div>
-    <p className="lb">{titulos[1]}</p><div className="group">{links.filter(([h]) => cuenta(h)).map(fila)}</div></main>;
+/** Pantalla «Más»: filas como las de unos ajustes, por grupos. grupos: [título, [ruta, texto, para qué sirve][]][]; los vacíos no salen. */
+export default function MasList({ grupos }: { grupos: [string, string[][]][] }) {
+  return <main><h1 className="hl">Más</h1><div className="cols">{grupos.filter(([, l]) => l.length > 0).map(([t, l]) => <section key={t}><h2 className="ti">{t}</h2>
+    <div className="group">{l.map(([h, n, d]) => <Ir key={h} va={1} className="ar" href={h}><Svg c="ic" d={I[h]} /><span className="ar-t"><b>{n}</b>{d && <span className="lb">{d}</span>}</span><Svg d="m9 5 7 7-7 7" /></Ir>)}</div></section>)}</div></main>;
 }

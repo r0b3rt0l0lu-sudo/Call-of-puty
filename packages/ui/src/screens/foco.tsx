@@ -2,6 +2,7 @@
 import { useEffect, useRef, useState } from "react";
 import Link from "next/link";
 import { conCrono, C, addDays, duracion, isoDate, mide, mondayOf, nuevoCrono, objetivoDe, pausa, rangeHours, sigue, sumaHoras, ud, type Crono, type Session } from "@midia/core";
+import { Volver, enBarra } from "../components/Camino";
 import Objeto3D from "../components/Objeto3D";
 import { useDays } from "../lib/useDays";
 import { loadCol } from "../lib/store";
@@ -33,7 +34,7 @@ export default function Tiempo() {
   if (!ready || !hay) return <main aria-busy="true"><p>Cargando…</p></main>;
   const titulo = c?.titulo ?? ses?.title, est = C.features?.examenes !== false;
   return <main className="foco">
-    <header className="dh"><h1 className="hl" style={{ flex: 1 }}>Cronómetro</h1>{C.onboarded && <Link className="b b-text" href="/personalizar?p=tiempo">Cambiar objetivo</Link>}</header>
+    <header className="dh">{!enBarra("/foco") && <Volver href="/mas" a="Más" />}<h1 className="hl" style={{ flex: 1 }}>Cronómetro</h1>{C.onboarded && <Link className="b b-text" href="/personalizar?p=tiempo">Cambiar objetivo</Link>}</header>
     <div className="fobj"><Objeto3D kind="reloj" level={Math.min(1, efectivo / (meta || 60))} size={210} /></div>
     <div role="timer" aria-live="off" aria-label="Tiempo efectivo" className={"num3d fotime" + (m.efectivo >= 36e5 ? " lg" : "")}>{reloj(m.efectivo)}</div>
     <p className="lb fo-l">{c ? `${on ? "En curso" : "En pausa"} · ${c.tipo === "trabajo" ? "trabajo" : "estudio"} · ${duracion(m.total / MIN)} con pausas` : "El cronómetro cuenta solo el tiempo efectivo"}{titulo && <><br />{titulo}</>}</p>

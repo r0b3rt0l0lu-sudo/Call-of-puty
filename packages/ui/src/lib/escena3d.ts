@@ -1,6 +1,6 @@
 // Un solo contexto WebGL para todos los objetos: cada uno se dibuja aquí y se copia a su propio <canvas>. Los navegadores limitan los contextos (~16) y así caben los que hagan falta.
 // Solo hay bucle mientras algo se mueve; en reposo no gasta batería.
-import { Color, DoubleSide, Group, LessEqualDepth, Mesh, PerspectiveCamera, PlaneGeometry, Scene, ShaderMaterial, Texture, WebGLRenderer } from "three";
+import { Color, DoubleSide, Group, LessEqualDepth, Mesh, PerspectiveCamera, PlaneGeometry, Scene, ShaderMaterial, Texture, Vector3, WebGLRenderer } from "three";
 import { modelo, type Modelo } from "./modelos3d";
 
 const LUZ = `
@@ -28,9 +28,9 @@ float a=mix(.2,.86,f)*mix(1.,.8,on)+(1.-d)*.16;a*=mix(.32,1.,smoothstep(-.02,.02
 const FS_I = `uniform sampler2D tx;uniform float nivel;varying vec2 u;varying float y;void main(){vec4 c=texture2D(tx,u);float g=dot(c.rgb,vec3(.3,.59,.11));vec3 k=mix(mix(vec3(.6,.82,.94),vec3(1.),g),c.rgb,step(y,nivel));float a=c.a*mix(.55,1.,step(y,nivel));gl_FragColor=vec4(k*a,a);}`;
 
 const LADO = 640; // píxeles del lienzo compartido: el objeto más grande (Foco, 230 px a 2,5×) cabe
-type Pieza = { cv: HTMLCanvasElement; cx: CanvasRenderingContext2D; m: Modelo; tx?: Texture; px: number; lv: number; to: number; vel: number; on: number; onTo: number; amp: number; inc: number; vi: number; giro: number; rx: number; ry: number; trx: number; tryy: number; visto: boolean; vivo: boolean };
+type Pieza = { /** Ancho en píxeles si no es cuadrada: también son las que siguen al móvil. */ w?: number; cv: HTMLCanvasElement; cx: CanvasRenderingContext2D; m: Modelo; tx?: Texture; px: number; lv: number; to: number; vel: number; on: number; onTo: number; amp: number; inc: number; vi: number; giro: number; rx: number; ry: number; trx: number; tryy: number; visto: boolean; vivo: boolean };
 const todas = new Set<Pieza>();
-let R: WebGLRenderer, E: Scene, K: PerspectiveCamera, G: Group, S: Mesh, L: Mesh, P: Mesh, V: Mesh, I: Mesh, raf = 0, antes = 0, t = 0;
+let R: WebGLRenderer, E: Scene, K: PerspectiveCamera, G: Group, S: Mesh, L: Mesh, P: Mesh, V: Mesh, I: Mesh, raf = 0, antes = 0, t = 0, grav = 0;
 const calma = () => matchMedia("(prefers-reduced-motion: reduce)").matches || document.documentElement.dataset.rm === "on";
 
 function monta() {
@@ -53,7 +53,8 @@ function pinta(p: Pieza) {
   L.geometry = P.geometry = V.geometry = m.h; L.visible = m.arena ? true : !vacio;
   u.on.value = p.on; u.nivel.value = m.arena || (!lleno && !vacio) ? m.y0 + (m.y1 - m.y0) * p.lv : lleno ? 9 : -9; u.t.value = t; u.amp.value = p.amp; u.inc.value = [p.inc, p.inc * 0.4]; u.arena.value = m.arena ? 1 : 0; u.lim.value = [m.y0, m.y1]; u.tx.value = p.tx ?? null; I.visible = !!p.tx;
   G.rotation.set(p.rx, m.yaw + p.ry + p.giro, 0); G.position.y = Math.sin(Math.min(1, Math.abs(p.giro) / (Math.PI * 2)) * Math.PI) * 0.16;
-  R.setViewport(0, 0, px, px); R.setScissor(0, 0, px, px); R.clear(); R.render(E, K);
+  R.setViewport(0, 0, px, px); R.setScissor(p.w ? Math.round((px - p.w) / 2) : 0, 0, p.w ?? px, px); R.clear(); R.render(E, K);
+  if (p.w) { cx.clearRect(0, 0, p.w, px); return void cx.drawImage(R.domElement, Math.round((px - p.w) / 2), LADO - px, p.w, px, 0, 0, p.w, px); }
   cx.clearRect(0, 0, px, px);
   cx.save(); cx.translate(px / 2, px * 0.9); cx.scale(1, 0.17); const r = px * 0.36 * (1 - G.position.y), g = cx.createRadialGradient(0, 0, 0, 0, 0, r); g.addColorStop(0, `rgba(0,38,61,${0.34 + p.on * 0.16})`); g.addColorStop(1, "rgba(0,38,61,0)"); cx.fillStyle = g; cx.fillRect(-r, -r, 2 * r, 2 * r); cx.restore();
   cx.drawImage(R.domElement, 0, LADO - px, px, px, 0, 0, px, px);
@@ -61,13 +62,13 @@ function pinta(p: Pieza) {
 /** Avanza muelles y olas; devuelve false cuando el objeto ya está quieto. */
 function paso(p: Pieza, dt: number) {
   p.vel += ((p.to - p.lv) * 70 - p.vel * 13) * dt; p.lv += p.vel * dt; if (p.lv < 0 || p.lv > 1.02) { p.lv = Math.max(0, Math.min(1, p.lv)); p.vel = 0; }
-  p.vi += (-p.inc * 90 - p.vi * 4.5) * dt; p.inc += p.vi * dt; p.amp *= Math.exp(-dt * 1.7); p.on += (p.onTo - p.on) * Math.min(1, dt * 9);
+  const g = p.w ? grav : 0; p.vi += ((g - p.inc) * 90 - p.vi * 4.5) * dt; p.inc += p.vi * dt; p.amp *= Math.exp(-dt * 1.7); p.on += (p.onTo - p.on) * Math.min(1, dt * 9);
   if (p.giro) { p.giro *= Math.exp(-dt * 4.6); if (Math.abs(p.giro) < 0.004) p.giro = 0; }
   p.rx += (p.trx - p.rx) * Math.min(1, dt * 11); p.ry += (p.tryy - p.ry) * Math.min(1, dt * 11);
-  const quieto = Math.abs(p.to - p.lv) + Math.abs(p.vel) < 0.002 && p.amp < 0.003 && Math.abs(p.inc) + Math.abs(p.vi) < 0.004 && Math.abs(p.onTo - p.on) < 0.01 && !p.giro && Math.abs(p.trx - p.rx) + Math.abs(p.tryy - p.ry) < 0.004;
+  const quieto = Math.abs(p.to - p.lv) + Math.abs(p.vel) < 0.002 && p.amp < 0.003 && Math.abs(p.inc - g) + Math.abs(p.vi) < 0.004 && Math.abs(p.onTo - p.on) < 0.01 && !p.giro && Math.abs(p.trx - p.rx) + Math.abs(p.tryy - p.ry) < 0.004;
   if (quieto) reposa(p); return !quieto;
 }
-const reposa = (p: Pieza) => { p.lv = p.to; p.vel = p.amp = p.inc = p.vi = p.giro = 0; p.on = p.onTo; p.rx = p.trx; p.ry = p.tryy; };
+const reposa = (p: Pieza) => { p.lv = p.to; p.vel = p.amp = p.vi = p.giro = 0; p.inc = p.w && !calma() ? grav : 0; p.on = p.onTo; p.rx = p.trx; p.ry = p.tryy; };
 function bucle(ahora: number) {
   const dt = Math.min(0.033, (ahora - antes) / 1000 || 0.016); antes = ahora; t += dt; let sigue = false;
   for (const p of todas) if (p.vivo && p.visto) { p.vivo = paso(p, dt); pinta(p); sigue ||= p.vivo; }
@@ -78,11 +79,12 @@ let io: IntersectionObserver;
 const deCanvas = new WeakMap<Element, Pieza>();
 
 /** Engancha un objeto a su canvas. Lanza un error si no hay WebGL (el componente enseña entonces la silueta plana). */
-export function crea(cv: HTMLCanvasElement, kind: string, size: number, level: number, inv: boolean) {
+export function crea(cv: HTMLCanvasElement, kind: string, size: number, level: number, inv: boolean, ancho?: number) {
   monta();
   io ??= new IntersectionObserver((l) => l.forEach((e) => { const p = deCanvas.get(e.target); if (!p) return; p.visto = e.isIntersecting; if (p.visto) mueve(p); }), { rootMargin: "80px" });
   const px = Math.min(LADO, Math.round(size * Math.min(2.5, Math.max(1.5, devicePixelRatio || 1)))); cv.width = cv.height = px;
-  const p: Pieza = { cv, cx: cv.getContext("2d")!, m: modelo(kind.startsWith("img:") ? "img" : kind), px, lv: 0, to: level, vel: 0, on: inv ? 1 : 0, onTo: inv ? 1 : 0, amp: level ? 0.05 : 0, inc: 0, vi: 0, giro: 0, rx: 0, ry: 0, trx: 0, tryy: 0, visto: false, vivo: false };
+  const w = ancho && Math.round(ancho * px / size); if (w) cv.width = w;
+  const p: Pieza = { w, cv, cx: cv.getContext("2d")!, m: modelo(kind.startsWith("img:") ? "img" : kind), px, lv: 0, to: level, vel: 0, on: inv ? 1 : 0, onTo: inv ? 1 : 0, amp: level ? 0.05 : 0, inc: 0, vi: 0, giro: 0, rx: 0, ry: 0, trx: 0, tryy: 0, visto: false, vivo: false };
   if (kind.startsWith("img:")) { const im = new Image(); im.onload = () => { p.tx = new Texture(im); p.tx.needsUpdate = true; mueve(p); }; im.src = kind.slice(4); }
   todas.add(p); deCanvas.set(cv, p); io.observe(cv);
   return {
@@ -90,9 +92,15 @@ export function crea(cv: HTMLCanvasElement, kind: string, size: number, level: n
     inclina(x: number, y: number) { p.tryy = x * 0.9; p.trx = y * 0.5; if (!calma()) mueve(p); },
     /** Toque sin cambio de nivel: un saltito y el líquido se mueve. */
     toca() { p.amp = 0.075; p.vi = 1.5; p.giro ||= -0.7; mueve(p); },
+    /** Empujón de lado: el agua se balancea. */
+    empuja(v: number) { if (calma()) return; p.vi = Math.max(-5, Math.min(5, p.vi + v)); p.amp = Math.min(0.05, p.amp + Math.abs(v) * 0.01); mueve(p); },
     quita() { todas.delete(p); io.unobserve(cv); p.tx?.dispose(); },
   };
 }
+/** Inclina el agua de los recipientes como la del móvil. Los cambios mínimos se ignoran para que el bucle pueda pararse. */
+export function gravedad(p: number) { if (Math.abs(p - grav) < 0.012) return; grav = p; if (!calma()) todas.forEach((x) => x.w && mueve(x)); }
+/** A qué altura de su canvas (0 arriba, 1 abajo) queda el nivel `lv` de un modelo. */
+export function altura(kind: string, lv: number) { monta(); const m = modelo(kind); K.updateMatrixWorld(); return (1 - new Vector3(0, m.y0 + (m.y1 - m.y0) * lv, 0).project(K).y) / 2; }
 /** Un objeto quieto, ya lleno hasta `level`, en un canvas suelto (los widgets de Android). `px` como mucho 640. */
 export async function quieto(kind: string, px: number, level: number): Promise<HTMLCanvasElement> {
   monta(); const cv = document.createElement("canvas"), img = kind.startsWith("img:"); cv.width = cv.height = px = Math.min(LADO, px);

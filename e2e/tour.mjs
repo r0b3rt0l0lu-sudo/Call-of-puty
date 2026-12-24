@@ -1,4 +1,4 @@
-// Recorrido de todas las pantallas a 400 px: falla si hay errores de consola/página. Uso:
+// Recorrido de todas las pantallas, en móvil (400 px) y en ordenador (1366 px): falla si hay errores de consola/página. Uso:
 //   node e2e/tour.mjs personal http://localhost:3100   |   node e2e/tour.mjs saas http://localhost:3200
 import { createRequire } from "node:module";
 const { chromium } = createRequire(import.meta.url)(process.env.PLAYWRIGHT_PATH ?? "playwright");
@@ -8,12 +8,14 @@ const CAL = ["estudio", "revision", "revision&r=habitos", "revision&r=comunicaci
 const routes = app === "personal"
   ? ["/", ...PARTES, "/semana", "/calendario", ...CAL, "/revision", "/progreso", "/rachas", "/coach", "/mas", "/examenes", "/aleman", "/resumen", "/comunicacion", "/cuadrante", "/personaje", "/acciones", "/ajustes"]
   : ["/", ...PARTES, "/semana", "/calendario", ...CAL, "/revision", "/coach", "/mas", "/tutoriales", "/progreso", "/rachas", "/historia", "/examenes", "/tutor", "/foco", ...["guia", "guia&r=sueno", "manana", "tarde", "noche", "habitos", "tecnicas", "retos"].map((x) => "/crecimiento?p=" + x), "/plan", "/ajustes", "/medida", "/personalizar", ...["habitos", "horario", "entrenos", "rutinas", "preguntas", "tentaciones", "tiempo", "original", "meta", "idioma", "hoy", "barra", "coach", "ia"].map((x) => "/personalizar?p=" + x)];
-const b = await chromium.launch(), p = await (await b.newContext({ viewport: { width: 400, height: 860 } })).newPage(), errs = [];
-p.on("pageerror", (e) => errs.push(String(e))); p.on("console", (m) => m.type() === "error" && errs.push(m.text()));
+const b = await chromium.launch(), ctx = await b.newContext({ viewport: { width: 400, height: 860 } }), errs = [];
+const abre = async () => { const p = await ctx.newPage(); p.on("pageerror", (e) => errs.push(p.url() + " " + e)); p.on("console", (m) => m.type() === "error" && errs.push(`${p.url()} ${m.text()} ${m.location().url}`)); return p; }, p = await abre();
 const ve = (o) => { if (!o) throw new Error("recorrido: " + new Error().stack.split("\n")[2]); }, foto = (n) => p.screenshot({ path: `${out}saas-${n}.png` });
 const LIGHT = ["/", ...PARTES, "/progreso", "/semana", "/calendario", "/calendario?p=revision", "/calendario?p=estudio", "/rachas", "/crecimiento", ...["guia&r=sueno", "manana", "habitos", "tecnicas", "retos"].map((x) => "/crecimiento?p=" + x), "/mas", "/compromiso", "/tutoriales", "/personalizar"];
+/** Abre las rutas de tres en tres. */
+const lote = async (rutas, n) => { const cola = [...rutas]; await Promise.all(Array.from({ length: 3 }, async () => { const q = await abre(); await q.setViewportSize(p.viewportSize()); for (let r; (r = cola.shift()); ) await pasa(r, n, q); await q.close(); })); };
 /** Abre una ruta, comprueba que no desborda y hace la captura. */
-const pasa = async (r, n) => { await p.goto(base + r); await p.waitForSelector("h1", { timeout: 8000 }); await p.waitForTimeout(500);
+const pasa = async (r, n, p) => { await p.goto(base + r); await p.waitForSelector("h1", { timeout: 20000 }); await p.waitForTimeout(500);
   const h = await p.evaluate(() => document.documentElement.scrollWidth - innerWidth); if (h > 0) errs.push(`${n}${r}: desborda ${h}px en horizontal`);
   await p.screenshot({ path: `${out}${n}${r === "/" ? "-hoy" : r.replace("/?p=", "-hoy-").replace(/\?p=|&r=/g, "-").replace("/", "-")}.png` }); };
 // micrófono simulado: el navegador de pruebas no reconoce voz
@@ -35,11 +37,11 @@ if (app === "saas") { // entrada en modo demo: día, motivo, objetivo, hábitos 
   await p.getByRole("link", { name: "Volver a Hoy" }).click(); await fila("0 de 1 hecha").waitFor(); ve(Math.abs(await p.evaluate(() => scrollY) - y) < 80); await p.getByRole("heading", { name: "Listo por hoy" }).waitFor();
   await fila("Diario").click(); await p.getByRole("heading", { name: "Diario", exact: true }).waitFor(); await p.locator(".tabs a", { hasText: "Hoy" }).click(); await p.getByRole("heading", { name: "Hoy", exact: true }).waitFor();
   await fila("Tareas").click(); await p.goBack(); await p.getByRole("heading", { name: "Hoy", exact: true }).waitFor(); ve((await p.locator(".tabs a").allInnerTexts()).join() === "Hoy,Progreso,Crecimiento,Más");
-  for (const r of LIGHT) await pasa(r, "saas-sencilla");
+  await lote(LIGHT, "saas-sencilla");
   // al cumplirse los tres días lo recomienda sola; si se aplaza no insiste, y al aceptar no hay vuelta
   const cfg = (f) => p.evaluate(([g]) => { const c = JSON.parse(localStorage.getItem("cfg")); const hace = (n) => new Date(Date.now() - n * 864e5).toLocaleDateString("sv"); new Function("c", "hace", g)(c, hace); localStorage.setItem("cfg", JSON.stringify(c)); }, [f]);
   await cfg("c.setup.light = hace(3)"); await p.goto(base + "/"); await p.getByRole("heading", { name: "Ya se ha adaptado" }).waitFor(); await p.waitForTimeout(500); await foto("sencilla-paso"); await boton("Seguir con la versión sencilla").click(); await p.waitForTimeout(300); await p.reload(); await p.getByRole("heading", { name: "Hoy", exact: true }).waitFor(); await p.waitForTimeout(600); ve(!(await p.getByRole("dialog").count()));
-  await p.goto(base + "/tutoriales"); await boton("Pasar a la versión total").click(); await p.getByRole("dialog").getByRole("button", { name: "Pasar a la versión total" }).click(); await p.locator(".partes").waitFor(); ve(!(await p.evaluate(() => JSON.parse(localStorage.getItem("cfg")).setup?.light))); ve((await p.locator(".hcell").first().innerText()).includes("Entrenar treinta minutos"));
+  await p.goto(base + "/tutoriales"); await boton("Pasar a la versión total").click(); await p.getByRole("dialog").getByRole("button", { name: "Pasar a la versión total" }).click(); await p.locator(".tabs a", { hasText: "Exámenes" }).waitFor(); ve((await p.locator(".tabs a").allInnerTexts()).join() === "Hoy,Progreso,Crecimiento,Exámenes,Más"); ve(!(await p.evaluate(() => JSON.parse(localStorage.getItem("cfg")).setup?.light))); ve((await p.locator(".hcell").first().innerText()).includes("Entrenar treinta minutos"));
   await p.getByRole("link", { name: "Ver los vídeos" }).waitFor(); await boton("Ahora no").click();
   // con tres días registrados, Hoy ofrece el onboarding completo; se recorre entero
   await p.evaluate(() => { for (const n of [1, 2, 3]) localStorage.setItem("day:" + new Date(Date.now() - n * 864e5).toLocaleDateString("sv"), '{"habits":{"estudio":true}}'); });
@@ -48,5 +50,9 @@ if (app === "saas") { // entrada en modo demo: día, motivo, objetivo, hábitos 
   await p.getByText("Pregunta 1 de 10").waitFor(); await p.getByRole("button", { name: "De tarde" }).click(); await p.getByText("Pregunta 2 de 10").waitFor();
   await p.getByRole("button", { name: "Es suficiente, ver la propuesta" }).click(); await p.getByRole("button", { name: "Aplicar y terminar" }).click(); await p.waitForURL(base + "/"); await p.goto(base + "/medida"); await p.getByRole("button", { name: "Todo sigue igual" }).waitFor();
 }
-for (const r of routes) await pasa(r, app);
-await b.close(); console.log(errs.length ? "FALLO\n" + errs.join("\n") : `OK: ${routes.length} pantallas sin errores (${app})`); process.exit(errs.length ? 1 : 0);
+await lote(routes, app);
+// ordenador: todas las secciones a la izquierda y, en Hoy, lo que se abre queda al lado de los hábitos
+await p.setViewportSize({ width: 1366, height: 800 }); await p.goto(base + "/"); await p.locator(".tabs a", { hasText: "Coach" }).waitFor();
+await p.locator(".fila", { hasText: "Diario" }).click(); await p.getByRole("heading", { name: "Diario", exact: true }).waitFor(); ve(await p.locator(".hcell").first().isVisible()); await p.getByRole("link", { name: "Volver a Hoy" }).click(); await p.locator(".fila", { hasText: "Diario" }).waitFor();
+await lote(routes, app + "-pc");
+await b.close(); console.log(errs.length ? "FALLO\n" + errs.join("\n") : `OK: ${routes.length} pantallas, en móvil y en ordenador, sin errores (${app})`); process.exit(errs.length ? 1 : 0);
