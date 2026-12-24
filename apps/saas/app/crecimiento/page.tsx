@@ -85,7 +85,8 @@ function Crecimiento() {
       {"pasos" in ver && <ol className="cr-p">{ver.pasos.map((s) => <li key={s.id}><Objeto3D kind={s.o} level={0.6} size={44} /><span><b>{s.t}</b><span className="lb">{s.d}</span></span></li>)}</ol>}
       {"obj" in ver && <p className="lb">Objetivo que se añade: «{ver.obj}».</p>}
       {ver.aviso && <p className="cr-a">{ver.aviso}</p>}
-      <p className="lb">Fuente: <a href={ver.fuente[1]} target="_blank" rel="noopener noreferrer">{ver.fuente[0]}</a></p>
+      {ver.fuente && <p className="lb">Fuente: <a href={ver.fuente[1]} target="_blank" rel="noopener noreferrer">{ver.fuente[0]}</a></p>}
+      {"r" in ver && ver.serie && <p className="lb">{ud("Lo que evita y las facetas se eligen en", "Lo que evitas y las facetas se eligen en")} <Link href="/personalizar">Personalizar</Link>.</p>}
       <button type="button" className="b b-fill" disabled={espera(ver)} onClick={() => { const f = ver; setVer(null); void toca(f); }}>{activa(ver) ? "Retirar" : "r" in ver ? "Seguir esta rutina" : "obj" in ver ? "Añadir a esta semana" : "Añadir a mis hábitos"}</button>
     </Cristal>}
     {cambio && <Cristal label={cambio.t} onClose={() => setCambio(null)}>
@@ -126,7 +127,7 @@ function Crecimiento() {
         {cur === "habitos" && !filtro && <section aria-labelledby="cr-n"><h2 className="ti cr-t2" id="cr-n">Crear un hábito propio</h2><CrearHabito onCrea={suma} /></section>}
         {["habitos", "tecnicas"].includes(cur) && <p><Link className="b b-tonal cr-s" href="/personalizar?p=habitos">Ordenar y ajustar mis hábitos</Link></p>}
       </>}
-      {(fn || cur !== "guia") && <p className="lb cr-f">El grado y las duraciones orientativas los asigna Ritmia. Cada ficha enlaza la fuente en la que se basa; las personas citadas no participan en la aplicación ni la recomiendan.</p>}
+      {(fn || cur !== "guia") && <p className="lb cr-f">El grado y las duraciones orientativas los asigna Ritmia. Las fichas basadas en otras personas enlazan su fuente; las personas citadas no participan en la aplicación ni la recomiendan.</p>}
     </div></div>
     {hojas}</main>;
 }
