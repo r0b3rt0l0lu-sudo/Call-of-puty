@@ -20,13 +20,14 @@ const MAX_RETOS = 5, TODO: [string, Ficha[]][] = [["Rutinas de mañana", LISTA.m
 /** Se entra por un objetivo. Quien prefiera verlo todo tiene estas cuatro listas al final de la portada; las rutinas comparten una, con un selector de momento. */
 const LISTAS: [Parte, string, string, string][] = [["manana", "sol", "Rutinas", "Pasos para la mañana, la tarde o la noche"], ["habitos", "diana", "Hábitos", "Lo que se repite cada día"], ["tecnicas", "cubos", "Técnicas", "Métodos breves para calmarse o concentrarse"], ["retos", "puerta", "Retos", "Metas para esta semana"]];
 const MOMENTOS: [Parte, string][] = [["manana", "Mañana"], ["tarde", "Tarde"], ["noche", "Noche"]], esRutina = (k: Parte) => MOMENTOS.some(([x]) => x === k);
-const BREVE: Partial<Record<Parte, string>> = { habitos: "Los que se activen aparecen en Hoy.", tecnicas: "Se suman a los hábitos de cada día. No hay límite, aunque conviene empezar por una.", retos: "Se añaden a los objetivos disruptivos de esta semana, que admiten cinco." };
+const sigue = (usted: string, tu: string) => ud(`Elija una y aparecerá en Hoy, paso a paso. ${usted} Solo cabe una; también puede no seguir ninguna.`, `Elige una y aparecerá en Hoy, paso a paso. ${tu} Solo cabe una; también puedes no seguir ninguna.`);
+const BREVE: Partial<Record<Parte, string | (() => string)>> = { manana: () => sigue("Sustituye a los pasos de su mañana.", "Sustituye a los pasos de tu mañana."), tarde: () => sigue("Hoy tendrá también una Tarde.", "Hoy tendrá también una Tarde."), noche: () => sigue("Sustituye a los pasos de su noche.", "Sustituye a los pasos de tu noche."), habitos: "Los que se activen aparecen en Hoy. Hay sencillos, con respaldo de estudios y de creación propia.", tecnicas: "Se suman a los hábitos de cada día. No hay límite, aunque conviene empezar por una.", retos: "Se añaden a los objetivos disruptivos de esta semana, que admiten cinco." };
 /** `abierto` solo decide cómo empieza: activar o retirar algo de dentro no lo pliega. */
 function Pliegue({ abierto, children }: { abierto: boolean; children: React.ReactNode }) { const [ini] = useState(abierto); return <details className="mas" open={ini}>{children}</details>; }
 
 function Crecimiento() {
   const u = useSearchParams(), q = u.get("p"), cur = PARTES.find((k) => k === q) ?? "guia", fn = cur === "guia" ? [ESENCIAL, ...OBJETIVOS].find((f) => f.id === u.get("r")) : undefined, mon = mondayOf(isoDate(new Date()));
-  const [, pinta] = useState(0), [big, setBig] = useState<WGoal[] | null>(null), [ver, setVer] = useState<Ficha | null>(null), [av, setAv] = useState<Aviso | null>(null), [cambio, setCambio] = useState<Objetivo | null>(null);
+  const [, pinta] = useState(0), [big, setBig] = useState<WGoal[] | null>(null), [ver, setVer] = useState<Ficha | null>(null), [av, setAv] = useState<Aviso | null>(null), [cambio, setCambio] = useState<Objetivo | null>(null), [fil, setFil] = useState("");
   // La portada queda a la izquierda; los objetivos y las listas, a la derecha
   const L = enLight(), sitio = fn ? 9 : PARTES.indexOf(cur), [ult, setUlt] = useState({ sitio, ir: 0 }); if (ult.sitio !== sitio) setUlt({ sitio, ir: Math.sign(sitio - ult.sitio) });
   const t = useRef<ReturnType<typeof setTimeout>>(undefined);
@@ -97,6 +98,8 @@ function Crecimiento() {
     </Cristal>}
     <div role="status">{av && <div className="cr-t cristal"><p>{av.t}</p>{av.deshacer && <button type="button" className="link" onClick={av.deshacer}>Deshacer</button>}{av.ir && <Link className="link" href={av.ir[0]}>{av.ir[1]}</Link>}</div>}</div>
   </>;
+  // Un filtro que la lista abierta no usa no se aplica: al cambiar de lista nunca queda vacía
+  const usadas = OBJETIVOS.filter((x) => LISTA[cur].some((f) => x.ids.includes(f.id))), filtro = usadas.find((x) => x.id === fil), lista = filtro ? LISTA[cur].filter((f) => filtro.ids.includes(f.id)) : LISTA[cur], breve = BREVE[cur];
   const activos = (k: Parte) => (esRutina(k) ? MOMENTOS.reduce((a, [m]) => a + n(m), 0) : k === "habitos" ? C.habits.length : n(k)), vuelve = (e: React.MouseEvent) => void irA(e, "/crecimiento");
   const titulo = fn ? fn.t : esRutina(cur) ? "Rutinas" : LISTAS.find(([k]) => k === cur)?.[2] ?? "Crecimiento";
 
@@ -113,13 +116,14 @@ function Crecimiento() {
         <div className="group">{LISTAS.map(([k, o, l, d]) => { const url = "/crecimiento?p=" + k, x = activos(k); return <Fila key={k} href={url} o={o} lv={x ? 1 : .12} t={l} d={x ? `${d}. ${x} ${esRutina(k) || k === "tecnicas" ? (x === 1 ? "activa" : "activas") : x === 1 ? "activo" : "activos"}` : d} onClick={(e) => irA(e, url)} />; })}</div>
       </> : <>
         {esRutina(cur) && <div className="ar-s cr-m" role="group" aria-label="Momento del día">{MOMENTOS.map(([k, l]) => <button key={k} type="button" aria-pressed={k === cur} onClick={(e) => irA(e, "/crecimiento?p=" + k)}>{l}</button>)}</div>}
-        <p className="bd cr-i">{BREVE[cur] ?? ud("Elija una y aparecerá en Hoy, paso a paso.", "Elige una y aparecerá en Hoy, paso a paso.")}</p>
-        {cur === "habitos" && <Pliegue abierto><summary><span className="cr-g"><Objeto3D kind="diana" level={0.2} size={64} /><span><b className="ti">Sencillos</b><span className="lb">Los de siempre, sin una fuente detrás.</span></span></span></summary>
+        <p className="bd cr-i">{typeof breve === "function" ? breve() : breve}</p>
+        {!L && <div className="cr-c" role="group" aria-label="Filtrar por objetivo">{[["", "Todo"] as const, ...usadas.map((x) => [x.id, x.corto] as const)].map(([k, l]) => <button key={k} type="button" aria-pressed={(filtro?.id ?? "") === k} onClick={() => setFil(k)}>{l}</button>)}</div>}
+        {cur === "habitos" && !filtro && <Pliegue abierto><summary><span className="cr-g"><Objeto3D kind="diana" level={0.2} size={64} /><span><b className="ti">Sencillos</b><span className="lb">Los de siempre, sin una fuente detrás.</span></span></span></summary>
           <ul className="hgrid cr">{BASICOS.filter(([, id]) => id !== "idioma" || C.features?.tutor !== false || tiene(id)).map(([o, id, l]) => { const on = tiene(id); return <li key={id} className={"hcell" + (on ? " on" : "")}><button type="button" role="switch" aria-checked={on} aria-label={l} className="hobj" onClick={() => basico(id, l, o)}><Objeto3D kind={o} level={on ? 1 : 0.22} size={92} inv={on} /><span><b>{l}</b></span></button><span className={"sw" + (on ? " on" : "")} style={{ ["--p" as string]: on ? 1 : 0 }} aria-hidden><i /></span></li>; })}</ul></Pliegue>}
-        {([1, 2, 3] as Grado[]).map((g) => { const l = LISTA[cur].filter((f) => f.g === g), [o, nombre, criterio] = GRADOS[g]; return l.length > 0 && <Pliegue key={g} abierto={(g === 1 && cur !== "habitos") || l.some(activa)}>
+        {([1, 2, 3] as Grado[]).map((g) => { const l = lista.filter((f) => f.g === g), [o, nombre, criterio] = GRADOS[g]; return l.length > 0 && <Pliegue key={g + (filtro?.id ?? "")} abierto={!!filtro || (g === 1 && cur !== "habitos") || l.some(activa)}>
           <summary><span className="cr-g"><Objeto3D kind={o} level={g / 3} size={64} /><span><b className="ti">{nombre}</b><span className="lb">{criterio}</span></span></span></summary>
           <ul className="hgrid cr">{l.map(celda)}</ul></Pliegue>; })}
-        {cur === "habitos" && <section aria-labelledby="cr-n"><h2 className="ti cr-t2" id="cr-n">Crear un hábito propio</h2><CrearHabito onCrea={suma} /></section>}
+        {cur === "habitos" && !filtro && <section aria-labelledby="cr-n"><h2 className="ti cr-t2" id="cr-n">Crear un hábito propio</h2><CrearHabito onCrea={suma} /></section>}
         {["habitos", "tecnicas"].includes(cur) && <p><Link className="b b-tonal cr-s" href="/personalizar?p=habitos">Ordenar y ajustar mis hábitos</Link></p>}
       </>}
       {(fn || cur !== "guia") && <p className="lb cr-f">El grado y las duraciones orientativas los asigna Ritmia. Cada ficha enlaza la fuente en la que se basa; las personas citadas no participan en la aplicación ni la recomiendan.</p>}
