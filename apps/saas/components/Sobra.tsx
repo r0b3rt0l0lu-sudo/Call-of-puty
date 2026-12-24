@@ -1,7 +1,7 @@
 "use client";
 import Link from "next/link";
 import { useState } from "react";
-import { C, cleanConfig, isoDate, retira, sobra, type AppConfig, type Sobra as S } from "@midia/core";
+import { C, cleanConfig, isoDate, retira, setupState, sobra, type AppConfig, type Sobra as S } from "@midia/core";
 import { useDays } from "@midia/ui/lib/useDays";
 import { saveConfig, session } from "../lib/account";
 import SiguientePaso from "./SiguientePaso";
@@ -15,8 +15,8 @@ export default function Sobra() {
   const aviso = err && <p className="msg" role="alert">No se ha podido guardar.</p>;
   if (hecho) return <section className="panel sec" role="status"><p>«{hecho.s.t}» se ha retirado. Se recupera en <Link className="link" href="/personalizar">Personalizar</Link>.</p>{aviso}
     <button type="button" className="b b-text" onClick={() => { guarda(hecho.antes); setHecho(null); }}>Deshacer</button></section>;
-  const s = sobra(C, days, isoDate(new Date()));
-  if (!s) return <>{aviso}<SiguientePaso days={days} /></>;
+  const hoy = isoDate(new Date()), s = sobra(C, days, hoy);
+  if (!s || setupState(C, days, hoy) === "compromiso") return <>{aviso}<SiguientePaso days={days} /></>;
   const antes = { ...C }, quita = () => { setHecho({ s, antes }); guarda(retira(antes, s.id)); };
   return <section className="panel sec" aria-labelledby="sb-t"><h2 className="ti" id="sb-t">{TXT[s.tipo](s.t)}</h2>
     <p className="lb" style={{ margin: "4px 0 12px" }}>{s.tipo === "pregunta" ? "Al retirarla deja de contar en la nota, también en la de los días anteriores." : "Se puede retirar para dejar solo lo que sirve. Lo registrado se conserva."}</p>

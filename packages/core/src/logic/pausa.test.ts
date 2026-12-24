@@ -1,0 +1,31 @@
+import { describe, expect, it } from "vitest";
+import { bestStreak, currentStreak } from "./streaks";
+import { cleanStreak } from "./history";
+import { patronFlojo } from "./patron";
+import { recordatorio } from "./recordatorio";
+import { habPts, notaOf } from "./nota";
+import { catNota, copyGoals } from "./week";
+import { habitGrid } from "./revision";
+import { activosDe, cuentaDia, juntaPausa, pausaDe, pausasDesde, rangoDias, soloPausa } from "./pausa";
+import type { Days } from "../types";
+const si = { habits: { a: true } }, z = { pausa: true as const }, no = { habits: { a: false } };
+describe("días en pausa", () => {
+  const days: Days = { "2026-12-01": si, "2026-12-02": si, "2026-12-03": z, "2026-12-04": z, "2026-12-05": si, "2026-12-06": no, "2026-12-07": si };
+  it("la racha se congela: ni suma ni se rompe", () => { expect(currentStreak(days, "a", "2026-12-05")).toBe(3); expect(currentStreak(days, "a", "2026-12-04")).toBe(2); expect(bestStreak(days, "a", "2026-12-07")).toBe(3); });
+  it("lo hecho en pausa sí suma", () => { const d = { ...days, "2026-12-04": { ...z, ...si } }; expect(currentStreak(d, "a", "2026-12-05")).toBe(4); expect(bestStreak(d, "a", "2026-12-07")).toBe(4); });
+  it("sin pausa, el hueco corta como siempre", () => { const { "2026-12-03": _, ...d } = days; expect(currentStreak(d, "a", "2026-12-05")).toBe(1); expect(bestStreak(d, "a", "2026-12-07")).toBe(2); });
+  it("los días sin recaer tampoco se cortan", () => expect(cleanStreak({ "2026-12-01": { pepi: { x: "ok" } }, "2026-12-02": z, "2026-12-03": { pepi: { x: "ok" } } }, "2026-12-03", "x")).toBe(2));
+  it("no cuentan como fallos al buscar el día flojo", () => { const d: Days = {}; for (let i = 0; i < 8; i++) d[new Date(Date.UTC(2026, 9, 1 + i * 7)).toISOString().slice(0, 10)] = z; expect(patronFlojo(d, "2026-11-25", ["a"])).toBeNull(); });
+  it("en pausa no se envían avisos, tampoco el domingo", () => { expect(recordatorio(3, z)).toBeNull(); expect(recordatorio(0, z)).toBeNull(); });
+  it("encuentra la pausa entera y las que vienen", () => { expect(pausaDe(days, "2026-12-04")).toEqual({ desde: "2026-12-03", hasta: "2026-12-04", que: true }); expect(pausaDe(days, "2026-12-05")).toBeNull();
+    expect(pausasDesde({ ...days, "2026-12-20": z }, "2026-12-04")).toEqual([{ desde: "2026-12-03", hasta: "2026-12-04", que: true }, { desde: "2026-12-20", hasta: "2026-12-20", que: true }]); });
+  it("medias, rango y días vacíos", () => { expect(cuentaDia(z)).toBe(false); expect(cuentaDia(si)).toBe(true); expect(cuentaDia(undefined)).toBe(false); expect(rangoDias("2026-12-30", "2027-01-02")).toHaveLength(4); expect(soloPausa(z)).toBe(true); expect(soloPausa({ ...z, tasks: [] })).toBe(false); });
+});
+describe("solo algunos hábitos u objetivos en pausa", () => {
+  const p = { habits: { b: true }, pausa: ["a"] };
+  it("el hábito en pausa no baja la nota; si se hace, cuenta", () => { expect(notaOf(p, ["a", "b"], [])).toBe(10); expect(habPts(p, ["a", "b"])).toBe(1); expect(activosDe({ ...p, habits: { a: true } }, ["a", "b"])).toEqual(["a", "b"]); expect(notaOf({ ...p, habits: {} }, ["a", "b"], [])).toBe(0); });
+  it("solo se conserva la racha de ese hábito y el día sigue contando", () => { const d: Days = { "2026-12-01": { habits: { a: true, b: true } }, "2026-12-02": { pausa: ["a"] }, "2026-12-03": { habits: { a: true, b: true } } }; expect(currentStreak(d, "a", "2026-12-03")).toBe(2); expect(currentStreak(d, "b", "2026-12-03")).toBe(1); expect(cuentaDia(d["2026-12-02"])).toBe(true); expect(habitGrid(d, ["a", "b"], "2026-12-03", 3).rows.map((r) => r.cells)).toEqual([[true, null, true], [true, false, true]]); });
+  it("siguen los avisos, y dos pausas se suman", () => { expect(recordatorio(3, { pausa: ["a"] })).not.toBeNull(); expect(juntaPausa(["a"], ["b", "a"])).toEqual(["a", "b"]); expect(juntaPausa(["a"], true)).toBe(true); expect(juntaPausa(undefined, ["a"])).toEqual(["a"]); });
+  it("dos pausas distintas seguidas no se mezclan", () => expect(pausasDesde({ "2026-12-01": { pausa: ["a"] }, "2026-12-02": z }, "2026-12-01").map((x) => x.que)).toEqual([["a"], true]));
+  it("un objetivo de la semana en pausa no cuenta y sigue en pausa al copiarlo", () => { expect(catNota([{ text: "x", done: true }, { text: "y", pausa: true }])).toBe(10); expect(catNota([{ text: "y", pausa: true }])).toBeNull(); expect(copyGoals([], [{ text: "y", pausa: true }])).toEqual([{ text: "y", done: false, pausa: true }]); });
+});

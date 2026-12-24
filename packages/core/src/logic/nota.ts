@@ -1,5 +1,6 @@
 import type { Day, Task } from "../types";
 import { RANKS } from "../types";
+import { activosDe } from "./pausa";
 
 /** Peso 1–3 de un hábito en un día; días antiguos sin copia `hw` pesan 1. */
 export const hwOf = (d: Day | undefined, k: string): number => {
@@ -7,7 +8,8 @@ export const hwOf = (d: Day | undefined, k: string): number => {
   return w >= 1 && w <= 3 ? w : 1;
 };
 /** Puntos de hábitos, normalizados a «nº de hábitos» puntos. */
-export const habPts = (d: Day, habitIds: string[]): number => {
+export const habPts = (d: Day, ids: string[]): number => {
+  const habitIds = activosDe(d, ids);
   const h = d.habits ?? {};
   const tot = habitIds.reduce((s, k) => s + hwOf(d, k), 0);
   return tot ? (habitIds.reduce((s, k) => s + (h[k] ? hwOf(d, k) : 0), 0) * habitIds.length) / tot : 0;
@@ -23,8 +25,8 @@ export const taskShare = (tasks: Task[], t: Task): number => {
   return tot ? Math.round((impOf(t) / tot) * 100) : 0;
 };
 /** Nota 0–10 con un decimal. */
-export const notaOf = (d: Day, habitIds: string[], questionIds: string[]): number => {
-  const tasks = d.tasks ?? [], a = d.answers ?? {};
+export const notaOf = (d: Day, ids: string[], questionIds: string[]): number => {
+  const habitIds = activosDe(d, ids), tasks = d.tasks ?? [], a = d.answers ?? {};
   const all = habitIds.length + tasks.length + questionIds.length;
   const pts = habPts(d, habitIds) + taskPts(tasks) + questionIds.filter((k) => a[k] === "si").length;
   return all ? Math.round((pts / all) * 100) / 10 : 0;

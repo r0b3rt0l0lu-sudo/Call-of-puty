@@ -2,7 +2,7 @@
 import { useEffect, useState } from "react";
 import Objeto3D from "./Objeto3D";
 import { loadCol, putDoc } from "../lib/store";
-import { C, IND_ALL, IND_DEFAULT, addDays, cleanInd, cleanStreak, entrenosHechos, langName, mondayOf, notaOf, habitIds, questionIds, type Days } from "@midia/core";
+import { C, IND_ALL, IND_DEFAULT, addDays, cleanInd, cleanStreak, cuentaDia, entrenosHechos, langName, mondayOf, notaOf, habitIds, questionIds, type Days } from "@midia/core";
 
 /** Indicadores ilustrados derivados de datos que ya registras: aquí no se apunta nada. */
 export default function Indicadores({ days, today }: { days: Days; today: string }) {
@@ -15,7 +15,7 @@ export default function Indicadores({ days, today }: { days: Days; today: string
   const pagesW = week.reduce((a, d) => a + (+(days[d]?.pages as number) || 0), 0), pagesT = +(days[today]?.pages as number) || 0;
   const month = today.slice(0, 7), stamps = Object.keys(days).filter((d) => d.startsWith(month) && (days[d]?.hours?.at ?? 0) > 0).length;
   const tent = C.pepis[0], clean = tent ? cleanStreak(days, today, tent[0]) : 0;
-  let run = 0; for (let d = today; days[d] && notaOf(days[d], habitIds, questionIds) >= 6; d = addDays(d, -1)) run++;
+  let run = 0; for (let d = today; days[d] && (!cuentaDia(days[d]) || notaOf(days[d], habitIds, questionIds) >= 6); d = addDays(d, -1)) if (cuentaDia(days[d])) run++;
   const stage = run >= 21 ? 4 : run >= 10 ? 3 : run >= 5 ? 2 : run >= 2 ? 1 : 0, h = [10, 22, 34, 46, 58][stage];
   const cells: [string, string, number, string, string][] = [
     ["pesa", "pesa", gym / goal, `Pesa: ${gym} de ${goal} entrenamientos esta semana`, `${gym} de ${goal}|entrenos esta semana`],

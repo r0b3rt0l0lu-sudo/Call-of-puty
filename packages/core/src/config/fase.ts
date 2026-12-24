@@ -1,5 +1,8 @@
 import { addDays, fromIso } from "../dates";
 import type { Days } from "../types";
+import { answered } from "../logic/nota";
+import { cuentaDia, pausado } from "../logic/pausa";
+import { bestStreak } from "../logic/streaks";
 import { C, type AppConfig } from "./runtime";
 import { profileConfig } from "./profiles";
 import { ESENCIAL, OBJETIVOS, HABITOS, TECNICAS, alternaTecnica, idTecnica } from "./crecimiento";
@@ -47,4 +50,17 @@ export function configEntrada(e: Entrada): AppConfig {
   return cleanConfig({ ...c, onboarded: true, features: { ...c.features, tutor: false }, setup: { light: e.hoy }, compromiso: { texto, firma: e.firma, fecha: e.hoy },
     habits: [[HABITO_OBJ, e.diario.trim()], ...habits], weights: { ...Object.fromEntries(habits.map(([k]) => [k, Math.min(2, c.weights[k] ?? 2)])), [HABITO_OBJ]: 3 }, habitIcons: { ...c.habitIcons, [HABITO_OBJ]: o?.o ?? "estrella" },
     ai: { ...c.ai, about: `Objetivo principal: ${texto}`, perfil: { ...c.ai?.perfil, ...(p && { objetivo: [p] }) } } });
+}
+
+/** Lo cumplido desde que se firmó, sin contar las pausas. Hoy solo cuenta si ya está hecho. Quien no tiene el hábito del compromiso ve los días con algo registrado. */
+export function balance(c: AppConfig, days: Days, today: string) {
+  const ids = c.habits.map(([k]) => k), h = ids.includes(HABITO_OBJ), qs = c.questions.map(([k]) => k), desde = c.compromiso!.fecha, hizo = (iso: string) => (h ? !!days[iso]?.habits?.[HABITO_OBJ] : answered(days[iso], ids, qs));
+  let hechos = 0, dias = 0; for (let d = desde; d <= today; d = addDays(d, 1)) { const ok = hizo(d); if (ok) hechos++; if (ok || (d < today && (h ? !pausado(days[d], HABITO_OBJ) : !days[d] || cuentaDia(days[d])))) dias++; }
+  return { habito: h, hechos, dias, racha: h ? bestStreak(Object.fromEntries(Object.entries(days).filter(([k]) => k >= desde)), HABITO_OBJ, today) : 0 };
+}
+/** Firma de nuevo: el compromiso anterior queda en la lista con lo que se cumplió. Conserva el hábito y su racha aunque cambie de nombre. */
+export function renueva(c: AppConfig, days: Days, e: { texto: string; diario: string; firma: string; hoy: string }): AppConfig {
+  const k = c.compromiso!, b = balance(c, days, e.hoy), texto = e.texto.trim(), diario = e.diario.trim(), about = c.ai?.about ?? "";
+  return cleanConfig({ ...c, setup: { ...c.setup, pausa: undefined }, compromiso: { texto, firma: e.firma, fecha: e.hoy, antes: [{ texto: k.texto, fecha: k.fecha, hasta: e.hoy, hechos: b.hechos, dias: b.dias }, ...(k.antes ?? [])] },
+    habits: c.habits.map(([id, l]) => [id, id === HABITO_OBJ && diario ? diario : l]), ai: { ...c.ai!, about: about.replace(`Objetivo principal: ${k.texto}`, () => `Objetivo principal: ${texto}`) } });
 }

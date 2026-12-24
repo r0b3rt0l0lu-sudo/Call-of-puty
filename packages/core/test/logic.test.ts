@@ -115,7 +115,7 @@ describe("importador", () => {
     expect(r.counts).toEqual({ days: 1, weeks: 1 });
     expect(r.data.days!["2026-12-12"].routine).toEqual(sample.days["2026-12-12"].routine);
     expect(r.data.days!["2026-12-12"].hours).toEqual({ et: 1.5, ep: 1, at: 0.5, ap: 0.25 });
-    expect(r.warnings.join()).toMatch(/planner/);
+    expect(r.warnings.join()).toMatch(/planificador/);
   });
   it("acepta envoltorio `collections` y listas con id", () => {
     const r = importExport({ collections: { exams: [{ id: "e1", subject: "mates", title: "P1" }] } });
