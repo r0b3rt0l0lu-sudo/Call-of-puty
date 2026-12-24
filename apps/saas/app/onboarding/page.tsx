@@ -6,7 +6,6 @@ import Interruptor from "@midia/ui/components/Interruptor";
 import Objeto3D from "@midia/ui/components/Objeto3D";
 import { loadCol, patchDoc } from "@midia/ui/lib/store";
 import { FirmaVista, Firmar } from "../../components/Firma";
-import Dictar from "../../components/Dictar";
 import PasoTotal from "../../components/PasoTotal";
 import { saveConfig, session } from "../../lib/account";
 import { OBJ, olvidaPerfil, perfilVisto } from "../../lib/perfiles";
@@ -57,7 +56,7 @@ export default function Onboarding() {
       {paso === "motivo" && <>{Hl("¿Qué le preocupa o qué quiere mejorar?")}<p className="bd">La razón por la que ha abierto Ritmia.</p>
         {Object.entries(MOTIVO).map(([id, [t]]) => <button key={id} type="button" className="op op-o" onClick={() => eligeMotivo(id)}><Objeto3D kind={OBJETIVOS.find((x) => x.id === id)?.o ?? "estrella"} level={motivo === id ? 1 : 0.6} size={60} /><b>{t}</b></button>)}</>}
       {paso === "objetivo" && <>{Hl("Escriba su objetivo principal")}<p className="bd">Uno solo, y que importe de verdad, aunque hoy parezca demasiado.</p>
-        <label>Mi objetivo<textarea rows={3} maxLength={160} value={texto} placeholder={M[1]} onChange={(e) => setTexto(e.target.value)} /></label><Dictar v={texto} onChange={(t) => setTexto(t.slice(0, 160))} />
+        <label>Mi objetivo<textarea rows={3} maxLength={160} value={texto} placeholder={M[1]} onChange={(e) => setTexto(e.target.value)} /></label><p className="lb voz-h">Para decirlo con la voz, toque el micrófono.</p>
         <label>Lo que haré cada día para acercarme<span className="lb">Será el hábito que más pese en la nota.</span><input value={diario} maxLength={40} onChange={(e) => setDiario(e.target.value)} /></label><p className="lb" style={{ marginTop: 16 }}>El Coach, que funciona con Claude, tendrá en cuenta el objetivo en cada consulta.</p></>}
       {paso === "habitos" && <>{Hl("Sus primeros hábitos")}<p className="bd">Acompañan a su objetivo. Bastan dos o tres para empezar.</p>
         <div className="group">{lista.map(([k, ob, l]) => { const on = hab.includes(k); return <div key={k} className="ar"><Objeto3D kind={ob || iconFor(k, l)} level={on ? 1 : 0.15} size={44} /><span className="ar-t"><b>{l}</b></span><Interruptor on={on} label={l} onChange={(v) => setHab(v ? [...hab, k] : hab.filter((x) => x !== k))} /></div>; })}</div>
