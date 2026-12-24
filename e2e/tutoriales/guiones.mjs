@@ -30,8 +30,8 @@ export const GUIONES = [
     { t: "Si prefiere un hábito propio, puede crearlo en el apartado Hábitos.", a: async (x) => { await x.toca('.hoja >> text="Cerrar"', { tras: 200 }); await x.baja(0, 0, 200); await x.toca(vuelve("Crecimiento"), { tras: 200 }); await x.baja(fila("Hábitos"), 300, 400); await x.toca(fila("Hábitos"), { tras: 200 }); await x.baja("#cr-n", 250, 900); } }] },
 
   { id: "progreso", t: "Progreso", o: "grafica", ruta: "/progreso", desde: "/progreso", datos: { hoy: { habits: { foco: true, ejercicio: false, lectura: true, meditacion: false, agua: true }, water: 8, answers: si } }, lineas: [
-    { t: "Progreso responde a una pregunta: ¿cómo va la semana? La cifra es la nota media." },
-    { t: "Cada columna es la nota de un día, y la línea de puntos señala su meta.", a: async (x) => { await x.cerca(".sm-chart", 1.12, 800); await x.espera(2200); await x.lejos(); } },
+    { t: "Progreso responde a una pregunta: ¿cómo va la semana? La cifra es la nota media.", a: (x) => x.ladea(0, 60) },
+    { t: "Cada columna es la nota de un día, y la línea de puntos señala su meta.", a: async (x) => { await x.cerca(".sm-chart", 1.12, 700); await x.ladea(13, 600); await x.ladea(-13, 900); await x.ladea(0, 600); await x.lejos(); } },
     { t: "Si un hábito suele fallar el mismo día, Ritmia lo detecta y le propone cómo resolverlo.", a: async (x) => { await x.baja('[aria-label="Patrón detectado"]', 220, 1000); } },
     { t: "Más abajo está todo lo demás: los objetivos, el calendario, las rachas, la revisión y el tiempo.", a: async (x) => { await x.baja(fila("Objetivos de la semana"), 120, 1100); } },
     { t: "Y al final, sus indicadores: las cifras que ha elegido seguir de cerca.", a: async (x) => { await x.baja('role=heading[name="Indicadores"]', 200, 1000); } }] },

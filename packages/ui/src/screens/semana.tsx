@@ -2,6 +2,7 @@
 import { useEffect, useState } from "react";
 import { REVIEW_MODES, type Rev, habitIds, questionIds, notaOf, C, addDays, aCats, copyGoals, rutinarios, fromIso, isoDate, mondayOf, weekNota, weekRank, type WGoal, type Week } from "@midia/core";
 import { Volver } from "../components/Camino";
+import Depositos from "../components/Depositos";
 import Goals from "../components/Goals";
 import Link from "next/link";
 import PlanHoy from "../components/PlanHoy";
@@ -18,20 +19,12 @@ export function Dias({ days, mon, today }: { days: Record<string, any>; mon: str
   const rows = Array.from({ length: 7 }, (_, i) => { const d = addDays(mon, i), x = days[d]; return { d, i, x, n: x ? notaOf(x, habitIds, questionIds) : null }; }), ok = rows.filter((r) => r.n != null) as (typeof rows[number] & { n: number })[];
   const prevN = Array.from({ length: 7 }, (_, i) => days[addDays(mon, i - 7)]).filter(Boolean).map((x) => notaOf(x, habitIds, questionIds));
   const avg = ok.length ? Math.round((ok.reduce((a, r) => a + r.n, 0) / ok.length) * 10) / 10 : null, pavg = prevN.length ? prevN.reduce((a, n) => a + n, 0) / prevN.length : null;
-  const lo = ok.length > 1 ? Math.min(...ok.map((r) => r.n)) : null, hi = Math.max(0, ...ok.map((r) => r.n)), H = 170, TOP = 8, BW = 36;
+  const lo = ok.length > 1 ? Math.min(...ok.map((r) => r.n)) : null, hi = Math.max(0, ...ok.map((r) => r.n));
   return <>
     <section className="sm-top"><span className="num3d">{f(avg)}</span>
       <div><p className="lb">{ok.length ? `Media de ${ok.length} ${ok.length === 1 ? "día" : "días"}` : "Sin días con datos"}</p>
         {avg != null && pavg != null && <span className={"chip " + (avg >= pavg ? "ok" : "warn")}>{f(Math.abs(Math.round((avg - pavg) * 10) / 10))} {avg >= pavg ? "más" : "menos"} que la anterior</span>}</div></section>
-    <section className="panel sm-chart"><svg viewBox={`0 0 320 ${H + TOP + 26}`} role="img" aria-label={`Nota por día. ${rows.map((r) => `${DN[r.i]}: ${f(r.n)}`).join(", ")}`} style={{ width: "100%" }}>
-      <clipPath id="tq">{rows.map((r) => <rect key={r.i} x={5 + r.i * 45.6} y={TOP} width={BW} height={H} rx={BW / 2} />)}</clipPath>
-      <g clipPath="url(#tq)">{rows.map((r) => { const x = 5 + r.i * 45.6, h = H * (r.n ?? 0) / 10; return <g key={r.d}><rect x={x} y={TOP} width={BW} height={H} fill="var(--s-high)" />
-        {r.n != null && <rect x={x} y={TOP + H - h} width={BW} height={h} fill={r.d === today ? "var(--on)" : "var(--pri)"} />}</g>; })}</g>
-      <line x1="0" x2="320" y1={TOP + H - H * meta() / 10} y2={TOP + H - H * meta() / 10} stroke="var(--on)" strokeWidth="1.5" strokeDasharray="2 4" />
-      {rows.map((r) => { const x = 5 + r.i * 45.6 + BW / 2, y = TOP + H - H * (r.n ?? 0) / 10; return <g key={r.d} textAnchor="middle" fontSize="13" fontWeight="700">
-        {r.n != null && <text x={x} y={r.n >= 2 ? y + 24 : y - 7} fill={r.n >= 2 ? (r.d === today ? "var(--s-high)" : "var(--on-pri)") : "var(--on)"}>{f(r.n)}</text>}
-        <text x={x} y={TOP + H + 20} fill={r.d === today ? "var(--on)" : "var(--on-var)"}>{DN[r.i]}</text></g>; })}
-    </svg><p className="lb" style={{ textAlign: "center" }}>La línea marca la meta: {f(meta())}</p></section>
+    <section className="panel sm-chart"><Depositos meta={meta()} label={`Nota por día. ${rows.map((r) => `${DN[r.i]}: ${f(r.n)}`).join(", ")}`} dias={rows.map((r) => ({ l: DN[r.i], n: r.n, t: f(r.n), hoy: r.d === today }))} /></section>
     {ok.length > 0 && <Plegado>
     <div className="group">{ok.map((r) => { const hb = habitIds.filter((k) => r.x?.habits?.[k]).length, t = r.x?.tasks ?? []; return <div key={r.d} className="li pad">
       <div style={{ flex: 1 }}><p className="ti">{fromIso(r.d).toLocaleDateString("es-ES", { weekday: "long", day: "numeric" }).replace(/^./, (c) => c.toUpperCase())}
