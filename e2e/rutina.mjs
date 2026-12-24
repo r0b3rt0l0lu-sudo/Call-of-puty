@@ -7,12 +7,14 @@ p.setDefaultTimeout(8000); p.on("pageerror", (e) => errs.push(String(e))); p.on(
 const foto = async (n, full = false) => { ve(await p.evaluate(() => document.documentElement.scrollWidth <= innerWidth), n + " desborda"); if (out) { await p.waitForTimeout(800); await p.screenshot({ path: `${out}/${n}.png`, fullPage: full }); } };
 const boton = (n, d = p) => d.getByRole("button", { name: n }), lee = (k) => p.evaluate((x) => JSON.parse(localStorage.getItem(x)), k), paso = (t) => boton(new RegExp("^" + t + ".*: (hecho|pendiente)$")).click();
 await p.clock.setFixedTime(new Date("2026-12-14T07:00:00"));
-await p.goto(base + "/bienvenida"); await p.evaluate(() => { localStorage.setItem("cfg", JSON.stringify({ onboarded: true, trato: "tu", habits: [["agua", "Beber agua"], ["estudio", "Estudio"]], setup: { videos: true, revisado: "2026-12-13" } }));
+await p.goto(base + "/bienvenida"); await p.evaluate(() => { localStorage.setItem("cfg", JSON.stringify({ onboarded: true, trato: "tu", habits: [["agua", "Beber agua"], ["estudio", "Estudio"], ["lectura", "Lectura"]], setup: { videos: true, revisado: "2026-12-13" } }));
   localStorage.setItem("exams:e1", JSON.stringify({ subject: "Historia", title: "Global", date: "2027-01-15", topics: [{ id: "a", name: "La Restauración" }, { id: "b", name: "La Ilustración" }] })); });
-// sin activarla no aparece nada nuevo
-await p.goto(base + "/?p=manana"); await p.getByText("0 de 1").waitFor();
-await p.goto(base + "/personalizar?p=original"); await p.getByLabel("Usar la rutina del creador").click(); await p.waitForTimeout(1200);
-ve((await lee("cfg")).pepis.length === 5, "cinco personalidades");
+// sin elegirla no aparece nada nuevo
+await p.goto(base + "/?p=manana"); await p.getByText("0 de 1").waitFor(); await p.goto(base + "/?p=noche"); await p.getByText("0 de 5").waitFor();
+// se elige como cualquier otra rutina
+await p.goto(base + "/crecimiento?p=manana"); await boton("Ver los pasos: El día por escrito").click(); await foto("elegir-manana"); await boton("Seguir esta rutina", p.getByRole("dialog")).click(); await p.getByText("ya está en Hoy").waitFor();
+await p.goto(base + "/crecimiento?p=noche"); await p.getByRole("switch", { name: /^Balance del día/ }).click(); await p.getByText("ya está en Hoy").waitFor(); await foto("elegir-noche"); let cf = await lee("cfg"); ve(cf.routine.am.guia === "escrito" && cf.routine.pm.guia === "balance" && cf.pepis.length === 3 && cf.habits.length === 3, "solo cambian las rutinas");
+await p.goto(base + "/personalizar?p=tentaciones"); await boton("Personalidades").click(); for (const n of ["Ceder a los impulsos", "Faltar a la verdad"]) await p.locator("label", { hasText: n }).click(); await p.waitForTimeout(1200); ve((await lee("cfg")).pepis.some(([k]) => k === "t5"), "cinco personalidades");
 // cambiar un nombre conserva su identificador
 await p.goto(base + "/personalizar?p=tentaciones"); await p.getByLabel("Cambiar el nombre de Comer en exceso").fill("El comilón"); await p.keyboard.press("Tab"); await p.waitForTimeout(1200); ve((await lee("cfg")).pepis.some(([k, , l]) => k === "t2" && l === "El comilón"), "renombrar"); await foto("nombres");
 await p.goto(base + "/personalizar?p=facetas"); await p.getByLabel("Cambiar el nombre de Confianza").fill("Coraje"); await p.keyboard.press("Tab"); await p.waitForTimeout(1200);
@@ -32,4 +34,6 @@ await paso("Personalidades"); const g = (q) => p.getByRole("group", { name: q })
 await paso("Cómo te has"); for (const [k, n] of [["Valentía", 4], ["Disciplina", 5], ["Coraje", 3]]) await p.getByRole("radiogroup", { name: new RegExp("^" + k) }).getByRole("radio", { name: String(n) }).click(); await p.getByLabel("Valentía: una frase").fill("He preguntado en clase"); await p.keyboard.press("Tab"); await foto("noche-facetas", true);
 d = await lee("day:2026-12-14"); ve(d.routine.pm.planOk === "medias" && d.routine.pm.lines["Entrenar a las seis"] === "si" && d.v.confianza.s === 3 && d.v.valentia.t && d.pepi.t2 === "ok", "noche guardada");
 await p.goto(base + "/calendario"); await p.locator(".cl-d", { has: p.locator('span:text-is("14")') }).click(); await p.getByText("a medias").waitFor(); await foto("detalle");
+// al dejarla vuelven los pasos de antes y lo escrito se conserva
+await p.goto(base + "/crecimiento?p=noche"); await p.getByRole("switch", { name: /^Balance del día/ }).click(); await p.getByText("Vuelven los pasos anteriores").waitFor(); await p.goto(base + "/?p=noche"); await p.getByText("de 5").first().waitFor(); ve((await lee("day:2026-12-14")).v.valentia.s === 4, "conservado");
 ve(!errs.length, errs.join("\n")); console.log("OK"); await b.close();

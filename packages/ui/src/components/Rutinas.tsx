@@ -24,8 +24,8 @@ type Paso = { id: string; obj: string; t: string; ok: boolean; body: React.React
 type Hecho = [id: string, ok: boolean][];
 const guia = (r: Momento) => guiaDe(r, C.routine?.[r]?.guia);
 const hecho = (d: Day, r: Momento, k: string) => { const v = g(d, "routine", r, "custom", k); return typeof v === "string" ? !!v.trim() : !!v; };
-/** Pasos activos de cada rutina y si están hechos: los desactivados ni se muestran ni cuentan. Con una rutina de Crecimiento, solo los suyos. */
-const activos = (r: Momento, l: Hecho, d: Day): Hecho => guia(r)?.pasos.map((p): Hecho[number] => [p.id, hecho(d, r, p.id)]) ?? [...l.filter(([k]) => pasoActivo(C, r, k)), ...cust(r).map(([k]): Hecho[number] => [k, hecho(d, r, k)])];
+/** Pasos activos de cada rutina y si están hechos: los desactivados ni se muestran ni cuentan. Con una rutina de Crecimiento, solo los suyos; si es de pasos de serie, en su orden y con los propios al final. */
+const activos = (r: Momento, l: Hecho, d: Day): Hecho => (guia(r) && !guia(r)!.serie ? guia(r)!.pasos.map((p): Hecho[number] => [p.id, hecho(d, r, p.id)]) : [...(guia(r) ? guia(r)!.pasos.flatMap((p) => l.filter(([k]) => k === p.id && (C.pepis.length > 0 || (k !== "pepis" && k !== "metas")))) : l.filter(([k]) => pasoActivo(C, r, k))), ...cust(r).map(([k]): Hecho[number] => [k, hecho(d, r, k)])]);
 type Viejo = { t: string; d?: boolean }; // los objetivos se guardaban aparte de las tareas: los de entonces se siguen viendo
 const viejos = (d: Day) => (d.goals as Viejo[] | undefined) ?? [];
 export const hechosAm = (d: Day) => activos("am", [["plan", !!g(d, "routine", "am", "plan")?.trim()], ["metas", C.pepis.every(([k]) => !!g(d, "routine", "am", "metas", k)?.trim())], ["goals", viejos(d).length > 0 || !!d.tasks?.some((t) => t.obj)]], d);
@@ -36,7 +36,7 @@ export const hechosMd = (d: Day) => activos("md", [], d);
 /** Un paso por pantalla. Su objeto se llena al completarlo y arriba queda la fila de pasos para saltar entre ellos. */
 const Pasos = ({ title, hechos, cuerpo, r, d, set, dis, alSalir }: { /** Guarda lo escrito y aún sin guardar al dejar el paso. */ alSalir?: () => void; title: string; hechos: Hecho; cuerpo: Record<string, [obj: string, t: string, body: React.ReactNode]> } & Pick<P, "d" | "set" | "dis"> & { r: Momento }) => {
   const G = guia(r), pon = (id: string, v: unknown) => set(["routine", r, "custom", id], v);
-  const pasos: Paso[] = hechos.map(([id, ok]) => { const q = G?.pasos.find((x) => x.id === id);
+  const pasos: Paso[] = hechos.map(([id, ok]) => { const q = !G?.serie && G?.pasos.find((x) => x.id === id);
     if (q) return { id, obj: q.o, t: q.t, ok, body: <div key={id} className="guia"><p className="bd">{q.d}</p>
       {q.min && <div className="stretch"><Crono min={q.min} dis={dis} fin={() => { if (!q.escribe) pon(id, true); }} /></div>}
       {q.escribe ? <textarea defaultValue={g(d, "routine", r, "custom", id) ?? ""} disabled={dis} maxLength={2000} aria-label={q.t} placeholder={q.escribe} onBlur={(e) => pon(id, e.target.value)} /> : <Check on={ok} dis={dis} onChange={(v) => pon(id, v)}>Hecho</Check>}</div> };
@@ -77,7 +77,7 @@ export function Manana({ d, set, dis, hour, isToday, iso }: P & { iso: string })
 export const Tarde = ({ d, set, dis }: P) => <Pasos title="Rutina de la tarde" r="md" d={d} set={set} dis={dis} hechos={hechosMd(d)} cuerpo={{}} />;
 
 export function Noche({ d, set, dis, isToday }: P) {
-  const am = g(d, "routine", "am") ?? {}, dia = pasoActivo(C, "am", "plan") && am.plan?.trim(), lineas = [...new Set(String(dia || "").split("\n").map((l) => l.trim()).filter(Boolean))], pm = g(d, "routine", "pm") ?? {}, pepi = (d.pepi as Record<string, string> | undefined) ?? {}, sm = C.routine?.stretchMin ?? 5;
+  const am = g(d, "routine", "am") ?? {}, dia = am.plan?.trim(), lineas = [...new Set(String(dia || "").split("\n").map((l) => l.trim()).filter(Boolean))], pm = g(d, "routine", "pm") ?? {}, pepi = (d.pepi as Record<string, string> | undefined) ?? {}, sm = C.routine?.stretchMin ?? 5;
   return <Pasos title="Rutina de la noche" r="pm" d={d} set={set} dis={dis} hechos={hechosPm(d)} cuerpo={{
     auto: ["bocadillo", "Autosugestión", <Check key="t" on={!!pm.auto} dis={dis} onChange={(v) => set(["routine", "pm", "auto"], v)}>He leído mis frases de autosugestión</Check>],
     review: ["telefono", "Comunicación", <div key="t"><label className="mini">Aspectos positivos<textarea defaultValue={g(d, "comm", "win") ?? ""} disabled={dis} maxLength={300} onBlur={(e) => set(["comm", "win"], e.target.value)} /></label>
@@ -85,7 +85,7 @@ export function Noche({ d, set, dis, isToday }: P) {
     pepis: ["escoba", tentName(), <div key="t">{dia && <div className="dia-e"><p className="lb">{ud("Lo que escribió esta mañana", "Lo que escribiste esta mañana")}</p>{lineas.length > 1 ? lineas.map((l) => <SiNo key={l} q={l} v={pm.lines?.[l]} dis={dis} onChange={(v) => set(["routine", "pm", "lines"], { ...pm.lines, [l]: v })} />) : <p>{dia}</p>}<SiNo q={ud("En conjunto, ¿ha sido como quería?", "En conjunto, ¿ha sido como querías?")} medias v={pm.planOk} dis={dis} onChange={(v) => set(["routine", "pm", "planOk"], v)} /></div>}
       <p className="sub">¿Se ha evitado hoy?</p>
       {C.pepis.map(([k, , l]) => <Fragment key={k}><SiNo q={sinEmoji(l)} v={pepi[k] && (pepi[k] === "ok" ? "si" : "no")} dis={dis} onChange={(v) => set(["pepi", k], v === "si" ? "ok" : "fall")} />{am.metas?.[k]?.trim() && <p className="sub meta-d">Objetivo de hoy: {am.metas[k]}</p>}</Fragment>)}</div>],
-    facetas: ["trofeo", ud("Cómo se ha portado hoy", "Cómo te has portado hoy"), <div key="t">{C.virtues.map(([k, l]) => <div key={k} className="faceta"><h3>{l}</h3>
+    facetas: ["cumbre", ud("Cómo se ha portado hoy", "Cómo te has portado hoy"), <div key="t">{C.virtues.map(([k, l]) => <div key={k} className="faceta"><h3>{l}</h3>
       <div className="pg" role="radiogroup" aria-label={`${l}, del 1 al 5`}>{[1, 2, 3, 4, 5].map((n) => <button key={n} type="button" role="radio" aria-checked={g(d, "v", k, "s") === n} disabled={dis} onClick={() => set(["v", k, "s"], n)}>{n}</button>)}</div>
       <input defaultValue={g(d, "v", k, "t") ?? ""} disabled={dis} maxLength={300} aria-label={`${l}: una frase`} placeholder="Una frase corta" onBlur={(e) => set(["v", k, "t"], e.target.value)} /></div>)}</div>],
     stretch: ["zapatilla", `Estiramiento de ${sm} min`, <div key="t" className="stretch"><Crono min={sm} dis={dis} fin={() => { if (isToday) set(["routine", "pm", "stretch"], true); }} />

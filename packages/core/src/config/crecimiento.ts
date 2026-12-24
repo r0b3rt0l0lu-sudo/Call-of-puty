@@ -12,13 +12,17 @@ export const GRADOS: Record<Grado, [string, string, string]> = {
 };
 /** `min` pone un temporizador en el paso; `escribe` lo convierte en un texto, con esa indicación. */
 export type PasoGuia = { id: string; o: string; t: string; d: string; min?: number; escribe?: string };
-type Ficha = { id: string; o: string; t: string; de: string; g: Grado; dura: string; que: string; aviso?: string; fuente: [texto: string, url: string] };
-export type Guia = Ficha & { r: Momento; pasos: PasoGuia[] };
+type Ficha = { id: string; o: string; t: string; de: string; g: Grado; dura: string; que: string; aviso?: string; /** Las rutinas propias de Ritmia no citan ninguna. */ fuente?: [texto: string, url: string] };
+export type Guia = Ficha & { r: Momento; /** Sus pasos son los de serie de Ritmia (mismos ids): se rellenan y se guardan igual que ellos. */ serie?: boolean; pasos: PasoGuia[] };
 export type Tecnica = Ficha & { min?: string; meta?: { n: number; unit: string } };
 export type Reto = Ficha & { obj: string };
 const p = (id: string, o: string, t: string, d: string, x: Partial<PasoGuia> = {}): PasoGuia => ({ id, o, t, d, ...x });
 
 export const GUIAS: Guia[] = [
+  { id: "escrito", r: "am", serie: true, o: "lapiz", t: "El día por escrito", de: "La rutina del creador de Ritmia", g: 1, dura: "10 min", que: "Escribir cómo se quiere que sea el día y ponerse un objetivo sobre cada cosa que se evita. Por la noche se comprueba con «Balance del día».", pasos: [
+      p("plan", "libro", "Escribir el día", "Con las propias palabras, y cuánto se quiere estudiar o trabajar."),
+      p("metas", "escudo", "Un objetivo para cada personalidad", "Qué se propone hoy con cada cosa que se evita."),
+      p("goals", "diana", "Objetivos del día", "Los más importantes, que pasan a las tareas.")] },
   { id: "fogg", r: "am", o: "vinilo", t: "Buen comienzo", de: "BJ Fogg, Universidad de Stanford", g: 1, dura: "5 min", que: "Tres gestos mínimos del investigador del comportamiento que creó el método Tiny Habits, unidos al momento de poner los pies en el suelo.",
     fuente: ["BJ Fogg, entrevista en NPR", "https://www.npr.org/transcripts/nx-s1-5675362"], pasos: [
       p("fogg1", "huella", "Pies en el suelo", "Decir en voz alta: «Va a ser un gran día»."),
@@ -150,6 +154,13 @@ export const GUIAS: Guia[] = [
       p("circuito3", "llama", "Los cuatro últimos", "Rodillas arriba, zancadas, flexión con giro y plancha lateral.", { min: 3 }),
       p("circuito4", "hoja", "Volver a la calma", "Caminar y respirar hasta recuperar el pulso.", { min: 3 })] },
 
+  { id: "balance", r: "pm", serie: true, o: "estrella", t: "Balance del día", de: "La rutina del creador de Ritmia", g: 1, dura: "15 min", que: "Comprobar si se ha cumplido lo escrito por la mañana, puntuarse y dar las gracias. Va bien con «El día por escrito», aunque también se puede seguir sola.", pasos: [
+      p("auto", "bocadillo", "Autosugestión", "Leer las frases propias."),
+      p("pepis", "escoba", "Personalidades", "Si el día ha sido como se escribió y si se ha evitado cada cosa."),
+      p("review", "telefono", "Comunicación", "Qué ha ido bien y qué se puede mejorar."),
+      p("facetas", "cumbre", "Facetas del 1 al 5", "Valentía, disciplina, resiliencia y las demás, con una frase."),
+      p("stretch", "zapatilla", "Estiramiento", "Unos minutos con temporizador."),
+      p("thanks", "estrella", "Agradecimiento", "Dar las gracias por escrito.")] },
   { id: "seligman", r: "pm", o: "tarro", t: "Tres cosas buenas", de: "Martin Seligman", g: 1, dura: "10 min", que: "Anotar tres cosas que han ido bien y su causa. En el estudio de 2005, una semana de práctica se asoció con más bienestar hasta seis meses después.",
     fuente: ["Seligman, Steen, Park y Peterson, 2005", "https://psykologtidsskriftet.no/fagartikkel/2005/10/positive-psychology-progress-empirical-validation-interventions"], pasos: [
       p("seligman1", "estrella", "La primera", "Algo que ha ido bien hoy y por qué ha ocurrido.", { escribe: "Ha ido bien… porque…" }),
@@ -299,14 +310,14 @@ export const OBJETIVOS: Objetivo[] = [
   { id: "foco", o: "diana", t: "Concentrarse", corto: "Concentración", que: "Menos distracciones y un trabajo que cunde.", grupo: ["lejos", "ojos", "lotes"], ids: ["foco", "pausa", "newport", "redes", "aprender", "lejos", "ojos", "rana", "recuerdo", "repaso", "lotes", "sinredes"] },
   { id: "relaciones", o: "corazon", t: "Cuidar las relaciones", corto: "Relaciones", que: "Dedicar atención a la pareja, la familia y las amistades.", grupo: ["conversacion", "abrazo", "gracias", "noticias"], ids: ["vinculo", "pareja", "conversacion", "abrazo", "gracias", "noticias", "escuchar", "amabilidad", "amigo", "desconocido", "gratitud", "voluntario"] },
   { id: "animo", o: "sol", t: "Sentirse mejor", corto: "Ánimo", que: "Prestar atención a lo bueno y reservar tiempo para disfrutar.", grupo: ["emocion", "paseo", "lectura30", "aficion"], ids: ["fogg", "valores", "saborear", "seligman", "lectura30", "aficion", "emocion", "paseo", "asombro", "museo", "mejoryo"] },
-  { id: "metas", o: "bandera", t: "Cumplir las metas", corto: "Metas", que: "Convertir los propósitos en costumbre.", grupo: ["minimo", "sientonces", "seguimiento", "tentacion"], ids: ["elrod6", "minimo", "sientonces", "seguimiento", "woop", "tentacion", "semanal", "miedo"] },
+  { id: "metas", o: "bandera", t: "Cumplir las metas", corto: "Metas", que: "Convertir los propósitos en costumbre.", grupo: ["minimo", "sientonces", "seguimiento", "tentacion"], ids: ["escrito", "balance", "elrod6", "minimo", "sientonces", "seguimiento", "woop", "tentacion", "semanal", "miedo"] },
 ];
 /** Para quien no sabe por dónde empezar: un poco de cada cosa. */
 export const ESENCIAL: Objetivo = { id: "esencial", o: "estrella", t: "Lo esencial", corto: "Lo esencial", que: "Un poco de cada cosa: sueño, movimiento, comida, lectura y buena compañía.", grupo: ["pasos", "dormir", "hora", "raciones", "conversacion", "lectura30"], ids: [] };
 export const delGrupo = (f: Objetivo): Tecnica[] => f.grupo.map((id) => [...HABITOS, ...TECNICAS].find((x) => x.id === id)!);
 
 /** Objetos 3D propios del apartado, además de los 35 de hábitos. El tomate ya no tiene ficha, pero quien siguió los pomodoros conserva el hábito. */
-export const OBJ_CRECIMIENTO: string[] = ["tomate", ...Object.values(GRADOS).map(([o]) => o), "bandera", ...[...GUIAS, ...HABITOS, ...TECNICAS, ...RETOS].map((x) => x.o)];
+export const OBJ_CRECIMIENTO: string[] = ["tomate", ...Object.values(GRADOS).map(([o]) => o), "bandera", ...[...GUIAS.filter((g) => !g.serie), ...HABITOS, ...TECNICAS, ...RETOS].map((x) => x.o)];
 
 export const guiaDe = (r: Momento, id?: string): Guia | undefined => GUIAS.find((x) => x.r === r && x.id === id);
 export const idTecnica = (t: Tecnica) => "cr-" + t.id;
