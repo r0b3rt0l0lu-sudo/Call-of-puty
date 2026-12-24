@@ -24,7 +24,7 @@ RITMIA_CLAVE=/ruta/ritmia.jks RITMIA_CLAVE_PASS=… gradle bundleRelease     # .
 Con cada versión nueva se sube `versionCode` en `build.gradle`. Si cambia el dominio, se cambia `ritmia.origen` en `gradle.properties` y se vuelve a compilar.
 
 ## Widgets
-Los dibuja la web (`apps/saas/lib/pintaWidget.ts`) y los manda al abrir Ritmia y con cada cambio (`lib/puente.ts`), por el canal `postMessage` de Chrome. La app de Android solo guarda la imagen y la enseña: cambiar el dibujo no obliga a instalar nada. Se manda también el día siguiente en blanco, para que cambien a medianoche. Al cerrar la sesión se borran. Prueba: `node e2e/widgets.mjs http://localhost:3200`.
+Los dibuja la web (`apps/saas/lib/pintaWidget.ts`) y los manda al abrir Ritmia y con cada cambio (`lib/puente.ts`), por el canal `postMessage` de Chrome. La app de Android solo guarda la imagen y la enseña: cambiar el dibujo no obliga a instalar nada. Solo van dentro de la app los nombres y las muestras del menú de widgets de Android. El interruptor «Mostrar nombres y objetivo» se guarda en cada dispositivo. Se manda también el día siguiente en blanco, para que cambien a medianoche. Al cerrar la sesión se borran. Prueba: `node e2e/widgets.mjs http://localhost:3200`.
 
 ## Pasos para Google Play
 1. Despliega `apps/saas`. Comprueba que `/manifest.webmanifest` y `/.well-known/assetlinks.json` cargan.
