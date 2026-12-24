@@ -23,13 +23,18 @@ const MOTIVO: Record<string, [string, string, string]> = {
   metas: ["No cumplo lo que me propongo", "Abrir mi propio negocio este año", "Dar un paso hacia mi meta"],
   otro: ["Es otra cosa", "Eso que llevo tiempo queriendo cambiar", "Dar un paso hacia mi meta"],
 };
+const BORRADOR = "entrada", enUrl = () => Math.min(4, +location.hash.slice(1) || 0);
 type Paso = "dia" | "motivo" | "objetivo" | "habitos" | "firma" | "hecho";
 /** Entrada: qué le trae, su objetivo principal escrito por la persona, los primeros hábitos y una firma simbólica. Quien ya eligió su tipo de día en la portada no lo repite. */
 export default function Onboarding() {
   const r = useRouter(), [pasos, setPasos] = useState<Paso[]>([]), [n, setN] = useState(0), [perfil, setPerfil] = useState(""), [motivo, setMotivo] = useState(""), [texto, setTexto] = useState(""), [diario, setDiario] = useState("");
   const [hab, setHab] = useState<string[]>([]), [firma, setFirma] = useState(""), [escribe, setEscribe] = useState(false), [busy, setBusy] = useState(false), [err, setErr] = useState(""), [total, setTotal] = useState(false), h1 = useRef<HTMLHeadingElement>(null);
-  useEffect(() => { if (C.onboarded) { r.replace("/"); return; } const v = perfilVisto(), hay = PROFILES.some((p) => p.id === v); if (hay) setPerfil(v); setPasos([...(hay ? [] : ["dia" as const]), "motivo", "objetivo", "habitos", "firma", "hecho"]); }, []); // eslint-disable-line
-  const ve = (k: number) => { setN(k); setErr(""); };
+  useEffect(() => { if (C.onboarded) { r.replace("/"); return; } const v = perfilVisto(), hay = PROFILES.some((p) => p.id === v); if (hay) setPerfil(v); setPasos([...(hay ? [] : ["dia" as const]), "motivo", "objetivo", "habitos", "firma", "hecho"]);
+    try { const b = JSON.parse(sessionStorage.getItem(BORRADOR) ?? "null"); if (b) { if (!hay) setPerfil(b.perfil); setMotivo(b.motivo); setTexto(b.texto); setDiario(b.diario); setHab(b.hab); if (b.motivo) setN(enUrl()); } } catch { /* sin almacenamiento */ }
+    // Cada paso es una entrada del historial: el botón Atrás del móvil vuelve al paso anterior en vez de salir y perder lo escrito
+    const atras = () => { if (!C.onboarded) { setN(enUrl()); setErr(""); } }; addEventListener("popstate", atras); return () => removeEventListener("popstate", atras); }, []); // eslint-disable-line
+  useEffect(() => { if (pasos.length && !C.onboarded) try { sessionStorage.setItem(BORRADOR, JSON.stringify({ perfil, motivo, texto, diario, hab })); } catch { /* sin almacenamiento */ } }, [pasos, perfil, motivo, texto, diario, hab]);
+  const ve = (k: number) => { history.pushState(null, "", "#" + k); setN(k); setErr(""); };
   useEffect(() => { if (n) { scrollTo(0, 0); h1.current?.focus({ preventScroll: true }); } }, [n]);
   if (!pasos.length) return <main aria-busy="true"><p>Cargando…</p></main>;
   const paso = pasos[n], sig = () => ve(n + 1), M = MOTIVO[motivo] ?? MOTIVO.otro, o = OBJETIVOS.find((x) => x.id === motivo)?.o ?? "estrella", lista = perfil ? habitosEntrada(perfil, motivo) : [];
@@ -40,7 +45,8 @@ export default function Onboarding() {
     if (big.length < 5 && !big.some((g) => g.text === t)) await patchDoc("weeks", mon, ["big"], [...big, { text: t, done: false }]); // también es el objetivo disruptivo de la semana
     await saveConfig(s.id, configEntrada({ perfil, objetivo: motivo, texto, diario, habitos: hab, firma, hoy }));
     olvidaPerfil(); olvidaVistas(); try { localStorage.removeItem("hwPref"); } catch { /* sin almacenamiento */ } // los pesos cambiados en este navegador con otra cuenta no pasan a la nueva
-    sig();
+    try { sessionStorage.removeItem(BORRADOR); } catch { /* sin almacenamiento */ }
+    setN(n + 1); history.go(-n); // sellado: los pasos salen del historial
   } catch { setErr("No se ha podido guardar. Compruebe la conexión e inténtelo de nuevo."); } setBusy(false); };
   const Hl = (t: string) => <h1 className="hl" ref={h1} tabIndex={-1}>{t}</h1>, valida = firma.startsWith("t:") ? firma.trim().length > 3 : firma.length > 40;
   const pie = (b: string, ok: boolean, f: () => void) => <div className="en-f">{err && <p className="msg" role="alert">{err}</p>}<button type="button" className="b b-fill" disabled={!ok || busy} aria-busy={busy} onClick={f}>{b}</button></div>;
@@ -49,7 +55,7 @@ export default function Onboarding() {
     <div className="en-f"><button type="button" className="b b-fill" onClick={() => r.replace("/")}>Empezar mi primer día</button><button type="button" className="b b-text" onClick={() => setTotal(true)}>Ir ya a la versión total</button></div>
     {total && <PasoTotal onClose={() => setTotal(false)} />}</main>;
   return <main className="en">
-    <div className="en-p">{n > 0 && <button type="button" className="ib" aria-label="Volver al paso anterior" onClick={() => ve(n - 1)}><svg width="24" height="24" viewBox="0 0 24 24" fill="none" stroke="currentColor" strokeWidth="2" strokeLinecap="round" strokeLinejoin="round" aria-hidden><path d="M19 12H5M11 6l-6 6 6 6" /></svg></button>}<div role="progressbar" aria-label="Pasos de la entrada" aria-valuemin={1} aria-valuemax={pasos.length - 1} aria-valuenow={n + 1}><i style={{ width: `${((n + 1) / (pasos.length - 1)) * 100}%` }} /></div></div>
+    <div className="en-p">{n > 0 && <button type="button" className="ib" aria-label="Volver al paso anterior" onClick={() => history.back()}><svg width="24" height="24" viewBox="0 0 24 24" fill="none" stroke="currentColor" strokeWidth="2" strokeLinecap="round" strokeLinejoin="round" aria-hidden><path d="M19 12H5M11 6l-6 6 6 6" /></svg></button>}<div role="progressbar" aria-label="Pasos de la entrada" aria-valuemin={1} aria-valuemax={pasos.length - 1} aria-valuenow={n + 1}><i style={{ width: `${((n + 1) / (pasos.length - 1)) * 100}%` }} /></div></div>
     <div key={paso} className="en-c">
       {paso === "dia" && <>{Hl("¿Cómo es su día?")}<p className="bd">Con esto se preparan las rutinas. Todo se puede cambiar después.</p>
         {PROFILES.map((p) => <button key={p.id} type="button" className="op op-o" onClick={() => { if (p.id !== perfil) { setPerfil(p.id); setMotivo(""); } sig(); }}><Objeto3D kind={OBJ[p.id] ?? "estrella"} level={perfil === p.id ? 1 : 0.6} size={60} /><span><b>{p.name}</b><br /><small>{p.desc}</small></span></button>)}</>}
@@ -57,7 +63,7 @@ export default function Onboarding() {
         {Object.entries(MOTIVO).map(([id, [t]]) => <button key={id} type="button" className="op op-o" onClick={() => eligeMotivo(id)}><Objeto3D kind={OBJETIVOS.find((x) => x.id === id)?.o ?? "estrella"} level={motivo === id ? 1 : 0.6} size={60} /><b>{t}</b></button>)}</>}
       {paso === "objetivo" && <>{Hl("Escriba su objetivo principal")}<p className="bd">Uno solo, y que importe de verdad, aunque hoy parezca demasiado.</p>
         <label>Mi objetivo<textarea rows={3} maxLength={160} value={texto} placeholder={M[1]} onChange={(e) => setTexto(e.target.value)} /></label><p className="lb voz-h">Para decirlo con la voz, toque el micrófono.</p>
-        <label>Lo que haré cada día para acercarme<span className="lb">Será el hábito que más pese en la nota.</span><input value={diario} maxLength={40} onChange={(e) => setDiario(e.target.value)} /></label><p className="lb" style={{ marginTop: 16 }}>El Coach, que funciona con Claude, tendrá en cuenta el objetivo en cada consulta.</p></>}
+        <label>Lo que haré cada día para acercarme<span className="lb">Cada día recibirá una nota de 0 a 10. Este hábito será el que más cuente.</span><input value={diario} maxLength={40} onChange={(e) => setDiario(e.target.value)} /></label><p className="lb" style={{ marginTop: 16 }}>El Coach, que funciona con Claude, tendrá en cuenta el objetivo en cada consulta.</p></>}
       {paso === "habitos" && <>{Hl("Sus primeros hábitos")}<p className="bd">Acompañan a su objetivo. Bastan dos o tres para empezar.</p>
         <div className="group">{lista.map(([k, ob, l]) => { const on = hab.includes(k); return <div key={k} className="ar"><Objeto3D kind={ob || iconFor(k, l)} level={on ? 1 : 0.15} size={44} /><span className="ar-t"><b>{l}</b></span><Interruptor on={on} label={l} onChange={(v) => setHab(v ? [...hab, k] : hab.filter((x) => x !== k))} /></div>; })}</div>
         {hab.length < 2 && <p className="lb" role="status">Elija al menos dos.</p>}</>}

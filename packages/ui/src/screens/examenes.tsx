@@ -1,6 +1,7 @@
 "use client";
 import { useEffect, useState } from "react";
-import { ud, RATING, addMinutes, alMenos, daysLeft, dayMin, examMin, hoursFmt, isoDate, poolToTopic, rate, topicColor, topicMin, type Exam, type Topic } from "@midia/core";
+import { ud, enLight, RATING, addMinutes, alMenos, daysLeft, dayMin, examMin, hoursFmt, isoDate, poolToTopic, rate, topicColor, topicMin, type Exam, type Topic } from "@midia/core";
+import { Volver } from "../components/Camino";
 import { deleteDoc, loadCol, patchDoc, putDoc } from "../lib/store";
 import { cambiaHoras } from "../lib/tiempo";
 import { VALORA } from "../lib/texto";
@@ -31,12 +32,12 @@ export default function Examenes() {
   const list = Object.entries(ex).sort(([, a], [, b]) => (a.date >= today ? 0 : 1) - (b.date >= today ? 0 : 1) || a.date.localeCompare(b.date));
   const subjects = [...new Set([...Object.values(ex).map((e) => e.subject), ...Object.keys(pool)])];
   const bagMin = (s: string) => Object.values(pool[s] ?? {}).reduce((a, b) => a + b, 0);
-  return <main><h1>Exámenes</h1>
-    <section className="card"><h2>{list.length ? "Nuevo examen" : ud("Añada su primer examen", "Apunta tu primer examen")}</h2><form className="add" onSubmit={add}>
-      <input value={f.subject} onChange={(e) => setF({ ...f, subject: e.target.value })} placeholder="Asignatura" aria-label="Asignatura" maxLength={60} list="subjs" /><datalist id="subjs">{subjects.map((s) => <option key={s} value={s} />)}</datalist>
-      <input value={f.title} onChange={(e) => setF({ ...f, title: e.target.value })} placeholder="Título" aria-label="Título" maxLength={80} />
-      <input value={f.sub} onChange={(e) => setF({ ...f, sub: e.target.value })} placeholder="Subtítulo (opcional)" aria-label="Subtítulo" maxLength={80} />
-      <input type="date" value={f.date} onChange={(e) => setF({ ...f, date: e.target.value })} aria-label="Fecha" /><button type="submit">Añadir</button></form></section>
+  return <main>{enLight() ? <header className="dh"><Volver href="/mas" a="Más" /><h1 className="hl" style={{ flex: 1 }}>Exámenes</h1></header> : <h1>Exámenes</h1>}
+    <section className="card"><h2>{list.length ? "Nuevo examen" : ud("Añada su primer examen", "Apunta tu primer examen")}</h2><form onSubmit={add}><div className="hrs">
+      <label>Asignatura<input aria-label="Asignatura" value={f.subject} onChange={(e) => setF({ ...f, subject: e.target.value })} maxLength={60} list="subjs" /></label><datalist id="subjs">{subjects.map((s) => <option key={s} value={s} />)}</datalist>
+      <label>Título<input aria-label="Título" value={f.title} onChange={(e) => setF({ ...f, title: e.target.value })} maxLength={80} /></label>
+      <label>Subtítulo (opcional)<input value={f.sub} onChange={(e) => setF({ ...f, sub: e.target.value })} maxLength={80} /></label>
+      <label>Fecha<input aria-label="Fecha" type="date" value={f.date} onChange={(e) => setF({ ...f, date: e.target.value })} /></label></div><p className="add" style={{ marginTop: 12 }}><button type="submit">Añadir</button></p></form></section>
     {subjects.length > 0 && <section className="card"><h2>Por asignatura</h2><ul>{subjects.map((s) => { const exs = Object.values(ex).filter((e) => e.subject === s), tot = exs.reduce((a, e) => a + examMin(e), 0) + bagMin(s), nx = exs.filter((e) => e.date >= today).sort((a, b) => a.date.localeCompare(b.date))[0];
       return <li key={s} style={{ padding: "4px 0" }}><b>{s}</b> · {exs.length} {exs.length === 1 ? "examen" : "exámenes"} · {hoursFmt(tot)}{nx ? ` · próximo en ${daysLeft(nx.date, today)} d` : ""}
         <div className="pg" aria-label={`Bolsa sin examen de ${s}`}><small className="sub">Sin examen aún: {hoursFmt(bagMin(s))} (hoy {pool[s]?.[today] ?? 0} min)</small>{[15, 30, 45, 60, -15].map((m) => <button key={m} aria-label={`${m > 0 ? "Sumar" : "Restar"} ${Math.abs(m)} minutos a la bolsa de ${s}`} onClick={() => { const p = { ...pool, [s]: { ...pool[s], [today]: Math.max(0, (pool[s]?.[today] ?? 0) + m) } }; savePool(p); alDia(ex, p); }}>{m > 0 ? "+" : "−"}{Math.abs(m)}</button>)}</div></li>; })}</ul></section>}

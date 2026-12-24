@@ -49,7 +49,7 @@ const Pasos = ({ title, hechos, cuerpo, r, d, set, dis, alSalir }: { /** Guarda 
     <div className="pasos-n">{pasos.map((x, n) => <button key={x.id} type="button" aria-label={`${x.t}: ${x.ok ? "hecho" : "pendiente"}`} aria-current={n === i ? "step" : undefined} onClick={() => ve(n)}><i className={x.ok ? "on" : undefined} /></button>)}</div>
     <div key={p.id} className="paso" style={{ ["--ir" as string]: ir }}><Objeto3D kind={p.obj} level={p.ok ? 1 : 0.12} size={132} /><h2 className="ti">{p.t}</h2>{p.body}</div>
     {enLight() ? <div className="pasos-f">{pasos.length > 1 && <button type="button" className="b b-tonal" disabled={i === 0} onClick={() => ve(i - 1)}>Anterior</button>}{i < pasos.length - 1 ? <button type="button" className="b" onClick={() => ve(i + 1)}>Siguiente</button> : <a className="b" href="/" onClick={(e) => { alSalir?.(); irA(e, "/"); }}>Terminar</a>}</div>
-      : <div className="pasos-f"><button type="button" className="b b-tonal" disabled={i === 0} onClick={() => ve(i - 1)}>Anterior</button><button type="button" className="b" disabled={i >= pasos.length - 1} onClick={() => ve(i + 1)}>Siguiente</button></div>}
+      : pasos.length > 1 && <div className="pasos-f"><button type="button" className="b b-tonal" disabled={i === 0} onClick={() => ve(i - 1)}>Anterior</button><button type="button" className="b" disabled={i >= pasos.length - 1} onClick={() => ve(i + 1)}>Siguiente</button></div>}
     {C.onboarded && <p className="pasos-c"><Link className="b b-text" href={"/crecimiento?p=" + PARTE_DE[r]}>{G ? "Cambiar de rutina" : "Elegir una rutina en Crecimiento"}</Link></p>}</section>;
 };
 
@@ -58,11 +58,11 @@ export function Manana({ d, set, dis, hour, isToday }: P) {
   const [lo, hi] = C.goalsWindow, canWrite = isToday && hour >= lo && hour < hi && !dis;
   const [draft, setDraft] = useState(() => Array<string>(nObj()).fill(""));
   const guarda = () => { const t = draft.map((x) => x.trim().slice(0, 140)).filter(Boolean); if (t.length) set(["tasks"], [...tasks, ...t.map((text): Task => ({ text, done: false, imp: 3, obj: true }))]); };
-  return <Pasos alSalir={() => { if (enLight() && !hay && canWrite) guarda(); }} title="Rutina de la mañana" r="am" d={d} set={set} dis={dis} hechos={hechosAm(d)} cuerpo={{
+  return <Pasos alSalir={() => { if (!hay && canWrite) guarda(); }} title="Rutina de la mañana" r="am" d={d} set={set} dis={dis} hechos={hechosAm(d)} cuerpo={{
     goals: ["diana", ["Objetivo del día", "Dos objetivos del día", "Tres objetivos del día"][nObj() - 1], hay ? <div key="t">{old.map((x, i) => <Check key={"v" + i} on={!!x.d} dis={dis} onChange={(v) => set(["goals"], old.map((y, j) => (j === i ? { ...y, d: v } : y)))}>{x.t}</Check>)}
         {tasks.map((x, i) => x.obj && <Check key={i} on={x.done} dis={dis} onChange={(done) => set(["tasks"], tasks.map((y, j) => (j === i ? { ...y, done } : y)))}>{x.text}</Check>)}</div>
       : canWrite ? <div className="goal-in"><p className="lb">Se añaden a las Tareas de hoy con importancia alta.</p>{draft.map((v, i) => <input key={i} value={v} maxLength={140} aria-label={`Objetivo ${i + 1}`} placeholder={`Objetivo ${i + 1}`} onChange={(e) => setDraft(draft.map((y, j) => (j === i ? e.target.value : y)))} />)}<button className="btn" onClick={guarda}>Guardar objetivos</button></div>
-      : <p className="empty">{isToday ? (hour < lo ? ud(`Podrá escribirlos de ${lo}:00 a ${hi}:00.`, `Podrás escribirlos de ${lo}:00 a ${hi}:00.`) : hour >= hi ? `El horario para escribirlos (${lo}:00–${hi}:00) ya ha terminado.` : "") : "Sin objetivos este día."}</p>],
+      : <div><p className="empty">{!isToday ? "Sin objetivos este día." : `Se escriben de ${lo}:00 a ${hi}:00. ${hour >= hi ? ud("Mañana podrá hacerlo.", "Mañana podrás hacerlo.") : ""}`}</p>{isToday && C.onboarded && <p className="pasos-c"><Link className="b b-text" href="/personalizar?p=horario">Cambiar ese horario</Link></p>}</div>],
   }} />;
 }
 
