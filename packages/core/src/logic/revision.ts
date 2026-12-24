@@ -1,13 +1,14 @@
 import { addDays, fromIso } from "../dates";
 import type { Days } from "../types";
+import { pausado } from "./pausa";
 import type { WGoal } from "./week";
 
 export type GridRow = { id: string; cells: (boolean | null)[]; done: number; total: number };
-/** Rejilla hábito × día de los n días que terminan en `end`. null = ese día no tiene datos (no es lo mismo que «no hecho»). */
+/** Rejilla hábito × día de los n días que terminan en `end`. null = ese día no tiene datos o está en pausa (no es lo mismo que «no hecho»). */
 export function habitGrid(days: Days, habitIds: string[], end: string, n = 7): { dates: string[]; rows: GridRow[] } {
   const dates = Array.from({ length: n }, (_, i) => addDays(end, i - n + 1));
   const rows = habitIds.map((id) => {
-    const cells = dates.map((d) => (days[d] ? !!days[d].habits?.[id] : null));
+    const cells = dates.map((d) => (days[d]?.habits?.[id] ? true : days[d] && !pausado(days[d], id) ? false : null));
     return { id, cells, done: cells.filter((c) => c === true).length, total: cells.filter((c) => c != null).length };
   });
   return { dates, rows };
@@ -27,7 +28,7 @@ export type WeekReview = { bien?: string; mal?: string; notas?: string; cargas?:
 export type Rev = Partial<Record<ReviewMode, WGoal[]>>;
 
 /** Lo que la IA necesita: objetivos de la revisión sin cumplir, para el plan y el Coach. */
-export const pendingRev = (rev?: Rev) => Object.fromEntries(Object.entries(rev ?? {}).map(([k, l]) => [k, (l ?? []).filter((g) => !g.done).map((g) => g.text)]).filter(([, l]) => (l as string[]).length));
+export const pendingRev = (rev?: Rev) => Object.fromEntries(Object.entries(rev ?? {}).map(([k, l]) => [k, (l ?? []).filter((g) => !g.done && !g.pausa).map((g) => g.text)]).filter(([, l]) => (l as string[]).length));
 
 /** Media de las notas de comunicación (1–5) de una revisión; null si no puntuó ninguna. */
 export const ratingAvg = (r?: WeekReview) => { const v = Object.values(r?.ratings ?? {}); return v.length ? Math.round((v.reduce((a, b) => a + b, 0) / v.length) * 10) / 10 : null; };
