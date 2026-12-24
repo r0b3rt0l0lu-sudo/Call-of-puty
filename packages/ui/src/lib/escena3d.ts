@@ -93,3 +93,10 @@ export function crea(cv: HTMLCanvasElement, kind: string, size: number, level: n
     quita() { todas.delete(p); io.unobserve(cv); p.tx?.dispose(); },
   };
 }
+/** Un objeto quieto, ya lleno hasta `level`, en un canvas suelto (los widgets de Android). `px` como mucho 640. */
+export async function quieto(kind: string, px: number, level: number): Promise<HTMLCanvasElement> {
+  monta(); const cv = document.createElement("canvas"), img = kind.startsWith("img:"); cv.width = cv.height = px = Math.min(LADO, px);
+  let tx: Texture | undefined; if (img) { const im = new Image(); im.src = kind.slice(4); await im.decode(); tx = new Texture(im); tx.needsUpdate = true; }
+  pinta({ cv, cx: cv.getContext("2d")!, m: modelo(img ? "img" : kind), tx, px, lv: level, to: level, vel: 0, on: 0, onTo: 0, amp: 0, inc: 0, vi: 0, giro: 0, rx: 0, ry: 0, trx: 0, tryy: 0, visto: true, vivo: false }); tx?.dispose();
+  return cv;
+}

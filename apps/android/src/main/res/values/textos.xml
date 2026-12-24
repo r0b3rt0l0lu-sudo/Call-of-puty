@@ -1,0 +1,16 @@
+<?xml version="1.0" encoding="utf-8"?>
+<resources>
+    <string name="app">Ritmia</string>
+    <string name="vacio">Abra Ritmia para preparar este widget</string>
+    <string name="hecho">Marcar como hecho</string>
+    <color name="cielo">#A6D8F1</color>
+    <integer name="donde">1</integer>
+    <string name="d_firma">Su firma se escribe con cada hábito cumplido</string>
+    <string name="d_objeto">Un objeto que se llena durante el día</string>
+    <string name="d_vacia">Cada hábito cumplido se retira</string>
+    <string name="d_dia">Cuántos hábitos lleva hoy</string>
+    <string name="d_siguiente">El próximo hábito, con su botón</string>
+    <string name="d_semana">La nota de los siete días</string>
+    <style name="Hueco" parent="android:Theme.Translucent.NoTitleBar" />
+    <style name="Entrada" parent="android:Theme.Material.Light.NoActionBar"><item name="android:windowBackground">@color/cielo</item></style>
+</resources>
