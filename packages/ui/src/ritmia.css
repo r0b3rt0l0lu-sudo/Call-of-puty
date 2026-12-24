@@ -792,10 +792,9 @@ html[data-rm=on] *,html[data-rm=on] *::before,html[data-rm=on] *::after{animatio
 @keyframes oye{50%{opacity:.6}}
 
 /* Muestras de los widgets de Android */
-.r2 .wi{overflow:hidden;border-radius:28px;box-shadow:0 10px 24px -14px rgba(0,51,77,.5)}
+.r2 .wi{filter:drop-shadow(0 8px 12px rgba(0,51,77,.22))}
 .r2 .wi canvas{display:block;width:100%;height:100%}
 .r2 .wi-c{width:50%}
-.r2 .wi-s{background:linear-gradient(200deg,#0B4A6D,#00263C 75%)}
 .r2 .wi-f{display:grid;gap:12px}
 .r2 .wi-f label{font-weight:650}
 .r2 .wi-f label :is(input,textarea){margin-top:8px}
