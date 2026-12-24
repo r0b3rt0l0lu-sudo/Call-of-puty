@@ -3,6 +3,7 @@ import { langName, langIcon, tentName, cap } from "@midia/core";
 import { apiFetch } from "../lib/api";
 import { useEffect, useMemo, useState } from "react";
 import { C, addDays, isoDate } from "@midia/core";
+import { Volver, enBarra } from "../components/Camino";
 import { useDays } from "../lib/useDays";
 import { loadCol, patchDay, putDoc } from "../lib/store";
 
@@ -47,7 +48,7 @@ export default function Aleman() {
   const send = (e: React.FormEvent) => { e.preventDefault(); const m = msg.trim(); if (!m) return; setMsg(""); run(async () => { setChat((c) => [...c, { me: m }]); const j = await ai({ kind: "asesor", msg: m, failed }); setChat((c) => [...c, { ia: j.text }]); }); };
   if (!ready) return <main aria-busy="true"><p>Cargando…</p></main>;
   const B = ({ k, l }: { k: typeof tab; l: string }) => <button type="button" role="tab" aria-selected={tab === k} aria-pressed={tab === k} onClick={() => setTab(k)}>{l}</button>;
-  return <main><h1>{cap(langName())}</h1>
+  return <main><header className="dh">{!enBarra("/tutor") && <Volver href="/mas" a="Más" />}<h1 className="hl" style={{ flex: 1 }}>{cap(langName())}</h1></header>
     <div className="add" role="tablist" aria-label={`Secciones de ${langName()}`}><B k="palabra" l="Palabra" /><B k="test" l="Test" /><B k="cuaderno" l="Cuaderno" /><B k="asesor" l="Asesor" /></div>
     {err && <p className="msg" role="alert">{err}</p>}
     {tab === "palabra" && <section className="card"><h2>Palabra del día</h2>

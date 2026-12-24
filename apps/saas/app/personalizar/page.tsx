@@ -1,6 +1,7 @@
 "use client";
 import { Suspense, useEffect, useState } from "react";
 import Link from "next/link";
+import { Volver } from "@midia/ui/components/Camino";
 import { useSearchParams } from "next/navigation";
 import HabitPicker, { MIN_HABITS } from "@midia/ui/components/HabitPicker";
 import Interruptor from "@midia/ui/components/Interruptor";
@@ -43,7 +44,7 @@ const Habitos = ({ cfg, up }: P) => <><p><Link className="b b-fill cr-s" href="/
 
 function Horario({ cfg, up }: P) {
   const h = cfg.horas!, [lo, hi] = cfg.goalsWindow;
-  return <><section className="card"><p className="sub">La app se abre en la parte del día que corresponde según estas horas.</p>
+  return <><section className="card"><p className="sub">Según estas horas, Hoy propone arriba lo que toca: la rutina de mañana, la de tarde o la de noche.</p>
     <div className="hrs"><Sel label="Comienzo del día" v={h.am} opts={rango(3, 14)} onChange={(am) => up({ horas: { ...h, am } })} /><Sel label="Comienzo de la noche" v={h.pm} opts={rango(15, 23)} onChange={(pm) => up({ horas: { ...h, pm } })} /></div>
     <h2>Los objetivos del día</h2><p className="sub">Se escriben en la rutina de mañana, solo en esta franja, y pasan a Tareas con importancia alta.</p>
     <div className="hrs"><Sel label="Cuántos" v={cfg.objetivosDia ?? 3} opts={[1, 2, 3]} fmt={String} onChange={(objetivosDia) => up({ objetivosDia })} /><Sel label="Desde las" v={lo} opts={rango(0, 22)} onChange={(d) => up({ goalsWindow: [d, Math.max(d + 1, hi)] })} /><Sel label="Hasta las" v={hi} opts={rango(lo + 1, 24)} onChange={(x) => up({ goalsWindow: [lo, x] })} /></div></section></>;
@@ -79,7 +80,7 @@ function Tiempo({ cfg, up }: P) {
 
 /** Apagarlo oculta los idiomas en toda la app; lo registrado se conserva por si se vuelve a encender. */
 const Idioma = ({ cfg, up }: P) => { const on = cfg.features?.tutor !== false;
-  return <><div className="group"><Fila t="Estudio un idioma" s="Tutor, minutos en Registro y Estudio, e indicador" on={on} onChange={(tutor) => up({ features: { ...cfg.features, tutor } })} /></div>
+  return <><div className="group"><Fila t="Estudio un idioma" s="Tutor, minutos en Lectura y tiempo, e indicador" on={on} onChange={(tutor) => up({ features: { ...cfg.features, tutor } })} /></div>
     {on ? <section className="card"><h2>Idioma</h2><Elige label="Idioma" opts={LANGS} v={cfg.lang?.name} onChange={(name) => up({ lang: { ...cfg.lang, name } })} /><h2>Nivel</h2><Elige label="Nivel" opts={NIVELES} v={cfg.lang?.nivel} onChange={(nivel) => up({ lang: { ...cfg.lang!, nivel } })} /></section>
       : <p className="lb">Los idiomas no aparecen en ninguna pantalla. Lo registrado se conserva.{cfg.habits.some(([k]) => k === "idioma") && " El hábito de practicar un idioma sigue en la lista y se puede quitar en Hábitos."}</p>}</>; };
 
@@ -114,7 +115,7 @@ function Hoy({ cfg, up }: P) {
 function Barra({ cfg, up }: P) {
   const tabs = cfg.tabs ?? TABS_BASE, ops = pantallas(cfg.features);
   const pon = (i: number, h: string) => { const l = [...tabs], j = l.indexOf(h); if (j >= 0) l[j] = l[i]; l[i] = h; up({ tabs: l }); };
-  return <section className="card"><p className="sub">Hoy y Más son fijos. Las tres pestañas del centro se pueden elegir; el resto queda en Más.</p>
+  return <section className="card"><p className="sub">Hoy y Más son fijos. Las tres pestañas del centro se pueden elegir; el resto queda en Más. En el ordenador se ven todas.</p>
     <div className="txt">{["Izquierda", "Centro", "Derecha"].map((t, i) => <label key={t} className="lb">{t}<select value={tabs[i]} onChange={(e) => pon(i, e.target.value)}>{ops.map(([h, l]) => <option key={h} value={h}>{l}</option>)}</select></label>)}</div></section>;
 }
 
@@ -146,7 +147,7 @@ const GRUPOS: [string, Apartado[]][] = [
   ["La aplicación", [
     { id: "original", t: "Rutina del creador", de: (c) => (c.previa ? "Activada" : "La rutina y los ajustes con los que nació Ritmia"), V: Original },
     { id: "hoy", t: "Pantalla de Hoy y funciones", de: (c) => (c.partes ? PARTES.every(([k]) => k === "tarde" || c.partes!.includes(k)) ? "Todas las partes" : frase(c.partes.map((k) => PARTES.find(([x]) => x === k)![2])) : "Todas las partes"), V: Hoy },
-    { id: "barra", t: "Barra inferior", de: (c) => frase((c.tabs ?? TABS_BASE).map((h) => pantallas().find(([x]) => x === h)![2])), V: Barra },
+    { id: "barra", t: "Barra de secciones", de: (c) => frase((c.tabs ?? TABS_BASE).map((h) => pantallas().find(([x]) => x === h)![2])), V: Barra },
     { id: "coach", t: "Preguntas del Coach", de: (c) => `${Object.keys(c.ai?.perfil ?? {}).length} de ${CUESTIONARIO.length} respondidas`, V: Cuestionario },
     { id: "ia", t: "Trato y tono", de: (c) => `De ${c.trato === "tu" ? "tú" : "usted"}, ${c.ai?.tone}`, V: Ia }]],
 ];
@@ -158,10 +159,10 @@ function Personalizar() {
   // pushState y no <Link>: así los apartados se abren también sin conexión.
   const ve = (e: React.MouseEvent, h: string) => { if (e.metaKey || e.ctrlKey || e.shiftKey) return; e.preventDefault(); history.pushState(null, "", h); };
   const atras = <Trazo d="M19 12H5M11 6l-6 6 6 6" />;
-  if (!ap) return <main><header className="dh"><Link className="ib" href="/mas" aria-label="Volver a Más">{atras}</Link><h1 className="hl" style={{ flex: 1 }}>Personalizar</h1></header>
+  if (!ap) return <main><header className="dh"><Volver href="/mas" a="Más" /><h1 className="hl" style={{ flex: 1 }}>Personalizar</h1></header>
     {falta && <p className="msg" role="alert">Los hábitos no se han guardado: son necesarios al menos {MIN_HABITS}.</p>}
     <div className="group"><Link className="ar" href="/medida"><span className="ar-t"><b>{rev ? "Puesta al día" : ud("Ritmia a su medida", "Ritmia a tu medida")}</b><span className="lb">{rev ? `Último repaso: ${fromIso(rev).toLocaleDateString("es-ES", { day: "numeric", month: "long" })}` : "Preguntas de un toque que ajustan la aplicación"}</span></span><Trazo d="m9 5 7 7-7 7" /></Link></div>
-    {GRUPOS.map(([g, l]) => <div key={g} className="pz"><p className="lb">{g}</p><div className="group">{l.filter((x) => x.id !== "barra" || !enLight()).map((x) => <a key={x.id} className="ar" href={"/personalizar?p=" + x.id} onClick={(e) => ve(e, "/personalizar?p=" + x.id)}><span className="ar-t"><b>{x.t}</b><span className="lb pz-v">{x.de(cfg)}</span></span><Trazo d="m9 5 7 7-7 7" /></a>)}</div></div>)}</main>;
+    <div className="cols">{GRUPOS.map(([g, l]) => <div key={g} className="pz"><p className="lb">{g}</p><div className="group">{l.filter((x) => x.id !== "barra" || !enLight()).map((x) => <a key={x.id} className="ar" href={"/personalizar?p=" + x.id} onClick={(e) => ve(e, "/personalizar?p=" + x.id)}><span className="ar-t"><b>{x.t}</b><span className="lb pz-v">{x.de(cfg)}</span></span><Trazo d="m9 5 7 7-7 7" /></a>)}</div></div>)}</div></main>;
   return <main><header className="dh"><a className="ib" href="/personalizar" aria-label="Volver a Personalizar" onClick={(e) => ve(e, "/personalizar")}>{atras}</a><h1 className="hl" style={{ flex: 1 }}>{ap.t}</h1>
       <span className="lb" role="status">{falta || st === "error" ? "" : st}</span></header>
     {falta && <p className="msg" role="alert">Son necesarios al menos {MIN_HABITS} hábitos para guardar.</p>}

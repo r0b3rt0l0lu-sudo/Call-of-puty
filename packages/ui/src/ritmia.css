@@ -52,7 +52,7 @@ ul{list-style:none;margin:0;padding:0}
 .r2 .card>h2,.r2 .panel>h2{margin-bottom:10px}
 .r2 .card>*+*,.r2 .sec>*+*{margin-top:10px}
 .r2 .card>*+h2{margin-top:28px}
-.r2 :is(main,.parte>div)>:is(h2,.lb,.tk-h,.cl-h){margin:28px 0 12px!important}
+.r2 :is(main,.parte>div,.dos>div,.cols>section)>:is(h2,.lb,.tk-h,.cl-h){margin:28px 0 12px!important}
 .r2 main>.sub{margin:0 0 16px}
 .r2 main>h1+.lb{margin:0 0 16px!important}
 .r2 main>.add{margin-bottom:16px}
@@ -184,7 +184,7 @@ ul{list-style:none;margin:0;padding:0}
 .r2 .partes :active>.ob{transform:scale(.88)}
 .r2 .partes .bub{position:absolute;inset:5px auto 5px 5px;width:calc((100% - 10px)/var(--n));border-radius:21px;background:linear-gradient(160deg,#0079B8,#004B77);transform:translateX(calc(var(--i)*100%));transition:transform .5s var(--desliza)}
 .r2 .parte{margin:0 -20px;padding:0 20px;overflow-x:clip}
-.r2 .parte>div{animation:entra .5s var(--desliza)}
+.r2 .parte>div{animation:entra .4s var(--desliza)}
 .r2 .parte>div>.panel:first-child,.r2 .parte>div>.group:first-child{margin-top:0}
 .r2 .parte>div>.tk-h{margin:18px 0 12px}
 @keyframes entra{from{transform:translateX(calc(var(--ir)*100%))}}
@@ -203,7 +203,7 @@ ul{list-style:none;margin:0;padding:0}
 .r2 .pasos-f .b{flex:1}
 /* Hoja de cristal */
 .r2 .hoja{position:fixed;inset:auto 0 0;width:min(100% - 20px,540px);max-width:none;max-height:86dvh;margin:auto auto calc(12px + env(safe-area-inset-bottom));padding:0;border:0;border-radius:34px;overflow:hidden}
-.r2 .hoja[open]{animation:hoja .55s cubic-bezier(.2,1.2,.35,1)}
+.r2 .hoja[open]{animation:hoja .45s cubic-bezier(.2,1.2,.35,1)}
 .r2 .hoja::backdrop{background:rgba(0,40,66,.16);animation:vela .3s}
 .r2 .hoja>div{max-height:86dvh;overflow-y:auto;padding:18px 20px 20px}
 .r2 .hoja>div>p{padding:6px 0}
@@ -222,13 +222,13 @@ ul{list-style:none;margin:0;padding:0}
 /* Barra de secciones: un interruptor de cinco posiciones */
 .r2 .tabs{position:fixed;z-index:10;inset:auto 10px calc(10px + env(safe-area-inset-bottom));max-width:540px;margin:0 auto;padding:5px;border-radius:30px;view-transition-name:tabs}
 .r2 .tabs>div{position:relative;display:flex}
-.r2 .tabs a{position:relative;flex:1 1 0;min-width:0;display:grid;justify-items:center;align-content:center;gap:3px;height:58px;border-radius:25px;color:var(--on);font-size:12px;line-height:14px;font-weight:600;text-decoration:none;transition:color .3s .1s}
+.r2 .tabs a{position:relative;flex:1 1 0;min-width:0;display:grid;justify-items:center;align-content:center;gap:3px;height:58px;border-radius:25px;color:var(--on);font-size:11px;letter-spacing:-.01em;line-height:14px;font-weight:600;text-decoration:none;transition:color .3s .1s}
 .r2 .tabs a[aria-current=page]{color:#fff}
 .r2 .tabs .bub{position:absolute;inset:0 auto 0 0;width:calc(100%/var(--n));border-radius:25px;background:linear-gradient(160deg,#0079B8,#004B77);transform:translateX(calc(var(--i)*100%))}
-.r2 .tabs .bub.slide{animation:viaja .52s var(--desliza)}
+.r2 .tabs .bub.slide{animation:viaja .4s var(--desliza)}
 @keyframes viaja{0%{transform:translateX(calc(var(--i)*100% + var(--dx)))}45%{transform:translateX(calc(var(--i)*100% + var(--dx)*.5)) scaleX(1.45)}100%{transform:translateX(calc(var(--i)*100%))}}
 /* La pantalla entera se desliza con la pastilla, en el mismo sentido */
-::view-transition-old(root),::view-transition-new(root){animation:.52s cubic-bezier(.65,0,.15,1) both;mix-blend-mode:normal}
+::view-transition-old(root),::view-transition-new(root){animation:.4s cubic-bezier(.65,0,.15,1) both;mix-blend-mode:normal}
 ::view-transition-old(root){animation-name:seva}
 ::view-transition-new(root){animation-name:llega}
 ::view-transition-old(tabs){display:none}
@@ -261,15 +261,15 @@ ul{list-style:none;margin:0;padding:0}
 .r2 .dn-f{display:flex;justify-content:space-between;align-items:center;gap:12px;margin-top:16px}
 .r2 .dn-f .chip{background:var(--pri);color:var(--on-pri)}
 
-/* Disposición sencilla de los primeros días */
 /* Hoy, arriba: qué toca ahora en una frase y, al lado, la nota. Todo lo demás de la nota está en su hoja */
-.r2 .ya{display:flex;align-items:flex-end;justify-content:space-between;gap:16px;padding:26px 0 40px}
+.r2 .ya{display:flex;align-items:flex-end;justify-content:space-between;gap:16px;padding:14px 0 30px}
 .r2 .ya-t{flex:1;min-width:0;display:grid;justify-items:start;gap:18px}
 .r2 .ya-t .hl{font-size:26px;line-height:31px}
 .r2 .ya-n{flex:none;display:grid;justify-items:end;gap:10px;min-width:88px;padding:0;border:0;background:none;text-align:right}
 .r2 .ya :is(.ya-n) .dn-n{font-size:min(25vw,116px)}
 .r2 .ya-n .lb{text-decoration:underline;text-underline-offset:4px}
-.r2 .ya-r{margin:40px 0 12px!important}
+.r2 .ya-r{margin:36px 0 12px!important}
+.r2 .hoy-t>.tk-h{margin:28px 0 12px}
 .r2 .ya-h{display:flex;align-items:flex-end;gap:18px;padding:6px 0 4px}
 .r2 .ya-h .dn-n{font-size:96px;--fantasma:var(--s-top)}
 .r2 .hoja .strip i{background:var(--s-top)}
@@ -366,7 +366,17 @@ ul{list-style:none;margin:0;padding:0}
 /* Semana, calendario, rachas, historia */
 .r2 .sm-top{display:flex;flex-wrap:wrap;align-items:flex-end;justify-content:space-between;gap:14px;padding:12px 0 26px}
 .r2 .sm-top>:last-child{display:grid;justify-items:end;gap:8px;text-align:right}
-.r2 .sm-chart{padding:20px 14px 14px}
+.r2 .sm-chart{padding:10px 14px 14px}
+.r2 .dep{position:relative;display:grid;grid-template-columns:repeat(7,1fr);margin-bottom:12px}
+.r2 .dep-d{display:grid;justify-items:center;gap:4px;font-size:15px;color:var(--on-var)}
+.r2 .dep-d canvas{display:block;touch-action:pan-y}
+.r2 .dep-d b{margin-top:-12px;color:var(--on)}.r2 .dep-t{text-align:center}
+.r2 .dep-l{display:grid;place-items:center;width:30px;height:30px;border-radius:99px;font-weight:650}
+.r2 .dep-d.hoy .dep-l{background:var(--pri);color:var(--on-pri)}
+.r2 .dep-m{position:absolute;inset-inline:0;z-index:1;border-top:2px dotted var(--on);pointer-events:none}
+.r2 .dep-p{position:relative;width:36px;border-radius:18px;overflow:hidden;background:var(--s-high)}
+.r2 .dep-p i{position:absolute;inset:auto 0 0;background:var(--pri)}
+.r2 .dep-b{display:flex;margin:12px auto 0}
 .r2 .cl{display:grid;grid-template-columns:repeat(7,1fr);gap:2px 0;padding:16px 12px 18px}
 .r2 .cl>b{padding-bottom:4px}
 .r2 .cl-d{display:grid;justify-items:center;align-content:start;gap:3px;min-height:54px;padding:2px 0 0;border:0;background:none;color:inherit}
@@ -788,3 +798,36 @@ html[data-rm=on] *,html[data-rm=on] *::before,html[data-rm=on] *::after{animatio
 .r2 .wi-f{display:grid;gap:12px}
 .r2 .wi-f label{font-weight:650}
 .r2 .wi-f label :is(input,textarea){margin-top:8px}
+
+/* Ordenador (mismo corte que lib/ancho.ts): las secciones a la izquierda, todas a la vista, y el contenido en dos columnas */
+@media(min-width:1000px){
+.r2:has(.tabs){padding-left:252px}
+.r2 .tabs{inset:24px auto auto 24px;width:212px;margin:0;border-radius:28px}
+.r2 .tabs>div{flex-direction:column}
+.r2 .tabs a{flex:none;grid-template-columns:24px 1fr;justify-items:start;align-items:center;gap:14px;height:52px;padding:0 18px;border-radius:23px;font-size:15px;line-height:20px}
+.r2 .tabs a:not([aria-current]):hover{background:color-mix(in srgb,var(--pri) 10%,transparent)}
+.r2 .tabs .bub{inset:0 0 auto;width:auto;height:52px;border-radius:23px;transform:translateY(calc(var(--i)*100%))}
+.r2 .tabs .bub.slide{animation-name:baja}
+/* Todas empiezan en la misma línea; las de una columna no pasan de 640 px de lectura */
+.r2:has(.tabs) main{max-width:1144px;padding:32px 32px 72px}
+.r2:has(.tabs) main:not(:has(.dos,.cols,.hgrid)){padding-right:max(32px,calc(min(100%,1144px) - 672px))}
+.r2 .hgrid:is(.cr-ob,.tu){grid-template-columns:repeat(4,minmax(0,1fr))}
+.r2 .hgrid.cr{grid-template-columns:repeat(2,minmax(0,1fr))}
+.r2:has(.tabs) main :is(.panel,.panel-lo,.card,.group,.edit,.lock,.hgrid){margin-inline:0;border-radius:24px}
+.r2:has(.tabs) main :is(.group,.hgrid){overflow:hidden}
+.r2:has(.tabs) main :is(.panel,.panel-lo,.card,.group)+:is(.panel,.panel-lo,.card,.group){margin-top:14px}
+.r2 .dos,.r2 .cols{display:grid;grid-template-columns:repeat(2,minmax(0,1fr));gap:0 36px;align-items:start}
+.r2 .parte.dos{margin:0;padding:0;overflow:visible}
+.r2 .dos>div>:is(h2,.tk-h,section:first-child>.tk-h):first-child{margin-top:0!important}
+.r2 .co-f{bottom:16px}
+.r2 .co{padding-bottom:16px!important}
+.r2 .cr-t{inset:auto 24px 24px 276px}
+.r2 .hoja{margin:auto}
+/* Lo que se abre al lado del día entra un poco, no cruza la pantalla */
+.r2:has(.tabs) .parte>div,.r2:has(.tabs) .paso{animation-name:asoma}
+.r2 .hoy-a{animation:none!important}
+::view-transition-old(root){animation:none;opacity:0}
+::view-transition-new(root){animation:asoma .32s var(--sale) both}
+}
+@keyframes baja{0%{transform:translateY(calc(var(--i)*100% + var(--dx)))}45%{transform:translateY(calc(var(--i)*100% + var(--dx)*.5)) scaleY(1.3)}100%{transform:translateY(calc(var(--i)*100%))}}
+@keyframes asoma{from{opacity:0;transform:translateX(calc(var(--ir,1)*24px))}}
