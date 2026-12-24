@@ -1,0 +1,16 @@
+# Ritmia en Cloudflare Workers (plan gratuito)
+
+Las páginas se publican ya escritas (`output: "export"`), así que no gastan cálculo; `apps/saas/worker.ts` atiende las mismas rutas `/api` que Vercel, los avisos diarios y los vídeos a trozos (Safari los necesita). Vercel sigue funcionando igual: solo cambia con `NEXT_PUBLIC_ALOJAMIENTO=Cloudflare`, que pone `build:cloudflare`.
+
+## Publicar
+1. En Cloudflare: Workers & Pages → Create application → GitHub → este repositorio.
+2. Nombre `ritmia` (igual que en `wrangler.jsonc`; si no, falla). Root directory `apps/saas`. Build command `pnpm run build:cloudflare`. Deploy command `npx wrangler@4 deploy`. Rama: la que se quiera publicar.
+3. Variables de compilación (Settings → Build): `PNPM_VERSION=10.28.0`, `NEXT_PUBLIC_SUPABASE_URL`, `NEXT_PUBLIC_SUPABASE_ANON_KEY`, `NEXT_PUBLIC_VAPID_PUBLIC_KEY` si hay avisos, y `LEGAL_RESPONSABLE`, `LEGAL_CORREO`, `LEGAL_REGION`. Tras cambiarlas hay que volver a compilar.
+4. Variables de funcionamiento (Settings → Variables and Secrets), aparte de las anteriores: `NEXT_PUBLIC_SUPABASE_URL`, `APP_URL` y, como secretos, `SUPABASE_SERVICE_ROLE_KEY`, y `NEXT_PUBLIC_VAPID_PUBLIC_KEY`, `VAPID_PRIVATE_KEY` y `CRON_SECRET` si hay avisos. `ANTHROPIC_API_KEY`, solo cuando se active la IA.
+5. En Supabase → Authentication → URL Configuration, añade la dirección nueva con barra final a las permitidas; al hacer el cambio definitivo, también como Site URL.
+
+## Comprobar tras publicar
+Crear cuenta, entrar, recuperar contraseña, borrar cuenta, un vídeo en un iPhone y un aviso. En Metrics, que el cálculo (CPU) quede por debajo de 10 ms.
+
+## Probar en local
+`pnpm run build:cloudflare` y `npx wrangler@4 dev` en `apps/saas`, con las variables de funcionamiento en `.dev.vars`.

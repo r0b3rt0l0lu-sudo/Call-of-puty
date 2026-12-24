@@ -1,9 +1,9 @@
 import { BRAND } from "@midia/core";
 
 export const metadata = { title: `Privacidad y condiciones · ${BRAND.name}` };
-// El repositorio es público: quién responde de los datos se pone en Vercel (LEGAL_RESPONSABLE, LEGAL_CORREO) y nunca en el código. Se lee al compilar: tras cambiarlo hay que volver a desplegar.
+// El repositorio es público: quién responde de los datos se pone en el panel del alojamiento (LEGAL_RESPONSABLE, LEGAL_CORREO) y nunca en el código. Se lee al compilar: tras cambiarlo hay que volver a desplegar.
 // Describe lo que la app hace de verdad. Si cambia para qué se usan los datos o quién los recibe, subir PERMISO_V.
-const QUIEN = process.env.LEGAL_RESPONSABLE, CORREO = process.env.LEGAL_CORREO, REGION = process.env.LEGAL_REGION;
+const QUIEN = process.env.LEGAL_RESPONSABLE, CORREO = process.env.LEGAL_CORREO, REGION = process.env.LEGAL_REGION, CF = process.env.NEXT_PUBLIC_ALOJAMIENTO === "Cloudflare";
 const F = ({ t, c }: { t: string; c: React.ReactNode }) => <li><b>{t}.</b> {c}</li>;
 export default function Legal() {
   return <main>
@@ -24,7 +24,7 @@ export default function Legal() {
     <h2>Quién más los recibe</h2>
     <ul>
       <F t="Supabase" c={<>Guarda la base de datos y las cuentas. Servidor situado en: {REGION ?? "[PENDIENTE: país del servidor]"}. <a href="https://supabase.com/legal/dpa">Sus garantías</a>.</>} />
-      <F t="Vercel" c={<>Aloja la web y tramita las peticiones. <a href="https://vercel.com/legal/dpa">Sus garantías</a>.</>} />
+      <F t={CF ? "Cloudflare" : "Vercel"} c={<>Aloja la web y tramita las peticiones. <a href={CF ? "https://www.cloudflare.com/cloudflare-customer-dpa/" : "https://vercel.com/legal/dpa"}>Sus garantías</a>.</>} />
       <F t="Anthropic" c={<>Genera las respuestas de la IA, si la permite. Según sus condiciones no entrena sus modelos con estos datos. <a href="https://www.anthropic.com/legal/commercial-terms">Sus garantías</a>.</>} />
       <F t="El navegador" c="Si dicta con la voz, el servicio de su navegador (Google en Chrome, Apple en Safari) convierte el audio en texto. A Ritmia solo le llega el texto. Los avisos también pasan por el servicio de su navegador." />
       <F t="Google" c="Solo si entra con su cuenta de Google, que nos facilita su correo y los datos básicos de su perfil, o si conecta su calendario: se leen los actos del día para mostrárselos y no se guardan." />
