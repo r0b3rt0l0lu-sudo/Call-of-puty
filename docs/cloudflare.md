@@ -9,7 +9,7 @@ Las páginas se publican ya escritas (`output: "export"`), así que no gastan c�
 4. Variables de funcionamiento (Settings → Variables and Secrets), aparte de las anteriores: `NEXT_PUBLIC_SUPABASE_URL`, `APP_URL` y, como secretos, `SUPABASE_SERVICE_ROLE_KEY`, y `NEXT_PUBLIC_VAPID_PUBLIC_KEY`, `VAPID_PRIVATE_KEY` y `CRON_SECRET` si hay avisos. `ANTHROPIC_API_KEY`, solo cuando se active la IA.
 5. En Supabase → Authentication → URL Configuration, añade la dirección nueva con barra final a las permitidas; al hacer el cambio definitivo, también como Site URL.
 
-**Mientras Vercel siga en marcha con la misma base de datos, no pongas `CRON_SECRET` en Cloudflare**: los dos enviarían el aviso diario y llegaría repetido. Al hacer el cambio, quítalo de Vercel y ponlo aquí.
+**Mientras Vercel siga en marcha con la misma base de datos, usa claves VAPID distintas en Cloudflare**: con las mismas, los dos enviarían el aviso diario y llegaría repetido. Con claves distintas, cada uno solo puede avisar a quien activó los avisos en su dirección. `CRON_SECRET` es cualquier texto largo al azar.
 
 ## Comprobar tras publicar
 Crear cuenta, entrar, recuperar contraseña, borrar cuenta, un vídeo en un iPhone y un aviso. En Metrics, que el cálculo (CPU) quede por debajo de 10 ms.
