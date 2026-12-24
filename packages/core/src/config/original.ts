@@ -7,8 +7,8 @@ export const ORIGINAL = {
   habits: [["ejercicio", "Deporte"], ["estudio", "Estudio"], ["idioma", "Alemán"], ["lectura", "Lectura"], ["agua", "Beber 2 litros de agua"], ["cuidado", "Cuidado de la piel"], ["social", "Comunicación humana"]],
   weights: { ejercicio: 3, estudio: 3, idioma: 2, lectura: 2, social: 2, agua: 1, cuidado: 1 }, habitIcons: { cuidado: "gota", social: "corazon" }, habitGoals: {}, habitMin: {}, glasses: 8,
   questions: [["ayuda", "¿He ayudado a dos personas?"], ["amable", "¿He sido amable?"], ["sincero", "¿He dicho la verdad?"], ["agobio", "¿He mantenido la calma?"], ["culpa", "¿He evitado culpar a otros?"], ["mensaje", "¿He dedicado un mensaje especial a alguien?"], ["momento", "¿He creado un momento especial?"], ["evitado", "¿He evitado lo que me había propuesto?"], ["palabra", "¿He aprendido una palabra nueva?"], ["rutina", "¿He mejorado mi rutina?"], ["mejor", "¿He mejorado respecto a ayer?"]],
-  tentName: "Tentaciones", pepis: [["t1", "•", "Exigirme demasiado"], ["t2", "•", "Comer en exceso"], ["t3", "•", "Uso excesivo del móvil"]],
-  routine: cleanRoutines({ am: { custom: [["promesa", "Prometer: decir la verdad, no hablar mal de nadie y evitar las tentaciones"]] }, stretchMin: 5 }), thanksLabel: "Dar gracias a Dios",
+  tentName: "Personalidades", pepis: [["t1", "•", "Exigirme demasiado"], ["t2", "•", "Comer en exceso"], ["t3", "•", "Uso excesivo del móvil"], ["t4", "•", "Ceder a los impulsos"], ["t5", "•", "Faltar a la verdad"]],
+  routine: cleanRoutines({ am: { custom: [["promesa", "Prometer: decir la verdad, no hablar mal de nadie y evitar las tentaciones"]] }, stretchMin: 5 }, true), thanksLabel: "Dar gracias a Dios",
   goalsWindow: [6, 8], objetivosDia: 3, horas: { am: 5, pm: 20 }, gymDays: [1, 3, 5], entrenos: [] as Entreno[], suave: "caminar", meta: 8, partes: undefined, lang: { name: "alemán", nivel: "B1" }, features: { tutor: true, horas: true, examenes: true, comunicacion: true },
 } satisfies Partial<AppConfig>;
 const CLAVES = Object.keys(ORIGINAL) as (keyof AppConfig)[], solo = (c: AppConfig) => Object.fromEntries(CLAVES.map((k) => [k, c[k]])) as Partial<AppConfig>;

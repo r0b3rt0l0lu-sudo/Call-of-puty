@@ -1,10 +1,11 @@
 import type { Days } from "../types";
 import type { Imported } from "./index";
+import type { Exam } from "../logic/exams";
 import { ORIGINAL } from "../config/original";
 import { ICON_DEFAULTS } from "../config/icons";
 
 /** Nombres de la primera versión de la app y los que usa Ritmia para lo mismo. */
-const HABITOS: Record<string, string> = { deporte: "ejercicio", aleman: "idioma", skincare: "cuidado", comunicacion: "social" }, PREGUNTAS: Record<string, string> = { pepis: "evitado" }, EVITAR: Record<string, string> = { pepo: "t1", food: "t2", scroll: "t3" }, VIRTUDES: Record<string, string> = { valiente: "valentia" };
+const HABITOS: Record<string, string> = { deporte: "ejercicio", aleman: "idioma", skincare: "cuidado", comunicacion: "social" }, PREGUNTAS: Record<string, string> = { pepis: "evitado" }, EVITAR: Record<string, string> = { pepo: "t1", food: "t2", scroll: "t3", xxx: "t4", liar: "t5" }, VIRTUDES: Record<string, string> = { valiente: "valentia" };
 const obj = (v: unknown): v is Record<string, any> => !!v && typeof v === "object" && !Array.isArray(v);
 type Ids = { habits: string[]; questions: string[]; pepis: string[] };
 /** Adapta una copia de la rutina anterior a los hábitos de la persona. Solo cambia de nombre lo que no tiene ya con el nombre antiguo; lo demás se deja igual. */
@@ -21,7 +22,11 @@ export function adaptaRutina(data: Imported, ids: Ids): Imported {
     if (obj(d.routine?.am?.promise)) d.routine = { ...d.routine, am: { ...d.routine.am, promise: Object.fromEntries(Object.entries(d.routine.am.promise).map(([k, v]) => [k, v === true ? "si" : v === false ? "no" : v])) } };
     if (Array.isArray(d.goals)) d.goals = d.goals.filter(obj).map((x: any) => ({ ...x, t: x.t ?? x.text ?? "", d: x.d ?? !!x.done }));
     days[iso] = d; }
-  return { ...data, ...(data.days && { days }) };
+  // Las sesiones señalaban el tema por su id; ahora, por su nombre
+  const sessions = data.sessions && Object.fromEntries(Object.entries(data.sessions).map(([iso, s]) => [iso, !Array.isArray(s.list) ? s : { ...s, list: s.list.filter(obj).map((x: any) => {
+    const temas = (data.exams?.[x.exam] as Exam | undefined)?.topics ?? [], n = (id: unknown) => temas.find((t) => t.id === id)?.name, topic = x.topic ?? n(x.topicId) ?? n(x.topics?.[0]);
+    return { ...x, ...(topic && { topic }), ...(obj(x.fb?.ratings) && { fb: { ...x.fb, ratings: Object.fromEntries(Object.entries(x.fb.ratings).map(([k, v]) => [n(k) ?? k, v])) } }) }; }) }]));
+  return { ...data, ...(data.days && { days }), ...(sessions && { sessions }) };
 }
 /** Hábitos con algún día cumplido en la copia que la persona no tiene: [id, nombre]. */
 export function habitosQueFaltan(data: Imported, mios: string[], nombres: [string, string][] = []): [string, string][] {

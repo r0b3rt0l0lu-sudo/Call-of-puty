@@ -1,5 +1,5 @@
 import type { AppConfig } from "./runtime";
-import { AM_STEPS, PM_STEPS, pasoActivo, stepOn } from "./routines";
+import { AM_STEPS, PM_STEPS, pasoActivo, ponPaso, stepOn } from "./routines";
 import { cleanConfig, PARTES, TONO_BASE, TONO_TU } from "./saas";
 import { answered } from "../logic/nota";
 import { addDays } from "../dates";
@@ -7,7 +7,7 @@ import type { Day, Days } from "../types";
 
 type R = "am" | "pm";
 const PASOS = { am: AM_STEPS, pm: PM_STEPS };
-const paso = (c: AppConfig, r: R, id: string, on: boolean): AppConfig => { const rc = c.routine?.[r] ?? {}, off = (rc.off ?? []).filter((k) => k !== id); return { ...c, routine: { ...c.routine, [r]: { ...rc, off: on ? off : [...off, id] } } }; };
+const paso = (c: AppConfig, r: R, id: string, on: boolean): AppConfig => ({ ...c, routine: { ...c.routine, [r]: ponPaso(c.routine?.[r], id, on) } });
 const estudia = (c: AppConfig) => c.habits.some(([k, l]) => /estud|oposi|repaso|examen/i.test(k + l)) || !!c.ai?.perfil?.ocupacion?.some((x) => x === "estudios" || x === "oposicion");
 
 /** Funciones que nacieron de la rutina del autor. Cada persona decide si las conserva; quitarlas solo las oculta: lo registrado no se borra. */
@@ -51,7 +51,7 @@ export function ajustes(c: AppConfig): Ajuste[] {
 export type Sobra = { id: string; tipo: "parte" | "paso" | "pregunta"; t: string };
 const DIAS_USO = 10;
 const lleno = (v: unknown): boolean => (v && typeof v === "object" ? Object.values(v).some(lleno) : typeof v === "string" ? !!v.trim() : v === false ? true : !!v); // un «no» también es usarlo
-const USO: Record<string, (d: Day, r: any) => unknown> = { goals: (d) => d.goals || d.tasks?.some((t) => t.obj) || undefined, auto: (_, r) => r.auto, review: (d) => d.comm, pepis: (d) => d.pepi, stretch: (_, r) => r.stretch, thanks: (_, r) => r.thanks };
+const USO: Record<string, (d: Day, r: any) => unknown> = { plan: (_, r) => r.plan, metas: (_, r) => r.metas, facetas: (d) => d.v, goals: (d) => d.goals || d.tasks?.some((t) => t.obj) || undefined, auto: (_, r) => r.auto, review: (d) => d.comm, pepis: (d) => d.pepi, stretch: (_, r) => r.stretch, thanks: (_, r) => r.thanks };
 /** Lo primero que nadie ha tocado en los últimos diez días con registro, posteriores al último cambio de ajustes; null si todo se usa o aún es pronto. */
 export function sobra(c: AppConfig, days: Days, today: string): Sobra | null {
   const ids = c.habits.map(([k]) => k), qs = c.questions.map(([k]) => k), l: Day[] = [];

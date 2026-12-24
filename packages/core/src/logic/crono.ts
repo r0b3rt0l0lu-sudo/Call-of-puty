@@ -5,7 +5,7 @@ export const pausa = (c: Crono, now: number): Crono => (c.desde == null ? c : { 
 export const sigue = (c: Crono, now: number): Crono => (c.desde == null ? { ...c, desde: now } : c);
 /** Efectivo: solo mientras corre. Total: del comienzo a la última actividad, con las pausas intermedias. En milisegundos. */
 export const mide = (c: Crono, now: number) => { const p = pausa(c, now); return { efectivo: p.acc, total: Math.max(p.acc, p.ult - p.ini) }; };
-type H = { et?: number; ep?: number; tt?: number; at?: number; ap?: number };
+type H = { /** Minutos previstos para ese día, si se cambian. */ meta?: number; et?: number; ep?: number; tt?: number; at?: number; ap?: number };
 const horas = (n: number) => Math.min(24, Math.max(0, Math.round(n * 1e4) / 1e4));
 /** Suma (o resta, en negativo) horas al día. El efectivo nunca pasa del total. */
 export const sumaHoras = (h: H = {}, total: number, efectivo: number, trabajo = false): H => { const et = horas((h.et ?? 0) + total); return { ...h, et, ep: Math.min(et, horas((h.ep ?? 0) + efectivo)), ...((trabajo || h.tt) && { tt: Math.min(et, horas((h.tt ?? 0) + (trabajo ? total : 0))) }) }; };
@@ -13,4 +13,6 @@ export const sumaHoras = (h: H = {}, total: number, efectivo: number, trabajo = 
 export const alMenos = (h: H = {}, min: number): H => sumaHoras(h, Math.max(0, min / 60 - (h.et ?? 0)), Math.max(0, min / 60 - (h.ep ?? 0)));
 /** Minutos previstos para un día; `dow` como en getDay(). */
 export const objetivoDe = (tiempo: number[] | undefined, iso: string) => tiempo?.[new Date(iso + "T12:00").getDay()] ?? 0;
+/** Lo previsto para un día concreto: lo que se decidió ese día o, si no, lo de su día de la semana. */
+export const metaDia = (tiempo: number[] | undefined, iso: string, h?: H | null) => h?.meta ?? objetivoDe(tiempo, iso);
 export const duracion = (min: number) => { const m = Math.round(min), h = Math.floor(m / 60); return !h ? `${m} min` : m % 60 ? `${h} h ${m % 60} min` : `${h} h`; };

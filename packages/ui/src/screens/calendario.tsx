@@ -5,7 +5,7 @@ import DatosEstudio from "../components/DatosEstudio";
 import EstudioSemana from "../components/EstudioSemana";
 import Link from "next/link";
 import { useSearchParams } from "next/navigation";
-import { addDays, cuentaDia, pausado, pausaDe, habitIds, questionIds, C, fromIso, iconFor, isoDate, notaOf } from "@midia/core";
+import { addDays, cuentaDia, pausado, pausaDe, habitIds, questionIds, C, fromIso, iconFor, isoDate, notaOf, type Session } from "@midia/core";
 import DetalleDia from "../components/DetalleDia";
 import Cristal from "../components/Cristal";
 import Mes, { CalNav } from "../components/Mes";
@@ -16,6 +16,7 @@ import HorasCal from "../components/HorasCal";
 import { Volver } from "../components/Camino";
 import Revision, { REVS, revs } from "../components/Revision";
 import Sesiones from "../components/Sesiones";
+import Temas from "../components/Temas";
 import { useDays } from "../lib/useDays";
 const H = habitIds, Q = questionIds;
 /** Tres pantallas de Progreso con la misma dirección: el mes, el tiempo y la revisión. Van en ?p= y, dentro de la revisión, cada una de las tres en ?r=. */
@@ -27,7 +28,7 @@ function Pantalla() {
   const [ult, setUlt] = useState({ i, ir: 0 }); if (ult.i !== i) setUlt({ i, ir: Math.sign(i - ult.i) }); // hacia qué lado entra la subpágina
   const { days, ready, setDays } = useDays(); const today = isoDate(new Date());
   const [m, setM] = useState(today.slice(0, 7)), [pick, setPick] = useState<string | null>(null), [tramo, setTramo] = useState<Tramo | null>(null);
-  const [exams, setExams] = useState<Record<string, any>>({}), [ses, setSes] = useState<Record<string, { list?: { done?: boolean }[] }>>({});
+  const [exams, setExams] = useState<Record<string, any>>({}), [ses, setSes] = useState<Record<string, { list?: Session[] }>>({});
   useEffect(() => { loadCol("exams").then(setExams).catch(() => {}); loadCol("sessions").then(setSes).catch(() => {}); }, []);
   if (!ready) return CARGA;
   const vals = Object.keys(days).filter((i) => i.startsWith(m) && cuentaDia(days[i])).map((i) => notaOf(days[i], H, Q));
@@ -52,5 +53,5 @@ function Pantalla() {
       {sl.length > 0 && <p>Sesiones de estudio: {sl.filter((x) => x.done).length} de {sl.length} hechas</p>}
       <Link className="b b-fill" href={`/?d=${pick}`}>Abrir el día</Link></Cristal>}
     </div><div><HabitGrid days={days} end={today} /></div></div>
-    </> : <><header className="dh">{vuelta}<h1 className="hl">Tiempo</h1></header><div className="dos"><div>{hrs && <HorasCal days={days} setDays={setDays} month={today.slice(0, 7)} />}<DatosEstudio days={days} exams={est ? exams : {}} /></div>{est && <div><Sesiones alCambiar={() => void loadDays().then((d) => setDays(() => d)).catch(() => {})} /><EstudioSemana exams={exams} /></div>}</div></>}</div>}</div></main>;
+    </> : <><header className="dh">{vuelta}<h1 className="hl">Tiempo</h1></header><div className="dos"><div>{hrs && <HorasCal days={days} setDays={setDays} month={today.slice(0, 7)} />}<DatosEstudio days={days} exams={est ? exams : {}} /></div>{est && <div><Sesiones alCambiar={() => void loadDays().then((d) => setDays(() => d)).catch(() => {})} alGuardar={() => void Promise.all([loadCol("exams"), loadCol("sessions")]).then(([e, s]) => { setExams(e); setSes(s); }).catch(() => {})} /><Temas sessions={ses} exams={exams} /><EstudioSemana exams={exams} /></div>}</div></>}</div>}</div></main>;
 }

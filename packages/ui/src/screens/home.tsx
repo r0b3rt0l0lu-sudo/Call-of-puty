@@ -1,5 +1,5 @@
 "use client";
-import { conCrono, ud, langName, cap, goalStep, duracion, objetivoDe, enLight, guiaDe, HABITO_OBJ } from "@midia/core";
+import { conCrono, ud, langName, cap, goalStep, duracion, metaDia, enLight, guiaDe, HABITO_OBJ } from "@midia/core";
 import Link from "next/link";
 import Horario from "../components/Horario";
 import { Suspense, useCallback, useEffect, useRef, useState } from "react";
@@ -9,7 +9,8 @@ import { Fila, Volver, irA } from "../components/Camino";
 import Cara from "../components/Cara";
 import { sinEmoji } from "../lib/texto";
 import { activosDe, cuentaDia, pausaDe, pausado, PARTES, detalleDe, entrenosDe, habitoEntreno, hechoDe, hm, juntos, cierreDia, iconFor, habitIds, questionIds, C, addDays, computeCarry, dayLocked, editWin, fromIso, habPts, hwOf, impOf, isoDate, makeEdit, notaOf, rankOf, taskPts, taskShare, type Day, type Days, type Task } from "@midia/core";
-import { Manana, Noche, Tarde, hechosAm, hechosMd, hechosPm } from "../components/Rutinas";
+import Apuntar from "../components/Apuntar";
+import { Previsto, Manana, Noche, Tarde, hechosAm, hechosMd, hechosPm } from "../components/Rutinas";
 import Cristal from "../components/Cristal";
 import Mes, { CalNav, flecha } from "../components/Mes";
 import EntrenoHoy from "../components/EntrenoHoy";
@@ -180,7 +181,7 @@ function Pantalla({ extra, guia, fila }: Props) {
         <div className="group">{fila}{resto.map(([k, o, t]) => <Fila key={k} href={k === "entreno" && !plan.length ? "/personalizar?p=entrenos" : "/?p=" + k} o={k === "entreno" && plan.length ? plan[0].o : o} lv={Math.max(.12, nivel[k])} t={t} d={dice[k]} onClick={k === "entreno" && !plan.length ? undefined : (e) => entra(e, k)} />)}</div></section>}
       {extra}</>}
 
-      {parte === "manana" && <><Manana key={"m" + current} d={d} set={set} dis={dis} hour={hour} isToday={current === today} /><Horario date={current} /></>}
+      {parte === "manana" && <><Manana key={"m" + current} iso={current} d={d} set={set} dis={dis} hour={hour} isToday={current === today} /><Horario date={current} /></>}
 
       {parte === "tarde" && <Tarde key={"t" + current} d={d} set={set} dis={dis} hour={hour} isToday={current === today} />}
 
@@ -195,9 +196,14 @@ function Pantalla({ extra, guia, fila }: Props) {
           {[1, 5, 10].map((n) => <button key={n} disabled={dis} onClick={() => setPages(pages + n)}>+{n}</button>)}</div>
       </section>}
 
-      {C.features?.horas !== false && (() => { const ef = (d.hours?.ep ?? 0) * 60, meta = objetivoDe(C.tiempo, current); return <section className="panel sec" aria-labelledby="h-hr"><h2 className="ti" id="h-hr">Tiempo de estudio y trabajo</h2>
-        <dl className="dat"><div><dt>Tiempo efectivo, sin pausas</dt><dd>{meta > 0 && <small>de {duracion(meta)}</small>}{duracion(ef)}</dd></div><div><dt>Tiempo total, con pausas</dt><dd>{duracion((d.hours?.et ?? 0) * 60)}</dd></div></dl>
-        <p className="add">{conCrono(C.features) && <Link className="b b-fill" href="/foco">Abrir el cronómetro</Link>}<Link className={"b " + (conCrono(C.features) ? "b-text" : "b-fill")} href="/calendario?p=estudio">{conCrono(C.features) ? "Corregir horas" : "Apuntar horas"}</Link></p></section>; })()}
+      {C.features?.horas !== false && (() => { const ef = (d.hours?.ep ?? 0) * 60, meta = metaDia(C.tiempo, current, d.hours), et = (d.hours?.et ?? 0) * 60;
+        const pon = (v: string) => { const h = Math.min(24, Math.max(0, +v || 0) / 60); set(["hours"], { ...d.hours, ep: h, et: Math.max(d.hours?.et ?? 0, h) }); };
+        return <section className="panel sec" aria-labelledby="h-hr"><h2 className="ti" id="h-hr">Tiempo de estudio y trabajo</h2>
+        <dl className="dat"><div><dt>Tiempo efectivo, sin pausas</dt><dd>{meta > 0 && <small>de {duracion(meta)}</small>}{duracion(ef)}</dd></div><div><dt>Tiempo total, con pausas</dt><dd>{duracion(et)}</dd></div></dl>
+        <Previsto d={d} iso={current} set={set} dis={dis} />
+        <label className="mini">Cuánto ha sido productivo de verdad (min)<input key={ef} type="number" min={0} max={1440} step={5} inputMode="numeric" disabled={dis} defaultValue={ef ? Math.round(ef) : ""} onBlur={(e) => { if (e.target.value !== String(ef ? Math.round(ef) : "")) pon(e.target.value); }} /></label>
+        {!dis && <Apuntar iso={current} alGuardar={(n) => setDays((p) => ({ ...p, [current]: { ...p[current], hours: n.hours } }))} />}
+        <p className="add">{conCrono(C.features) && <Link className="b b-fill" href="/foco">Abrir el cronómetro</Link>}<Link className="b b-text" href="/calendario?p=estudio">Horas y temas</Link></p></section>; })()}
       {C.features?.tutor !== false && <section className="panel sec"><div className="hrs"><label>{cap(langName())} (min)<input type="number" min={0} max={600} step={5} inputMode="numeric" disabled={dis} value={d.hours?.at != null ? Math.round(d.hours.at * 60) : ""} onChange={(e) => set(["hours", "at"], Math.min(600, Math.max(0, +e.target.value || 0)) / 60)} /></label></div></section>}</>}
 
       {parte === "diario" && <>
