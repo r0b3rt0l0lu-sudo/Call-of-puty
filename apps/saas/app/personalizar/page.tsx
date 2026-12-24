@@ -61,7 +61,7 @@ const Rutinas = ({ cfg, up }: P) => <>{(["am", "md", "pm"] as const).map((r) => 
 const Noche = ({ cfg, up }: P) => <section className="card">{cfg.partes?.includes("diario") === false && <p className="sub">Ahora no se ven porque «Diario» está oculto en Hoy.</p>}<Lista label="pregunta" list={cfg.questions} sugg={QUESTION_SUGGESTIONS} min={1} max={15} onChange={(questions) => up({ questions })} /></section>;
 
 const Tentaciones = ({ cfg, up }: P) => <><section className="card"><h2>Nombre del apartado</h2><Elige label="Nombre del apartado" opts={TENT_NAMES} v={cfg.tentName} onChange={(tentName) => up({ tentName })} /></section>
-  <section className="card"><h2>{ud("Lo que desea evitar", "Lo que quieres evitar")}</h2><Lista label="tentación" list={cfg.pepis.map(([k, , l]) => [k, l])} max={15} onChange={(l) => up({ pepis: l.map(([k, t]) => [k, "•", t] as [string, string, string]) })} /></section></>;
+  <section className="card"><h2>{ud("Lo que desea evitar", "Lo que quieres evitar")}</h2><Lista label="algo que evitar" list={cfg.pepis.map(([k, , l]) => [k, l])} max={15} onChange={(l) => up({ pepis: l.map(([k, t]) => [k, "•", t] as [string, string, string]) })} /></section></>;
 
 const Meta = ({ cfg, up }: P) => <section className="card"><p className="sub">Al llegar a esta nota, la cifra del día pasa a dorado. También es la línea de la gráfica semanal.</p>
   <Elige label="Meta de la nota" opts={rango(5, 10).map(String)} v={String(cfg.meta)} onChange={(o) => up({ meta: +o })} /></section>;
@@ -158,7 +158,7 @@ function Personalizar() {
   // pushState y no <Link>: así los apartados se abren también sin conexión.
   const ve = (e: React.MouseEvent, h: string) => { if (e.metaKey || e.ctrlKey || e.shiftKey) return; e.preventDefault(); history.pushState(null, "", h); };
   const atras = <Trazo d="M19 12H5M11 6l-6 6 6 6" />;
-  if (!ap) return <main><header className="dh"><Link className="ib" href="/ajustes" aria-label="Volver a Ajustes">{atras}</Link><h1 className="hl" style={{ flex: 1 }}>Personalizar</h1></header>
+  if (!ap) return <main><header className="dh"><Link className="ib" href="/mas" aria-label="Volver a Más">{atras}</Link><h1 className="hl" style={{ flex: 1 }}>Personalizar</h1></header>
     {falta && <p className="msg" role="alert">Los hábitos no se han guardado: son necesarios al menos {MIN_HABITS}.</p>}
     <div className="group"><Link className="ar" href="/medida"><span className="ar-t"><b>{rev ? "Puesta al día" : ud("Ritmia a su medida", "Ritmia a tu medida")}</b><span className="lb">{rev ? `Último repaso: ${fromIso(rev).toLocaleDateString("es-ES", { day: "numeric", month: "long" })}` : "Preguntas de un toque que ajustan la aplicación"}</span></span><Trazo d="m9 5 7 7-7 7" /></Link></div>
     {GRUPOS.map(([g, l]) => <div key={g} className="pz"><p className="lb">{g}</p><div className="group">{l.filter((x) => x.id !== "barra" || !enLight()).map((x) => <a key={x.id} className="ar" href={"/personalizar?p=" + x.id} onClick={(e) => ve(e, "/personalizar?p=" + x.id)}><span className="ar-t"><b>{x.t}</b><span className="lb pz-v">{x.de(cfg)}</span></span><Trazo d="m9 5 7 7-7 7" /></a>)}</div></div>)}</main>;

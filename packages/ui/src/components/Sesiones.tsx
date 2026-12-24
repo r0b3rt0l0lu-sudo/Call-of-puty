@@ -56,14 +56,14 @@ export default function Sesiones({ alCambiar }: { alCambiar?: () => void }) {
         <input maxLength={400} defaultValue={s.fb?.note ?? ""} placeholder="Nota (opcional)" aria-label={`Nota de ${s.title}`} onBlur={(e) => e.target.value !== (s.fb?.note ?? "") && rateSes(s, null, e.target.value)} style={{ width: "100%" }} /></div>}</li>) : <li className="empty">No hay sesiones este día.</li>}</ul>
     {list.some((s) => s.done) && <p className="sub">Hechas: {duracion(list.filter((s) => s.done).reduce((a, s) => a + s.min, 0))}. Ya están sumadas en el registro de horas.</p>}
     {!canDo && list.length > 0 && <p className="note">Solo se pueden marcar hoy y ayer.</p>}
-    <form className="add" onSubmit={add}>
-      <input value={f.title} onChange={(e) => setF({ ...f, title: e.target.value })} placeholder="Tema de la sesión" aria-label="Título de la sesión" maxLength={80} />
-      <input type="number" min={5} max={600} step={5} value={f.min} onChange={(e) => setF({ ...f, min: +e.target.value })} aria-label="Minutos" style={{ maxWidth: 90 }} />
-      <input type="time" value={f.start} onChange={(e) => setF({ ...f, start: e.target.value })} aria-label="Hora" style={{ maxWidth: 120 }} />
-      <select value={f.exam} onChange={(e) => setF({ ...f, exam: e.target.value, topic: "" })} aria-label="Examen"><option value="">Sin examen</option>{Object.entries(ex).map(([id, e]) => <option key={id} value={id}>{e.subject} · {e.title}</option>)}</select>
-      {f.exam ? <select value={f.topic} onChange={(e) => setF({ ...f, topic: e.target.value })} aria-label="Tema"><option value="">Sin tema</option>{topics.map((t) => <option key={t.name}>{t.name}</option>)}</select>
-        : <input value={f.subj} onChange={(e) => setF({ ...f, subj: e.target.value })} placeholder="Asignatura" aria-label="Asignatura" maxLength={60} />}
-      <button type="submit">{editing ? "Guardar" : "Añadir"}</button>{editing && <button type="button" onClick={() => { setEditing(""); setF({ ...f, title: "" }); }}>Cancelar</button>}</form>
+    <form onSubmit={add}><div className="hrs">
+      <label style={{ gridColumn: "1/-1" }}>Qué va a estudiar o hacer<input value={f.title} onChange={(e) => setF({ ...f, title: e.target.value })} maxLength={80} /></label>
+      <label>Minutos<input type="number" min={5} max={600} step={5} value={f.min} onChange={(e) => setF({ ...f, min: +e.target.value })} /></label>
+      <label>Hora (opcional)<input type="time" value={f.start} onChange={(e) => setF({ ...f, start: e.target.value })} /></label>
+      <label>Examen<select value={f.exam} onChange={(e) => setF({ ...f, exam: e.target.value, topic: "" })} ><option value="">Sin examen</option>{Object.entries(ex).map(([id, e]) => <option key={id} value={id}>{e.subject} · {e.title}</option>)}</select></label>
+      {f.exam ? <label>Tema<select value={f.topic} onChange={(e) => setF({ ...f, topic: e.target.value })} ><option value="">Sin tema</option>{topics.map((t) => <option key={t.name}>{t.name}</option>)}</select></label>
+        : <label>Asignatura (opcional)<input value={f.subj} onChange={(e) => setF({ ...f, subj: e.target.value })} maxLength={60} /></label>}</div>
+      <p className="add" style={{ marginTop: 12 }}><button type="submit">{editing ? "Guardar" : "Añadir"}</button>{editing && <button type="button" onClick={() => { setEditing(""); setF({ ...f, title: "" }); }}>Cancelar</button>}</p></form>
     <p><button type="button" className="btn" onClick={gen} disabled={busy}>{busy ? "Pensando…" : "Generar sesiones con IA"}</button></p>
     {err && <p className="msg" role="alert">{err}</p>}</section>;
 }

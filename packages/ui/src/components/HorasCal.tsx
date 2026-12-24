@@ -20,7 +20,7 @@ export default function HorasCal({ days, setDays, month }: { days: Days; setDays
     {meta > 0 && <p className="sub">{llevo >= meta ? "El objetivo de esta semana está cumplido." : `Esta semana: ${duracion(llevo)} efectivos de ${duracion(meta)}.`}</p>}
     {conCrono(C.features) && <p><Link className="b b-tonal" href="/foco">Abrir el cronómetro</Link></p>}
     <div className="hrs"><label>Día<input type="date" max={today} value={date} onChange={(e) => e.target.value && setDate(e.target.value)} /></label>
-      {campo("ep", "Tiempo efectivo (h)", n2(h.ep))}{campo("et", "Tiempo total (h)", n2(h.et))}
+      {campo("ep", "Horas efectivas, sin pausas", n2(h.ep))}{campo("et", "Horas totales, con pausas", n2(h.et))}
       {idi && campo("at", `${cap(langName())} (min)`, h.at != null ? Math.round(h.at * 60) : "")}</div>
     {log.some((w) => w.et > 0) && <><h3>Total por semana</h3>
     <ul className="wlog">{log.map((w) => <li key={w.mon}><span>{new Date(w.mon + "T12:00").toLocaleDateString("es-ES", { day: "numeric", month: "short" })}</span>

@@ -13,6 +13,8 @@ type State = { notes: Note[]; quizzes: Quiz[] };
 const CATS = ["Gramática", "Vocabulario", "Expresiones", "Otros"], TOPICS = ["Mezcla", "Verbos", "Preposiciones", "Vocabulario cotidiano"];
 /** Temas propios de cada idioma. */
 const PROPIOS: Record<string, string[]> = { alemán: ["Casos (Akkusativ/Dativ)", "Subordinadas"], inglés: ["Phrasal verbs", "Tiempos del pasado"], francés: ["Pronombres", "Pasado (passé composé e imparfait)"], italiano: ["Pronombres", "Pasado (passato prossimo e imperfetto)"], portugués: ["Pronombres", "Infinitivo personal"] };
+/** En qué idioma escucha el dictado del chat. */
+const HABLA: Record<string, string> = { alemán: "de-DE", inglés: "en-US", francés: "fr-FR", italiano: "it-IT", portugués: "pt-PT" };
 const nivel = () => C.lang?.nivel ?? "B1";
 const ai = async (body: object) => { const r = await apiFetch("/api/ai/tutor", { method: "POST", headers: { "content-type": "application/json" }, body: JSON.stringify({ lang: C.lang?.name, nivel: nivel(), ...body }) }); const j = await r.json(); if (!r.ok) throw new Error(j.error ?? "Error de la IA."); return j; };
 const shuffle = (q: Q): Q => { const o = q.opciones.map((t, i) => [t, i] as const).sort(() => Math.random() - 0.5); return { ...q, opciones: o.map((x) => x[0]), correcta: o.findIndex((x) => x[1] === q.correcta) }; };
@@ -71,6 +73,6 @@ export default function Aleman() {
         <button type="button" className="btn" onClick={() => delNote(n.id)}>{del === n.id ? "Pulsa otra vez para borrar" : "Borrar"}</button></li>)}</ul></section>}
     {tab === "asesor" && <section className="card"><h2>Asesor</h2><p className="sub">Escribe una frase en {langName()} y te la corrijo, o pide un ejercicio.</p>
       <div>{chat.map((c, i) => <p key={i} style={{ whiteSpace: "pre-wrap", textAlign: c.me ? "right" : "left" }}>{c.me ?? c.ia}{c.ia && <><br /><button type="button" className="btn" onClick={() => save({ ...st, notes: [{ id: "n" + Date.now().toString(36), title: "Asesor " + today, text: c.ia!, cat: "Otros", at: Date.now(), day: today, src: "ia" }, ...st.notes] })}>Guardar en el cuaderno</button></>}</p>)}</div>
-      <form className="add" onSubmit={send}><input value={msg} onChange={(e) => setMsg(e.target.value)} maxLength={400} placeholder={C.lang ? "…" : "Ich habe gestern…"} aria-label="Mensaje para el asesor" /><button type="submit" disabled={busy}>{busy ? "…" : "Enviar"}</button></form></section>}
+      <form className="add" onSubmit={send}><input lang={HABLA[C.lang?.name ?? "alemán"]} value={msg} onChange={(e) => setMsg(e.target.value)} maxLength={400} placeholder={C.lang ? "…" : "Ich habe gestern…"} aria-label="Mensaje para el asesor" /><button type="submit" disabled={busy}>{busy ? "…" : "Enviar"}</button></form></section>}
   </main>;
 }

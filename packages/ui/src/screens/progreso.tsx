@@ -26,7 +26,7 @@ export default function Progreso() {
     <div className="group">{rows.map((r) => <div key={r.k} className="li pad"><Objeto3D kind={iconFor(r.k, r.l, C.habitIcons)} level={r.next ? r.c / r.next : 1} size={44} />
       <div style={{ flex: 1 }}><p className="ti">{r.l}</p><p className="lb">{r.c} {r.c === 1 ? "día" : "días"} · mejor {r.b}</p></div>
       <div style={{ textAlign: "right" }}><p className="lb">{r.next ? "meta" : ""}</p><p className="ti">{r.next || "Lograda"}</p></div></div>)}</div>
-    <p className="lb">Salvavidas usados en 30 días: {s.used}/{SAVES_MAX}</p>
+    {s.used > 0 && <p className="lb">Salvavidas usados en 30 días: {s.used}/{SAVES_MAX}</p>}
     {!L && w.length > 0 && <section className="card"><h2>Últimos 7 días</h2><dl className="dat"><div><dt>Nota media</dt><dd>{(w.reduce((a, b) => a + b, 0) / w.length).toLocaleString("es-ES", { maximumFractionDigits: 1 })}</dd></div></dl></section>}
     {C.pepis.length > 0 && <section className="card"><h2>{tentName()}</h2><ul>{C.pepis.map(([k, , l]) => { const n = falls(days, today, k, 30); return <li key={k} className="fuga"><p className="ti">{sinEmoji(l)}<span>{dia(cleanStreak(days, today, k), "sin recaer")}</span></p>
       <div aria-label="Últimos 14 días" role="img" className="tira">{Array.from({ length: 14 }, (_, i) => <i key={i} className={pepiState(days[addDays(today, -13 + i)], k) ?? undefined} />)}</div>
