@@ -7,8 +7,8 @@ android {
         applicationId 'app.ritmia.movil'
         minSdk 26
         targetSdk 36
-        versionCode 1
-        versionName '1.0'
+        versionCode 2
+        versionName '1.1'
         buildConfigField 'String', 'ORIGEN', "\"$origen\""
         resValue 'string', 'asset_statements', "[{ \\\"relation\\\": [\\\"delegate_permission/common.handle_all_urls\\\"], \\\"target\\\": { \\\"namespace\\\": \\\"web\\\", \\\"site\\\": \\\"$origen\\\" } }]"
     }
