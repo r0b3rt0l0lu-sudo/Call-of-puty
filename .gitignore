@@ -4,3 +4,9 @@ dist
 .env*
 !.env.example
 .claude/skills/antialgorithm/history.jsonl
+
+# Android
+apps/android/.gradle
+apps/android/build
+apps/android/local.properties
+*.jks

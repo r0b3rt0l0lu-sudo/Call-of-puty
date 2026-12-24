@@ -5,29 +5,32 @@ La app se publica como **Trusted Web Activity**: un envoltorio Android mínimo q
 ## Ya hecho en el repo
 - `manifest.webmanifest`: `id`, iconos `any` y `maskable` (192/512), colores de la landing, categorías, atajos.
 - Iconos generados (rastros de luz sobre fondo oscuro): `apps/saas/public/icon-*.png`.
-- `/.well-known/assetlinks.json` (ruta dinámica). Devuelve `[]` hasta que definas en Vercel las variables `TWA_PACKAGE` y `TWA_SHA256` (varias huellas separadas por comas). La huella es pública, no es un secreto.
+- `/.well-known/assetlinks.json` (ruta dinámica): lleva ya la huella de nuestra clave. `TWA_SHA256` (en el servidor) añade más, separadas por comas: hará falta la de Google Play. La huella es pública, no es un secreto.
+- `apps/android`: la app, con los seis widgets. Ver «Compilar».
 - `/eliminar-cuenta`: URL pública de borrado de cuenta que Play exige. `/legal`: política de privacidad (borrador).
 
 ## Lo que no puedo hacer yo (necesita tu cuenta, tus claves o un dominio)
 1. **Dominio HTTPS desplegado** (Vercel) con Supabase real. La TWA no funciona sobre localhost.
 2. **Cuenta de Play Console**: pago único (unos 25 USD) y verificación de identidad. Las cuentas personales nuevas suelen tener que pasar una **prueba cerrada con testers durante un periodo mínimo** antes de producción. Comprueba las cifras vigentes en la Play Console, cambian.
 3. **Clave de firma**: la creas tú. Recomendado: *Play App Signing* (Google guarda la clave final; tú solo la de subida). Guarda el `.keystore` y su contraseña fuera del repo.
-4. Compilar y firmar el `.aab` (necesita JDK y Android SDK, que no hay en este entorno).
 
-## Pasos
-1. Despliega `apps/saas` en Vercel. Comprueba que `https://TU_DOMINIO/manifest.webmanifest` y `/bienvenida` cargan.
-2. Instala Bubblewrap (`npm i -g @bubblewrap/cli`; pedirá JDK y SDK la primera vez) y ejecuta:
-   `bubblewrap init --manifest=https://TU_DOMINIO/manifest.webmanifest`
-   Elige un `packageId` propio (p. ej. `com.tudominio.ritmia`). Un `twa-manifest.json` equivalente:
-   ```json
-   {"host":"TU_DOMINIO","name":"Ritmia","launcherName":"Ritmia","packageId":"com.tudominio.ritmia",
-    "startUrl":"/","display":"standalone","orientation":"portrait","themeColor":"#0F0B14",
-    "backgroundColor":"#0F0B14","iconUrl":"https://TU_DOMINIO/icon-512.png",
-    "maskableIconUrl":"https://TU_DOMINIO/icon-maskable-512.png","enableNotifications":false}
-   ```
-3. `bubblewrap build` → genera `app-release-bundle.aab` y muestra la huella SHA-256 de tu clave.
-4. En Play Console, tras subir el `.aab`, copia la huella de **Firma de la app** (Play App Signing; es distinta de la de subida) y ponla en Vercel: `TWA_PACKAGE=<packageId>`, `TWA_SHA256=<huella>`. Redespliega. Verifica `https://TU_DOMINIO/.well-known/assetlinks.json`. Sin esto la app muestra una barra de navegador de Chrome.
-5. Prueba cerrada → producción.
+## Compilar
+Hace falta JDK 17 o posterior, Gradle 8.13 o posterior y el SDK de Android 36. La clave de firma no está en el repositorio (es público): sin ella no se puede actualizar la app ya instalada, así que hay que conservarla.
+```
+cd apps/android
+RITMIA_CLAVE=/ruta/ritmia.jks RITMIA_CLAVE_PASS=… gradle assembleRelease   # .apk para instalar a mano
+RITMIA_CLAVE=/ruta/ritmia.jks RITMIA_CLAVE_PASS=… gradle bundleRelease     # .aab para Google Play
+```
+Con cada versión nueva se sube `versionCode` en `build.gradle`. Si cambia el dominio, se cambia `ritmia.origen` en `gradle.properties` y se vuelve a compilar.
+
+## Widgets
+Los dibuja la web (`apps/saas/lib/pintaWidget.ts`) y los manda al abrir Ritmia y con cada cambio (`lib/puente.ts`), por el canal `postMessage` de Chrome. La app de Android solo guarda la imagen y la enseña: cambiar el dibujo no obliga a instalar nada. Se manda también el día siguiente en blanco, para que cambien a medianoche. Al cerrar la sesión se borran. Prueba: `node e2e/widgets.mjs http://localhost:3200`.
+
+## Pasos para Google Play
+1. Despliega `apps/saas`. Comprueba que `/manifest.webmanifest` y `/.well-known/assetlinks.json` cargan.
+2. Compila el `.aab` y súbelo a Play Console.
+3. Copia la huella de **Firma de la app** (Play App Signing; es distinta de la de subida) y ponla en el servidor: `TWA_SHA256=<huella>`. Redespliega. Verifica `https://TU_DOMINIO/.well-known/assetlinks.json`. Sin esto la app muestra una barra de navegador de Chrome.
+4. Prueba cerrada → producción.
 
 ## Facturación: decisión pendiente (importante)
 Play exige **Google Play Billing** para vender suscripciones digitales *dentro* de una app distribuida por Play (comisión orientativa del 15 %). **Stripe dentro de la app no está permitido** salvo excepciones por región; revisa la política vigente. Opciones:

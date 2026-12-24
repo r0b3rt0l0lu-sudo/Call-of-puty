@@ -1,0 +1,13 @@
+<?xml version="1.0" encoding="utf-8"?>
+<!-- La imagen llega dibujada por Ritmia. El botón «Hecho» ya está en ella: aquí solo se pone encima la zona que se toca (62 % y 31 % de la imagen 2:1). -->
+<FrameLayout xmlns:android="http://schemas.android.com/apk/res/android" android:id="@android:id/background" android:layout_width="match_parent" android:layout_height="match_parent">
+    <ImageView android:id="@+id/imagen" android:layout_width="match_parent" android:layout_height="match_parent" android:scaleType="fitCenter" />
+    <TextView android:id="@+id/vacio" android:layout_width="match_parent" android:layout_height="match_parent" android:background="@drawable/placa" android:gravity="center" android:padding="16dp" android:text="@string/vacio" android:textColor="#00182A" android:textSize="15sp" />
+    <LinearLayout android:id="@+id/zona" android:layout_width="match_parent" android:layout_height="match_parent" android:orientation="vertical" android:visibility="gone">
+        <FrameLayout android:layout_width="match_parent" android:layout_height="0dp" android:layout_weight="1" />
+        <LinearLayout android:layout_width="match_parent" android:layout_height="0dp" android:layout_weight="1">
+            <FrameLayout android:id="@+id/hecho" android:layout_width="0dp" android:layout_height="match_parent" android:layout_weight="2" android:contentDescription="@string/hecho" />
+            <FrameLayout android:layout_width="0dp" android:layout_height="match_parent" android:layout_weight="3" />
+        </LinearLayout>
+    </LinearLayout>
+</FrameLayout>

@@ -1,0 +1,5 @@
+<?xml version="1.0" encoding="utf-8"?>
+<resources>
+    <!-- home_screen | not_keyguard: nunca en la pantalla de bloqueo -->
+    <integer name="donde">9</integer>
+</resources>
