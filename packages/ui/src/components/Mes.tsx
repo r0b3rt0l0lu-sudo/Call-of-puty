@@ -11,8 +11,8 @@ export default function Mes({ m, today, sel, onPick, marca, children }: { m: str
 }
 export const flecha = (d: string) => <svg width="24" height="24" viewBox="0 0 24 24" fill="none" stroke="currentColor" strokeWidth="2" strokeLinecap="round" strokeLinejoin="round" aria-hidden><path d={d} /></svg>;
 /** Nombre del mes con flechas para cambiarlo. */
-export function CalNav({ m, setM, h: H = "h2", children }: { m: string; setM: (m: string) => void; h?: "h1" | "h2"; children?: React.ReactNode }) {
+export function CalNav({ m, setM, h: H = "h2", vuelta, children }: { m: string; setM: (m: string) => void; h?: "h1" | "h2"; vuelta?: React.ReactNode; children?: React.ReactNode }) {
   const f = fromIso(m + "-01"), ve = (k: number) => setM(isoDate(new Date(f.getFullYear(), f.getMonth() + k, 1)).slice(0, 7));
-  return <header className="dh"><div className="dh-t"><H className="hl">{f.toLocaleDateString("es-ES", { month: "long", year: "numeric" }).replace(" de ", " ").replace(/^./, (c) => c.toUpperCase())}</H>{children}</div>
+  return <header className="dh">{vuelta}<div className="dh-t"><H className="hl">{f.toLocaleDateString("es-ES", { month: "long", year: "numeric" }).replace(" de ", " ").replace(/^./, (c) => c.toUpperCase())}</H>{children}</div>
     <button type="button" className="ib" onClick={() => ve(-1)} aria-label="Mes anterior">{flecha("m15 5-7 7 7 7")}</button><button type="button" className="ib" onClick={() => ve(1)} aria-label="Mes siguiente">{flecha("m9 5 7 7-7 7")}</button></header>;
 }

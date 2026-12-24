@@ -14,7 +14,7 @@ self.addEventListener("push", (e) => { let d = {}; try { d = e.data.json(); } ca
 self.addEventListener("notificationclick", (e) => { e.notification.close(); const u = e.notification.data?.url || "/"; e.waitUntil(clients.matchAll({ type: "window", includeUncontrolled: true }).then((l) => { const w = l.find((c) => "focus" in c); return w ? (w.navigate(u), w.focus()) : clients.openWindow(u); })); });
 
 // Precarga: descarga cada pantalla y los archivos que enlaza, para que la app abra entera sin conexión. La pide la página al abrirse y cada hora, y Chrome (si lo permite) con la app cerrada.
-const ROUTES = ["/", "/semana", "/calendario", "/coach", "/crecimiento", "/mas", "/ajustes", "/personalizar", "/medida", "/foco", "/progreso", "/examenes", "/tutor", "/plan", "/tutoriales", "/aleman", "/comunicacion", "/cuadrante", "/personaje", "/acciones"];
+const ROUTES = ["/", "/semana", "/calendario", "/coach", "/crecimiento", "/mas", "/ajustes", "/personalizar", "/medida", "/foco", "/progreso", "/rachas", "/compromiso", "/examenes", "/tutor", "/plan", "/tutoriales", "/aleman", "/comunicacion", "/cuadrante", "/personaje", "/acciones"];
 async function warm() {
   const c = await caches.open(C);
   for (const p of ROUTES) {

@@ -3,9 +3,10 @@ import { ud, tentName, guiaDe, PARTE_DE, type Momento } from "@midia/core";
 import Link from "next/link";
 import { useEffect, useRef, useState } from "react";
 import { sinEmoji } from "../lib/texto";
-import { C, iconFor, pasoActivo, type Day, type Task } from "@midia/core";
+import { C, enLight, iconFor, pasoActivo, type Day, type Task } from "@midia/core";
 import Objeto3D from "./Objeto3D";
 import SiNo from "./SiNo";
+import { irA } from "./Camino";
 const cust = (r: Momento) => C.routine?.[r]?.custom ?? [];
 type P = { d: Day; set: (path: string[], v: unknown) => void; dis: boolean; hour: number; isToday: boolean };
 const nObj = () => C.objetivosDia ?? 3;
@@ -33,7 +34,7 @@ export const hechosPm = (d: Day) => { const pm = g(d, "routine", "pm") ?? {};
 /** La tarde no tiene pasos de serie: solo los de la rutina elegida. */
 export const hechosMd = (d: Day) => activos("md", [], d);
 /** Un paso por pantalla. Su objeto se llena al completarlo y arriba queda la fila de pasos para saltar entre ellos. */
-const Pasos = ({ title, hechos, cuerpo, r, d, set, dis }: { title: string; hechos: Hecho; cuerpo: Record<string, [obj: string, t: string, body: React.ReactNode]> } & Pick<P, "d" | "set" | "dis"> & { r: Momento }) => {
+const Pasos = ({ title, hechos, cuerpo, r, d, set, dis, alSalir }: { /** Guarda lo escrito y aún sin guardar al dejar el paso. */ alSalir?: () => void; title: string; hechos: Hecho; cuerpo: Record<string, [obj: string, t: string, body: React.ReactNode]> } & Pick<P, "d" | "set" | "dis"> & { r: Momento }) => {
   const G = guia(r), pon = (id: string, v: unknown) => set(["routine", r, "custom", id], v);
   const pasos: Paso[] = hechos.map(([id, ok]) => { const q = G?.pasos.find((x) => x.id === id);
     if (q) return { id, obj: q.o, t: q.t, ok, body: <div key={id} className="guia"><p className="bd">{q.d}</p>
@@ -42,12 +43,13 @@ const Pasos = ({ title, hechos, cuerpo, r, d, set, dis }: { title: string; hecho
     const c = cust(r).find(([k]) => k === id), [obj, t, body] = c ? [iconFor(c[0], c[1]), c[1], <Check key={id} on={ok} dis={dis} onChange={(v) => set(["routine", r, "custom", id], v)}>Hecho</Check>] : cuerpo[id]; return { id, obj, t, ok, body }; });
   const [i, setI] = useState(() => Math.max(0, hechos.findIndex(([, ok]) => !ok))), [ir, setIr] = useState(0), p = pasos[Math.min(i, pasos.length - 1)], sec = useRef<HTMLElement>(null);
   // iOS no quita el foco al tocar un botón: sin este blur, lo escrito en el paso se perdería al cambiarlo
-  const ve = (n: number) => { (document.activeElement as HTMLElement | null)?.blur(); setIr(n > i ? 1 : -1); setI(n); if (sec.current!.getBoundingClientRect().top < 0) sec.current!.scrollIntoView(); };
+  const ve = (n: number) => { alSalir?.(); (document.activeElement as HTMLElement | null)?.blur(); setIr(n > i ? 1 : -1); setI(n); if (sec.current!.getBoundingClientRect().top < 0) sec.current!.scrollIntoView(); };
   if (!p) return null;
-  return <section ref={sec} className="panel pasos" aria-label={title}><p className="lb">{G?.t ?? title} · {hechos.filter(([, ok]) => ok).length} de {pasos.length}</p>
+  return <section ref={sec} className="panel pasos" aria-label={title}><p className="lb">{enLight() ? G && `${G.t} · ` : `${G?.t ?? title} · `}{hechos.filter(([, ok]) => ok).length} de {pasos.length}</p>
     <div className="pasos-n">{pasos.map((x, n) => <button key={x.id} type="button" aria-label={`${x.t}: ${x.ok ? "hecho" : "pendiente"}`} aria-current={n === i ? "step" : undefined} onClick={() => ve(n)}><i className={x.ok ? "on" : undefined} /></button>)}</div>
     <div key={p.id} className="paso" style={{ ["--ir" as string]: ir }}><Objeto3D kind={p.obj} level={p.ok ? 1 : 0.12} size={132} /><h2 className="ti">{p.t}</h2>{p.body}</div>
-    <div className="pasos-f"><button type="button" className="b b-tonal" disabled={i === 0} onClick={() => ve(i - 1)}>Anterior</button><button type="button" className="b" disabled={i >= pasos.length - 1} onClick={() => ve(i + 1)}>Siguiente</button></div>
+    {enLight() ? <div className="pasos-f">{pasos.length > 1 && <button type="button" className="b b-tonal" disabled={i === 0} onClick={() => ve(i - 1)}>Anterior</button>}{i < pasos.length - 1 ? <button type="button" className="b" onClick={() => ve(i + 1)}>Siguiente</button> : <a className="b" href="/" onClick={(e) => { alSalir?.(); irA(e, "/"); }}>Terminar</a>}</div>
+      : <div className="pasos-f"><button type="button" className="b b-tonal" disabled={i === 0} onClick={() => ve(i - 1)}>Anterior</button><button type="button" className="b" disabled={i >= pasos.length - 1} onClick={() => ve(i + 1)}>Siguiente</button></div>}
     {C.onboarded && <p className="pasos-c"><Link className="b b-text" href={"/crecimiento?p=" + PARTE_DE[r]}>{G ? "Cambiar de rutina" : "Elegir una rutina en Crecimiento"}</Link></p>}</section>;
 };
 
@@ -56,7 +58,7 @@ export function Manana({ d, set, dis, hour, isToday }: P) {
   const [lo, hi] = C.goalsWindow, canWrite = isToday && hour >= lo && hour < hi && !dis;
   const [draft, setDraft] = useState(() => Array<string>(nObj()).fill(""));
   const guarda = () => { const t = draft.map((x) => x.trim().slice(0, 140)).filter(Boolean); if (t.length) set(["tasks"], [...tasks, ...t.map((text): Task => ({ text, done: false, imp: 3, obj: true }))]); };
-  return <Pasos title="Rutina de la mañana" r="am" d={d} set={set} dis={dis} hechos={hechosAm(d)} cuerpo={{
+  return <Pasos alSalir={() => { if (enLight() && !hay && canWrite) guarda(); }} title="Rutina de la mañana" r="am" d={d} set={set} dis={dis} hechos={hechosAm(d)} cuerpo={{
     goals: ["diana", ["Objetivo del día", "Dos objetivos del día", "Tres objetivos del día"][nObj() - 1], hay ? <div key="t">{old.map((x, i) => <Check key={"v" + i} on={!!x.d} dis={dis} onChange={(v) => set(["goals"], old.map((y, j) => (j === i ? { ...y, d: v } : y)))}>{x.t}</Check>)}
         {tasks.map((x, i) => x.obj && <Check key={i} on={x.done} dis={dis} onChange={(done) => set(["tasks"], tasks.map((y, j) => (j === i ? { ...y, done } : y)))}>{x.text}</Check>)}</div>
       : canWrite ? <div className="goal-in"><p className="lb">Se añaden a las Tareas de hoy con importancia alta.</p>{draft.map((v, i) => <input key={i} value={v} maxLength={140} aria-label={`Objetivo ${i + 1}`} placeholder={`Objetivo ${i + 1}`} onChange={(e) => setDraft(draft.map((y, j) => (j === i ? e.target.value : y)))} />)}<button className="btn" onClick={guarda}>Guardar objetivos</button></div>

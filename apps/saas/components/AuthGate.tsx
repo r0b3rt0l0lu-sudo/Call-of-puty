@@ -1,11 +1,14 @@
 "use client";
-import { useEffect, useState } from "react";
-import { usePathname, useRouter } from "next/navigation";
-import { setConfig } from "@midia/core";
+import { Suspense, useEffect, useState } from "react";
+import { usePathname, useRouter, useSearchParams } from "next/navigation";
+import { enLight, setConfig } from "@midia/core";
 import { enlace } from "@midia/ui/lib/store";
 import { loadConfig, session } from "../lib/account";
+import { vista } from "../lib/vistas";
 
 const INFO = ["/legal", "/bienvenida", "/eliminar-cuenta"], PUBLIC = ["/acceso", ...INFO]; // informativas: las ve cualquiera, con o sin sesión, y salen ya escritas del servidor
+/** Durante los primeros días apunta qué se ha abierto, para la guía. */
+function Visita() { const p = usePathname().slice(1), q = useSearchParams().get("p"), v = p || q; useEffect(() => { if (v && enLight()) vista(v); }, [v]); return null; }
 /** Puerta: sin sesión → /bienvenida desde la portada y /acceso desde el resto; sin onboarding → /onboarding; con ambos carga la config del usuario ANTES de pintar nada. */
 export default function AuthGate({ children }: { children: React.ReactNode }) {
   const path = usePathname(), r = useRouter(), [ok, setOk] = useState(INFO.includes(path)), [bad, setBad] = useState(false);
@@ -19,5 +22,5 @@ export default function AuthGate({ children }: { children: React.ReactNode }) {
     if (!cfg?.onboarded) { if (path !== "/onboarding") r.replace("/onboarding"); setOk(path === "/onboarding"); return; }
     setConfig(cfg); if (path === "/acceso") { r.replace("/"); return; } setOk(true);
   })(); return () => { off = true; }; }, [path, r]);
-  return ok ? <>{children}</> : bad ? <main><p role="alert">No se ha podido cargar la cuenta. Compruebe la conexión: la primera vez hace falta internet.</p><p><button className="b b-tonal" onClick={() => location.reload()}>Reintentar</button></p></main> : <main aria-busy="true"><p>Cargando…</p></main>;
+  return ok ? <>{children}<Suspense><Visita /></Suspense></> : bad ? <main><p role="alert">No se ha podido cargar la cuenta. Compruebe la conexión: la primera vez hace falta internet.</p><p><button className="b b-tonal" onClick={() => location.reload()}>Reintentar</button></p></main> : <main aria-busy="true"><p>Cargando…</p></main>;
 }

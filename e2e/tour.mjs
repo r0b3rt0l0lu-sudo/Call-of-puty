@@ -10,19 +10,41 @@ const routes = app === "personal"
   : ["/", ...PARTES, "/semana", "/calendario", ...CAL, "/revision", "/coach", "/mas", "/tutoriales", "/progreso", "/rachas", "/historia", "/examenes", "/tutor", "/foco", ...["guia", "guia&r=sueno", "manana", "tarde", "noche", "habitos", "tecnicas", "retos"].map((x) => "/crecimiento?p=" + x), "/plan", "/ajustes", "/medida", "/personalizar", ...["habitos", "horario", "rutinas", "preguntas", "tentaciones", "tiempo", "original", "meta", "idioma", "hoy", "barra", "coach", "ia"].map((x) => "/personalizar?p=" + x)];
 const b = await chromium.launch(), p = await (await b.newContext({ viewport: { width: 400, height: 860 } })).newPage(), errs = [];
 p.on("pageerror", (e) => errs.push(String(e))); p.on("console", (m) => m.type() === "error" && errs.push(m.text()));
-if (app === "saas") { // entrada corta en modo demo: elegir perfil (1 clic), y el onboarding completo desde Hoy
-  await p.goto(base + "/"); await p.waitForURL("**/onboarding"); await p.getByRole("button", { name: /Opositor/ }).click(); await p.waitForURL(base + "/");
-  await p.getByRole("link", { name: "Ver los vídeos" }).waitFor(); await p.getByRole("button", { name: "Ahora no" }).click();
+const ve = (o) => { if (!o) throw new Error("recorrido: " + new Error().stack.split("\n")[2]); }, foto = (n) => p.screenshot({ path: `${out}saas-${n}.png` });
+const LIGHT = ["/", ...PARTES, "/progreso", "/semana", "/calendario", "/calendario?p=revision", "/calendario?p=estudio", "/rachas", "/crecimiento", ...["guia&r=sueno", "manana", "habitos", "tecnicas", "retos"].map((x) => "/crecimiento?p=" + x), "/mas", "/compromiso", "/tutoriales", "/personalizar"];
+/** Abre una ruta, comprueba que no desborda y hace la captura. */
+const pasa = async (r, n) => { await p.goto(base + r); await p.waitForSelector("h1", { timeout: 8000 }); await p.waitForTimeout(500);
+  const h = await p.evaluate(() => document.documentElement.scrollWidth - innerWidth); if (h > 0) errs.push(`${n}${r}: desborda ${h}px en horizontal`);
+  await p.screenshot({ path: `${out}${n}${r === "/" ? "-hoy" : r.replace("/?p=", "-hoy-").replace(/\?p=|&r=/g, "-").replace("/", "-")}.png` }); };
+if (app === "saas") { // entrada en modo demo: día, motivo, objetivo, hábitos y firma; después los primeros días y el paso a la total
+  const boton = (n) => p.getByRole("button", { name: n }), fila = (t) => p.locator(".fila", { hasText: t }), sigue = boton("Continuar");
+  await p.goto(base + "/"); await p.waitForURL("**/onboarding"); await foto("entrada-dia"); await boton(/Opositor/).click(); await foto("entrada-motivo"); await boton("Quiero ponerme fuerte").click();
+  ve(await sigue.isDisabled()); await p.getByLabel("Mi objetivo").fill("Correr diez kilómetros antes del verano"); await foto("entrada-objetivo"); await sigue.click(); await p.getByRole("heading", { name: "Sus primeros hábitos" }).waitFor(); await foto("entrada-habitos"); await sigue.click();
+  const lienzo = await p.getByRole("img", { name: "Espacio para firmar" }).boundingBox(), en = (x, y) => [lienzo.x + lienzo.width * x, lienzo.y + lienzo.height * y];
+  ve(await boton("Sellar mi compromiso").isDisabled()); await p.mouse.move(...en(0.2, 0.6)); await p.mouse.down(); for (let i = 0; i <= 40; i++) await p.mouse.move(...en(0.2 + i * 0.015, 0.5 - 0.28 * Math.sin(i / 2.4) * (1 - i / 60))); await p.mouse.up();
+  await foto("entrada-firma"); await boton("Sellar mi compromiso").click(); await p.getByRole("heading", { name: "Compromiso sellado" }).waitFor(); await p.waitForTimeout(900); await foto("entrada-sellado"); await boton("Empezar mi primer día").click(); await p.waitForURL(base + "/");
+  // el objetivo queda en los disruptivos de la semana, y su hábito es el primero y el que más pesa
+  ve(await p.evaluate(() => Object.keys(localStorage).some((k) => k.startsWith("weeks:") && localStorage.getItem(k).includes("diez kilómetros")))); ve((await p.locator(".hcell").first().innerText()).includes("Entrenar treinta minutos"));
+  // Hoy: la guía avanza al cumplir un hábito; se entra en una fila y se vuelve con la flecha, la pestaña y el navegador
+  await p.getByText("Día 1 de 3").waitFor(); await p.getByRole("heading", { name: "Cumpla su primer hábito" }).waitFor(); await p.locator(".hcell .hobj").first().click(); await p.locator(".hcell.on").waitFor(); await p.getByRole("heading", { name: "Apunte algo que hacer hoy" }).waitFor();
+  await boton(/^Nota del día/).click(); await p.getByRole("dialog").locator(".hstar").first().waitFor(); await p.keyboard.press("Escape");
+  await fila("Tareas").scrollIntoViewIfNeeded(); const y = await p.evaluate(() => scrollY); await fila("Tareas").click(); await p.waitForURL("**/?p=tareas"); ve(await p.evaluate(() => scrollY) === 0);
+  await boton("Añadir").click(); await p.getByLabel("Nueva tarea", { exact: true }).fill("Prueba"); await boton("Guardar").click();
+  await p.getByRole("link", { name: "Volver a Hoy" }).click(); await fila("0 de 1 hecha").waitFor(); ve(Math.abs(await p.evaluate(() => scrollY) - y) < 80); await p.getByRole("heading", { name: "Listo por hoy" }).waitFor();
+  await fila("Diario").click(); await p.getByRole("heading", { name: "Diario", exact: true }).waitFor(); await p.locator(".tabs a", { hasText: "Hoy" }).click(); await p.getByRole("heading", { name: "Hoy", exact: true }).waitFor();
+  await fila("Tareas").click(); await p.goBack(); await p.getByRole("heading", { name: "Hoy", exact: true }).waitFor(); ve((await p.locator(".tabs a").allInnerTexts()).join() === "Hoy,Progreso,Crecimiento,Más");
+  for (const r of LIGHT) await pasa(r, "saas-sencilla");
+  // al cumplirse los tres días lo recomienda sola; si se aplaza no insiste, y al aceptar no hay vuelta
+  const cfg = (f) => p.evaluate(([g]) => { const c = JSON.parse(localStorage.getItem("cfg")); const hace = (n) => new Date(Date.now() - n * 864e5).toLocaleDateString("sv"); new Function("c", "hace", g)(c, hace); localStorage.setItem("cfg", JSON.stringify(c)); }, [f]);
+  await cfg("c.setup.light = hace(3)"); await p.goto(base + "/"); await p.getByRole("heading", { name: "Ya se ha adaptado" }).waitFor(); await p.waitForTimeout(500); await foto("sencilla-paso"); await boton("Seguir con la versión sencilla").click(); await p.waitForTimeout(300); await p.reload(); await p.getByRole("heading", { name: "Hoy", exact: true }).waitFor(); await p.waitForTimeout(600); ve(!(await p.getByRole("dialog").count()));
+  await p.goto(base + "/tutoriales"); await boton("Pasar a la versión total").click(); await p.getByRole("dialog").getByRole("button", { name: "Pasar a la versión total" }).click(); await p.locator(".partes").waitFor(); ve(!(await p.evaluate(() => JSON.parse(localStorage.getItem("cfg")).setup?.light))); ve((await p.locator(".hcell").first().innerText()).includes("Entrenar treinta minutos"));
+  await p.getByRole("link", { name: "Ver los vídeos" }).waitFor(); await boton("Ahora no").click();
   // con tres días registrados, Hoy ofrece el onboarding completo; se recorre entero
   await p.evaluate(() => { for (const n of [1, 2, 3]) localStorage.setItem("day:" + new Date(Date.now() - n * 864e5).toLocaleDateString("sv"), '{"habits":{"estudio":true}}'); });
   await p.goto(base + "/?p=habitos"); await p.getByRole("link", { name: "Empezar" }).click(); await p.getByRole("button", { name: "Seguir" }).click();
-  // la ocupación ya la dijo al elegir Opositor: quedan once
-  await p.getByText("Pregunta 1 de 11").waitFor(); await p.getByRole("button", { name: "Cuidar mi salud" }).click(); await p.getByRole("button", { name: "Siguiente" }).click(); await p.getByRole("button", { name: "De tarde" }).click(); await p.getByText("Pregunta 3 de 11").waitFor();
+  // la ocupación ya la dijo al elegir Opositor: y el objetivo, al decir qué le trae: quedan diez
+  await p.getByText("Pregunta 1 de 10").waitFor(); await p.getByRole("button", { name: "De tarde" }).click(); await p.getByText("Pregunta 2 de 10").waitFor();
   await p.getByRole("button", { name: "Es suficiente, ver la propuesta" }).click(); await p.getByRole("button", { name: "Aplicar y terminar" }).click(); await p.waitForURL(base + "/"); await p.goto(base + "/medida"); await p.getByRole("button", { name: "Todo sigue igual" }).waitFor();
 }
-for (const r of routes) {
-  await p.goto(base + r); await p.waitForSelector("h1", { timeout: 8000 }); await p.waitForTimeout(500);
-  const h = await p.evaluate(() => document.documentElement.scrollWidth - innerWidth); if (h > 0) errs.push(`${r}: desborda ${h}px en horizontal`);
-  await p.screenshot({ path: `${out}${app}${r === "/" ? "-hoy" : r.replace("/?p=", "-hoy-").replace(/\?p=|&r=/g, "-").replace("/", "-")}.png` });
-}
+for (const r of routes) await pasa(r, app);
 await b.close(); console.log(errs.length ? "FALLO\n" + errs.join("\n") : `OK: ${routes.length} pantallas sin errores (${app})`); process.exit(errs.length ? 1 : 0);

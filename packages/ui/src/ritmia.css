@@ -224,7 +224,7 @@ ul{list-style:none;margin:0;padding:0}
 .r2 .tabs>div{position:relative;display:flex}
 .r2 .tabs a{position:relative;flex:1 1 0;min-width:0;display:grid;justify-items:center;align-content:center;gap:3px;height:58px;border-radius:25px;color:var(--on);font-size:12px;line-height:14px;font-weight:600;text-decoration:none;transition:color .3s .1s}
 .r2 .tabs a[aria-current=page]{color:#fff}
-.r2 .tabs .bub{position:absolute;inset:0 auto 0 0;width:20%;border-radius:25px;background:linear-gradient(160deg,#0079B8,#004B77);transform:translateX(calc(var(--i)*100%))}
+.r2 .tabs .bub{position:absolute;inset:0 auto 0 0;width:calc(100%/var(--n));border-radius:25px;background:linear-gradient(160deg,#0079B8,#004B77);transform:translateX(calc(var(--i)*100%))}
 .r2 .tabs .bub.slide{animation:viaja .52s var(--desliza)}
 @keyframes viaja{0%{transform:translateX(calc(var(--i)*100% + var(--dx)))}45%{transform:translateX(calc(var(--i)*100% + var(--dx)*.5)) scaleX(1.45)}100%{transform:translateX(calc(var(--i)*100%))}}
 /* La pantalla entera se desliza con la pastilla, en el mismo sentido */
@@ -260,6 +260,34 @@ ul{list-style:none;margin:0;padding:0}
 .r2 .strip b.on{transform:none}
 .r2 .dn-f{display:flex;justify-content:space-between;align-items:center;gap:12px;margin-top:16px}
 .r2 .dn-f .chip{background:var(--pri);color:var(--on-pri)}
+
+/* Disposición sencilla de los primeros días */
+/* Hoy, arriba: qué toca ahora en una frase y, al lado, la nota. Todo lo demás de la nota está en su hoja */
+.r2 .ya{display:flex;align-items:flex-end;justify-content:space-between;gap:16px;padding:26px 0 40px}
+.r2 .ya-t{flex:1;min-width:0;display:grid;justify-items:start;gap:18px}
+.r2 .ya-t .hl{font-size:26px;line-height:31px}
+.r2 .ya-n{flex:none;display:grid;justify-items:end;gap:10px;min-width:88px;padding:0;border:0;background:none;text-align:right}
+.r2 .ya :is(.ya-n) .dn-n{font-size:min(25vw,116px)}
+.r2 .ya-n .lb{text-decoration:underline;text-underline-offset:4px}
+.r2 .ya-r{margin:40px 0 12px!important}
+.r2 .ya-h{display:flex;align-items:flex-end;gap:18px;padding:6px 0 4px}
+.r2 .ya-h .dn-n{font-size:96px;--fantasma:var(--s-top)}
+.r2 .hoja .strip i{background:var(--s-top)}
+.r2 .hoja h3{margin-top:26px}
+.r2 .ya-p li{display:flex;align-items:center;justify-content:space-between;gap:12px;min-height:48px}
+.r2 .ya-p li+li{border-top:1px solid var(--outline-var)}
+.r2 .ya-p .hstar{position:static;padding:0 4px 0 16px}.r2 .ya-p .hstar i{width:12px;height:12px}
+/* Lo que no hace falta ver de entrada: se abre con un toque */
+.r2 .mas>summary{display:flex;align-items:center;justify-content:space-between;gap:12px;min-height:56px;list-style:none;color:var(--on);font-weight:650}
+.r2 .mas>summary::-webkit-details-marker{display:none}
+.r2 .mas>summary::after{content:"";flex:none;width:9px;height:9px;margin:-5px 6px 0 0;border:solid currentColor;border-width:0 2px 2px 0;transform:rotate(45deg);transition:transform .3s var(--sale)}
+.r2 .mas[open]>summary::after{margin-top:5px;transform:rotate(225deg)}
+.r2 .mas>summary>.cr-g{flex:1;margin:8px 0}
+.r2 .cr-i+.mas{margin-top:14px}
+/* Filas que abren otra pantalla */
+.r2 .fila{min-height:84px;padding-left:12px;gap:12px}
+.r2 .fila .ob{flex:none}
+.r2 .fila b{font-size:17px;line-height:22px}
 
 /* Tablero de hábitos */
 .r2 .hp-h{display:flex;justify-content:space-between;align-items:center;gap:12px;margin-bottom:12px}
@@ -636,6 +664,12 @@ html[data-rm=on] *,html[data-rm=on] *::before,html[data-rm=on] *::after{animatio
 .r2 .cr .hcell>.sw{top:18px;right:18px}
 .r2 .cr-v{position:absolute;left:108px;bottom:4px;min-height:44px}
 .r2 .cr-b{margin-left:-12px}
+.r2 .cr-u{margin:10px 0 4px}
+.r2 .cr-u+section .cr-s{margin:4px 0 16px}
+.r2 .cr-q{margin:14px 0 4px;font-size:22px;line-height:28px}
+.r2 .cr-m{margin:12px 0 16px}
+.r2 .mas .ti{display:block}.r2 .mas summary .lb{font-weight:400}.r2 .mas+.mas{margin-top:3px}
+.r2 .cr-ob{margin-top:3px}
 /* Tutoriales */
 .r2 .fold{display:flex;align-items:center;justify-content:space-between;gap:12px;width:100%;min-height:48px;padding:0;border:0;background:none;color:inherit;text-align:left}.r2 .fold h2{margin:0}
 .r2 .tu{margin-top:18px}.r2 main>.tu>li+li{margin-top:0}
@@ -673,3 +707,39 @@ html[data-rm=on] *,html[data-rm=on] *::before,html[data-rm=on] *::after{animatio
 .r2 .guia>.stretch{justify-content:center}
 .r2 .pasos-c{margin-top:10px;text-align:center}
 .r2 .cl-d1{display:grid;gap:8px;margin:0 0 14px;padding:0;list-style:none;font-size:15px;line-height:22px;overflow-wrap:anywhere}
+
+/* Primeros días: el hábito del compromiso ocupa todo el ancho, la guía y la firma */
+.r2 .hcell.gran{grid-column:1/-1}
+.r2 .hgrid:has(.gran):not(.tres)>:last-child:nth-child(even){grid-column:span 2}.r2 .hgrid:has(.gran):not(.tres)>:last-child:nth-child(odd){grid-column:auto}
+.r2 .gu{display:grid;gap:14px;margin-bottom:28px}
+.r2 .gu-d{display:flex;align-items:center;gap:6px}
+.r2 .gu-d .lb{flex:1}
+.r2 .gu-d i{width:26px;height:8px;border-radius:99px;background:var(--s-top)}
+.r2 .gu-d i.on{background:linear-gradient(90deg,var(--pri),#3FA9DD)}
+.r2 .gu-b{display:flex;flex-wrap:wrap;gap:4px 8px}
+.r2 .en{display:flex;flex-direction:column;min-height:calc(100svh - 60px)}
+.r2 main.en{padding-bottom:calc(24px + env(safe-area-inset-bottom))}
+.r2 :is(.en-p,.en-c,.en-f){width:100%}
+.r2 .en-p{display:flex;align-items:center;gap:12px;min-height:48px;margin-bottom:10px}
+.r2 .en-p>div{flex:1;height:8px;border-radius:99px;overflow:hidden;background:var(--fantasma)}
+.r2 .en-p>div i{display:block;height:100%;border-radius:99px;background:linear-gradient(90deg,var(--pri),#3FA9DD 60%,var(--oro));transition:width .6s var(--desliza)}
+.r2 .en-c{flex:1;animation:entra .45s var(--desliza)}
+.r2 .en-c>.hl{font-size:30px;line-height:35px}
+.r2 .en-c>.bd{margin:10px 0 22px}
+.r2 .en-c>.co-t{margin-top:14px}
+.r2 .en-c label{display:block;font-weight:650}
+.r2 .en-c label+label{margin-top:22px}
+.r2 .en-c label :is(input,textarea){margin-top:8px}
+.r2 .en-c label .lb{display:block;font-weight:400}
+.r2 .en-f{position:sticky;z-index:5;bottom:calc(12px + env(safe-area-inset-bottom));display:grid;gap:6px;margin-top:22px}
+.r2 .en-f .b{width:100%}
+.r2 .fi{position:relative;margin-top:14px;border-radius:18px;background:var(--s-high)}
+.r2 .fi svg{display:block;width:100%;touch-action:none;cursor:crosshair}
+.r2 .fi::after{content:"";position:absolute;inset:auto 24px 34px;height:1.5px;background:var(--outline);opacity:.5;pointer-events:none}
+.r2 .fi>.lb{position:absolute;inset:auto 0 10px;text-align:center;pointer-events:none}
+.r2 .fi-v{display:block;width:100%;max-width:300px;color:var(--pri)}
+.r2 .fi-t{margin:14px 0;color:var(--pri);font:italic 500 34px/1.2 "Snell Roundhand","Segoe Script","Brush Script MT",cursive;overflow-wrap:anywhere}
+.r2 .co-t{font:700 24px/30px var(--fd);font-stretch:108%;text-wrap:balance}
+.r2 .en-s{display:grid;justify-items:center;text-align:center}
+.r2 .en-s+.en-f{position:static}
+.r2 .en-s .ob{margin:7vh auto 14px}

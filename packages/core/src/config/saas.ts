@@ -4,7 +4,7 @@ import { cleanRoutines } from "./routines";
 import { cleanIcons } from "./icons";
 import { cleanGoals, cleanMins } from "./goals";
 import { cleanPerfil } from "./cuestionario";
-import { cleanSetup } from "./setup";
+import { cleanCompromiso, cleanSetup } from "./setup";
 import { cleanPrevia } from "./original";
 // Preset NEUTRO de la versión SaaS: nada personal. El onboarding lo reemplaza y el usuario puede editarlo todo.
 export const TENT_NAMES = ["Tentaciones", "Tropiezos", "Distracciones", "Excesos"]; // propuestas para el antiguo "pepis"
@@ -14,6 +14,8 @@ export const PARTES = [["habitos", "diana", "Hábitos"], ["manana", "sol", "Mañ
 /** Pantallas que pueden ir en la barra inferior, entre Hoy y Más: [ruta, nombre, texto corto de la barra]. */
 export const PANTALLAS: [string, string, string][] = [["/crecimiento", "Crecimiento", "Crecimiento"], ["/semana", "Semana", "Semana"], ["/calendario", "Calendario", "Calendario"], ["/coach", "Coach", "Coach"], ["/calendario?p=revision", "Revisión semanal", "Revisión"], ["/progreso", "Progreso", "Progreso"], ["/examenes", "Exámenes", "Exámenes"], ["/tutor", "Tutor de idiomas", "Tutor"], ["/foco", "Cronómetro", "Cronómetro"]];
 export const TABS_BASE = ["/crecimiento", "/semana", "/calendario"];
+/** Disposición sencilla: barra fija y, dentro de Progreso, estas pantallas. */
+export const TABS_LIGHT = ["/progreso", "/crecimiento"], EN_PROGRESO = ["/semana", "/calendario", "/calendario?p=revision", "/rachas"];
 /** Una hora de lunes a viernes, hasta que cada persona ponga la suya. */
 export const TIEMPO_BASE = [0, 60, 60, 60, 60, 60, 0];
 /** El cronómetro distrae a algunas personas: solo está si se activa. */
@@ -44,5 +46,5 @@ export function cleanConfig(x: any): AppConfig {
   return { ...SAAS_DEFAULT, promises: pairs(x?.promises, SAAS_DEFAULT.promises, 6), glasses: num(x?.glasses, 8, 1, 20), meta: num(x?.meta, 8, 5, 10), horas: { am: num(x?.horas?.am, 5, 3, 14), pm: num(x?.horas?.pm, 20, 15, 23) }, goalsWindow: [desde, num(x?.goalsWindow?.[1], Math.max(8, desde + 1), desde + 1, 24)],
     partes: cleanPartes(x?.partes), tabs: cleanTabs(x?.tabs, features), rejilla: ["grande", "compacta"].includes(x?.rejilla) ? x.rejilla : undefined, habits, weights, questions: pairs(x?.questions, SAAS_DEFAULT.questions, 15), pepis, virtues: pairs(x?.virtues, SAAS_DEFAULT.virtues, 7),
     thanksLabel: nuevo(String(x?.thanksLabel ?? "Agradecimiento").slice(0, 40)) || "Agradecimiento", lang: { name: String(x?.lang?.name ?? "inglés").slice(0, 30) || "inglés", nivel: NIVELES.includes(x?.lang?.nivel) ? x.lang.nivel : "B1" }, objetivosDia: num(x?.objetivosDia, 3, 1, 3), tiempo: TIEMPO_BASE.map((m, i) => num(x?.tiempo?.[i], m, 0, 720)), vistos: [...new Set<string>((Array.isArray(x?.vistos) ? x.vistos : []).map((v: unknown) => String(v).slice(0, 50)))].slice(-60), cambio: /^\d{4}-\d{2}-\d{2}$/.test(String(x?.cambio)) ? x.cambio : undefined, previa: cleanPrevia(x?.previa), trato: x?.trato === "tu" ? "tu" : "usted", ai: { tone: !x?.ai?.tone || (!x.trato && x.ai.tone === TONO_TU) ? TONO_BASE : String(x.ai.tone).slice(0, 80), about: String(x?.ai?.about ?? "").slice(0, 600), perfil: cleanPerfil(x?.ai?.perfil) },
-    gymDays: (Array.isArray(x?.gymDays) ? x.gymDays : []).map(Number).filter((d: number) => d >= 0 && d <= 6).slice(0, 7), tentName: nuevo(String(x?.tentName ?? "Tentaciones").slice(0, 30)), features, onboarded: !!x?.onboarded, setup: cleanSetup(x?.setup), habitMin: cleanMins(x?.habitMin, habits.map(([k]) => k)), habitGoals: cleanGoals(x?.habitGoals, habits.map(([k]) => k)), habitIcons: cleanIcons(x?.habitIcons, habits.map(([k]) => k)), routine: cleanRoutines(x?.routine) };
+    gymDays: (Array.isArray(x?.gymDays) ? x.gymDays : []).map(Number).filter((d: number) => d >= 0 && d <= 6).slice(0, 7), tentName: nuevo(String(x?.tentName ?? "Tentaciones").slice(0, 30)), features, onboarded: !!x?.onboarded, setup: cleanSetup(x?.setup), compromiso: cleanCompromiso(x?.compromiso), habitMin: cleanMins(x?.habitMin, habits.map(([k]) => k)), habitGoals: cleanGoals(x?.habitGoals, habits.map(([k]) => k)), habitIcons: cleanIcons(x?.habitIcons, habits.map(([k]) => k)), routine: cleanRoutines(x?.routine) };
 }

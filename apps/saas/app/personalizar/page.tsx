@@ -7,7 +7,7 @@ import Interruptor from "@midia/ui/components/Interruptor";
 import Objeto3D from "@midia/ui/components/Objeto3D";
 import { sinEmoji } from "@midia/ui/lib/texto";
 import { guardaCrono, leeCrono } from "@midia/ui/lib/tiempo";
-import { conCrono, AM_STEPS, LANGS, soloEsencial, CUESTIONARIO, FUNCIONES, NIVELES, ORIGINAL, conOriginal, PARTES, PARTE_DE, PM_STEPS, QUESTION_SUGGESTIONS, TABS_BASE, TENT_NAMES, TONO_BASE, TONO_TU, fromIso, guiaDe, duracion, pantallas, pausa, pasoActivo, textoDe, ud, type AppConfig } from "@midia/core";
+import { empezado, enLight, conCrono, AM_STEPS, LANGS, soloEsencial, CUESTIONARIO, FUNCIONES, NIVELES, ORIGINAL, conOriginal, PARTES, PARTE_DE, PM_STEPS, QUESTION_SUGGESTIONS, TABS_BASE, TENT_NAMES, TONO_BASE, TONO_TU, fromIso, guiaDe, duracion, pantallas, pausa, pasoActivo, textoDe, ud, type AppConfig } from "@midia/core";
 import { Encaja, Preguntas } from "../../components/Cuestionario";
 import { useConfig, type P } from "../../lib/useConfig";
 
@@ -86,7 +86,7 @@ const Entreno = ({ cfg, up }: P) => <section className="card"><h2>Días de entre
 
 /** Con más de una contestada (la ocupación puede venir del perfil elegido al entrar), se abre por el resumen; cada fila cambia solo su respuesta. */
 function Cuestionario({ cfg, up }: P) {
-  const r = cfg.ai?.perfil ?? {}, N = CUESTIONARIO.length, hechas = Object.keys(r).length, [ids, setIds] = useState<string[] | null>(() => (hechas > 1 ? null : CUESTIONARIO.map((p) => p.id)));
+  const r = cfg.ai?.perfil ?? {}, N = CUESTIONARIO.length, hechas = Object.keys(r).length, [ids, setIds] = useState<string[] | null>(() => (empezado(cfg) ? null : CUESTIONARIO.map((p) => p.id)));
   if (ids) return <Preguntas key={ids.join()} cfg={cfg} up={up} ids={ids} fin={() => setIds(null)} />;
   return <><section className="card"><h2>{hechas === N ? "Cuestionario completo" : `${hechas} de ${N} respondidas`}</h2><p className="sub">El Coach y el resto de la IA tienen en cuenta estas respuestas. Se envían a Claude con cada consulta y se pueden cambiar o borrar en cualquier momento.</p>
       <div className="add">{hechas < N && <button type="button" className="b b-fill" onClick={() => setIds(CUESTIONARIO.filter((p) => !r[p.id]).map((p) => p.id))}>Continuar</button>}<Link className="b b-tonal" href="/coach">Ir al Coach</Link></div></section><Encaja cfg={cfg} up={up} />
@@ -161,7 +161,7 @@ function Personalizar() {
   if (!ap) return <main><header className="dh"><Link className="ib" href="/ajustes" aria-label="Volver a Ajustes">{atras}</Link><h1 className="hl" style={{ flex: 1 }}>Personalizar</h1></header>
     {falta && <p className="msg" role="alert">Los hábitos no se han guardado: son necesarios al menos {MIN_HABITS}.</p>}
     <div className="group"><Link className="ar" href="/medida"><span className="ar-t"><b>{rev ? "Puesta al día" : ud("Ritmia a su medida", "Ritmia a tu medida")}</b><span className="lb">{rev ? `Último repaso: ${fromIso(rev).toLocaleDateString("es-ES", { day: "numeric", month: "long" })}` : "Preguntas de un toque que ajustan la aplicación"}</span></span><Trazo d="m9 5 7 7-7 7" /></Link></div>
-    {GRUPOS.map(([g, l]) => <div key={g} className="pz"><p className="lb">{g}</p><div className="group">{l.map((x) => <a key={x.id} className="ar" href={"/personalizar?p=" + x.id} onClick={(e) => ve(e, "/personalizar?p=" + x.id)}><span className="ar-t"><b>{x.t}</b><span className="lb pz-v">{x.de(cfg)}</span></span><Trazo d="m9 5 7 7-7 7" /></a>)}</div></div>)}</main>;
+    {GRUPOS.map(([g, l]) => <div key={g} className="pz"><p className="lb">{g}</p><div className="group">{l.filter((x) => x.id !== "barra" || !enLight()).map((x) => <a key={x.id} className="ar" href={"/personalizar?p=" + x.id} onClick={(e) => ve(e, "/personalizar?p=" + x.id)}><span className="ar-t"><b>{x.t}</b><span className="lb pz-v">{x.de(cfg)}</span></span><Trazo d="m9 5 7 7-7 7" /></a>)}</div></div>)}</main>;
   return <main><header className="dh"><a className="ib" href="/personalizar" aria-label="Volver a Personalizar" onClick={(e) => ve(e, "/personalizar")}>{atras}</a><h1 className="hl" style={{ flex: 1 }}>{ap.t}</h1>
       <span className="lb" role="status">{falta || st === "error" ? "" : st}</span></header>
     {falta && <p className="msg" role="alert">Son necesarios al menos {MIN_HABITS} hábitos para guardar.</p>}

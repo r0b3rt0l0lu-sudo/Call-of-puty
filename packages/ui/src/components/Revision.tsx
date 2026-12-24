@@ -1,11 +1,12 @@
 import { useEffect, useState } from "react";
 import Link from "next/link";
-import { ud, C, COMM_CRITERIA, weekData, REVIEW_MODES, duracion, ratingAvg, aCats, rutinarios, addDays, fromIso, habitIds, isoDate, mondayOf, notaOf, questionIds, reviewMonday, weekNota, type Rev, type WeekReview, type Days, type ReviewMode, type WGoal, type Week, type WeekIA } from "@midia/core";
+import { enLight, ud, C, COMM_CRITERIA, weekData, REVIEW_MODES, duracion, ratingAvg, aCats, rutinarios, addDays, fromIso, habitIds, isoDate, mondayOf, notaOf, questionIds, reviewMonday, weekNota, type Rev, type WeekReview, type Days, type ReviewMode, type WGoal, type Week, type WeekIA } from "@midia/core";
 import { flecha } from "./Mes";
 import Goals from "./Goals";
 import HabitGrid from "./HabitGrid";
 import Objeto3D from "./Objeto3D";
-import { irA } from "./Partes";
+import { irA as irPartes } from "./Partes";
+import { Volver, irA as irLight } from "./Camino";
 import { apiFetch } from "../lib/api";
 import { loadCol, patchDoc, setIn } from "../lib/store";
 
@@ -18,6 +19,7 @@ const TXT: Record<ReviewMode, [string, string, string]> = {
 
 const BASE = "/calendario?p=revision", url = (r: string) => (r ? `${BASE}&r=${r}` : BASE);
 /** Las tres revisiones, en orden: ?r= de la subpágina de Calendario. "trabajo" reúne Trabajo y Estudio. */
+const irA: typeof irPartes = (e, url) => (enLight() ? irLight : irPartes)(e, url);
 export const REVS = ["habitos", "comunicacion", "trabajo"] as const;
 /** Las que se ven: sin la función de comunicación, esa revisión no aparece. */
 export const revs = () => REVS.filter((k) => k !== "comunicacion" || C.features?.comunicacion !== false);
@@ -55,7 +57,7 @@ export default function Revision({ r: sub, ir, days, exams }: { r: (typeof REVS)
   const area = (k: "bien" | "mal" | "notas" | "cargas", label: string) => <label className="rv-f">{label}<textarea key={cur + k} rows={3} maxLength={1200} defaultValue={(r as any)[k] ?? ""} onBlur={(e) => e.target.value !== ((r as any)[k] ?? "") && setRv(cur, { [k]: e.target.value })} /></label>;
   const semana = `Semana del ${fmt(mon)} al ${fmt(addDays(mon, 6))}`, estado = <p className="status" role="status">{err || (saved ? "Guardado." : "")}</p>;
   if (!sub) return <div key="indice" style={{ ["--ir" as string]: ir }}>
-    <header className="dh"><div className="dh-t"><h1 className="hl">Revisión semanal</h1><p className="lb">{semana}</p></div></header>
+    <header className="dh">{enLight() && <Volver href="/progreso" a="Progreso" />}<div className="dh-t"><h1 className="hl">Revisión semanal</h1><p className="lb">{semana}</p></div></header>
     <nav className="group" aria-label="Revisiones">{revs().map((k) => <a key={k} className="ar rv-i" href={url(k)} onClick={(e) => irA(e, url(k))}><Objeto3D kind={OBJ[k]} level={info[k][1]} size={76} /><span className="ar-t"><b>{info[k][0]}</b><span className="lb">{info[k][2]}</span></span>{flecha("m9 5 7 7-7 7")}</a>)}</nav>
     <h2 className="ti">Qué mejorar</h2>
     <section className="panel sec ia" aria-label="Análisis de la semana" aria-busy={busy}>
