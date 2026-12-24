@@ -1,6 +1,7 @@
 "use client";
 import { useEffect, useRef, useState } from "react";
 import Link from "next/link";
+import { Volver } from "@midia/ui/components/Camino";
 import { C, DIAS_LIGHT, diaLight, enLight, guiaLight, isoDate, ud } from "@midia/core";
 import Cristal from "@midia/ui/components/Cristal";
 import Objeto3D from "@midia/ui/components/Objeto3D";
@@ -31,7 +32,7 @@ export default function Tutoriales() {
   const abre = (t: Tuto) => { setMal(false); setVer(t); };
   const visto = (id: string) => { const l = [...new Set([...lee(), id])]; setVistos(l); try { localStorage.setItem(K, JSON.stringify(l)); } catch { /* disco lleno: solo se pierde la marca */ } };
   const sig = ver && TUTORIALES[TUTORIALES.indexOf(ver) + 1];
-  return <main><header className="dh"><Link className="ib" href="/mas" aria-label="Volver a Más"><svg width="24" height="24" viewBox="0 0 24 24" fill="none" stroke="currentColor" strokeWidth="2" strokeLinecap="round" strokeLinejoin="round" aria-hidden><path d="M19 12H5M11 6l-6 6 6 6" /></svg></Link><h1 className="hl" style={{ flex: 1 }}>Tutoriales</h1></header>
+  return <main><header className="dh"><Volver href="/mas" a="Más" /><h1 className="hl" style={{ flex: 1 }}>Tutoriales</h1></header>
     {enLight() && <Primeros />}
     <p className="bd cr-i">{enLight() && "Muestran la versión total. "}{ud("Un vídeo de menos de un minuto por sección. Toque el que necesite.", "Un vídeo de menos de un minuto por sección. Toca el que necesites.")}</p>
     <ul className="hgrid cr-o tu">{TUTORIALES.map((t) => { const on = vistos.includes(t.id); return <li key={t.id} className={"hcell" + (on ? " on" : "")}>

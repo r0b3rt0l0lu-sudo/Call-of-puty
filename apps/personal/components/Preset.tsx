@@ -14,7 +14,7 @@ setConfig({
   promises: [["lie", "¿Prometes no mentir hoy?"], ["gossip", "¿Prometes no hablar mal de nadie?"], ["tempt", "¿Prometes evitar tus tentaciones?"]],
   thanksLabel: "Da gracias a Dios",
   goalsWindow: [6, 8],
-  tabs: ["/semana", "/calendario", "/coach"], // Crecimiento solo existe en Ritmia
+  tabs: ["/progreso", "/examenes", "/coach"], // Crecimiento solo existe en Ritmia
 });
 /** Envuelve la app: al importarse deja puesta la configuración antes de pintar nada. */
 export default function Preset({ children }: { children: React.ReactNode }) { return <>{children}</>; }
