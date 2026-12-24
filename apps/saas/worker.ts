@@ -32,7 +32,7 @@ export default {
     if (!fn) return new Response(null, { status: 405 });
     try { return await fn(req); } catch (e) { console.error(e); return Response.json({ error: "No se ha podido completar. Inténtelo de nuevo." }, { status: 500 }); }
   },
-  /** Avisos diarios: hace de Vercel Cron. */
+  /** Avisos: cada hora, los que tocan. */
   async scheduled() {
     const r = await recordatorios.GET(new Request("https://cron/", { headers: { authorization: `Bearer ${process.env.CRON_SECRET}` } })); console.log("avisos", r.status, await r.text());
   },

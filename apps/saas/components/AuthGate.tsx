@@ -4,13 +4,14 @@ import { usePathname, useRouter, useSearchParams } from "next/navigation";
 import { enLight, hayPermiso, setConfig } from "@midia/core";
 import { enlace } from "@midia/ui/lib/store";
 import { loadConfig, session } from "../lib/account";
+import Mudanza from "./Mudanza";
 import { vista } from "../lib/vistas";
 
 const INFO = ["/legal", "/bienvenida", "/eliminar-cuenta"], PUBLIC = ["/acceso", ...INFO]; // informativas: las ve cualquiera, con o sin sesión, y salen ya escritas del servidor
 /** Durante los primeros días apunta qué se ha abierto, para la guía. */
 function Visita() { const p = usePathname().slice(1), q = useSearchParams().get("p"), v = p || q; useEffect(() => { if (v && enLight()) vista(v); }, [v]); return null; }
 /** Puerta: sin sesión → /bienvenida desde la portada y /acceso desde el resto; sin permiso para guardar sus datos → /permiso (y Ajustes, para exportar o borrar); sin onboarding → /onboarding; con ambos carga la config del usuario ANTES de pintar nada. */
-export default function AuthGate({ children }: { children: React.ReactNode }) {
+function Puerta({ children }: { children: React.ReactNode }) {
   const path = usePathname(), r = useRouter(), [ok, setOk] = useState(INFO.includes(path)), [bad, setBad] = useState(false);
   useEffect(() => { let off = false; (async () => {
     if (INFO.includes(path)) { setOk(true); return; }
@@ -25,4 +26,8 @@ export default function AuthGate({ children }: { children: React.ReactNode }) {
     if (path === "/acceso" || path === "/permiso") { r.replace("/"); return; } setOk(true);
   })(); return () => { off = true; }; }, [path, r]);
   return ok ? <>{children}<Suspense><Visita /></Suspense></> : bad ? <main><p role="alert">No se ha podido cargar la cuenta. Compruebe la conexión: la primera vez hace falta internet.</p><p><button className="b b-tonal" onClick={() => location.reload()}>Reintentar</button></p></main> : <main aria-busy="true"><p>Cargando…</p></main>;
+}
+/** Con NEXT_PUBLIC_MUDANZA (la dirección nueva), la dirección antigua solo enseña adónde ir. */
+export default function AuthGate({ children }: { children: React.ReactNode }) {
+  const path = usePathname(), a = process.env.NEXT_PUBLIC_MUDANZA; return a && !INFO.includes(path) ? <Mudanza a={a} /> : <Puerta>{children}</Puerta>;
 }
