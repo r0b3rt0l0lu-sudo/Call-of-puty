@@ -16,14 +16,14 @@ const sueltas = (raw: Record<string, any>) => {
   return out;
 };
 /**
- * Acepta el JSON exportado: `{days:{…}, weeks:{…}}`, o envuelto en `{collections:{…}}`,
+ * Acepta el JSON exportado: `{days:{…}, weeks:{…}}`, o envuelto en `{collections:{…}}` o `{colecciones:{…}}`,
  * o con cada colección como lista `[{id,…}]`. Respeta los nombres de campos originales.
  * Ignora `planner` (pestaña Estudio, no migrada). No inventa ni elimina campos.
  */
 export function importExport(raw: unknown): ImportResult {
   const warnings: string[] = [], data: Imported = {}, counts: Record<string, number> = {};
   if (!isObj(raw)) throw new Error("El archivo no es una copia de la rutina.");
-  const src = isObj(raw.collections) ? raw.collections : sueltas(raw);
+  const src = [raw.collections, raw.colecciones].find(isObj) ?? sueltas(raw); // «colecciones»: el botón de exportar de la rutina original
   for (const c of COLLECTIONS) {
     let v = (src as any)[c]; if (v == null) continue;
     if (Array.isArray(v)) v = Object.fromEntries(v.filter((x) => isObj(x) && (x.id ?? x.date)).map((x) => { const { id, ...rest } = x; return [String(id ?? x.date), rest]; }));
@@ -36,7 +36,7 @@ export function importExport(raw: unknown): ImportResult {
     }
     (data as any)[c] = out; counts[c] = Object.keys(out).length;
   }
-  if ("planner" in src) warnings.push("«planner» (Estudio) no se importa: esa pestaña no se migra.");
+  if ("planner" in src) warnings.push("El planificador de la antigua pestaña Estudio no se importa: Ritmia no lo tiene.");
   if (!Object.keys(data).length) throw new Error("No se han encontrado días, semanas ni exámenes en el archivo.");
   return { data, counts, warnings };
 }

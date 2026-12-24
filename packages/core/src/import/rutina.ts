@@ -4,7 +4,7 @@ import { ORIGINAL } from "../config/original";
 import { ICON_DEFAULTS } from "../config/icons";
 
 /** Nombres de la primera versión de la app y los que usa Ritmia para lo mismo. */
-const HABITOS: Record<string, string> = { deporte: "ejercicio", aleman: "idioma", skincare: "cuidado", comunicacion: "social" }, PREGUNTAS: Record<string, string> = { pepis: "evitado" }, EVITAR: Record<string, string> = { pepo: "t1", food: "t2", scroll: "t3" };
+const HABITOS: Record<string, string> = { deporte: "ejercicio", aleman: "idioma", skincare: "cuidado", comunicacion: "social" }, PREGUNTAS: Record<string, string> = { pepis: "evitado" }, EVITAR: Record<string, string> = { pepo: "t1", food: "t2", scroll: "t3" }, VIRTUDES: Record<string, string> = { valiente: "valentia" };
 const obj = (v: unknown): v is Record<string, any> => !!v && typeof v === "object" && !Array.isArray(v);
 type Ids = { habits: string[]; questions: string[]; pepis: string[] };
 /** Adapta una copia de la rutina anterior a los hábitos de la persona. Solo cambia de nombre lo que no tiene ya con el nombre antiguo; lo demás se deja igual. */
@@ -15,7 +15,10 @@ export function adaptaRutina(data: Imported, ids: Ids): Imported {
     for (const c of ["habits", "hw", "saved", "counts", "mins"]) if (d[c]) d[c] = cambia(d[c], HABITOS, ids.habits);
     if (d.answers) d.answers = cambia(d.answers, PREGUNTAS, ids.questions);
     if (!d.pepi && obj(pm?.pepi)) d.pepi = pm.pepi; if (d.pepi) d.pepi = cambia(d.pepi, EVITAR, ids.pepis);
-    if (!d.v && obj(pm?.v)) d.v = pm.v; // antes iban dentro de la rutina de noche
+    if (!d.v && obj(pm?.v)) d.v = cambia(pm.v, VIRTUDES, []); if (!d.liar && obj(pm?.liar)) d.liar = pm.liar; // antes iban dentro de la rutina de noche
+    // El agradecimiento era una casilla y ahora es un texto; la promesa era sí/no y ahora «si»/«no».
+    if (typeof pm?.thanks === "boolean") d.routine = { ...d.routine, pm: { ...pm, thanks: pm.thanks ? "Hecho" : "" } };
+    if (obj(d.routine?.am?.promise)) d.routine = { ...d.routine, am: { ...d.routine.am, promise: Object.fromEntries(Object.entries(d.routine.am.promise).map(([k, v]) => [k, v === true ? "si" : v === false ? "no" : v])) } };
     if (Array.isArray(d.goals)) d.goals = d.goals.filter(obj).map((x: any) => ({ ...x, t: x.t ?? x.text ?? "", d: x.d ?? !!x.done }));
     days[iso] = d; }
   return { ...data, ...(data.days && { days }) };

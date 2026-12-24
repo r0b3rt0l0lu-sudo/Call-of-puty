@@ -11,5 +11,8 @@ describe("copia de la rutina anterior", () => {
   it("si vienen los dos nombres, manda el nuevo", () => expect(adaptaRutina({ days: { "2026-11-01": { habits: { ejercicio: false, deporte: true } } } }, ids).days!["2026-11-01"].habits).toEqual({ ejercicio: false }));
   it("ofrece los hábitos que faltan y solo si se cumplieron alguna vez", () => expect(habitosQueFaltan(r, ids.habits)).toEqual([["idioma", "Alemán"]]));
   it("completar respeta lo escrito", () => expect(completa({ journal: "mío", habits: { a: true, b: false }, tasks: [] }, { journal: "copia", mood: 4, habits: { b: true }, tasks: [1] })).toEqual({ journal: "mío", mood: 4, habits: { a: true, b: true }, tasks: [1] }));
+  it("lee la copia del botón de exportar: colecciones, casillas de antes y nombres antiguos", () => {
+    const x: any = adaptaRutina(importExport({ app: "x", exportado: "2026-11-02", colecciones: { days: { "2026-11-01": { habits: { deporte: true }, hours: null, routine: { am: { promise: { lie: true, tempt: false } }, pm: { thanks: true, liar: { lie: "no" }, v: { valiente: { s: 5 } } } } }, "2026-11-02": { routine: null } } } }).data, ids).days!["2026-11-01"];
+    expect(x.routine.pm.thanks).toBe("Hecho"); expect(x.routine.am.promise).toEqual({ lie: "si", tempt: "no" }); expect(x.v).toEqual({ valentia: { s: 5 } }); expect(x.liar).toEqual({ lie: "no" }); });
   it("lee también las claves sueltas del navegador", () => { const x = importExport({ "day:2026-11-01": JSON.stringify(dia), "week:2026-10-26": { big: [] }, hwPref: "{}", otra: 1 }); expect(x.counts).toEqual({ days: 1, weeks: 1 }); expect(importExport({ "2026-11-01": dia }).counts).toEqual({ days: 1 }); });
 });
