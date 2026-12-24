@@ -38,7 +38,7 @@ export function ajustes(c: AppConfig): Ajuste[] {
   ofrece(dijo("hogar", "pequenos") && !dijo("evitar", "pareja") && !c.habits.some(([k, l]) => /famil/i.test(k + l)), habito("familia", "Tiempo en familia", "Por tener hijos pequeños"));
   ofrece(dijo("objetivo", "estres") && !c.habits.some(([k, l]) => /medit|respir|calma|cr-/i.test(k + l)), habito("meditacion", "Meditar", "Por querer reducir el estrés"));
   const dias = dijo("actividad", "0", "2") ? [1, 4] : dijo("actividad", "5") ? [1, 2, 3, 4, 5] : null, act = [...(c.gymDays ?? [])].sort().join();
-  ofrece(!!dias && dias.join() !== act && DIAS_SERIE.includes(act), { id: "entreno", t: dias?.length === 2 ? "Entrenar dos días, lunes y jueves" : "Entrenar de lunes a viernes", por: "Por el ejercicio actual", pon: (x) => ({ ...x, gymDays: dias! }) });
+  ofrece(!!dias && !c.entrenos?.length && dias.join() !== act && DIAS_SERIE.includes(act), { id: "entreno", t: dias?.length === 2 ? "Entrenar dos días, lunes y jueves" : "Entrenar de lunes a viernes", por: "Por el ejercicio actual", pon: (x) => ({ ...x, gymDays: dias! }) });
   ofrece(dijo("evitar", "peso") && c.pepis.some(([, , l]) => /comer/i.test(l)), { id: "peso", t: "Quitar «Comer en exceso» de lo que se evita", por: "Por los temas que es mejor no tratar", pon: (x) => ({ ...x, pepis: x.pepis.filter(([, , l]) => !/comer/i.test(l)) }) });
   const est = FUNCIONES.find((f) => f.id === "estudio")!;
   ofrece(!!p.ocupacion?.length && est.on(c) && !estudia(c), { id: "estudio", t: "Retirar los exámenes y las sesiones de estudio", por: "Por la ocupación", pon: (x) => est.pon(x, false) });

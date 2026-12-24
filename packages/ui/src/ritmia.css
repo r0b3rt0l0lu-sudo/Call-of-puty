@@ -637,6 +637,26 @@ html[data-txt="1"] .r2 .co{min-height:calc(100svh/1.12)}html[data-txt="2"] .r2 .
 .cs .cs-b.pri{flex:2;background:#F2FBFF;color:#001523;font-weight:700}
 .cs-b:active{transform:scale(.98)}.cs-b:disabled{opacity:.5}
 
+/* Entrenos: la semana en siete botones y el plan de cada día */
+.r2 .et-w{display:grid;grid-template-columns:repeat(7,minmax(0,1fr));gap:4px}
+.r2 .et-w button{min-height:48px;padding:0;border:0;border-radius:16px;background:var(--s-high);color:var(--on);font:650 16px/1 var(--font-rf),sans-serif;transition:background-color .25s,color .25s,transform .2s var(--sale)}
+.r2 .et-w button[aria-pressed=true]{background:var(--pri);color:var(--on-pri)}
+.r2 .et-w button:active{transform:scale(.94)}
+.r2 .et-c{padding-top:8px;padding-bottom:0}
+.r2 .et-c .tres .hobj{padding:18px 8px 16px;align-items:center;text-align:center}
+.r2 .et-f{margin:0;padding:14px 0;border:0;border-top:1px solid var(--outline-var)}
+.r2 .et-f legend{float:left;font-weight:650}.r2 .et-f legend::first-letter{text-transform:uppercase}
+.r2 .et-f .hrs{clear:both;padding-top:8px;margin:0}
+.r2 .et-q{grid-column:1/-1}
+.r2 .mas>.sub+.add{margin-top:14px}
+.r2 .et-l{margin:-8px 0 8px -12px}
+.r2 .et-s{margin-top:32px}
+.r2 .et-d{display:grid;grid-template-columns:108px minmax(0,1fr);gap:12px;padding:15px 20px}
+.r2 .et-d>span:last-child{display:grid;gap:6px}
+.r2 .et-d>span>span{display:flex;flex-wrap:wrap;justify-content:space-between;gap:2px 12px}
+.r2 .et-d small{font-size:14px;color:var(--on-var)}
+.r2 .et-d.on{background:var(--s-high);font-weight:650}
+
 /* Menos movimiento: los estados cambian de color, nada se desplaza */
 @media(prefers-reduced-motion:reduce){*,*::before,*::after,::view-transition-old(root),::view-transition-new(root){animation:none!important;transition-duration:.01s!important;transition-delay:0s!important}}
 html[data-rm=on] *,html[data-rm=on] *::before,html[data-rm=on] *::after{animation:none!important;transition-duration:.01s!important;transition-delay:0s!important}
