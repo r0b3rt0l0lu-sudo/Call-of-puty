@@ -1,4 +1,4 @@
-import { addMinutes, sumaHoras, type Crono, type Day, type Exam, type Session } from "@midia/core";
+import { addMinutes, claveSesion, rate, sumaHoras, type Color, type Crono, type Day, type Exam, type Session } from "@midia/core";
 import { loadCol, loadDays, patchDay, patchDoc, putDoc } from "./store";
 
 const K = "midia:crono"; // con el prefijo «midia:» se borra al cerrar la sesión
@@ -19,6 +19,12 @@ export async function acredita(s: Session, iso: string, sign: 1 | -1): Promise<S
   else if (c.subj) { const pool: Pool = (await loadCol("subjhours")).main?.pool ?? {}, cell = (pool[c.subj] ??= {}); cell[c.iso] = Math.max(0, (cell[c.iso] ?? 0) + sign * c.min); await putDoc("subjhours", "main", { pool }); }
   if (c.h) await cambiaHoras(c.iso, (h) => sumaHoras(h, (sign * c.h!) / 60, (sign * c.h!) / 60));
   return sign === 1 ? c : undefined;
+}
+/** Cómo ha salido una sesión: queda en ella y, si es de un tema de examen, también en la casilla de ese día. */
+export async function valora(s: Session, iso: string, color: Color | null, note?: string): Promise<Session> {
+  const e = color && s.exam ? ((await loadCol("exams"))[s.exam] as Exam | undefined) : undefined, ti = (e?.topics ?? []).findIndex((t) => t.name === s.topic);
+  if (e && ti >= 0) await patchDoc("exams", s.exam!, ["topics", ti, "cells", iso], rate(e.topics![ti], iso, color!).cells![iso]);
+  return { ...s, fb: { ratings: { ...s.fb?.ratings, ...(color && { [claveSesion(s)]: color }) }, note: (note ?? s.fb?.note ?? "").slice(0, 400), at: Date.now() } };
 }
 /** Al parar el cronómetro de una sesión queda hecha, con los minutos efectivos de verdad. */
 export async function cierraSesion(iso: string, id: string, min: number) {

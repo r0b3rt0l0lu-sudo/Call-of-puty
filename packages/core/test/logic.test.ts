@@ -262,7 +262,7 @@ import { cleanRoutines, cleanInd, stepOn } from "../src";
 describe("indicadores nuevos", () => {
   it("cleanInd y cleanRoutines sanean la entrada", () => {
     expect(cleanInd({ on: ["libro", "hucha", "zzz"], sueno: 9 })).toEqual({ on: ["libro"] });
-    const r = cleanRoutines({ am: { off: ["goals", "plan"], custom: [["a", "Meditar"], ["a", "dup"], ["goals", "choca"], ["", "x"]] }, stretchMin: 99 });
+    const r = cleanRoutines({ am: { off: ["goals", "zzz"], custom: [["a", "Meditar"], ["a", "dup"], ["goals", "choca"], ["", "x"]] }, stretchMin: 99 });
     expect(r.am).toEqual({ off: ["goals"], custom: [["a", "Meditar"]] }); expect(r.stretchMin).toBe(30); expect(stepOn(r.am, "goals")).toBe(false); expect(stepOn(r.pm, "auto")).toBe(true);
   });
 });

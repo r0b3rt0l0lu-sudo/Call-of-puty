@@ -1,14 +1,14 @@
 "use client";
 import { apiFetch } from "../lib/api";
 import { useEffect, useState } from "react";
-import { conCrono, C, ud, RATING, topicColor, topicMin, addDays, duracion, isoDate, rate, type Exam, type Session } from "@midia/core";
+import { conCrono, C, ud, RATING, topicColor, topicMin, addDays, duracion, isoDate, claveSesion, type Color, type Exam, type Session } from "@midia/core";
 import Link from "next/link";
 import { loadCol, patchDoc } from "../lib/store";
-import { acredita } from "../lib/tiempo";
+import { acredita, valora } from "../lib/tiempo";
 import { VALORA } from "../lib/texto";
 
 /** `alCambiar` avisa a la pantalla de que las horas del día han cambiado. */
-export default function Sesiones({ alCambiar }: { alCambiar?: () => void }) {
+export default function Sesiones({ alCambiar, alGuardar }: { alCambiar?: () => void; /** La lista ya está guardada. */ alGuardar?: () => void }) {
   const today = isoDate(new Date()), [date, setDate] = useState(today), [all, setAll] = useState<Record<string, { list: Session[] }>>({});
   const [ex, setEx] = useState<Record<string, Exam>>({}), [err, setErr] = useState(""), [del, setDel] = useState("");
   const [busy, setBusy] = useState(false), [editing, setEditing] = useState("");
@@ -20,19 +20,15 @@ export default function Sesiones({ alCambiar }: { alCambiar?: () => void }) {
   const [f, setF] = useState({ title: "", min: 45, start: "", exam: "", topic: "", subj: "" });
   useEffect(() => { loadCol("sessions").then(setAll).catch(() => {}); loadCol("exams").then(setEx).catch(() => {}); }, []);
   const list = all[date]?.list ?? [], canDo = date === today || date === addDays(today, -1);
-  const saveList = (l: Session[]) => { setAll((p) => ({ ...p, [date]: { list: l } })); patchDoc("sessions", date, ["list"], l).then(() => setErr(""), () => setErr("No se pudo guardar.")); };
+  const saveList = (l: Session[]) => { setAll((p) => ({ ...p, [date]: { list: l } })); patchDoc("sessions", date, ["list"], l).then(() => { setErr(""); alGuardar?.(); }, () => setErr("No se pudo guardar.")); };
   const credit = async (s: Session, sign: 1 | -1) => { const c = await acredita(s, date, sign); setEx(await loadCol("exams")); alCambiar?.(); return c; };
   const toggle = async (s: Session) => {
     try { const done = !s.done, c = await credit(s, done ? 1 : -1); saveList(list.map((x) => (x.id === s.id ? { ...x, done, credit: c } : x))); }
     catch { setErr("No se pudo acreditar el tiempo."); }
   };
-  /** Valoración al terminar: escribe el color en la casilla del día del tema del examen y guarda la nota (≤400). */
-  const rateSes = async (s: Session, color: string | null, note?: string) => {
-    try {
-      const ratings = { ...(s.fb?.ratings ?? {}), ...(color && s.topic ? { [s.topic]: color } : {}) };
-      if (color && s.exam && ex[s.exam] && s.topic) { const e = ex[s.exam], next = { ...e, topics: (e.topics ?? []).map((t) => (t.name === s.topic ? rate(t, date, color as (typeof RATING)[number]) : t)) }; setEx((p) => ({ ...p, [s.exam!]: next })); const ti = (e.topics ?? []).findIndex((t) => t.name === s.topic); await patchDoc("exams", s.exam, ["topics", ti, "cells", date], next.topics![ti].cells![date]); }
-      saveList(list.map((x) => (x.id === s.id ? { ...x, fb: { ratings, note: (note ?? s.fb?.note ?? "").slice(0, 400), at: Date.now() } } : x)));
-    } catch { setErr("No se pudo guardar la valoración."); }
+  const rateSes = async (s: Session, color: Color | null, note?: string) => {
+    try { const n = await valora(s, date, color, note); if (s.exam) setEx(await loadCol("exams")); saveList(list.map((x) => (x.id === s.id ? n : x))); }
+    catch { setErr("No se pudo guardar la valoración."); }
   };
   const remove = async (s: Session) => {
     if (del !== s.id) { setDel(s.id); setTimeout(() => setDel(""), 3000); return; }
@@ -52,7 +48,7 @@ export default function Sesiones({ alCambiar }: { alCambiar?: () => void }) {
       <button type="button" className="link" style={{ minWidth: 44 }} aria-label={`Editar ${s.title}`} onClick={(e) => { e.preventDefault(); startEdit(s); }}>Editar</button><span className="label">{s.start && <b>{s.start} · </b>}{s.title} <small>{s.min} min{s.topic ? ` · ${s.topic}` : ""}{s.exam && ex[s.exam] ? ` · ${ex[s.exam].subject}` : s.subj ? ` · ${s.subj}` : ""}</small></span>
       <button type="button" className="del" style={del === s.id ? { width: "auto", padding: "0 10px" } : undefined} onClick={(e) => { e.preventDefault(); remove(s); }} aria-label={del === s.id ? ud(`Pulse de nuevo para borrar ${s.title}`, `Pulsa otra vez para borrar ${s.title}`) : `Borrar ${s.title}`}>{del === s.id ? "¿Seguro?" : "×"}</button></label>
       {!s.done && date === today && conCrono(C.features) && <Link className="b b-text" href={"/foco?s=" + s.id} aria-label={`Cronometrar ${s.title}`}>Cronometrar</Link>}
-      {s.done && <div>{s.topic && <div className="pg" role="radiogroup" aria-label={`Cómo fue ${s.title}`}>{RATING.map((c) => <button key={c} role="radio" aria-checked={s.fb?.ratings?.[s.topic!] === c} onClick={() => rateSes(s, c)}>{VALORA[c][0]}</button>)}</div>}
+      {s.done && <div><div className="pg" role="radiogroup" aria-label={`Cómo fue ${s.title}`}>{RATING.map((c) => <button key={c} role="radio" aria-checked={s.fb?.ratings?.[claveSesion(s)] === c} onClick={() => rateSes(s, c)}>{VALORA[c][0]}</button>)}</div>
         <input maxLength={400} defaultValue={s.fb?.note ?? ""} placeholder="Nota (opcional)" aria-label={`Nota de ${s.title}`} onBlur={(e) => e.target.value !== (s.fb?.note ?? "") && rateSes(s, null, e.target.value)} style={{ width: "100%" }} /></div>}</li>) : <li className="empty">No hay sesiones este día.</li>}</ul>
     {list.some((s) => s.done) && <p className="sub">Hechas: {duracion(list.filter((s) => s.done).reduce((a, s) => a + s.min, 0))}. Ya están sumadas en el registro de horas.</p>}
     {!canDo && list.length > 0 && <p className="note">Solo se pueden marcar hoy y ayer.</p>}
