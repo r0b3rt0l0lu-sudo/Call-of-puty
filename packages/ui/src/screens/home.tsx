@@ -90,6 +90,9 @@ function Pantalla({ extra, guia, fila }: Props) {
   const lee = HIDS.includes("lectura"), dis = locked, META = C.meta ?? 8, tres = C.rejilla ? C.rejilla === "compacta" : HIDS.length > 6, yd = days[addDays(current, -1)] ? notaOf(days[addDays(current, -1)], HIDS, QIDS) : null;
 
   const setHabit = (k: string, v: boolean, porPartes = false) => { if (dis) return; if (!porPartes && d.entrenos && k === habitoEntreno(HIDS)) set(["entrenos"], {}); if (v) navigator.vibrate?.(12); set(["habits", k], v); if (!v) set(["mins", k], false); if (k === "agua") set(["water"], v ? C.glasses : Math.min(water, C.glasses - 1)); };
+  // El botón del widget de Android abre /?hecho=<hábito>&d=<día>: se marca una vez y se quita de la dirección
+  useEffect(() => { const u = new URL(location.href), k = u.searchParams.get("hecho"); if (!ready || !k) return; const dia = u.searchParams.get("d") ?? today; if (current !== dia) return; u.search = ""; history.replaceState(null, "", u);
+    if (dis || !HIDS.includes(k) || d.habits?.[k]) return; const g = C.habitGoals?.[k]; if (g) setCount(k, g.n, g.n); else setHabit(k, true); }, [ready, current]); // eslint-disable-line
   const setCount = (k: string, n: number, v: number) => { if (dis) return; set(["counts", k], v); set(["habits", k], v >= n); };
   const setWater = (n: number) => { if (dis) return; const w = Math.max(0, Math.min(C.glasses, n)); set(["water"], w); set(["habits", "agua"], w >= C.glasses); };
   const setPages = (n: number) => { if (dis) return; const p = Math.max(0, Math.min(2000, Math.round(n) || 0)); set(["pages"], p); if (p > 0) set(["habits", "lectura"], true); };

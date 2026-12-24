@@ -1,0 +1,21 @@
+plugins { id 'com.android.application' version '8.13.0' }
+def origen = providers.gradleProperty('ritmia.origen').get()
+android {
+    namespace 'app.ritmia.movil'
+    compileSdk 36
+    defaultConfig {
+        applicationId 'app.ritmia.movil'
+        minSdk 26
+        targetSdk 36
+        versionCode 1
+        versionName '1.0'
+        buildConfigField 'String', 'ORIGEN', "\"$origen\""
+        resValue 'string', 'asset_statements', "[{ \\\"relation\\\": [\\\"delegate_permission/common.handle_all_urls\\\"], \\\"target\\\": { \\\"namespace\\\": \\\"web\\\", \\\"site\\\": \\\"$origen\\\" } }]"
+    }
+    buildFeatures { buildConfig true }
+    compileOptions { sourceCompatibility JavaVersion.VERSION_17; targetCompatibility JavaVersion.VERSION_17 }
+    // La clave no está en el repositorio: RITMIA_CLAVE = ruta del .jks, RITMIA_CLAVE_PASS = contraseña
+    signingConfigs { propia { if (System.getenv('RITMIA_CLAVE')) { storeFile file(System.getenv('RITMIA_CLAVE')); storePassword System.getenv('RITMIA_CLAVE_PASS'); keyAlias 'ritmia'; keyPassword System.getenv('RITMIA_CLAVE_PASS') } } }
+    buildTypes { release { minifyEnabled true; shrinkResources true; proguardFiles getDefaultProguardFile('proguard-android-optimize.txt'); if (System.getenv('RITMIA_CLAVE')) signingConfig signingConfigs.propia } }
+}
+dependencies { implementation 'androidx.browser:browser:1.8.0' }

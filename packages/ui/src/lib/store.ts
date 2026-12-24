@@ -69,6 +69,7 @@ export async function loadDays(): Promise<Days> {
 const setIn = (o: any, path: string[], v: unknown) => { let c = o; path.slice(0, -1).forEach((k) => (c = c[k] ??= {})); c[path[path.length - 1]] = v; };
 /** Cambia SOLO la ruta indicada (nunca el documento entero). */
 export async function patchDay(date: string, day: Day, path: string[], value: unknown): Promise<void> {
+  dispatchEvent(new CustomEvent("dia", { detail: { date, path, value } })); // los widgets de Android se repintan con cada cambio
   if (sb) return write({ f: "patchDay", a: [date, path, value] });
   const cur = JSON.parse(localStorage.getItem("day:" + date) ?? "{}"); setIn(cur, path, value);
   localStorage.setItem("day:" + date, JSON.stringify(cur));
