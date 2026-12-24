@@ -2,7 +2,7 @@
 import { useEffect, useState } from "react";
 import Link from "next/link";
 import Interruptor from "../components/Interruptor";
-import { COLLECTIONS, importExport } from "@midia/core";
+import { C, COLLECTIONS, importExport } from "@midia/core";
 import { loadCol, putDoc } from "../lib/store";
 import { loadTheme, saveTheme, type Theme } from "../lib/theme";
 export default function Ajustes({ top, bottom }: { top?: React.ReactNode; bottom?: React.ReactNode } = {}) {
@@ -10,7 +10,7 @@ export default function Ajustes({ top, bottom }: { top?: React.ReactNode; bottom
   useEffect(() => setTh(loadTheme()), []);
   const up = (n: Partial<Theme>) => { const t = { ...th, ...n }; setTh(t); saveTheme(t); };
   const exportar = async () => {
-    const out: Record<string, any> = {};
+    const out: Record<string, any> = { perfil: C }; // hábitos, cuestionario, objetivo, firma y permisos; al importar no se toca
     for (const c of COLLECTIONS) { try { const v = await loadCol(c); if (Object.keys(v).length) out[c] = v; } catch { /* colección aún sin tabla */ } }
     const a = document.createElement("a"); a.href = URL.createObjectURL(new Blob([JSON.stringify(out, null, 1)], { type: "application/json" }));
     a.download = `mi-dia-${new Date().toISOString().slice(0, 10)}.json`; a.click(); URL.revokeObjectURL(a.href);

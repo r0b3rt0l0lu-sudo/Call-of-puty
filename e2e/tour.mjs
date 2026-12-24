@@ -1,5 +1,6 @@
 // Recorrido de todas las pantallas a 400 px: falla si hay errores de consola/página. Uso:
 //   node e2e/tour.mjs personal http://localhost:3100   |   node e2e/tour.mjs saas http://localhost:3200
+import { readFileSync } from "node:fs";
 import { createRequire } from "node:module";
 const { chromium } = createRequire(import.meta.url)(process.env.PLAYWRIGHT_PATH ?? "playwright");
 const [app, base] = process.argv.slice(2), out = new URL("../docs/capturas/", import.meta.url).pathname;
@@ -20,7 +21,9 @@ const pasa = async (r, n) => { await p.goto(base + r); await p.waitForSelector("
 await p.addInitScript(() => { globalThis.SpeechRecognition = globalThis.webkitSpeechRecognition = class { start() { globalThis.oido = (t) => this.onresult({ results: [[{ transcript: t }]] }); } stop() { this.onend(); } abort() { this.onend(); } }; });
 if (app === "saas") { // entrada en modo demo: día, motivo, objetivo, hábitos y firma; después los primeros días y el paso a la total
   const boton = (n) => p.getByRole("button", { name: n }), fila = (t) => p.locator(".fila", { hasText: t }), sigue = boton("Continuar");
-  await p.goto(base + "/"); await p.waitForURL("**/onboarding"); await foto("entrada-dia"); await boton(/Opositor/).click(); await foto("entrada-motivo"); await boton("Quiero ponerme fuerte").click();
+  await p.goto(base + "/"); await p.waitForURL("**/permiso"); const permite = (n) => p.getByRole("switch", { name: n });
+  ve(await sigue.isDisabled()); await permite(/^Tengo 18/).click(); ve(await sigue.isDisabled()); await permite(/^Permito guardar/).click(); await foto("permiso"); // la IA queda sin marcar
+  await sigue.click(); await p.waitForURL("**/onboarding"); await p.reload(); await foto("entrada-dia"); await boton(/Opositor/).click(); await foto("entrada-motivo"); await boton("Quiero ponerme fuerte").click();
   ve(await sigue.isDisabled()); await p.getByLabel("Mi objetivo").fill("Correr diez"); await boton("Dictar con la voz").click(); await boton("Detener el dictado").waitFor(); await p.evaluate(() => globalThis.oido("kilómetros")); await p.evaluate(() => globalThis.oido("kilómetros antes del verano")); await foto("entrada-voz"); await boton("Detener el dictado").click(); await boton("Dictar con la voz").waitFor(); ve((await p.getByLabel("Mi objetivo").inputValue()) === "Correr diez kilómetros antes del verano"); await foto("entrada-objetivo"); await sigue.click(); await p.getByRole("heading", { name: "Sus primeros hábitos" }).waitFor(); await p.goBack(); ve((await p.getByLabel("Mi objetivo").inputValue()) === "Correr diez kilómetros antes del verano"); await p.reload(); ve((await p.getByLabel("Mi objetivo").inputValue()) === "Correr diez kilómetros antes del verano"); await sigue.click(); await p.getByRole("heading", { name: "Sus primeros hábitos" }).waitFor(); await foto("entrada-habitos"); await sigue.click();
   const lienzo = await p.getByRole("img", { name: "Espacio para firmar" }).boundingBox(), en = (x, y) => [lienzo.x + lienzo.width * x, lienzo.y + lienzo.height * y];
   ve(await boton("Sellar mi compromiso").isDisabled()); await p.mouse.move(...en(0.2, 0.6)); await p.mouse.down(); for (let i = 0; i <= 40; i++) await p.mouse.move(...en(0.2 + i * 0.015, 0.5 - 0.28 * Math.sin(i / 2.4) * (1 - i / 60))); await p.mouse.up();
@@ -49,4 +52,13 @@ if (app === "saas") { // entrada en modo demo: día, motivo, objetivo, hábitos 
   await p.getByRole("button", { name: "Es suficiente, ver la propuesta" }).click(); await p.getByRole("button", { name: "Aplicar y terminar" }).click(); await p.waitForURL(base + "/"); await p.goto(base + "/medida"); await p.getByRole("button", { name: "Todo sigue igual" }).waitFor();
 }
 for (const r of routes) await pasa(r, app);
+if (app === "saas") { // sin permiso de IA el Coach lo dice; se activa y se retira en Ajustes; sin permiso de datos solo quedan Ajustes y las páginas informativas
+  await p.goto(base + "/coach"); await p.getByRole("link", { name: /Falta su permiso/ }).click(); await p.waitForURL("**/ajustes*"); const ia = p.getByRole("switch", { name: /^Permitir la IA/ }), guardada = () => p.evaluate(() => JSON.parse(localStorage.getItem("cfg")).permiso.ia);
+  await ia.click(); ve(await ia.getAttribute("aria-checked") === "true"); ve(await guardada()); await p.goto(base + "/coach"); await p.getByRole("heading", { name: "Coach" }).waitFor(); ve(await p.getByRole("link", { name: /Falta su permiso/ }).count() === 0);
+  await p.goto(base + "/ajustes"); await ia.click(); ve(!(await guardada()));
+  const [f] = await Promise.all([p.waitForEvent("download"), p.getByRole("button", { name: /^Exportar datos/ }).click()]), copia = JSON.parse(readFileSync(await f.path(), "utf8")); ve(copia.perfil.compromiso.texto && copia.perfil.permiso.at && copia.days);
+  await p.evaluate(() => { const c = JSON.parse(localStorage.getItem("cfg")); delete c.permiso; localStorage.setItem("cfg", JSON.stringify(c)); });
+  await p.goto(base + "/progreso"); await p.waitForURL("**/permiso"); await p.getByRole("link", { name: /^No doy permiso/ }).click(); await p.waitForURL("**/ajustes"); await p.getByRole("button", { name: /^Exportar datos/ }).waitFor(); ve(await ia.count() === 0);
+  await p.goto(base + "/permiso"); for (const n of [/^Tengo 18/, /^Permito guardar/]) await p.getByRole("switch", { name: n }).click(); await p.getByRole("button", { name: "Continuar" }).click(); await p.waitForURL(base + "/"); ve(await p.evaluate(() => !!JSON.parse(localStorage.getItem("cfg")).compromiso)); // quien ya usaba la app no pierde nada
+}
 await b.close(); console.log(errs.length ? "FALLO\n" + errs.join("\n") : `OK: ${routes.length} pantallas sin errores (${app})`); process.exit(errs.length ? 1 : 0);

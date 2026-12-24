@@ -22,7 +22,7 @@ Pestaña Estudio entera (planificador, voz Whisper, `planner/main`, `.st-row`, `
 2. Verificar RLS y límites de IA con usuarios reales (solo probado en modo demo y con PGlite el SQL de `patch_day`).
 3. Stripe: crear producto/precio en test, probar webhook con `stripe listen`, luego pasar `BILLING_ENABLED=true`; después modo live, IVA y facturación.
 4. Nombre definitivo y dominio (Ritmia, Diaria, Brote, Hitos, Tuno: disponibilidad **no verificada**), marca registrada, landing (Webflow pendiente: crear un sitio vacío).
-5. Páginas legales (privacidad, términos, cookies), RGPD: exportar y borrar cuenta ya existen; `/legal` es un borrador técnico (falta responsable y revisión de un abogado).
+5. Páginas legales (privacidad, términos, cookies), RGPD: exportar y borrar cuenta ya existen; permiso expreso y mayoría de edad en `/permiso`; `/legal` toma el responsable de `LEGAL_*` en Vercel (falta revisión de un profesional).
 6. Probar la IA con clave real (ninguna respuesta de Claude se ha visto aquí: los prompts y el parseo de JSON están sin validar) y ajustar costes/límites.
 7. Rendimiento del fondo WebGL en Android y prueba de PWA instalada en dispositivo real; iconos definitivos.
 8. Google Calendar: crear cliente OAuth y verificar la app si se abre al público.

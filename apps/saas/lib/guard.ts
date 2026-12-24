@@ -1,5 +1,5 @@
 import { createClient } from "@supabase/supabase-js";
-import { cleanConfig, iaCtx } from "@midia/core";
+import { cleanConfig, hayPermisoIA, iaCtx } from "@midia/core";
 import { reqCtx } from "@midia/ui/server/claude";
 import type { Guard } from "@midia/ui/server/guard";
 
@@ -18,6 +18,7 @@ export const guard: Guard = async (req, kind, fn) => {
   const { data: u } = await sb.auth.getUser(token); const uid = u.user?.id; if (!uid) return j("Sesión no válida.", 401);
   const [{ data: sub }, { data: prof }] = await Promise.all([
     sb.from("subscriptions").select("status").eq("user_id", uid).maybeSingle(), sb.from("profiles").select("config").eq("user_id", uid).maybeSingle()]);
+  if (!hayPermisoIA(prof?.config)) return j("La IA necesita su permiso. Se activa en Ajustes, en Privacidad.", 403); // antes de gastar cupo y de enviar nada
   const pro = sub?.status === "active" || sub?.status === "trialing", limit = pro ? LIMITS.pro : LIMITS.free;
   // reserva atómica del cupo antes de llamar a Claude; se devuelve si la llamada falla
   const { data: ok, error } = await sb.rpc("reserve_ai", { p_user: uid, p_month: month(), p_kind: kind, p_limit: limit });

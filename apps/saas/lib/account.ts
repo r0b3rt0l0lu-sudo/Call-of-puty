@@ -1,5 +1,5 @@
 "use client";
-import { SAAS_DEFAULT, cleanConfig, isoDate, setConfig, type AppConfig } from "@midia/core";
+import { C, SAAS_DEFAULT, cleanConfig, isoDate, setConfig, type AppConfig } from "@midia/core";
 import { esRed, localUser, supabase } from "@midia/ui/lib/store";
 
 /** Sin Supabase configurado la SaaS funciona en modo demo local (localStorage), solo para desarrollo y pruebas. */
@@ -36,7 +36,7 @@ export async function loadConfig(uid: string): Promise<AppConfig | null> {
   return raw && Object.keys(raw as object).length ? cleanConfig(raw) : null;
 }
 export async function saveConfig(uid: string, cfg: AppConfig): Promise<void> {
-  const clean = cleanConfig({ ...cfg, cambio: isoDate(new Date()) }); // `cambio`: tras tocar los ajustes se vuelve a esperar antes de ofrecer retirar nada
+  const clean = cleanConfig({ ...cfg, permiso: cfg.permiso ?? C.permiso, cambio: isoDate(new Date()) }); // `cambio`: tras tocar los ajustes se vuelve a esperar antes de ofrecer retirar nada; `permiso`: una config nueva (la de la entrada) conserva el ya dado
   setConfig(clean); window.dispatchEvent(new Event("cfg")); // antes de la red: la pantalla siguiente puede pintarse mientras se guarda
   if (!supabase) localStorage.setItem("cfg", JSON.stringify(clean));
   else { const s = JSON.stringify(clean); try { localStorage.setItem(PEND, s); } catch { localStorage.removeItem(PEND); /* disco lleno: solo servidor */ } await encola(uid, s); }

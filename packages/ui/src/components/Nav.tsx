@@ -18,7 +18,7 @@ export default function Nav() {
   // Las secciones que no son pestaña (Progreso, Ajustes…) cuelgan de "Más"; en la sencilla, las que se abren desde Progreso mantienen la suya
   const en = (r: string) => TABS.findIndex(([h]) => h.split("?")[0] === r), i = enLight() && EN_PROGRESO.includes(p) ? en("/progreso") : en(p), cur = i >= 0 ? i : TABS.length - 1;
   useEffect(() => { if (prev.current !== null && prev.current !== cur) setAnim((a) => ({ dx: (prev.current! - cur) * 100, k: a.k + 1 })); prev.current = cur; }, [cur]);
-  if (["/acceso", "/legal", "/bienvenida", "/eliminar-cuenta", "/onboarding"].includes(p)) return null; // pantallas previas a la app: sin barra de secciones
+  if (["/acceso", "/legal", "/bienvenida", "/eliminar-cuenta", "/onboarding", "/permiso"].includes(p)) return null; // pantallas previas a la app: sin barra de secciones
   const ve = (e: React.MouseEvent, h: string, n: number) => {
     const d = document as Document & { startViewTransition?: (f: () => Promise<void>) => unknown }, raiz = document.documentElement;
     if (e.metaKey || e.ctrlKey || e.shiftKey || (enLight() ? h === p : n === cur) || !d.startViewTransition || raiz.dataset.rm === "on" || matchMedia("(prefers-reduced-motion: reduce)").matches) return;
