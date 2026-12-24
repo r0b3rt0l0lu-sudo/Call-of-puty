@@ -30,3 +30,6 @@ Pestaña Estudio entera (planificador, voz Whisper, `planner/main`, `.st-row`, `
 ## 3D y Play Store (última pasada)
 - Landing `/bienvenida`: rastros de luz en 3D con three.js (paralaje con el puntero, se «pintan» al marcar hábitos). Respaldo 2D si hay reduced-motion, ≤2 núcleos o sin WebGL. Verificado con WebGL por software; sin probar en un Android real.
 - Preparación TWA: iconos maskable, manifest, `assetlinks.json` por variables de entorno, `/eliminar-cuenta`, guía en `docs/play-store.md`. No hay `.aab` ni cuenta de Play; falta decidir facturación (ver guía).
+
+## Cloudflare
+- Copia de prueba publicada desde la rama del PR 22 con la misma base de datos. Los usuarios siguen en Vercel; pasos y cambio definitivo en `docs/cloudflare.md`.
