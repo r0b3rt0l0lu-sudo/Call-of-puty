@@ -1,7 +1,7 @@
 import { addDays, isoDate, type Days } from "@midia/core";
 import { loadDays, setIn } from "@midia/ui/lib/store";
 import { pinta } from "./pintaWidget";
-import { dice, estado, WIDGETS, type IdWidget } from "./widgets";
+import { dice, estado, nombres, WIDGETS, type IdWidget } from "./widgets";
 
 // Habla con la app de Android (apps/android) por el puerto que Chrome entrega a la página. Fuera de esa app no hay puerto y nada de esto se ejecuta.
 const puerto = () => (window as unknown as { __puente?: MessagePort }).__puente;
@@ -12,7 +12,7 @@ const manda = (o: object) => puerto()?.postMessage(JSON.stringify(o));
 async function envia(id: IdWidget) {
   const hoy = isoDate(new Date());
   for (const [cual, dia] of [["hoy", hoy], ["luego", addDays(hoy, 1)]] as const) { // «luego»: el día siguiente en blanco, para que el widget cambie a medianoche sin abrir Ritmia
-    const e = estado(days, dia), cv = await pinta(id, e);
+    const e = estado(days, dia, nombres()), cv = await pinta(id, e);
     manda({ t: "img", id, cual, hoy, dice: dice(id, e), hecho: id === "siguiente" ? e.sig?.k ?? "" : "", img: cv.toDataURL("image/webp", 0.92).split(",")[1] });
   }
 }
@@ -26,7 +26,7 @@ export const anade = (id: IdWidget) => enFila(async () => { await envia(id); pue
 export function enciende() {
   const abre = () => { const p = puerto(); if (!p) return; p.onmessage = (e) => { const m = JSON.parse(e.data); if (Array.isArray(m.puestos)) { puestos = new Set([...puestos, ...m.puestos]); todos(); } }; manda({ t: "hola" }); loadDays().then((x) => { days = x; todos(); }, () => {}); };
   const dia = (e: Event) => { if (!puerto()) return; const { date, path, value } = (e as CustomEvent).detail; days = structuredClone(days); setIn((days[date] ??= {}), path, value); todos(); };
-  const oye: [string, (e: Event) => void][] = [["puente", abre], ["dia", dia], ["cfg", todos]];
+  const oye: [string, (e: Event) => void][] = [["puente", abre], ["dia", dia], ["cfg", todos], ["widgets", todos]];
   oye.forEach(([k, f]) => addEventListener(k, f)); abre(); return () => oye.forEach(([k, f]) => removeEventListener(k, f));
 }
 /** Al cerrar la sesión no queda nada de la persona en la pantalla de inicio. */

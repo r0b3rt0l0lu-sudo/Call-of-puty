@@ -19,12 +19,13 @@ await p.getByLabel("Mi objetivo principal").fill("Correr diez kilómetros"); con
 await p.mouse.move(l.x + 40, l.y + 90); await p.mouse.down(); for (let i = 0; i <= 60; i++) await p.mouse.move(l.x + 40 + i * 3.6, l.y + 75 - 45 * Math.sin(i / 3) * (1 - i / 80)); await p.mouse.up();
 await p.getByRole("button", { name: "Firmar", exact: true }).click(); await p.locator(".wi canvas").nth(5).waitFor(); await p.waitForTimeout(500);
 if (out) await p.screenshot({ path: out + "/pantalla.png", fullPage: true });
-const btn = p.getByRole("button", { name: "Añadir a la pantalla de inicio" }), ids = ["firma", "objeto", "vacia", "dia", "siguiente", "semana"];
+const btn = p.getByRole("button", { name: "Añadir a la pantalla de inicio" }), ids = ["siguiente", "dia", "objeto", "semana", "vacia", "firma"];
 for (const [i, id] of ids.entries()) { await btn.nth(i).click(); await hay(`m.id==="${id}"&&m.cual==="luego"`); }
 for (const id of ids) for (const c of ["hoy", "luego"]) { const m = await ultimo(id, c); ve(m?.img && m.hoy === HOY && m.img.length < 250000, `${id} ${c}: imagen de ${m?.img?.length}`); if (out) writeFileSync(`${out}/${id}-${c}.webp`, Buffer.from(m.img, "base64")); }
-ve((await ultimo("siguiente", "hoy")).hecho === "lectura", "lo siguiente"); ve((await ultimo("dia", "hoy")).dice === "2 de 5 hábitos" && (await ultimo("dia", "luego")).dice === "0 de 5 hábitos", "recuento");
+ve((await ultimo("siguiente", "hoy")).hecho === "lectura", "lo siguiente"); ve((await ultimo("dia", "hoy")).dice === "2 de 5 hábitos. Faltan: Lectura, Meditar y Beber agua" && (await ultimo("dia", "luego")).dice.startsWith("0 de 5 hábitos"), "recuento");
+await p.getByRole("switch", { name: "Mostrar nombres y objetivo" }).click(); await hay('m.id==="dia"&&m.cual==="hoy"&&m.dice==="2 de 5 hábitos"'); await p.getByRole("switch").click(); // sin nombres se repintan los puestos
 // el botón «Hecho» del widget marca una vez y los widgets puestos se repintan
 await p.goto(`${base}/?hecho=lectura&d=${HOY}`); await p.waitForFunction((d) => JSON.parse(localStorage.getItem("day:" + d)).habits.lectura, HOY); ve(!p.url().includes("hecho"), "la dirección queda limpia");
-await p.evaluate(() => nativo.postMessage(JSON.stringify({ puestos: ["dia"] }))); await hay('m.id==="dia"&&m.dice==="3 de 5 hábitos"'); ve(!(await p.evaluate(() => recibido.some((m) => m.t === "img" && m.id !== "dia"))), "solo los puestos");
-await p.locator(".hcell .hobj").first().click(); await hay('m.id==="dia"&&m.cual==="hoy"&&m.dice==="2 de 5 hábitos"');
+await p.evaluate(() => nativo.postMessage(JSON.stringify({ puestos: ["dia"] }))); await hay('m.id==="dia"&&m.dice.startsWith("3 de 5")'); ve(!(await p.evaluate(() => recibido.some((m) => m.t === "img" && m.id !== "dia"))), "solo los puestos");
+await p.locator(".hcell .hobj").first().click(); await hay('m.id==="dia"&&m.cual==="hoy"&&m.dice.startsWith("2 de 5")');
 await b.close(); console.log(errs.length ? "FALLO\n" + errs.join("\n") : "OK: widgets"); process.exit(errs.length ? 1 : 0);
