@@ -9,7 +9,7 @@ export default function Legal() {
     <h2>Qué datos guardamos</h2>
     <p>Su correo y contraseña (gestionados por Supabase Auth) y lo que escribe en la app: hábitos, tareas, diario, notas, horas, ajustes y sus respuestas al cuestionario del Coach. No vendemos sus datos ni los usamos para publicidad.</p>
     <h2>Con quién se comparten</h2>
-    <ul><li>Supabase: base de datos y autenticación.</li><li>Vercel: alojamiento de la web.</li><li>Anthropic (Claude): solo cuando usa una función de IA; se envían el texto necesario para esa respuesta y lo que haya contado de usted en Personalizar, desde nuestro servidor, nunca con su contraseña.</li><li>Stripe: pagos, cuando se active el plan Pro. No vemos su tarjeta.</li></ul>
+    <ul><li>Supabase: base de datos y autenticación.</li><li>Vercel: alojamiento de la web.</li><li>El navegador: si dicta con la voz, el audio lo convierte en texto el servicio del propio navegador (Google en Chrome, Apple en Safari). Ritmia no recibe ni guarda el audio, solo el texto.</li><li>Anthropic (Claude): solo cuando usa una función de IA; se envían el texto necesario para esa respuesta y lo que haya contado de usted en Personalizar, desde nuestro servidor, nunca con su contraseña.</li><li>Stripe: pagos, cuando se active el plan Pro. No vemos su tarjeta.</li></ul>
     <h2>Sus derechos</h2>
     <p>Puede exportar todos sus datos en JSON y borrar su cuenta con todos sus datos desde Ajustes. Para otras solicitudes (acceso, rectificación, oposición) escriba al contacto del responsable.</p>
     <h2>Cookies</h2>

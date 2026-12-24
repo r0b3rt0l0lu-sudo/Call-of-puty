@@ -748,7 +748,9 @@ html[data-rm=on] *,html[data-rm=on] *::before,html[data-rm=on] *::after{animatio
 .r2 .en-c>.bd{margin:10px 0 22px}
 .r2 .en-c>.co-t{margin-top:14px}
 .r2 .en-c label{display:block;font-weight:650}
-.r2 .en-c label+label{margin-top:22px}
+.r2 .en-c :is(label,.voz)+label{margin-top:22px}
+.r2 .voz{display:flex;flex-wrap:wrap;align-items:center;gap:6px 12px;margin-top:8px}
+.r2 .voz .b{display:inline-flex;align-items:center;gap:8px}
 .r2 .en-c label :is(input,textarea){margin-top:8px}
 .r2 .en-c label .lb{display:block;font-weight:400}
 .r2 .en-f{position:sticky;z-index:5;bottom:calc(12px + env(safe-area-inset-bottom));display:grid;gap:6px;margin-top:22px}
