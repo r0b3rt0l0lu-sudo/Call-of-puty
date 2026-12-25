@@ -33,7 +33,5 @@ public class HorarioTest {
     @Test public void vaYVuelve() {
         assertEquals("31,540,840", Horario.lee("31,540,840").toString());
         assertThrows(IllegalArgumentException.class, () -> Horario.lee("0,540,840"));
-        assertEquals("De 22:00 a 7:00 del día siguiente", noche.diceHoras());
-        assertEquals("Lun, mié", new Horario(5, 0, 60).diceDias());
     }
 }

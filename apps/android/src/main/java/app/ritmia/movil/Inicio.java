@@ -13,6 +13,7 @@ import androidx.browser.customtabs.CustomTabsService;
 import androidx.browser.customtabs.CustomTabsServiceConnection;
 import androidx.browser.customtabs.CustomTabsSession;
 import androidx.browser.trusted.TrustedWebActivityIntentBuilder;
+import org.json.JSONArray;
 import org.json.JSONException;
 import org.json.JSONObject;
 
@@ -27,7 +28,7 @@ public class Inicio extends Activity {
     @Override protected void onCreate(Bundle b) {
         super.onCreate(b);
         String ruta = getIntent().getStringExtra(RUTA);
-        Uri url = Uri.parse(BuildConfig.ORIGEN + (ruta == null ? "/" : ruta));
+        Uri url = Uri.parse(BuildConfig.ORIGEN + (ruta == null ? "/" : ruta)).buildUpon().appendQueryParameter("app", BuildConfig.VERSION_NAME).build(); // así Ritmia sabe desde el principio que aquí hay Bloqueo
         String navegador = CustomTabsClient.getPackageName(this, null);
         conexion = new CustomTabsServiceConnection() {
             @Override public void onCustomTabsServiceConnected(ComponentName n, CustomTabsClient c) {
@@ -57,13 +58,26 @@ public class Inicio extends Activity {
         private void canal() { if (verificada && cargada && sesion != null) sesion.requestPostMessageChannel(ORIGEN, ORIGEN, new Bundle()); }
         @Override public void onRelationshipValidationResult(int relacion, Uri origen, boolean vale, Bundle e) { verificada = vale; canal(); }
         @Override public void onNavigationEvent(int suceso, Bundle e) { if (suceso == NAVIGATION_FINISHED) { cargada = true; canal(); } } // cada página cargada de nuevo necesita su canal
+        private void manda(JSONObject o) { CustomTabsSession s = sesion; if (s != null) s.postMessage(o.toString(), null); }
+        private void mandaEstado() throws JSONException { manda(new JSONObject().put("estado", Datos.estado(x))); }
+        /** Por tandas: con los iconos, todas juntas no caben en un mensaje entre aplicaciones (1 MB). */
+        private void mandaApps() {
+            try {
+                JSONArray l = Datos.instaladas(x), t = new JSONArray();
+                for (int i = 0; i < l.length(); i++) { t.put(l.get(i)); if (t.length() == 12 || i == l.length() - 1) { manda(new JSONObject().put("apps", t)); t = new JSONArray(); } }
+            } catch (JSONException e) { throw new IllegalStateException(e); }
+        }
         @Override public void onPostMessage(String texto, Bundle e) {
             try {
                 JSONObject m = new JSONObject(texto);
                 switch (m.getString("t")) {
-                    case "hola": if (sesion != null) sesion.postMessage(new JSONObject().put("puestos", Widget.puestos(x)).put("bloqueo", true).toString(), null); break;
+                    case "hola": manda(new JSONObject().put("puestos", Widget.puestos(x))); break;
                     case "img": Widget.guarda(x, m); break;
                     case "borra": Widget.borra(x); break;
+                    case "elige": Datos.elige(x, m.getString("lista"), m.getString("app"), m.getBoolean("on")); mandaEstado(); break;
+                    case "horario": Datos.horario(x, m.getString("lista"), m.getString("viejo"), m.getString("nuevo")); mandaEstado(); break;
+                    case "estado": mandaEstado(); break;
+                    case "apps": new Thread(this::mandaApps).start(); break;
                 }
             } catch (JSONException | IllegalArgumentException fallo) { android.util.Log.w("Ritmia", "Mensaje no válido", fallo); }
         }

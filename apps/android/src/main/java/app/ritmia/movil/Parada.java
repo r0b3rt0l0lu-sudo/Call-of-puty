@@ -11,7 +11,7 @@ import org.json.JSONObject;
 public class Parada extends Pantalla {
     static final String APP = "app", LISTA = "lista", WEB = "web"; // WEB: el navegador; sin él, es la propia app
 
-    @Override JSONObject enPausa() throws JSONException { return app(getIntent().getStringExtra(APP), false).put("lista", lista()).put("nav", getIntent().hasExtra(WEB)); }
+    @Override JSONObject enPausa() throws JSONException { return Datos.app(this, getIntent().getStringExtra(APP), false).put("lista", lista()).put("nav", getIntent().hasExtra(WEB)); }
     private String lista() { String l = getIntent().getStringExtra(LISTA); return l == null ? Reglas.APPS : l; }
     @Override protected void onNewIntent(Intent i) { super.onNewIntent(i); setIntent(i); } // el servicio puede pedirla otra vez, con la misma app u otra; onResume la repinta
     /** A la pantalla de inicio: cerrar a secas devolvería a la app en pausa. */

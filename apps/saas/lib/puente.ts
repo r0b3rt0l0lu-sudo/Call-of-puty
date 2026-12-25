@@ -1,4 +1,6 @@
 import { addDays, isoDate, type Days } from "@midia/core";
+import { useSyncExternalStore } from "react";
+import type { Android, App, Estado } from "@midia/ui/components/Bloqueo";
 import { loadDays, setIn } from "@midia/ui/lib/store";
 import { pinta } from "./pintaWidget";
 import { dice, estado, nombres, WIDGETS, type IdWidget } from "./widgets";
@@ -6,14 +8,23 @@ import { dice, estado, nombres, WIDGETS, type IdWidget } from "./widgets";
 // Habla con la app de Android (apps/android) por el puerto que Chrome entrega a la página. Fuera de esa app no hay puerto y nada de esto se ejecuta.
 const puerto = () => (window as unknown as { __puente?: MessagePort }).__puente;
 export const enApp = () => !!puerto();
-/** Enlace a la pantalla de Bloqueo, que es de Android. Solo la tiene la app desde la 1.3, que lo dice al saludar. */
-export const BLOQUEO = "intent://bloqueo#Intent;scheme=ritmia;package=app.ritmia.movil;end";
-let bloqueo = false;
-export const hayBloqueo = () => bloqueo;
-export const oyeBloqueo = (f: () => void) => { addEventListener("bloqueo", f); return () => removeEventListener("bloqueo", f); };
 let days: Days = {}, puestos = new Set<string>(), t: ReturnType<typeof setTimeout>, cola = Promise.resolve();
 
 const manda = (o: object) => puerto()?.postMessage(JSON.stringify(o));
+
+// Bloqueo: Android guarda y decide; aquí llega su estado y salen los cambios. Las apps instaladas llegan por tandas, porque un mensaje no puede ser muy grande.
+let bq: Estado | null = null, instaladas: App[] = [], alLlegar: ((l: App[]) => void) | null = null;
+const abre = (que: string) => { location.href = `intent://${que}#Intent;scheme=ritmia;package=app.ritmia.movil;end`; };
+export const android: Android = { elige: (lista, app, on) => manda({ t: "elige", lista, app, on }), horario: (lista, viejo, nuevo) => manda({ t: "horario", lista, viejo, nuevo }), pideApps: (f) => { instaladas = []; alLlegar = f; manda({ t: "apps" }); }, permiso: () => abre("ajustes/permiso"), ficha: () => abre("ajustes/ficha") };
+/** La pantalla de Bloqueo que va dentro de la app, por si la conexión falla. */
+export const abreBloqueo = () => abre("bloqueo");
+const oyeEstado = (f: () => void) => {
+  const pide = () => { if (!document.hidden) manda({ t: "estado" }); }, t = setInterval(pide, 20_000); // también al volver de Ajustes
+  pide(); addEventListener("bloqueo", f); addEventListener("puente", pide); document.addEventListener("visibilitychange", pide);
+  return () => { clearInterval(t); removeEventListener("bloqueo", f); removeEventListener("puente", pide); document.removeEventListener("visibilitychange", pide); };
+};
+/** El estado de Bloqueo, al día mientras se mira; null fuera de la app de Android o hasta que contesta. */
+export const useBloqueo = () => useSyncExternalStore(oyeEstado, () => bq, () => null);
 async function envia(id: IdWidget) {
   const hoy = isoDate(new Date());
   for (const [cual, dia] of [["hoy", hoy], ["luego", addDays(hoy, 1)]] as const) { // «luego»: el día siguiente en blanco, para que el widget cambie a medianoche sin abrir Ritmia
@@ -29,7 +40,7 @@ export const anade = (id: IdWidget) => enFila(async () => { await envia(id); pue
 
 /** Con la sesión abierta y la configuración cargada: mantiene los widgets al día. Devuelve cómo pararlo. */
 export function enciende() {
-  const abre = () => { const p = puerto(); if (!p) return; p.onmessage = (e) => { const m = JSON.parse(e.data); if (m.bloqueo) { bloqueo = true; dispatchEvent(new Event("bloqueo")); } if (Array.isArray(m.puestos)) { puestos = new Set([...puestos, ...m.puestos]); todos(); } }; manda({ t: "hola" }); loadDays().then((x) => { days = x; todos(); }, () => {}); };
+  const abre = () => { const p = puerto(); if (!p) return; p.onmessage = (e) => { const m = JSON.parse(e.data); if (m.estado) { bq = m.estado; dispatchEvent(new Event("bloqueo")); } if (m.apps) { instaladas = [...instaladas, ...m.apps]; alLlegar?.(instaladas); } if (Array.isArray(m.puestos)) { puestos = new Set([...puestos, ...m.puestos]); todos(); } }; manda({ t: "hola" }); loadDays().then((x) => { days = x; todos(); }, () => {}); };
   const dia = (e: Event) => { if (!puerto()) return; const { date, path, value } = (e as CustomEvent).detail; days = structuredClone(days); setIn((days[date] ??= {}), path, value); todos(); };
   const oye: [string, (e: Event) => void][] = [["puente", abre], ["dia", dia], ["cfg", todos], ["widgets", todos]];
   oye.forEach(([k, f]) => addEventListener(k, f)); abre(); return () => oye.forEach(([k, f]) => removeEventListener(k, f));

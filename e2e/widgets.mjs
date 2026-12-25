@@ -28,7 +28,12 @@ await p.getByRole("switch", { name: "Mostrar nombres y objetivo" }).click(); awa
 await p.goto(`${base}/?hecho=lectura&d=${HOY}`); await p.waitForFunction((d) => JSON.parse(localStorage.getItem("day:" + d)).habits.lectura, HOY); ve(!p.url().includes("hecho"), "la dirección queda limpia");
 await p.evaluate(() => nativo.postMessage(JSON.stringify({ puestos: ["dia"] }))); await hay('m.id==="dia"&&m.dice.startsWith("3 de 5")'); ve(!(await p.evaluate(() => recibido.some((m) => m.t === "img" && m.id !== "dia"))), "solo los puestos");
 await p.locator(".hcell .hobj").first().click(); await hay('m.id==="dia"&&m.cual==="hoy"&&m.dice.startsWith("2 de 5")');
-// la fila de Bloqueo sale solo cuando la app dice que la tiene
-await p.goto(base + "/mas"); await hay('m.t==="hola"'); const bq = p.locator('a[href^="intent://bloqueo#"]'); ve(await bq.count() === 0, "Bloqueo fuera de la app nueva");
-await p.evaluate(() => nativo.postMessage(JSON.stringify({ puestos: [], bloqueo: true }))); await bq.waitFor(); if (out) await p.screenshot({ path: out + "/mas.png", fullPage: true });
+// Bloqueo: solo en la app de Android y fuera de los primeros días; pide el estado y manda los cambios
+const tab = p.locator(".tabs a", { hasText: "Bloqueo" }), tabs = p.locator(".tabs a"); await p.goto(base + "/"); await tabs.first().waitFor(); ve(await tab.count() === 0, "Bloqueo fuera de Android");
+const cfg = await p.evaluate(() => localStorage.getItem("cfg")); await p.evaluate(([c, d]) => { const o = JSON.parse(c ?? "{}"); localStorage.setItem("cfg", JSON.stringify({ ...o, setup: { ...o.setup, light: d } })); }, [cfg, HOY]);
+await p.goto(base + "/?app=1.5"); await tabs.first().waitFor(); ve(await tab.count() === 0, "Bloqueo no sale en la versión light"); await p.evaluate((c) => (c === null ? localStorage.removeItem("cfg") : localStorage.setItem("cfg", c)), cfg);
+await p.goto(base + "/"); await tab.waitFor(); ve((await tabs.allTextContents()).join() === "Hoy,Progreso,Bloqueo,Crecimiento,Más", "barra de Android"); await tab.click(); await hay('m.t==="estado"');
+const lis = { on: [], hasta: null, parte: 0, falta: 0, horas: [] }; await p.evaluate((l) => nativo.postMessage(JSON.stringify({ estado: { permiso: true, dia: 3, minuto: 600, reels: l, apps: l } })), lis);
+await p.getByRole("switch", { name: /Shorts/ }).click(); await hay('m.t==="elige"&&m.lista==="reels"&&m.app==="com.google.android.youtube"&&m.on===true'); if (out) await p.screenshot({ path: out + "/bloqueo.png" });
+await p.goto(base + "/crecimiento"); await p.locator('a.fila[href="/coach"]').waitFor();
 await b.close(); console.log(errs.length ? "FALLO\n" + errs.join("\n") : "OK: widgets"); process.exit(errs.length ? 1 : 0);

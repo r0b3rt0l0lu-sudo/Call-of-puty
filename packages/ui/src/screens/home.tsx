@@ -28,7 +28,7 @@ const CHECK = <svg viewBox="0 0 24 24"><path d="M5 12.5l4.5 4.5L19 7.5" /></svg>
 const fmtN = (n: number) => n.toLocaleString("es-ES", { maximumFractionDigits: 1 });
 const useNow = () => { const [n, setN] = useState(() => new Date()); useEffect(() => { const t = setInterval(() => setN(new Date()), 30000); return () => clearInterval(t); }, []); return n; };
 
-type Props = { /** Detrás de los hábitos. */ extra?: React.ReactNode; /** Entre lo que toca ahora y los hábitos; solo los primeros días. */ guia?: (days: Days) => React.ReactNode; /** Primera fila de «El resto del día»; solo los primeros días. */ fila?: React.ReactNode };
+type Props = { /** Detrás de los hábitos. */ extra?: React.ReactNode; /** Entre lo que toca ahora y los hábitos. */ guia?: (days: Days, esHoy: boolean) => React.ReactNode; /** Primera fila de «El resto del día»; solo los primeros días. */ fila?: React.ReactNode };
 const CARGA = <main aria-busy="true"><p>Cargando…</p></main>;
 /** Un solo orden: qué toca ahora, los hábitos, las tareas y una fila por cada parte del día, que se abre con un toque. En el ordenador el día se queda a la izquierda y la parte se abre a la derecha.
     Los primeros días (config/fase.ts) las tareas son una fila más. */
@@ -161,7 +161,7 @@ function Pantalla({ extra, guia, fila }: Props) {
           {pz && current === today && <><p className="lb">Las rachas se conservan y el día no cuenta en las medias.</p><button type="button" className="b b-tonal" onClick={() => void quitaPausa(days, pz, today).then(setDays, () => setStatus("No se ha podido terminar la pausa."))}>Terminar la pausa</button></>}</div>
         {!pz && <button type="button" className="ya-n" aria-haspopup="dialog" aria-label={`Nota del día: ${fmtN(nota)} de 10. Ver de dónde sale`} onClick={() => setVerNota(true)}><span className={"dn-n" + (nota >= META ? " meta" : "")} style={{ ["--lv" as string]: nota * 10 + "%" }}>{fmtN(nota)}</span><span className="lb">Nota del día</span></button>}
       </section>
-      {guia?.(days)}
+      {guia?.(days, current === today)}
       <section aria-labelledby="h-h"><div className="hp-h"><div><h2 className="ti" id="h-h">Hábitos</h2></div><Link className="b b-text" href={C.onboarded ? "/personalizar?p=habitos" : "/ajustes"}>Editar</Link></div>
         {!C.onboarded && C.gymDays?.includes(fromIso(current).getDay()) && <p className="sub">Hoy es día de entrenamiento</p>}
         <div className={"hgrid" + (tres ? " tres" : "")}>{C.habits.map(([k, nombre]) => { const en = k === gid && plan.length ? plan : null, l = en ? juntos(en.map((x) => x.t)) : nombre, w = hwOf(d, k), pa = !d.habits?.[k] && Array.isArray(d.pausa) && pausado(d, k), isW = k === "agua", g = isW ? undefined : C.habitGoals?.[k], cnt = Math.min(g?.n ?? 0, +(d as any).counts?.[k] || 0), done = !!d.habits?.[k], lvl = isW ? water / C.glasses : g ? cnt / g.n : done ? 1 : en ? eh / en.length : 0;

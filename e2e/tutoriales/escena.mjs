@@ -15,15 +15,15 @@ iframe{max-width:none;border:0;width:390px;height:${AH}px;transform-origin:0 0;d
 </style><body><p id="txt"></p><div id="tel"><div><iframe id="app"></iframe></div></div><i id="dedo"></i></body></html>`;
 const suave = (t) => (t < 0.5 ? 4 * t ** 3 : 1 - (-2 * t + 2) ** 3 / 2);
 
-/** g: guion de guiones.mjs. ms: duración de la voz de cada línea. salida: .mp4 mudo, o null para no codificar. foto(n, png): captura al final de cada línea. Devuelve cuándo empieza cada línea, en ms. */
-export async function graba(g, ms, { base = "http://localhost:3200", salida = null, foto = null } = {}) {
+/** g: guion de guiones.mjs. ms: duración de la voz de cada línea. salida: .mp4 mudo, o null para no codificar. foto(n, png): captura al final de cada línea. android: como se ve en la app de Android, con ese estado de Bloqueo. Devuelve cuándo empieza cada línea, en ms. */
+export async function graba(g, ms, { base = "http://localhost:3200", salida = null, foto = null, android = g.android } = {}) {
   const b = await chromium.launch({ args: ["--lang=es-ES"], env: { ...process.env, LANG: "es_ES.UTF-8", LANGUAGE: "es" } }), ctx = await b.newContext({ viewport: { width: W, height: H }, deviceScaleFactor: 2.5, hasTouch: true, isMobile: true, locale: "es-ES", timezoneId: "Europe/Madrid", serviceWorkers: "block" });
   const p = await ctx.newPage(), errs = []; p.setDefaultTimeout(6000); p.on("pageerror", (e) => errs.push(String(e)));
   try {
     await p.clock.install({ time: new Date(`${HOY}T${g.hora ?? "10:20"}:00+01:00`) });
     await ctx.addInitScript(() => { delete Document.prototype.startViewTransition; }); // congela la página entera: aquí la pantalla cambia sin esa transición
     await ctx.route("**/__escena", (r) => r.fulfill({ contentType: "text/html", body: HTML }));
-    if (g.bloqueo) await preparaBloqueo(ctx);
+    if (android) await preparaBloqueo(ctx, android);
     for (const [url, json] of Object.entries(g.ia ?? {})) await ctx.route("**" + url, async (r) => { await new Promise((ok) => setTimeout(ok, 1800)); await r.fulfill({ json }); });
     await p.goto(base + "/__escena"); await p.evaluate((s) => { localStorage.clear(); for (const k in s) localStorage.setItem(k, s[k]); }, semilla(g.datos));
     await p.evaluate((u) => { document.querySelector("#app").src = u; }, g.desde ?? "/");
@@ -46,7 +46,7 @@ export async function graba(g, ms, { base = "http://localhost:3200", salida = nu
     const anima = async (dur, f) => { const N = Math.max(1, Math.round((dur * FPS) / 1000)); for (let i = 1; i <= N; i++) { f(suave(i / N)); await fotograma(); } };
     const caja = async (s) => { const l = typeof s === "string" ? app.locator(s).first() : s; return l.evaluate((e) => { const r = e.getBoundingClientRect(); return { x: r.x, y: r.y, w: r.width, h: r.height }; }); };
     const x = {
-      app, espera: (t) => anima(t, () => {}),
+      app, android: !!android, espera: (t) => anima(t, () => {}),
       /** Desplaza la pantalla hasta dejar `s` a `margen` px de arriba (o hasta la posición, si es un número). */
       async baja(s, margen = 130, dur = 900, dentro = null) { const d = dentro && app.locator(dentro).first(), de = d ? await d.evaluate((e) => e.scrollTop) : await app.evaluate(() => scrollY), a = typeof s === "number" ? s : de + (await caja(s)).y - margen; const pend = []; await anima(dur, (t) => { const y = de + (a - de) * t; pend.push(d ? d.evaluate((e, y) => { e.scrollTop = y; }, y) : app.evaluate((y) => scrollTo({ top: y, behavior: "instant" }), y)); }); await Promise.all(pend); },
       /** Acerca la cámara a un elemento, sin salirse de la pantalla. */

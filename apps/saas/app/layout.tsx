@@ -1,4 +1,5 @@
 import "@midia/ui/ritmia.css";
+import "@midia/ui/bloqueo.css";
 import { Anybody, Roboto_Flex } from "next/font/google";
 const rf = Roboto_Flex({ subsets: ["latin"], axes: ["wdth", "opsz"], variable: "--font-rf", display: "swap" });
 const disp = Anybody({ subsets: ["latin"], axes: ["wdth"], variable: "--font-d", display: "swap" });

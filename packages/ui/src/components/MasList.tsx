@@ -22,7 +22,7 @@ export const I: Record<string, string> = {
   "/medida": "M4 7h10M18 7h2M4 17h2M10 17h10M16 5v4M8 15v4M4 12h16",
   "/compromiso": "M4 17c3-1 4-9 6.500-11 1.500-1 2.500 1 1 4C9.500 14 8 17 9.500 17.500s2.500-3 4-3 .5 2.500 2 2.500 2-1 4.500-1M4 21h16",
   "/widgets": "M4 4h7v7H4V4ZM14 4h6v16h-6V4ZM4 14h7v6H4v-6Z",
-  "intent://bloqueo": "M6 11h12v9H6v-9ZM8.5 11V8a3.500 3.500 0 0 1 7 0v3M12 14.500v2",
+  "/bloqueo": "M6 11h12v9H6v-9ZM8.5 11V8a3.500 3.500 0 0 1 7 0v3M12 14.500v2",
   "/plan": "M3 6h18v12H3V6ZM3 10h18M7 14.500h4",
   "/ajustes": "M4 7h9M17 7h3M4 17h3M11 17h9M17 7a2 2 0 1 1-4 0 2 2 0 0 1 4 0ZM11 17a2 2 0 1 1-4 0 2 2 0 0 1 4 0Z",
 };
@@ -31,5 +31,5 @@ const Ira = (p: { className: string; href: string; children: React.ReactNode }) 
 /** Pantalla «Más»: filas como las de unos ajustes, por grupos. grupos: [título, [ruta, texto, para qué sirve][]][]; los vacíos no salen. */
 export default function MasList({ grupos }: { grupos: [string, string[][]][] }) {
   return <main><h1 className="hl">Más</h1><div className="cols">{grupos.filter(([, l]) => l.length > 0).map(([t, l]) => <section key={t}><h2 className="ti">{t}</h2>
-    <div className="group">{l.map(([h, n, d]) => { const A = h.startsWith("intent:") ? "a" : Ira; return <A key={h} className="ar" href={h}><Svg c="ic" d={I[h.split("#")[0]]} /><span className="ar-t"><b>{n}</b>{d && <span className="lb">{d}</span>}</span><Svg d="m9 5 7 7-7 7" /></A>; })}</div></section>)}</div></main>;
+    <div className="group">{l.map(([h, n, d]) => <Ira key={h} className="ar" href={h}><Svg c="ic" d={I[h]} /><span className="ar-t"><b>{n}</b>{d && <span className="lb">{d}</span>}</span><Svg d="m9 5 7 7-7 7" /></Ira>)}</div></section>)}</div></main>;
 }

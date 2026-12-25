@@ -1,10 +1,11 @@
 import Ir from "./Ir";
-import { C, TABS_BASE, enLight } from "@midia/core";
+import { enLight } from "@midia/core";
+import { barra } from "../lib/barra";
 import Objeto3D from "./Objeto3D";
 import { flecha } from "./Mes";
 
 /** Las pantallas que se han elegido para la barra no llevan flecha de vuelta a Más. */
-export const enBarra = (h: string) => !enLight() && (C.tabs ?? TABS_BASE).includes(h);
+export const enBarra = (h: string) => !enLight() && barra().includes(h);
 /** Cambia de subpantalla sin recargar (también sin conexión). El blur guarda lo que se estuviera escribiendo antes de cambiar. */
 export const irA = (e: React.MouseEvent, url: string) => {
   if (e.metaKey || e.ctrlKey || e.shiftKey) return false; e.preventDefault();

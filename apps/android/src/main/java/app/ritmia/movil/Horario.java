@@ -5,7 +5,7 @@ import java.util.Collection;
 /** Una franja: qué días (bit 0 = lunes) y de qué minuto a qué minuto. Si acaba antes de empezar, termina al día siguiente; si empieza y acaba a la misma hora, dura 24 horas. */
 final class Horario implements Comparable<Horario> {
     static final int DIA = 1440, SEMANA = 7 * DIA;
-    private static final String[] NOMBRES = {"lunes", "martes", "miércoles", "jueves", "viernes", "sábado", "domingo"}, CORTOS = {"lun", "mar", "mié", "jue", "vie", "sáb", "dom"};
+    private static final String[] NOMBRES = {"lunes", "martes", "miércoles", "jueves", "viernes", "sábado", "domingo"};
     final int dias, de, a;
 
     Horario(int dias, int de, int a) {
@@ -42,13 +42,4 @@ final class Horario implements Comparable<Horario> {
         String h = (fin % DIA / 60 == 1 ? "la " : "las ") + hora(fin);
         return faltan == 0 && fin > m ? "hasta " + h : faltan == 1 ? "hasta mañana a " + h : "hasta el " + NOMBRES[fin / DIA] + " a " + h;
     }
-    String diceDias() {
-        if (dias == 127) return "Todos los días";
-        if (dias == 31) return "De lunes a viernes";
-        if (dias == 96) return "Sábados y domingos";
-        StringBuilder s = new StringBuilder();
-        for (int d = 0; d < 7; d++) if ((dias >> d & 1) == 1) s.append(s.length() > 0 ? ", " : "").append(CORTOS[d]);
-        return s.substring(0, 1).toUpperCase() + s.substring(1);
-    }
-    String diceHoras() { return de == a ? (de == 0 ? "Todo el día" : "24 horas desde las " + hora(de)) : "De " + hora(de) + " a " + hora(a) + (a < de && a > 0 ? " del día siguiente" : ""); }
 }

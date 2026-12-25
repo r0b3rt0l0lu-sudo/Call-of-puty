@@ -8,6 +8,7 @@ import Interruptor from "@midia/ui/components/Interruptor";
 import Objeto3D from "@midia/ui/components/Objeto3D";
 import { sinEmoji } from "@midia/ui/lib/texto";
 import { guardaCrono, leeCrono } from "@midia/ui/lib/tiempo";
+import { enAndroid } from "@midia/ui/lib/barra";
 import { OPCIONALES, empezado, enLight, actividad, diasEntreno, conCrono, AM_STEPS, LANGS, soloEsencial, CUESTIONARIO, FUNCIONES, NIVELES, ORIGINAL, conOriginal, PARTES, PARTE_DE, PM_STEPS, QUESTION_SUGGESTIONS, TABS_BASE, TENT_NAMES, TONO_BASE, TONO_TU, fromIso, guiaDe, duracion, pantallas, pausa, pasoActivo, ponPaso, stepOn, textoDe, ud, type AppConfig } from "@midia/core";
 import { Encaja, Preguntas } from "../../components/Cuestionario";
 import Entrenos from "../../components/Entrenos";
@@ -117,7 +118,7 @@ function Hoy({ cfg, up }: P) {
 function Barra({ cfg, up }: P) {
   const tabs = cfg.tabs ?? TABS_BASE, ops = pantallas(cfg.features);
   const pon = (i: number, h: string) => { const l = [...tabs], j = l.indexOf(h); if (j >= 0) l[j] = l[i]; l[i] = h; up({ tabs: l }); };
-  return <section className="card"><p className="sub">Hoy y Más son fijos. Las tres pestañas del centro se pueden elegir; el resto queda en Más. En el ordenador se ven todas.</p>
+  return <section className="card"><p className="sub">Hoy y Más son fijos. Las tres pestañas del centro se pueden elegir; el resto queda en Más. En el ordenador se ven todas.{enAndroid() && " En la app de Android, Bloqueo ocupa el centro y la de la derecha queda en Más."}</p>
     <div className="txt">{["Izquierda", "Centro", "Derecha"].map((t, i) => <label key={t} className="lb">{t}<select value={tabs[i]} onChange={(e) => pon(i, e.target.value)}>{ops.map(([h, l]) => <option key={h} value={h}>{l}</option>)}</select></label>)}</div></section>;
 }
 

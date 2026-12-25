@@ -1,0 +1,81 @@
+package app.ritmia.movil;
+
+import android.content.Context;
+import android.content.Intent;
+import android.content.pm.PackageManager;
+import android.content.pm.ResolveInfo;
+import android.graphics.Bitmap;
+import android.graphics.Canvas;
+import android.graphics.drawable.Drawable;
+import android.telecom.TelecomManager;
+import android.util.Base64;
+import java.io.ByteArrayOutputStream;
+import java.text.Collator;
+import java.util.HashSet;
+import java.util.Map;
+import java.util.Set;
+import java.util.TreeMap;
+import java.util.TreeSet;
+import org.json.JSONArray;
+import org.json.JSONException;
+import org.json.JSONObject;
+
+/** El estado de Bloqueo como lo leen las pantallas (packages/ui/src/components/Bloqueo.tsx) y los cambios que piden, desde la app sin conexión (Pantalla) o desde Ritmia (Inicio). */
+final class Datos {
+    private Datos() { }
+    private static String cual(String l) { if (!l.equals(Reglas.REELS) && !l.equals(Reglas.APPS)) throw new IllegalArgumentException(l); return l; }
+    static JSONObject estado(Context c) throws JSONException {
+        int m = Reglas.ahora();
+        return new JSONObject().put("permiso", Vigia.encendido(c)).put("dia", m / Horario.DIA).put("minuto", m % Horario.DIA).put("reels", lista(c, Reglas.REELS, m)).put("apps", lista(c, Reglas.APPS, m));
+    }
+    static void elige(Context c, String l, String app, boolean on) {
+        Set<String> s = Reglas.elegidas(c, cual(l));
+        if (on) s.add(app); else s.remove(app);
+        Reglas.ponElegidas(c, l, s);
+    }
+    /** Cambia una franja por otra. `viejo` vacío añade y `nuevo` vacío quita. */
+    static void horario(Context c, String l, String viejo, String nuevo) {
+        TreeSet<Horario> h = Reglas.horas(c, cual(l));
+        if (!viejo.isEmpty()) h.remove(Horario.lee(viejo));
+        if (!nuevo.isEmpty()) h.add(Horario.lee(nuevo));
+        Reglas.ponHoras(c, l, h);
+    }
+
+    static JSONObject app(Context c, String id, boolean icono) throws JSONException {
+        PackageManager p = c.getPackageManager();
+        JSONObject o = new JSONObject().put("id", id);
+        try { o.put("n", p.getApplicationInfo(id, 0).loadLabel(p).toString()); if (icono) o.put("i", imagen(p.getApplicationIcon(id))); } catch (PackageManager.NameNotFoundException e) { o.put("n", id); }
+        return o.putOpt("web", Sitios.de(id));
+    }
+    @SuppressWarnings("deprecation") // WEBP a secas vale desde Android 8
+    private static String imagen(Drawable d) {
+        Bitmap b = Bitmap.createBitmap(96, 96, Bitmap.Config.ARGB_8888);
+        d.setBounds(0, 0, 96, 96); d.draw(new Canvas(b));
+        ByteArrayOutputStream o = new ByteArrayOutputStream();
+        b.compress(Bitmap.CompressFormat.WEBP, 80, o); // pequeño: el estado entero viaja a Ritmia en un mensaje
+        return "data:image/webp;base64," + Base64.encodeToString(o.toByteArray(), Base64.NO_WRAP);
+    }
+    private static JSONObject lista(Context c, String l, int m) throws JSONException {
+        JSONArray on = new JSONArray(), horas = new JSONArray();
+        for (String id : Reglas.elegidas(c, l)) on.put(app(c, id, l.equals(Reglas.APPS)));
+        TreeSet<Horario> h = Reglas.horas(c, l);
+        for (Horario x : h) horas.put(new JSONObject().put("id", x.toString()).put("dias", x.dias).put("de", x.de).put("a", x.a).put("activa", x.cubre(m)));
+        boolean ya = Horario.cubre(h, m);
+        int fin = ya ? Horario.hasta(h, m) : -1, ini = ya ? Horario.desde(h, m) : -1, falta = fin < 0 ? 0 : Math.floorMod(fin - m, Horario.SEMANA);
+        return new JSONObject().put("on", on).put("horas", horas).put("hasta", ya ? Horario.diceHasta(m, fin) : JSONObject.NULL).put("falta", falta).put("parte", fin < 0 ? 1 : 1 - falta / (double) (Math.floorMod(m - ini, Horario.SEMANA) + falta));
+    }
+    /** Las apps con icono, menos las que dejarían el móvil sin salida: Ritmia, Ajustes, el teléfono y la pantalla de inicio. */
+    static JSONArray instaladas(Context c) throws JSONException {
+        PackageManager p = c.getPackageManager();
+        Set<String> fuera = new HashSet<>();
+        fuera.add(c.getPackageName()); fuera.add("com.android.settings");
+        TelecomManager tel = c.getSystemService(TelecomManager.class);
+        if (tel != null) fuera.add(String.valueOf(tel.getDefaultDialerPackage()));
+        for (ResolveInfo i : p.queryIntentActivities(new Intent(Intent.ACTION_MAIN).addCategory(Intent.CATEGORY_HOME), 0)) fuera.add(i.activityInfo.packageName);
+        Map<String, String> l = new TreeMap<>((x, y) -> { int n = Collator.getInstance().compare(x, y); return n != 0 ? n : x.compareTo(y); }); // «nombre\nid»: puede haber dos apps con el mismo nombre
+        for (ResolveInfo i : p.queryIntentActivities(new Intent(Intent.ACTION_MAIN).addCategory(Intent.CATEGORY_LAUNCHER), 0)) if (!fuera.contains(i.activityInfo.packageName)) l.put(i.activityInfo.applicationInfo.loadLabel(p) + "\n" + i.activityInfo.packageName, i.activityInfo.packageName);
+        JSONArray r = new JSONArray();
+        for (String id : l.values()) r.put(app(c, id, true));
+        return r;
+    }
+}

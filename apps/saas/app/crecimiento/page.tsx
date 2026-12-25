@@ -6,6 +6,7 @@ import Cristal from "@midia/ui/components/Cristal";
 import { CrearHabito, MIN_HABITS } from "@midia/ui/components/HabitPicker";
 import Objeto3D from "@midia/ui/components/Objeto3D";
 import { Fila, Volver, irA } from "@midia/ui/components/Camino";
+import { coachEnCrecimiento } from "@midia/ui/lib/barra";
 import { loadCol, patchDoc } from "@midia/ui/lib/store";
 import { enLight, BASICOS, C, ESENCIAL, OBJETIVOS, GRADOS, GUIAS, HABITOS, PARTE_DE, RETOS, TECNICAS, alternaTecnica, delGrupo, deSerie, idTecnica, igualesDe, isoDate, mondayOf, ponGrupo, ponGuia, quitaGrupo, ud, type AppConfig, type Objetivo, type Grado, type Guia, type Reto, type Tecnica, type WGoal } from "@midia/core";
 import { saveConfig, session } from "../../lib/account";
@@ -111,6 +112,7 @@ function Crecimiento() {
         <section aria-label="Grupo de hábitos"><button type="button" className={"b cr-s " + (entero(fn) ? "b-tonal" : "b-fill")} aria-haspopup={!entero(fn) && serie.length > 0 ? "dialog" : undefined} onClick={() => (entero(fn) ? quita(fn) : serie.length ? setCambio(fn) : pon(fn))}>{entero(fn) ? "Retirar el grupo" : llenos(fn) ? "Activar los que faltan" : `Activar los ${fn.grupo.length} hábitos`}</button><ul className="hgrid cr">{delGrupo(fn).map(celda)}</ul></section>
         {(() => { const mas = TODO.map(([t, l]) => [t, l.filter((f) => fn.ids.includes(f.id) && !fn.grupo.includes(f.id))] as const).filter(([, l]) => l.length > 0); return mas.length > 0 && <><h2 className="ti cr-t2">También puede ayudar</h2>{mas.map(([t, l]) => <details key={t} className="mas"><summary>{t}, {l.length}</summary><ul className="hgrid cr">{l.map(celda)}</ul></details>)}</>; })()}
       </> : cur === "guia" ? <>
+        {coachEnCrecimiento() && C.features?.coach !== false && <div className="group cr-co"><Fila href="/coach" o="bocadillo" lv={1} t="Coach" d={ud("Consejos a partir de lo que registra", "Consejos a partir de lo que registras")} /></div>}
         <h2 className="ti cr-q">{ud("¿Qué le gustaría mejorar?", "¿Qué te gustaría mejorar?")}</h2><p className="bd cr-i">{ud("Elija un objetivo y active sus hábitos de una vez.", "Elige un objetivo y activa sus hábitos de una vez.")}</p>
         <ul className="hgrid cr-o cr-e">{objetivo(ESENCIAL)}</ul><ul className="hgrid cr-o cr-ob">{OBJETIVOS.map(objetivo)}</ul>
         <h2 className="ti ya-r">Ver todo</h2>

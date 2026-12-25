@@ -171,21 +171,22 @@
   "id": "bloqueo",
   "t": "Bloquear Reels y Shorts",
   "o": "candado",
-  "ruta": "intent://bloqueo#Intent;scheme=ritmia;package=app.ritmia.movil;end",
+  "ruta": "/bloqueo",
   "seg": 35,
   "texto": [
-   "En la app de Android, abra Más y toque Bloqueo. Sirve para pausar los Reels de Instagram y los Shorts de YouTube.",
+   "Bloqueo está en el centro de la barra. Sirve para pausar los Reels de Instagram y los Shorts de YouTube a las horas que decida.",
    "Elija cuáles. La primera vez, Ritmia le pedirá un permiso de accesibilidad.",
    "Acéptelo, busque «Bloqueo de Ritmia» en los ajustes del móvil y actívelo. Sin él, Android no deja cerrar nada.",
    "En Horario decide los días y las horas. Puede añadir todas las franjas que necesite.",
-   "A esas horas, el vídeo corto se cierra solo, también en navegadores como Chrome. Lo demás sigue funcionando."
+   "A esas horas, el vídeo corto se cierra solo, también en navegadores como Chrome. Lo demás sigue funcionando.",
+   "Y en Hoy verá siempre qué está en pausa y hasta cuándo."
   ]
  },
  {
   "id": "bloqueo-apps",
   "t": "Bloquear apps enteras",
   "o": "movil",
-  "ruta": "intent://bloqueo#Intent;scheme=ritmia;package=app.ritmia.movil;end",
+  "ruta": "/bloqueo",
   "seg": 32,
   "texto": [
    "Bloqueo también puede pausar apps enteras. Toque «Apps enteras» y después «Elegir apps».",

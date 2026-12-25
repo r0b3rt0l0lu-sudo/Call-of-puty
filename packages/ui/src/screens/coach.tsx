@@ -4,6 +4,7 @@ import { useEffect, useRef, useState } from "react";
 import { ud, C, questionIds, coachData, isoDate, mondayOf, pendingRev, rutinarios, type Rev, type Week } from "@midia/core";
 import Link from "next/link";
 import { Volver, enBarra } from "../components/Camino";
+import { coachEnCrecimiento } from "../lib/barra";
 import { flecha } from "../components/Mes";
 import Objeto3D from "../components/Objeto3D";
 import { useDays } from "../lib/useDays";
@@ -28,7 +29,7 @@ export default function Coach() {
     } catch (e) { setErr((e as Error).message); } finally { setBusy(false); }
   };
   return <main className="co">
-    <header className="dh" style={{ gap: 12 }}>{!enBarra("/coach") && <Volver href="/mas" a="Más" />}<Objeto3D kind="bocadillo" level={1} size={52} /><div className="dh-t"><h1 className="hl">Coach</h1><p className="lb">{ud("Consulta sus hábitos y sus últimos 7 días", "Lee tus hábitos y tus últimos 7 días")}</p></div>
+    <header className="dh" style={{ gap: 12 }}>{!enBarra("/coach") && <Volver {...(coachEnCrecimiento() ? { href: "/crecimiento", a: "Crecimiento" } : { href: "/mas", a: "Más" })} />}<Objeto3D kind="bocadillo" level={1} size={52} /><div className="dh-t"><h1 className="hl">Coach</h1><p className="lb">{ud("Consulta sus hábitos y sus últimos 7 días", "Lee tus hábitos y tus últimos 7 días")}</p></div>
       {msgs.length > 0 && <button className="ib" aria-label="Nueva conversación" onClick={() => { setMsgs([]); putDoc("coach", "chat", { msgs: [], at: "" }).catch(() => {}); }}><svg width="24" height="24" viewBox="0 0 24 24" fill="none" stroke="currentColor" strokeWidth="2" strokeLinecap="round" strokeLinejoin="round" aria-hidden><path d="M12 20h9M16.5 3.5a2.1 2.1 0 0 1 3 3L7 19l-4 1 1-4Z" /></svg></button>}</header>
     <div className="co-m" aria-live="polite">
       {at && <p className="lb" style={{ textAlign: "center" }}>{new Date(at).toLocaleString("es-ES", { weekday: "short", day: "numeric", hour: "2-digit", minute: "2-digit" })}</p>}
