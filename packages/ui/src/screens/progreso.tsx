@@ -1,6 +1,6 @@
 "use client";
 import { useEffect, useMemo, useState } from "react";
-import { ud, habitIds, C, addDays, currentStreak, rutinarios, patronFlojo, fromIso, isoDate, mondayOf, type Rev, type Week } from "@midia/core";
+import { ud, cuentaDia, habitIds, C, addDays, currentStreak, rutinarios, patronFlojo, fromIso, isoDate, mondayOf, type Rev, type Week } from "@midia/core";
 import { Fila } from "../components/Camino";
 import Indicadores from "../components/Indicadores";
 import { Dias } from "./semana";
@@ -16,9 +16,9 @@ export default function Progreso() {
   useEffect(() => { loadCol("weeks").then(setWeeks).catch(() => {}); }, []);
   const pat = useMemo(() => patronFlojo(days as any, today, habitIds), [days, today]);
   if (!ready) return <main aria-busy="true"><p>Cargando…</p></main>;
-  const w = weeks[esta] ?? {}, obj = [...rutinarios(w), ...(w.big ?? []), ...Object.values((w.rev as Rev | undefined) ?? {}).flatMap((l) => l ?? [])], hechos = obj.filter((g) => g.done).length;
+  const w = weeks[esta] ?? {}, obj = [...rutinarios(w), ...(w.big ?? []), ...Object.values((w.rev as Rev | undefined) ?? {}).flatMap((l) => l ?? [])].filter((g) => g.done || !g.pausa), hechos = obj.filter((g) => g.done).length;
   const top = C.habits.map(([k, l]) => ({ l, n: currentStreak(days, k, today) })).sort((a, b) => b.n - a.n)[0], fmt = (i: string) => fromIso(i).toLocaleDateString("es-ES", { day: "numeric", month: "long" });
-  const tiempo = C.features?.horas !== false || C.features?.examenes !== false, reg = Object.keys(days).length;
+  const tiempo = C.features?.horas !== false || C.features?.examenes !== false, reg = Object.values(days).filter(cuentaDia).length;
   return <main>
     <header className="dh"><div className="dh-t"><h1 className="hl">Progreso</h1><p className="lb">{mon === esta ? "Esta semana" : `Semana del ${fmt(mon)}`}</p></div>
       <button className="ib" onClick={() => setMon(addDays(mon, -7))} aria-label="Semana anterior">{flecha("m15 5-7 7 7 7")}</button>

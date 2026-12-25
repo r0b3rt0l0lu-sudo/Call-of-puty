@@ -1,6 +1,7 @@
 "use client";
 import Link from "next/link";
 import { C, SUAVES, actividad, addDays, detalleDe, entrenosDe, fromIso, hm, mondayOf, ud, type Day } from "@midia/core";
+import AlCalendario from "./AlCalendario";
 import Objeto3D from "./Objeto3D";
 
 /** El entreno de un día: marcarlo, cambiarlo solo ese día y ver la semana. El plan se edita en Personalizar. */
@@ -16,5 +17,6 @@ export default function EntrenoHoy({ date, d, dis, hecho, marca, cambia }: { dat
       {otro && <p><button type="button" className="b b-text" onClick={() => cambia(null)}>Volver a lo previsto</button></p>}</details></section>}
     <div className="hp-h et-s"><h2 className="ti">Plan de la semana</h2><Link className="b b-text" href="/personalizar?p=entrenos">Editar</Link></div>
     <ul className="group">{Array.from({ length: 7 }, (_, i) => addDays(mon, i)).map((iso) => { const l = entrenosDe(C, iso); return <li key={iso} className={"et-d" + (iso === date ? " on" : "")} aria-current={iso === date ? "date" : undefined}>
-      <span>{cap(fromIso(iso).toLocaleDateString("es-ES", { weekday: "long" }))}</span><span>{l.map((x) => <span key={x.id} className={x.suave ? "lb" : undefined}>{x.suave ? x.t : [x.t, x.foco?.toLowerCase()].filter(Boolean).join(", ")}{x.de != null && <small>{hm(x.de)} a {hm(x.a!)}</small>}</span>)}</span></li>; })}</ul></>;
+      <span>{cap(fromIso(iso).toLocaleDateString("es-ES", { weekday: "long" }))}</span><span>{l.map((x) => <span key={x.id} className={x.suave ? "lb" : undefined}>{x.suave ? x.t : [x.t, x.foco?.toLowerCase()].filter(Boolean).join(", ")}{x.de != null && <small>{hm(x.de)} a {hm(x.a!)}</small>}</span>)}</span></li>; })}</ul>
+    {!!C.entrenos?.length && <p className="add"><AlCalendario /></p>}</>;
 }

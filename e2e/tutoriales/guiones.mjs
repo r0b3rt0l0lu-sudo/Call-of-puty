@@ -63,7 +63,7 @@ export const GUIONES = [
     { t: "Al terminar, la inteligencia artificial compara la semana y le propone hasta tres cambios concretos.", a: async (x) => { await x.baja(".rv-s a", 380, 500); await x.toca(".rv-s a", { tras: 300 }); await x.baja(b("Analizar la semana"), 330, 700); await x.toca(b("Analizar la semana"), { tras: 400 }); await x.baja(".ia-r", 160, 900); } }] },
 
   { id: "coach", t: "Coach", o: "bocadillo", ruta: "/coach", desde: "/", ia: { "/api/ai/coach": { text: "El ejercicio. Faltó el viernes y también ayer, los mismos días en que no llegó a los ocho vasos de agua.\n\nPara mañana le propongo una sola cosa: diez minutos de ejercicio antes de comer." } }, lineas: [
-    { t: "El Coach es un asistente de inteligencia artificial que conoce sus hábitos y sus últimos siete días.", a: async (x) => { await x.espera(600); await x.toca(pest("Coach")); } },
+    { t: "El Coach es un asistente de inteligencia artificial que conoce sus hábitos y sus últimos siete días.", a: async (x) => { await x.espera(600); if (x.android) { await x.toca(pest("Crecimiento"), { tras: 300 }); await x.toca(fila("Coach")); } else await x.toca(pest("Coach")); } },
     { t: "Escriba su consulta o toque una de las que propone.", a: async (x) => { await x.toca(b("Qué hábito me cuesta más"), { tras: 900 }); } },
     { t: "La respuesta parte de sus propios registros, no de consejos generales." },
     { t: "En Personalizar hay doce preguntas de un toque. Cuantas más responda, más precisos serán los consejos.", a: async (x) => { await x.toca(".co-q", { tras: 600 }); await x.toca(".cq-o button >> nth=0", { tras: 500 }); await x.baja(b("^Siguiente$"), 480, 500); await x.toca(b("^Siguiente$"), { tras: 500 }); } },
@@ -88,4 +88,21 @@ export const GUIONES = [
     { t: "En «Pantalla de Hoy» decide qué partes desea ver. Lo que se oculta no se borra.", a: async (x) => { await x.baja('a.ar:has-text("Pantalla de Hoy")', 260, 800); await x.toca('a.ar:has-text("Pantalla de Hoy")', { tras: 400 }); await x.toca('role=switch[name="Mostrar Lectura y tiempo"]', { tras: 700 }); } },
     { t: "En «Trato y tono» elige si la aplicación le habla de usted o de tú.", a: async (x) => { await x.toca('[aria-label="Volver a Personalizar"]', { tras: 200 }); await x.baja('a.ar:has-text("Trato y tono")', 330, 800); await x.toca('a.ar:has-text("Trato y tono")', { tras: 300 }); await x.toca(b("^De tú$")); } },
     { t: "Y en Ajustes puede cambiar el tema, aumentar el texto y descargar una copia de sus datos.", a: async (x) => { await x.toca(pest("Más"), { tras: 200 }); await x.baja('main a:has-text("Ajustes")', 330, 400); await x.toca('main a:has-text("Ajustes")', { tras: 200 }); await x.baja('main p:text-is("Apariencia")', 90, 900); } }] },
+
+  // Bloqueo es de la app de Android: estos dos solo se enseñan allí (ver app/tutoriales).
+  { id: "bloqueo", t: "Bloquear Reels y Shorts", o: "candado", ruta: "/bloqueo", desde: "/", android: { permiso: false, reels: [] }, lineas: [
+    { t: "Bloqueo está en el centro de la barra. Sirve para pausar los Reels de Instagram y los Shorts de YouTube a las horas que decida.", a: async (x) => { await x.espera(900); await x.toca(pest("Bloqueo"), { tras: 600 }); } },
+    { t: "Elija cuáles. La primera vez, Ritmia le pedirá un permiso de accesibilidad.", a: async (x) => { await x.baja('role=switch[name=/Reels/]', 300, 700); await x.toca('role=switch[name=/Reels/]', { tras: 700 }); } },
+    { t: "Acéptelo, busque «Bloqueo de Ritmia» en los ajustes del móvil y actívelo. Sin él, Android no deja cerrar nada.", a: async (x) => { await x.espera(2600); await x.toca(b("Aceptar y abrir Ajustes"), { tras: 1300 }); await x.toca('role=switch[name=/Shorts/]', { tras: 400 }); } },
+    { t: "En Horario decide los días y las horas. Puede añadir todas las franjas que necesite.", a: async (x) => { await x.baja('role=heading[name="Horario"]', 90, 900); await x.espera(300); await x.toca(b("Añadir horario"), { tras: 700 }); await x.toca(b("^Sábado$"), { tras: 150 }); await x.toca(b("^Domingo$"), { tras: 400 }); await x.toca('.hoja >> text="Guardar"', { tras: 500 }); } },
+    { t: "A esas horas, el vídeo corto se cierra solo, también en navegadores como Chrome. Lo demás sigue funcionando.", a: async (x) => { await x.va("/__parada?app=com.google.android.youtube&nav"); } },
+    { t: "Y en Hoy verá siempre qué está en pausa y hasta cuándo.", a: async (x) => { await x.va("/"); } }] },
+
+  { id: "bloqueo-apps", t: "Bloquear apps enteras", o: "movil", ruta: "/bloqueo", desde: "/bloqueo", android: {}, lineas: [
+    { t: "Bloqueo también puede pausar apps enteras. Toque «Apps enteras» y después «Elegir apps».", a: async (x) => { await x.espera(700); await x.toca(b("Apps enteras"), { tras: 900 }); await x.baja(b("^Elegir apps$"), 430, 500); await x.toca(b("^Elegir apps$"), { tras: 500 }); } },
+    { t: "Marque las que más le distraen. El buscador ayuda si tiene muchas.", a: async (x) => { await x.toca('.bq-l .ar:has-text("Facebook")', { tras: 200 }); await x.toca('.bq-l .ar:has-text("Netflix")', { tras: 400 }); } },
+    { t: "Si debajo aparece una dirección, esa web también se cierra en el navegador.", a: async (x) => { await x.toca('.hoja >> text="Listo"', { tras: 500 }); await x.cerca('.bq-a .ar:has-text("Facebook")', 1.3); await x.espera(2000); await x.lejos(500); } },
+    { t: "Su horario es independiente del de los vídeos cortos. Toque una franja para cambiarla o quitarla.", a: async (x) => { await x.baja('role=heading[name="Horario"]', 90, 800); await x.toca('.franjas button:has-text("De lunes a viernes")', { tras: 900 }); await x.app.locator('.hoja input[type=time] >> nth=1').fill("18:00"); await x.espera(800); await x.toca('.hoja >> text="Guardar"', { tras: 400 }); } },
+    { t: "Si abre una de ellas a esas horas, verá cuánto falta para que termine la pausa.", a: async (x) => { await x.va("/__parada?app=fb&lista=apps"); } },
+    { t: "Y si cambia de idea, puede quitarla de la lista en cualquier momento.", a: async (x) => { await x.va("/bloqueo"); await x.toca(b("Apps enteras"), { tras: 500 }); await x.toca('.bq-a >> role=switch[name="Facebook"]', { tras: 400 }); } }] },
 ];

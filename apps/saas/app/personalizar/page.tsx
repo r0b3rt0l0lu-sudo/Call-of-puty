@@ -8,7 +8,8 @@ import Interruptor from "@midia/ui/components/Interruptor";
 import Objeto3D from "@midia/ui/components/Objeto3D";
 import { sinEmoji } from "@midia/ui/lib/texto";
 import { guardaCrono, leeCrono } from "@midia/ui/lib/tiempo";
-import { empezado, enLight, actividad, diasEntreno, conCrono, AM_STEPS, LANGS, soloEsencial, CUESTIONARIO, FUNCIONES, NIVELES, ORIGINAL, conOriginal, PARTES, PARTE_DE, PM_STEPS, QUESTION_SUGGESTIONS, TABS_BASE, TENT_NAMES, TONO_BASE, TONO_TU, fromIso, guiaDe, duracion, pantallas, pausa, pasoActivo, textoDe, ud, type AppConfig } from "@midia/core";
+import { enAndroid } from "@midia/ui/lib/barra";
+import { OPCIONALES, empezado, enLight, actividad, diasEntreno, conCrono, AM_STEPS, LANGS, soloEsencial, CUESTIONARIO, FUNCIONES, NIVELES, ORIGINAL, conOriginal, PARTES, PARTE_DE, PM_STEPS, QUESTION_SUGGESTIONS, TABS_BASE, TENT_NAMES, TONO_BASE, TONO_TU, fromIso, guiaDe, duracion, pantallas, pausa, pasoActivo, ponPaso, stepOn, textoDe, ud, type AppConfig } from "@midia/core";
 import { Encaja, Preguntas } from "../../components/Cuestionario";
 import Entrenos from "../../components/Entrenos";
 import { useConfig, type P } from "../../lib/useConfig";
@@ -30,10 +31,10 @@ const Elige = ({ label, opts, v, onChange }: { label: string; opts: string[]; v?
   <div className="add" role="group" aria-label={label}>{opts.map((o) => <button key={o} type="button" aria-pressed={v === o} onClick={() => onChange(o)}>{o}</button>)}</div>;
 
 /** Lista editable: sugerencias marcables, añadir propios y quitar. `min` impide dejarla vacía cuando la app necesita al menos uno. */
-function Lista({ label, list, sugg = [], max, min = 0, onChange }: { label: string; list: Pair[]; sugg?: Pair[]; max: number; min?: number; onChange: (l: Pair[]) => void }) {
+function Lista({ label, list, sugg = [], max, min = 0, onChange, renombra }: { /** Los textos se pueden cambiar sin perder lo registrado. */ renombra?: boolean; label: string; list: Pair[]; sugg?: Pair[]; max: number; min?: number; onChange: (l: Pair[]) => void }) {
   const [t, setT] = useState(""), has = (k: string) => list.some((x) => x[0] === k), quita = (k: string) => onChange(list.filter((x) => x[0] !== k)), lleno = list.length >= max, justo = list.length <= min;
   return <div>{sugg.map(([k, l]) => <Casilla key={k} on={has(k)} disabled={has(k) ? justo : lleno} onChange={(v) => (v ? onChange([...list, [k, l]]) : quita(k))}>{sinEmoji(l)}</Casilla>)}
-    <ul>{list.filter(([k]) => !sugg.some((s) => s[0] === k)).map(([k, l]) => <li key={k} className="row"><span className="label">{sinEmoji(l)}</span><button type="button" className="del" disabled={justo} aria-label={`Quitar ${sinEmoji(l)}`} onClick={() => quita(k)}>×</button></li>)}</ul>
+    <ul>{list.filter(([k]) => !sugg.some((s) => s[0] === k)).map(([k, l]) => <li key={k} className="row">{renombra ? <input className="label" key={l} defaultValue={sinEmoji(l)} maxLength={80} aria-label={`Cambiar el nombre de ${sinEmoji(l)}`} onBlur={(e) => { const v = e.target.value.trim(); if (!v) e.target.value = sinEmoji(l); else if (v !== sinEmoji(l)) onChange(list.map((x) => (x[0] === k ? [k, v] : x))); }} /> : <span className="label">{sinEmoji(l)}</span>}<button type="button" className="del" disabled={justo} aria-label={`Quitar ${sinEmoji(l)}`} onClick={() => quita(k)}>×</button></li>)}</ul>
     {lleno ? <p className="sub">Se ha alcanzado el máximo ({max}). Es necesario quitar alguna para añadir otra.</p>
       : <form className="add" onSubmit={(e) => { e.preventDefault(); const v = t.trim(); if (v) { onChange([...list, [nuevoId(), v]]); setT(""); } }}><input value={t} onChange={(e) => setT(e.target.value)} placeholder={`Añadir ${label}`} aria-label={`Añadir ${label}`} maxLength={80} /><button type="submit">Añadir</button></form>}
     {justo && min > 0 && <p className="sub">Debe quedar al menos una.</p>}</div>;
@@ -54,15 +55,17 @@ const Rutinas = ({ cfg, up }: P) => <>{(["am", "md", "pm"] as const).map((r) => 
   return <section key={r} className="card"><h2>{{ am: "Mañana", md: "Tarde", pm: "Noche" }[r]}</h2>
     <p className="sub">{G ? `Ahora se sigue «${G.t}», de Crecimiento.${r === "md" ? "" : " Los pasos de esta lista volverán al quitarla."}` : r === "md" ? "La tarde es opcional: aparece en Hoy al elegir una rutina." : "También se puede seguir una rutina ya preparada."}</p>
     <p><Link className="b b-tonal" href={"/crecimiento?p=" + PARTE_DE[r]}>{G ? "Cambiar o quitar la rutina" : "Ver rutinas en Crecimiento"}</Link></p>
-    {r !== "md" && <>{(r === "am" ? AM_STEPS : PM_STEPS).filter(([k]) => pasoActivo({ ...cfg, routine: {} }, r, k)).map(([k, l]) => <Casilla key={k} on={!off.includes(k)} onChange={(v) => setR({ off: v ? sin(off, k) : [...off, k] })}>{k === "pepis" ? cfg.tentName : l}</Casilla>)}
+    {r !== "md" && <>{(r === "am" ? AM_STEPS : PM_STEPS).filter(([k]) => pasoActivo({ ...cfg, routine: { [r]: { on: OPCIONALES[r] } } }, r, k)).map(([k, l]) => <Casilla key={k} on={stepOn(rc, k)} onChange={(v) => up({ routine: { ...cfg.routine, [r]: ponPaso(rc, k, v) } })}>{k === "pepis" ? cfg.tentName : l}</Casilla>)}
     <Lista label="paso propio" list={rc.custom ?? []} max={6} onChange={(custom) => setR({ custom })} /></>}
     {r === "pm" && !off.includes("stretch") && <div className="hrs"><Sel label="Estiramiento" v={cfg.routine?.stretchMin ?? 5} opts={rango(1, 30)} fmt={(n) => `${n} min`} onChange={(stretchMin) => up({ routine: { ...cfg.routine, stretchMin } })} /></div>}
     {r === "pm" && !off.includes("thanks") && <div className="hrs"><label>Nombre del momento de agradecimiento<input value={cfg.thanksLabel} maxLength={40} onChange={(e) => up({ thanksLabel: e.target.value })} /></label></div>}</section>; })}</>;
 
 const Noche = ({ cfg, up }: P) => <section className="card">{cfg.partes?.includes("diario") === false && <p className="sub">Ahora no se ven porque «Diario» está oculto en Hoy.</p>}<Lista label="pregunta" list={cfg.questions} sugg={QUESTION_SUGGESTIONS} min={1} max={15} onChange={(questions) => up({ questions })} /></section>;
 
+const Facetas = ({ cfg, up }: P) => <section className="card"><p className="sub">{ud("Se puntúan en la rutina de noche, con una frase. Toque un nombre para cambiarlo.", "Se puntúan en la rutina de noche, con una frase. Toca un nombre para cambiarlo.")}</p><Casilla on={stepOn(cfg.routine?.pm, "facetas")} onChange={(v) => up({ routine: { ...cfg.routine, pm: ponPaso(cfg.routine?.pm, "facetas", v) } })}>Puntuarlas cada noche</Casilla><Lista renombra label="faceta" list={cfg.virtues} max={7} min={1} onChange={(virtues) => up({ virtues })} /></section>;
+
 const Tentaciones = ({ cfg, up }: P) => <><section className="card"><h2>Nombre del apartado</h2><Elige label="Nombre del apartado" opts={TENT_NAMES} v={cfg.tentName} onChange={(tentName) => up({ tentName })} /></section>
-  <section className="card"><h2>{ud("Lo que desea evitar", "Lo que quieres evitar")}</h2><Lista label="algo que evitar" list={cfg.pepis.map(([k, , l]) => [k, l])} max={15} onChange={(l) => up({ pepis: l.map(([k, t]) => [k, "•", t] as [string, string, string]) })} /></section></>;
+  <section className="card"><h2>{ud("Lo que desea evitar", "Lo que quieres evitar")}</h2><p className="sub">{ud("Toque un nombre para cambiarlo: lo ya registrado se conserva.", "Toca un nombre para cambiarlo: lo ya registrado se conserva.")}</p><Lista renombra sugg={ORIGINAL.pepis.filter(([k]) => !cfg.pepis.some(([x]) => x === k)).map(([k, , l]) => [k, l])} label="algo que evitar" list={cfg.pepis.map(([k, , l]) => [k, l])} max={15} onChange={(l) => up({ pepis: l.map(([k, t]) => [k, "•", t] as [string, string, string]) })} /></section></>;
 
 const Meta = ({ cfg, up }: P) => <section className="card"><p className="sub">Al llegar a esta nota, la cifra del día pasa a dorado. También es la línea de la gráfica semanal.</p>
   <Elige label="Meta de la nota" opts={rango(5, 10).map(String)} v={String(cfg.meta)} onChange={(o) => up({ meta: +o })} /></section>;
@@ -115,13 +118,13 @@ function Hoy({ cfg, up }: P) {
 function Barra({ cfg, up }: P) {
   const tabs = cfg.tabs ?? TABS_BASE, ops = pantallas(cfg.features);
   const pon = (i: number, h: string) => { const l = [...tabs], j = l.indexOf(h); if (j >= 0) l[j] = l[i]; l[i] = h; up({ tabs: l }); };
-  return <section className="card"><p className="sub">Hoy y Más son fijos. Las tres pestañas del centro se pueden elegir; el resto queda en Más. En el ordenador se ven todas.</p>
+  return <section className="card"><p className="sub">Hoy y Más son fijos. Las tres pestañas del centro se pueden elegir; el resto queda en Más. En el ordenador se ven todas.{enAndroid() && " En la app de Android, Bloqueo ocupa el centro y la de la derecha queda en Más."}</p>
     <div className="txt">{["Izquierda", "Centro", "Derecha"].map((t, i) => <label key={t} className="lb">{t}<select value={tabs[i]} onChange={(e) => pon(i, e.target.value)}>{ops.map(([h, l]) => <option key={h} value={h}>{l}</option>)}</select></label>)}</div></section>;
 }
 
 /** La rutina de quien creó Ritmia, con sus ajustes. Lo anterior se guarda y vuelve al desactivarla. */
 function Original({ cfg, up }: P) {
-  const o = ORIGINAL, pasos = (r: "am" | "pm", l: Pair[]) => frase([...l, ...(o.routine[r]?.custom ?? [])].map(([k, t]) => (k === "thanks" ? o.thanksLabel : t)));
+  const o = ORIGINAL, pasos = (r: "am" | "pm", l: Pair[]) => frase([...(guiaDe(r, o.routine[r]?.guia)?.pasos.map((x): Pair => [x.id, x.t]) ?? l), ...(o.routine[r]?.custom ?? [])].map(([k, t]) => (k === "thanks" ? o.thanksLabel : t)));
   const que: Pair[] = [["Hábitos", frase(o.habits.map(([, l]) => l))], ["Rutina de mañana", pasos("am", AM_STEPS)], ["Rutina de noche", pasos("pm", PM_STEPS)], ["Preguntas de cada noche", frase(o.questions.map(([, l]) => l))], ["Lo que se evita", frase(o.pepis.map(([, , l]) => l))],
     ["Horario", `De ${o.horas.am}:00 a ${o.horas.pm}:00, con ${o.objetivosDia} objetivos del día entre las ${o.goalsWindow[0]}:00 y las ${o.goalsWindow[1]}:00`], ["Entrenamiento", frase(o.gymDays.map((d) => DIAS[d][1]))], ["Idioma", `${o.lang.name}, nivel ${o.lang.nivel}`], ["Meta de la nota", `${o.meta} de 10`]];
   return <><div className="group"><Fila t="Usar la rutina del creador" s={cfg.previa ? "Activada. Al quitarla vuelve lo anterior" : "Sustituye los hábitos, rutinas y ajustes de esta lista"} on={!!cfg.previa} onChange={(on) => up(conOriginal(cfg, on))} /></div>
@@ -142,6 +145,7 @@ const GRUPOS: [string, Apartado[]][] = [
     { id: "preguntas", t: "Preguntas de cada noche", de: (c) => n(c.questions.length, "pregunta", "preguntas"), V: Noche }]],
   ["Metas", [
     { id: "tentaciones", t: "Lo que se evita", de: (c) => frase(c.pepis.map(([, , l]) => l)) || "Nada por ahora", V: Tentaciones },
+    { id: "facetas", t: "Facetas del 1 al 5", de: (c) => frase(c.virtues.map(([, l]) => l)), V: Facetas },
     { id: "meta", t: "Meta de la nota", de: (c) => `${c.meta} de 10`, V: Meta },
     { id: "idioma", t: "Idiomas", de: (c) => (c.features?.tutor !== false ? c.lang!.name.replace(/^./, (x) => x.toUpperCase()) : "Desactivado"), V: Idioma }]],
   ["La aplicación", [

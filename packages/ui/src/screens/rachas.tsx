@@ -1,5 +1,5 @@
 "use client";
-import { C, iconFor, addDays, bestStreak, currentStreak, cleanStreak, falls, habitIds, notaOf, pepiState, questionIds, tentName, isoDate, mondayOf, MILESTONES, savesUsed, SAVES_MAX } from "@midia/core";
+import { C, cuentaDia, iconFor, addDays, bestStreak, currentStreak, cleanStreak, falls, habitIds, notaOf, pepiState, questionIds, tentName, isoDate, mondayOf, MILESTONES, savesUsed, SAVES_MAX } from "@midia/core";
 import { Volver } from "../components/Camino";
 import Objeto3D from "../components/Objeto3D";
 import { sinEmoji } from "../lib/texto";
@@ -11,7 +11,7 @@ export default function Rachas() {
   if (!ready) return <main aria-busy="true"><p>Cargando…</p></main>;
   const rows = C.habits.map(([k, l]) => { const c = currentStreak(days, k, today), b = bestStreak(days, k, today), next = MILESTONES.find((m) => m > c) ?? 0; return { k, l, c, b, next }; }), top = [...rows].sort((a, b) => b.c - a.c)[0];
   if (!top) return <main><header className="dh"><Volver href="/progreso" a="Progreso" /><h1 className="hl">Rachas</h1></header><p className="empty">Todavía no hay hábitos.</p></main>;
-  const w = Array.from({ length: 7 }, (_, i) => days[addDays(today, -i)]).filter(Boolean).map((d) => notaOf(d, habitIds, questionIds)), dia = (n: number, t: string) => `${n} ${n === 1 ? "día" : "días"} ${t}`;
+  const w = Array.from({ length: 7 }, (_, i) => days[addDays(today, -i)]).filter(cuentaDia).map((d) => notaOf(d, habitIds, questionIds)), dia = (n: number, t: string) => `${n} ${n === 1 ? "día" : "días"} ${t}`;
   const mon = mondayOf(today), pct = top.next ? Math.min(100, Math.round((top.c / top.next) * 100)) : 100;
   return <main>
     <header className="dh"><Volver href="/progreso" a="Progreso" /><h1 className="hl" style={{ flex: 1 }}>Rachas</h1></header>

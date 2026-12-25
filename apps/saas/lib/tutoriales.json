@@ -166,5 +166,35 @@
    "En «Trato y tono» elige si la aplicación le habla de usted o de tú.",
    "Y en Ajustes puede cambiar el tema, aumentar el texto y descargar una copia de sus datos."
   ]
+ },
+ {
+  "id": "bloqueo",
+  "t": "Bloquear Reels y Shorts",
+  "o": "candado",
+  "ruta": "/bloqueo",
+  "seg": 40,
+  "texto": [
+   "Bloqueo está en el centro de la barra. Sirve para pausar los Reels de Instagram y los Shorts de YouTube a las horas que decida.",
+   "Elija cuáles. La primera vez, Ritmia le pedirá un permiso de accesibilidad.",
+   "Acéptelo, busque «Bloqueo de Ritmia» en los ajustes del móvil y actívelo. Sin él, Android no deja cerrar nada.",
+   "En Horario decide los días y las horas. Puede añadir todas las franjas que necesite.",
+   "A esas horas, el vídeo corto se cierra solo, también en navegadores como Chrome. Lo demás sigue funcionando.",
+   "Y en Hoy verá siempre qué está en pausa y hasta cuándo."
+  ]
+ },
+ {
+  "id": "bloqueo-apps",
+  "t": "Bloquear apps enteras",
+  "o": "movil",
+  "ruta": "/bloqueo",
+  "seg": 32,
+  "texto": [
+   "Bloqueo también puede pausar apps enteras. Toque «Apps enteras» y después «Elegir apps».",
+   "Marque las que más le distraen. El buscador ayuda si tiene muchas.",
+   "Si debajo aparece una dirección, esa web también se cierra en el navegador.",
+   "Su horario es independiente del de los vídeos cortos. Toque una franja para cambiarla o quitarla.",
+   "Si abre una de ellas a esas horas, verá cuánto falta para que termine la pausa.",
+   "Y si cambia de idea, puede quitarla de la lista en cualquier momento."
+  ]
  }
 ]

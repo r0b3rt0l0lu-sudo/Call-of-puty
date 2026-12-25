@@ -12,6 +12,7 @@ dist
 apps/android/.gradle
 apps/android/build
 apps/android/local.properties
+apps/android/src/main/assets
 *.jks
 
 # Capturas del recorrido en ordenador: 43 MB, se generan con e2e/tour.mjs

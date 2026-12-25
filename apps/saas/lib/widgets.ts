@@ -1,4 +1,4 @@
-import { addDays, bestStreak, C, currentStreak, HABITO_OBJ, habitIds, iconFor, mondayOf, notaOf, questionIds, type Days } from "@midia/core";
+import { activosDe, addDays, bestStreak, C, cuentaDia, currentStreak, HABITO_OBJ, habitIds, iconFor, mondayOf, notaOf, questionIds, type Days } from "@midia/core";
 
 /** Widgets de Android. Los dibuja la web y la app de Android (apps/android) solo enseña la imagen: así cambian sin instalar nada. */
 export const WIDGETS = [
@@ -14,10 +14,10 @@ export type IdWidget = "firma" | "objeto" | "vacia" | "dia" | "siguiente" | "sem
 const redondea = (x: number) => Math.round(x * 10) / 10;
 /** Lo que enseñan los widgets un día concreto. Con `nombres` a false no sale nada escrito por la persona: el móvil lo ve cualquiera. */
 export function estado(days: Days, iso: string, nombres = true) {
-  const d = days[iso] ?? {}, habs = C.habits.map(([k, l]) => ({ k, l: nombres ? l : "", o: iconFor(k, l, C.habitIcons), ok: !!d.habits?.[k] })), n = habs.length, quedan = habs.filter((h) => !h.ok), hechos = n - quedan.length, lu = mondayOf(iso);
+  const d = days[iso] ?? {}, habs = C.habits.filter(([k]) => activosDe(d, habitIds).includes(k)).map(([k, l]) => ({ k, l: nombres ? l : "", o: iconFor(k, l, C.habitIcons), ok: !!d.habits?.[k] })), n = habs.length, quedan = habs.filter((h) => !h.ok), hechos = n - quedan.length, lu = mondayOf(iso);
   const firma = C.compromiso?.firma ?? ""; // escrita con letras es un nombre: sin nombres queda la inicial
-  const nota = (x: string) => (x <= iso && days[x] ? notaOf(days[x], habitIds, questionIds) : 0), siete = (desde: string) => Array.from({ length: 7 }, (_, i) => addDays(desde, i));
-  const media = (l: string[]) => { const v = l.filter((x) => x < iso && days[x]).map(nota); return v.length ? redondea(v.reduce((a, b) => a + b, 0) / v.length) : null; }; // hoy no cuenta: a medio día bajaría la media
+  const nota = (x: string) => (x <= iso && cuentaDia(days[x]) ? notaOf(days[x], habitIds, questionIds) : 0), siete = (desde: string) => Array.from({ length: 7 }, (_, i) => addDays(desde, i));
+  const media = (l: string[]) => { const v = l.filter((x) => x < iso && cuentaDia(days[x])).map(nota); return v.length ? redondea(v.reduce((a, b) => a + b, 0) / v.length) : null; }; // hoy no cuenta: a medio día bajaría la media
   const racha = (k: string) => currentStreak(days, k, iso), sig = quedan[0], obj = habs.find((h) => h.k === HABITO_OBJ) ?? habs[0], g = sig && C.habitGoals?.[sig.k], m = media(siete(lu)), antes = media(siete(addDays(lu, -7)));
   return { habs, n, hechos, quedan, lv: n ? hechos / n : 0, sig: sig && { ...sig, racha: racha(sig.k), meta: g ? `${g.n} ${g.unit}`.trim() : "" }, obj: { l: obj?.l ?? "", o: obj?.o ?? "estrella", racha: obj ? racha(obj.k) : 0, mejor: obj ? bestStreak(days, obj.k, iso) : 0 },
     firma: !nombres && firma.startsWith("t:") ? firma.slice(0, 3) : firma, texto: nombres ? C.compromiso?.texto ?? "" : "", meta: C.meta ?? 8, semana: siete(lu).map(nota), media: m, cambio: m != null && antes != null ? redondea(m - antes) : null, hoy: siete(lu).indexOf(iso) };

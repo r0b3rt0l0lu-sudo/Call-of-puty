@@ -1,0 +1,8 @@
+<?xml version="1.0" encoding="utf-8"?>
+<resources>
+    <color name="f1">#000C14</color>
+    <color name="f2">#002338</color>
+    <color name="f3">#3A3013</color>
+    <bool name="claro">false</bool>
+    <style name="BloqueoBase" parent="android:Theme.Material.NoActionBar" />
+</resources>

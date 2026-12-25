@@ -1,2 +1,2 @@
-/** Va en el <head>: Chrome entrega el puerto una sola vez, a menudo antes de que React arranque. */
-export const PUENTE_BOOT = `addEventListener("message",function(e){if(!e.source&&e.ports[0]){window.__puente=e.ports[0];dispatchEvent(new Event("puente"))}})`;
+/** Va en el <head>: Chrome entrega el puerto una sola vez, a menudo antes de que React arranque. La app de Android con Bloqueo abre Ritmia con ?app=<versión>; se apunta para que la barra salga bien desde el principio. */
+export const PUENTE_BOOT = `addEventListener("message",function(e){if(!e.source&&e.ports[0]){window.__puente=e.ports[0];dispatchEvent(new Event("puente"))}});try{var a=new URLSearchParams(location.search).get("app");if(a)sessionStorage.setItem("app",a)}catch(e){}`;

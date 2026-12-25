@@ -20,7 +20,7 @@ export const studyStats = (days: Days, today: string) => {
   const et = (i: string) => days[i]?.hours?.et ?? 0, at = (i: string) => days[i]?.hours?.at ?? 0, mon = mondayOf(today), n = Math.round((+new Date(today) - +new Date(mon)) / 864e5) + 1;
   const sum = (from: string, k: number, f: (i: string) => number) => Array.from({ length: k }, (_, i) => f(addDays(from, i))).reduce((a, b) => a + b, 0);
   const series = (f: (i: string) => number) => Array.from({ length: 30 }, (_, i) => { const d = addDays(today, i - 29); return { d, v: f(d) }; });
-  let streak = 0; for (let d = et(today) > 0 ? today : addDays(today, -1); et(d) > 0; d = addDays(d, -1)) streak++;
+  let streak = 0; for (let d = et(today) > 0 ? today : addDays(today, -1); et(d) > 0 || days[d]?.pausa === true; d = addDays(d, -1)) if (et(d) > 0) streak++;
   const all = Object.keys(days).filter((d) => et(d) > 0), total = all.reduce((a, d) => a + et(d), 0), prod = all.reduce((a, d) => a + (days[d]?.hours?.ep ?? 0), 0);
   const best = all.reduce<{ d: string; v: number } | null>((b, d) => (!b || et(d) > b.v ? { d, v: et(d) } : b), null);
   const dow = Array.from({ length: 7 }, (_, k) => { const v = all.filter((d) => (new Date(d + "T12:00").getDay() + 6) % 7 === k).map(et); return v.length ? v.reduce((a, b) => a + b, 0) / v.length : 0; });

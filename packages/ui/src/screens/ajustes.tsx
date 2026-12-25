@@ -1,12 +1,13 @@
 "use client";
 import { useEffect, useState } from "react";
 import Link from "next/link";
+import Importar from "../components/Importar";
 import Interruptor from "../components/Interruptor";
-import { C, COLLECTIONS, importExport } from "@midia/core";
-import { loadCol, putDoc } from "../lib/store";
+import { C, COLLECTIONS } from "@midia/core";
+import { loadCol } from "../lib/store";
 import { loadTheme, saveTheme, type Theme } from "../lib/theme";
-export default function Ajustes({ top, bottom }: { top?: React.ReactNode; bottom?: React.ReactNode } = {}) {
-  const [msg, setMsg] = useState<string[]>([]), [th, setTh] = useState<Theme>({ mode: "auto" });
+export default function Ajustes({ top, bottom, anade }: { top?: React.ReactNode; bottom?: React.ReactNode; /** Añade a la persona los hábitos que trae una copia. */ anade?: (l: [string, string][]) => Promise<void> } = {}) {
+  const [th, setTh] = useState<Theme>({ mode: "auto" });
   useEffect(() => setTh(loadTheme()), []);
   const up = (n: Partial<Theme>) => { const t = { ...th, ...n }; setTh(t); saveTheme(t); };
   const exportar = async () => {
@@ -14,13 +15,6 @@ export default function Ajustes({ top, bottom }: { top?: React.ReactNode; bottom
     for (const c of COLLECTIONS) { try { const v = await loadCol(c); if (Object.keys(v).length) out[c] = v; } catch { /* colección aún sin tabla */ } }
     const a = document.createElement("a"); a.href = URL.createObjectURL(new Blob([JSON.stringify(out, null, 1)], { type: "application/json" }));
     a.download = `mi-dia-${new Date().toISOString().slice(0, 10)}.json`; a.click(); URL.revokeObjectURL(a.href);
-  };
-  const importar = async (f: File) => {
-    try {
-      const { data, counts, warnings } = importExport(JSON.parse(await f.text()));
-      for (const [c, docs] of Object.entries(data)) for (const [id, doc] of Object.entries(docs as object)) await putDoc(c, id, doc);
-      setMsg([`Importado: ${Object.entries(counts).map(([c, n]) => `${n} ${c}`).join(", ")}.`, ...warnings]);
-    } catch (e) { setMsg(["Error: " + (e as Error).message]); }
   };
   return <main><header className="dh"><Link className="ib" href="/mas" aria-label="Volver a Más"><svg width="24" height="24" viewBox="0 0 24 24" fill="none" stroke="currentColor" strokeWidth="2" strokeLinecap="round" strokeLinejoin="round" aria-hidden><path d="M19 12H5M11 6l-6 6 6 6" /></svg></Link><h1 className="hl" style={{ flex: 1 }}>Ajustes</h1></header>
     {top}
@@ -33,9 +27,8 @@ export default function Ajustes({ top, bottom }: { top?: React.ReactNode; bottom
     <p className="lb">Datos</p>
     <div className="group">
       <button className="ar" onClick={exportar}><svg className="ic" width="24" height="24" viewBox="0 0 24 24" fill="none" stroke="currentColor" strokeWidth="2" strokeLinecap="round" strokeLinejoin="round" aria-hidden><path d="M12 4v11m-4-4 4 4 4-4M5 20h14" /></svg><span className="ar-t"><b>Exportar datos</b><span className="lb">Una copia de todo en un archivo</span></span></button>
-      <label className="ar"><svg className="ic" width="24" height="24" viewBox="0 0 24 24" fill="none" stroke="currentColor" strokeWidth="2" strokeLinecap="round" strokeLinejoin="round" aria-hidden><path d="M12 15V4m-4 4 4-4 4 4M5 20h14" /></svg><span className="ar-t"><b>Importar datos</b><span className="lb">Desde una copia exportada antes. Lo que coincida se sustituye por lo de la copia</span></span><input type="file" accept="application/json,.json" hidden onChange={(e) => e.target.files?.[0] && importar(e.target.files[0])} /></label>
+      <Importar anade={anade}><svg className="ic" width="24" height="24" viewBox="0 0 24 24" fill="none" stroke="currentColor" strokeWidth="2" strokeLinecap="round" strokeLinejoin="round" aria-hidden><path d="M12 15V4m-4 4 4-4 4 4M5 20h14" /></svg><span className="ar-t"><b>Importar datos</b><span className="lb">Un archivo JSON de Ritmia o de la rutina anterior</span></span></Importar>
     </div>
-    {msg.map((m, i) => <p key={i} className="chip" role="status" style={{ whiteSpace: "normal", padding: "8px 0" }}>{m}</p>)}
     {bottom}
   </main>;
 }

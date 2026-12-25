@@ -13,6 +13,7 @@ export const tocaAviso = (h: Horas, dow: number, hora: number): keyof Horas | nu
   dow === 0 && h.domingo === hora ? "domingo" : h.manana === hora ? "manana" : h.tarde === hora && !(dow === 0 && h.domingo != null) ? "tarde" : null;
 /** Texto del aviso; el de la tarde solo si aún no hay ningún hábito marcado (no molestar a quien ya cumplió). No dice qué tareas son: se lee con el móvil bloqueado. */
 export function recordatorio(cual: keyof Horas, day?: Day): Aviso | null {
+  if (day?.pausa === true) return null;
   if (cual === "domingo") return { title: "Revisión semanal", body: "Cinco minutos para cerrar la semana y preparar la siguiente.", url: "/calendario?p=revision" };
   if (cual === "manana") { const n = (day?.tasks ?? []).filter((t) => t.text?.trim() && !t.done).length; return { title: "Buenos días", body: n ? `${n} ${n === 1 ? "tarea prevista" : "tareas previstas"} para hoy.` : "Un momento para preparar el día.", url: "/" }; }
   if (Object.values(day?.habits ?? {}).some(Boolean)) return null;

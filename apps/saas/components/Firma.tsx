@@ -1,5 +1,5 @@
 "use client";
-import { useRef } from "react";
+import { useRef, useState } from "react";
 import { MAX_FIRMA } from "@midia/core";
 
 const W = 320, H = 150;
@@ -15,3 +15,11 @@ export function Firmar({ v, onChange }: { v: string; onChange: (d: string) => vo
     onPointerUp={() => { dibuja.current = false; }} onPointerCancel={() => { dibuja.current = false; }}>{d && <Trazo d={d} />}</svg>{!d && <span className="lb">Firme aquí con el dedo</span>}</div>;
 }
 export const FirmaVista = ({ v }: { v: string }) => v.startsWith("t:") ? <p className="fi-t">{v.slice(2)}</p> : <svg className="fi-v" viewBox={`0 0 ${W} ${H}`} role="img" aria-label="Firma"><Trazo d={v} /></svg>;
+/** Firma completa: dibujada, o con el nombre para quien no pueda dibujar. */
+export function FirmaCampo({ v, onChange }: { v: string; onChange: (v: string) => void }) {
+  const [escribe, setEscribe] = useState(v.startsWith("t:"));
+  return <>{escribe ? <label>Su nombre, como firma<input autoFocus value={v.slice(2)} maxLength={40} autoComplete="name" onChange={(e) => onChange("t:" + e.target.value)} /></label> : <Firmar v={v} onChange={onChange} />}
+    <div className="gu-b">{!escribe && v && <button type="button" className="b b-text" onClick={() => onChange("")}>Borrar</button>}<button type="button" className="b b-text" onClick={() => { setEscribe(!escribe); onChange(escribe ? "" : "t:"); }}>{escribe ? "Prefiero dibujarla" : "Prefiero escribir mi nombre"}</button></div>
+    <p className="lb">Es una firma simbólica, sin valor legal.</p></>;
+}
+export const firmaValida = (v: string) => (v.startsWith("t:") ? v.trim().length > 3 : v.length > 40 && v.length <= MAX_FIRMA);

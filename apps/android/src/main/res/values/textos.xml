@@ -5,12 +5,27 @@
     <string name="hecho">Marcar como hecho</string>
     <color name="cielo">#A6D8F1</color>
     <integer name="donde">1</integer>
-    <string name="d_firma">Su firma se escribe con cada hábito cumplido</string>
-    <string name="d_objeto">Un objeto que se llena durante el día</string>
-    <string name="d_vacia">Cada hábito cumplido se retira</string>
-    <string name="d_dia">Cuántos hábitos lleva hoy</string>
-    <string name="d_siguiente">El próximo hábito, con su botón</string>
-    <string name="d_semana">La nota de los siete días</string>
+    <string name="d_firma">Su objetivo y su firma, que se escribe con cada hábito</string>
+    <string name="d_objeto">Los días seguidos de su objetivo principal</string>
+    <string name="d_vacia">Los hábitos pendientes de hoy</string>
+    <string name="d_dia">Cuántos hábitos lleva y cuáles faltan</string>
+    <string name="d_siguiente">El próximo hábito, su racha y el botón Hecho</string>
+    <string name="d_semana">La nota de cada día y la media</string>
     <style name="Hueco" parent="android:Theme.Translucent.NoTitleBar" />
     <style name="Entrada" parent="android:Theme.Material.Light.NoActionBar"><item name="android:windowBackground">@color/cielo</item></style>
+    <string name="bloqueo">Bloqueo</string>
+    <string name="bloqueo_largo">Bloquear Reels y apps</string>
+    <string name="vigia">Cierra los Reels, los Shorts y las apps que usted elija, solo en el horario que usted ponga. Mira qué pantalla está abierta en esas apps y, en el navegador, la dirección de la página. No lee mensajes ni contraseñas, no guarda nada y no envía nada.</string>
+    <color name="f1">#A6D8F1</color>
+    <color name="f2">#F4F8F3</color>
+    <color name="f3">#E2C16F</color>
+    <bool name="claro">true</bool>
+    <style name="Bloqueo" parent="@style/BloqueoBase">
+        <item name="android:windowBackground">@drawable/fondo</item>
+        <item name="android:colorAccent">#005F94</item>
+        <item name="android:statusBarColor">@android:color/transparent</item>
+        <item name="android:navigationBarColor">@android:color/transparent</item>
+        <item name="android:windowLightStatusBar">@bool/claro</item>
+    </style>
+    <style name="BloqueoBase" parent="android:Theme.Material.Light.NoActionBar" />
 </resources>

@@ -1,0 +1,23 @@
+@import "@midia/ui/ritmia.css";
+@import "@midia/ui/bloqueo.css";
+@font-face{font-family:Anybody;src:url("@fontsource-variable/anybody/files/anybody-latin-wdth-normal.woff2") format("woff2");font-weight:100 900;font-stretch:50% 150%}
+@font-face{font-family:"Roboto Flex";src:url("@fontsource-variable/roboto-flex/files/roboto-flex-latin-wdth-normal.woff2") format("woff2");font-weight:100 1000;font-stretch:25% 151%}
+/* --st y --sb: lo que ocupan las barras del sistema; las pone Pantalla.java */
+:root{--font-d:Anybody;--font-rf:"Roboto Flex";--st:0px;--sb:0px}
+html{overscroll-behavior:none}
+.r2{user-select:none;-webkit-user-select:none}
+.r2 main{padding-top:calc(8px + var(--st));padding-bottom:calc(28px + var(--sb))}
+.r2 .partes{top:calc(8px + var(--st))}
+.r2 .hoja{margin-bottom:calc(12px + var(--sb))}
+
+/* App en pausa */
+.r2 .pa{display:flex;flex-direction:column;min-height:100dvh;padding-bottom:calc(16px + var(--sb))}
+.pa-c{flex:1;display:grid;justify-items:center;align-content:center;text-align:center}
+.pa-c h1{max-width:11em}
+.pa-c .bd{margin-top:8px}
+.r2 .pa-c .ti{margin-top:18px;display:inline-flex;align-items:center;gap:10px}
+.pa-c .bq-i{width:52px;height:52px;margin-bottom:12px}
+.pa-b{position:relative;display:flex;gap:6px;margin:0 -8px;padding:7px;border-radius:99px}
+.pa-b .b{flex:1;min-height:54px;padding:0 10px}
+.r2 .pa-b .b-text{text-decoration:none;color:var(--on)}
+@media(max-height:560px){.pa-c .ob{width:120px!important;height:120px!important}}

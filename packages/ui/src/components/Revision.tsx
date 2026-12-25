@@ -1,6 +1,6 @@
 import { useEffect, useState } from "react";
 import Link from "next/link";
-import { ud, C, COMM_CRITERIA, weekData, REVIEW_MODES, duracion, ratingAvg, aCats, rutinarios, addDays, fromIso, habitIds, isoDate, mondayOf, notaOf, questionIds, reviewMonday, weekNota, type Rev, type WeekReview, type Days, type ReviewMode, type WGoal, type Week, type WeekIA } from "@midia/core";
+import { ud, C, activosDe, cuentaDia, COMM_CRITERIA, weekData, REVIEW_MODES, duracion, ratingAvg, aCats, rutinarios, addDays, fromIso, habitIds, isoDate, mondayOf, notaOf, questionIds, reviewMonday, weekNota, type Rev, type WeekReview, type Days, type ReviewMode, type WGoal, type Week, type WeekIA } from "@midia/core";
 import { flecha } from "./Mes";
 import Goals from "./Goals";
 import HabitGrid from "./HabitGrid";
@@ -36,13 +36,13 @@ export default function Revision({ r: sub, ir, days, exams }: { r: (typeof REVS)
   const put = (wk: string, path: string[], value: unknown) => { setWeeks((p) => { const n = structuredClone(p!); setIn((n[wk] ??= {}), path, value); return n; }); setSaved(false); return patchDoc("weeks", wk, path, value).then(() => { setSaved(true); setErr(""); }).catch(() => setErr("No se pudo guardar.")); };
   const setRv = (m: ReviewMode, patch: Partial<WeekReview>) => put(mon, ["review", m], { ...rv[m], ...patch });
   const past = Object.entries(weeks).filter(([m, x]) => m !== mon && x.review).map(([m, x]) => [m, x.review as Partial<Record<ReviewMode, WeekReview>>] as const).sort((a, b) => (a[0] < b[0] ? 1 : -1)).slice(0, 12);
-  const r = rv[cur] ?? {}, rows = Array.from({ length: 7 }, (_, i) => days[addDays(mon, i)]).filter(Boolean), notas = rows.map((x) => notaOf(x, habitIds, questionIds)), avg = notas.length ? Math.round((notas.reduce((a, b) => a + b, 0) / notas.length) * 10) / 10 : null;
+  const r = rv[cur] ?? {}, rows = Array.from({ length: 7 }, (_, i) => days[addDays(mon, i)]).filter(cuentaDia), notas = rows.map((x) => notaOf(x, habitIds, questionIds)), avg = notas.length ? Math.round((notas.reduce((a, b) => a + b, 0) / notas.length) * 10) / 10 : null;
   const horas = (k: "ep" | "et" | "tt") => rows.reduce((a, x) => a + (x.hours?.[k] || 0), 0) * 60, trab = horas("tt"), wn = weekNota(w), locked = mon < mondayOf(today);
   // Objetivos de la semana que se revisa: los rutinarios, los que salieron de la revisión anterior y los disruptivos
   const objs = ([["Rutinarios", ["cats"], rutinarios(w)], ...REVIEW_MODES.map(([k, l]) => [`De la revisión · ${l}`, ["rev", k], (w.rev as Rev | undefined)?.[k]]), ["Disruptivos", ["big"], w.big]] as [string, string[], WGoal[] | undefined][]).filter(([, , l]) => l?.length);
   // Cuánto llevas de cada revisión: hábitos cumplidos esa semana, o apartados rellenados (tres; cuatro en comunicación, que además se puntúa)
   const partes = (m: ReviewMode) => { const x = rv[m] ?? {}; return [m === "comunicacion" ? x.cargas : x.bien, x.mal, x.notas, m === "comunicacion" && Object.keys(x.ratings ?? {}).length].filter(Boolean).length; };
-  const hechos = rows.reduce((a, x) => a + habitIds.filter((k) => x.habits?.[k]).length, 0), tot = rows.length * habitIds.length, nc = partes("comunicacion"), nt = Math.max(partes("trabajo"), student ? partes("estudio") : 0);
+  const hechos = rows.reduce((a, x) => a + habitIds.filter((k) => x.habits?.[k]).length, 0), tot = rows.reduce((a, x) => a + activosDe(x, habitIds).length, 0), nc = partes("comunicacion"), nt = Math.max(partes("trabajo"), student ? partes("estudio") : 0);
   const est = (n: number, de: number) => (n === 0 ? "Sin empezar" : n === de ? "Completa" : `${n} de ${de} apartados`);
   const info = { habitos: ["Objetivos y hábitos", tot ? hechos / tot : 0, tot ? `${hechos} de ${tot} hábitos cumplidos` : "Sin días registrados"], comunicacion: ["Comunicación", nc / 4, est(nc, 4)], trabajo: [student ? "Estudio o trabajo" : "Trabajo", nt / 3, est(nt, 3)] } as Record<(typeof REVS)[number], [string, number, string]>;
   const sig = sub && revs()[revs().indexOf(sub) + 1];

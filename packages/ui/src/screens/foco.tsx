@@ -1,7 +1,7 @@
 "use client";
 import { useEffect, useRef, useState } from "react";
 import Link from "next/link";
-import { conCrono, C, addDays, duracion, isoDate, mide, mondayOf, nuevoCrono, objetivoDe, pausa, rangeHours, sigue, sumaHoras, ud, type Crono, type Session } from "@midia/core";
+import { conCrono, C, addDays, duracion, isoDate, mide, mondayOf, nuevoCrono, metaDia, pausa, rangeHours, sigue, sumaHoras, ud, type Crono, type Session } from "@midia/core";
 import { Volver, enBarra } from "../components/Camino";
 import Objeto3D from "../components/Objeto3D";
 import { useDays } from "../lib/useDays";
@@ -18,9 +18,9 @@ export default function Tiempo() {
   const on = c?.desde != null, m = c ? mide(c, now) : { efectivo: 0, total: 0 }, h = days[today]?.hours ?? {}, deHoy = c?.iso === today;
   useEffect(() => { if (!on) return; const t = setInterval(() => setNow(Date.now()), 500); return () => clearInterval(t); }, [on]);
   useEffect(() => { document.title = on ? `${reloj(m.efectivo)} · Cronómetro` : "Cronómetro"; });
-  const meta = objetivoDe(C.tiempo, today), efectivo = (h.ep ?? 0) * 60 + (deHoy ? m.efectivo / MIN : 0), total = (h.et ?? 0) * 60 + (deHoy ? m.total / MIN : 0), cumplido = meta > 0 && efectivo >= meta;
+  const meta = metaDia(C.tiempo, today, h), efectivo = (h.ep ?? 0) * 60 + (deHoy ? m.efectivo / MIN : 0), total = (h.et ?? 0) * 60 + (deHoy ? m.total / MIN : 0), cumplido = meta > 0 && efectivo >= meta;
   const antes = useRef(cumplido); useEffect(() => { if (on && cumplido && !antes.current) navigator.vibrate?.([200, 100, 200]); antes.current = cumplido; }, [on, cumplido]);
-  const lunes = mondayOf(today), semana = rangeHours(days, lunes, 7).ep * 60 + (c && c.iso >= lunes ? m.efectivo / MIN : 0), metaSemana = Array.from({ length: 7 }, (_, i) => objetivoDe(C.tiempo, addDays(lunes, i))).reduce((a, x) => a + x, 0);
+  const lunes = mondayOf(today), semana = rangeHours(days, lunes, 7).ep * 60 + (c && c.iso >= lunes ? m.efectivo / MIN : 0), metaSemana = Array.from({ length: 7 }, (_, i) => metaDia(C.tiempo, addDays(lunes, i), days[addDays(lunes, i)]?.hours)).reduce((a, x) => a + x, 0);
   const pon = (x: Crono | null) => { guardaCrono(x); setC(x); setNow(Date.now()); setSeguro(false); };
   const empieza = () => { setMsg(""); pon(c ? sigue(c, Date.now()) : nuevoCrono(tipo, today, Date.now(), ses?.id, ses?.title)); };
   const termina = async () => { if (!c) return; const f = pausa(c, Date.now()), r = mide(f, f.ult), ef = r.efectivo / MIN, to = r.total / MIN; pon(f);

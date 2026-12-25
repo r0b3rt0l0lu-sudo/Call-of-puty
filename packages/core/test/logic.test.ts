@@ -115,7 +115,7 @@ describe("importador", () => {
     expect(r.counts).toEqual({ days: 1, weeks: 1 });
     expect(r.data.days!["2026-12-12"].routine).toEqual(sample.days["2026-12-12"].routine);
     expect(r.data.days!["2026-12-12"].hours).toEqual({ et: 1.5, ep: 1, at: 0.5, ap: 0.25 });
-    expect(r.warnings.join()).toMatch(/planner/);
+    expect(r.warnings.join()).toMatch(/planificador/);
   });
   it("acepta envoltorio `collections` y listas con id", () => {
     const r = importExport({ collections: { exams: [{ id: "e1", subject: "mates", title: "P1" }] } });
@@ -262,7 +262,7 @@ import { cleanRoutines, cleanInd, stepOn } from "../src";
 describe("indicadores nuevos", () => {
   it("cleanInd y cleanRoutines sanean la entrada", () => {
     expect(cleanInd({ on: ["libro", "hucha", "zzz"], sueno: 9 })).toEqual({ on: ["libro"] });
-    const r = cleanRoutines({ am: { off: ["goals", "plan"], custom: [["a", "Meditar"], ["a", "dup"], ["goals", "choca"], ["", "x"]] }, stretchMin: 99 });
+    const r = cleanRoutines({ am: { off: ["goals", "zzz"], custom: [["a", "Meditar"], ["a", "dup"], ["goals", "choca"], ["", "x"]] }, stretchMin: 99 });
     expect(r.am).toEqual({ off: ["goals"], custom: [["a", "Meditar"]] }); expect(r.stretchMin).toBe(30); expect(stepOn(r.am, "goals")).toBe(false); expect(stepOn(r.pm, "auto")).toBe(true);
   });
 });
