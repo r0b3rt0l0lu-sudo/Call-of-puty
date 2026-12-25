@@ -33,7 +33,7 @@ const tab = p.locator(".tabs a", { hasText: "Bloqueo" }), tabs = p.locator(".tab
 const cfg = await p.evaluate(() => localStorage.getItem("cfg")); await p.evaluate(([c, d]) => { const o = JSON.parse(c ?? "{}"); localStorage.setItem("cfg", JSON.stringify({ ...o, setup: { ...o.setup, light: d } })); }, [cfg, HOY]);
 await p.goto(base + "/?app=1.5"); await tabs.first().waitFor(); ve(await tab.count() === 0, "Bloqueo no sale en la versión light"); await p.evaluate((c) => (c === null ? localStorage.removeItem("cfg") : localStorage.setItem("cfg", c)), cfg);
 await p.goto(base + "/"); await tab.waitFor(); ve((await tabs.allTextContents()).join() === "Hoy,Progreso,Bloqueo,Crecimiento,Más", "barra de Android"); await tab.click(); await hay('m.t==="estado"');
-const lis = { on: [], hasta: null, parte: 0, falta: 0, horas: [] }; await p.evaluate((l) => nativo.postMessage(JSON.stringify({ estado: { permiso: true, dia: 3, minuto: 600, reels: l, apps: l } })), lis);
+const lis = { on: [], hasta: null, parte: 0, falta: 0, horas: [] }; await p.evaluate((l) => nativo.postMessage(JSON.stringify({ estado: { permiso: true, dia: 3, minuto: 600, reels: l, apps: l, cortos: [] } })), lis);
 await p.getByRole("switch", { name: /Shorts/ }).click(); await hay('m.t==="elige"&&m.lista==="reels"&&m.app==="com.google.android.youtube"&&m.on===true'); if (out) await p.screenshot({ path: out + "/bloqueo.png" });
 await p.goto(base + "/crecimiento"); await p.locator('a.fila[href="/coach"]').waitFor();
 await b.close(); console.log(errs.length ? "FALLO\n" + errs.join("\n") : "OK: widgets"); process.exit(errs.length ? 1 : 0);

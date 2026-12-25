@@ -33,6 +33,11 @@
 .bq-v{display:flex;align-items:center;gap:14px;margin-top:6px}
 .bq-v .ob{flex:none;margin-left:-10px}
 
+/* El icono de verdad de cada app: en la baldosa, frente al interruptor, y en Hoy, en fila */
+.r2 .bq .hcell>.bq-i{position:absolute;left:14px;top:12px;width:36px;height:36px;border-radius:10px;pointer-events:none}
+.bq-is{display:flex;align-items:center;gap:6px;margin-top:8px}
+.bq-is .bq-i{width:30px;height:30px;border-radius:9px}
+
 /* Hoja de apps */
 .r2 .bq .hoja input[type=search]{width:100%;min-height:48px;margin:10px 0 4px;padding:0 18px;border:1.5px solid var(--outline);border-radius:99px;background:transparent;color:var(--on);font-size:16px;user-select:text;-webkit-user-select:text}
 .bq-l{height:min(52dvh,460px);margin:0 -20px;overflow-y:auto;overscroll-behavior:contain}

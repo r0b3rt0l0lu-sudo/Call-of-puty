@@ -26,7 +26,9 @@ final class Datos {
     private static String cual(String l) { if (!l.equals(Reglas.REELS) && !l.equals(Reglas.APPS)) throw new IllegalArgumentException(l); return l; }
     static JSONObject estado(Context c) throws JSONException {
         int m = Reglas.ahora();
-        return new JSONObject().put("permiso", Vigia.encendido(c)).put("dia", m / Horario.DIA).put("minuto", m % Horario.DIA).put("reels", lista(c, Reglas.REELS, m)).put("apps", lista(c, Reglas.APPS, m));
+        JSONArray cortos = new JSONArray();
+        for (String id : Reglas.PANTALLAS.keySet()) { JSONObject a = app(c, id); if (a.has("i")) cortos.put(a); }
+        return new JSONObject().put("cortos", cortos).put("permiso", Vigia.encendido(c)).put("dia", m / Horario.DIA).put("minuto", m % Horario.DIA).put("reels", lista(c, Reglas.REELS, m)).put("apps", lista(c, Reglas.APPS, m));
     }
     static void elige(Context c, String l, String app, boolean on) {
         Set<String> s = Reglas.elegidas(c, cual(l));
@@ -41,10 +43,10 @@ final class Datos {
         Reglas.ponHoras(c, l, h);
     }
 
-    static JSONObject app(Context c, String id, boolean icono) throws JSONException {
+    static JSONObject app(Context c, String id) throws JSONException {
         PackageManager p = c.getPackageManager();
         JSONObject o = new JSONObject().put("id", id);
-        try { o.put("n", p.getApplicationInfo(id, 0).loadLabel(p).toString()); if (icono) o.put("i", imagen(p.getApplicationIcon(id))); } catch (PackageManager.NameNotFoundException e) { o.put("n", id); }
+        try { o.put("n", p.getApplicationInfo(id, 0).loadLabel(p).toString()); o.put("i", imagen(p.getApplicationIcon(id))); } catch (PackageManager.NameNotFoundException e) { o.put("n", id); }
         return o.putOpt("web", Sitios.de(id));
     }
     @SuppressWarnings("deprecation") // WEBP a secas vale desde Android 8
@@ -57,7 +59,7 @@ final class Datos {
     }
     private static JSONObject lista(Context c, String l, int m) throws JSONException {
         JSONArray on = new JSONArray(), horas = new JSONArray();
-        for (String id : Reglas.elegidas(c, l)) on.put(app(c, id, l.equals(Reglas.APPS)));
+        for (String id : Reglas.elegidas(c, l)) on.put(app(c, id));
         TreeSet<Horario> h = Reglas.horas(c, l);
         for (Horario x : h) horas.put(new JSONObject().put("id", x.toString()).put("dias", x.dias).put("de", x.de).put("a", x.a).put("activa", x.cubre(m)));
         boolean ya = Horario.cubre(h, m);
@@ -75,7 +77,7 @@ final class Datos {
         Map<String, String> l = new TreeMap<>((x, y) -> { int n = Collator.getInstance().compare(x, y); return n != 0 ? n : x.compareTo(y); }); // «nombre\nid»: puede haber dos apps con el mismo nombre
         for (ResolveInfo i : p.queryIntentActivities(new Intent(Intent.ACTION_MAIN).addCategory(Intent.CATEGORY_LAUNCHER), 0)) if (!fuera.contains(i.activityInfo.packageName)) l.put(i.activityInfo.applicationInfo.loadLabel(p) + "\n" + i.activityInfo.packageName, i.activityInfo.packageName);
         JSONArray r = new JSONArray();
-        for (String id : l.values()) r.put(app(c, id, true));
+        for (String id : l.values()) r.put(app(c, id));
         return r;
     }
 }

@@ -13,7 +13,7 @@ export const irA = (e: React.MouseEvent, url: string) => {
   history.pushState(null, "", url); scrollTo(0, 0); return true;
 };
 /** Fila que lleva a otra pantalla: un objeto que se llena con lo hecho, el nombre y una frase que dice qué hay dentro. `onClick`: para subpantallas que se abren con irA. */
-export function Fila({ href, o, lv, t, d, onClick }: { href: string; o: string; lv: number; t: string; d: string; onClick?: (e: React.MouseEvent<HTMLAnchorElement>) => void }) {
+export function Fila({ href, o, lv, t, d, onClick }: { href: string; o: string; lv: number; t: string; d: React.ReactNode; onClick?: (e: React.MouseEvent<HTMLAnchorElement>) => void }) {
   const dentro = <><Objeto3D kind={o} level={lv} size={60} /><span className="ar-t"><b>{t}</b><span className="lb">{d}</span></span>{flecha("m9 5 7 7-7 7")}</>;
   return onClick ? <a className="ar fila" href={href} onClick={onClick}>{dentro}</a> : <Ir va={1} className="ar fila" href={href}>{dentro}</Ir>;
 }

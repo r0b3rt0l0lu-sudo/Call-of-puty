@@ -11,7 +11,7 @@ export type Franja = { id: string; dias: number; de: number; a: number; activa: 
 export type App = { id: string; n: string; i?: string; web?: string };
 export type Lista = { on: App[]; horas: Franja[]; hasta: string | null; parte: number; falta: number };
 export type Cual = "reels" | "apps";
-export type Estado = { permiso: boolean; dia: number; minuto: number; reels: Lista; apps: Lista };
+export type Estado = { permiso: boolean; dia: number; minuto: number; reels: Lista; apps: Lista; /** Instagram y YouTube, si están instaladas, estén elegidas o no. */ cortos: App[] };
 /** Lo que se le pide a Android. Los cambios no devuelven nada: el estado nuevo llega por `e`. */
 export type Android = { elige(l: Cual, app: string, on: boolean): void; horario(l: Cual, viejo: string, nuevo: string): void; /** Llama a `f` con las apps instaladas; puede hacerlo varias veces, cada una con más. */ pideApps(f: (l: App[]) => void): void; permiso(): void; ficha(): void; /** Solo donde no hay barra de secciones. */ sal?(): void };
 
@@ -25,7 +25,7 @@ export const mayus = (s: string) => s[0].toUpperCase() + s.slice(1);
 export const quedan = (m: number) => { const d = (m / 1440) | 0, h = ((m % 1440) / 60) | 0, n = m % 60; return (d + h + n === 1 ? "Queda " : "Quedan ") + (d ? `${d} d${h ? ` y ${h} h` : ""}` : h ? `${h} h${n ? ` y ${n} min` : ""}` : `${n} min`); };
 const Linea = ({ d }: { d: string }) => <svg width="24" height="24" viewBox="0 0 24 24" fill="none" stroke="currentColor" strokeWidth="1.8" strokeLinecap="round" strokeLinejoin="round" aria-hidden><path d={d} /></svg>;
 const DER = "m9 5 7 7-7 7", IZQ = "M19 12H5M11 6l-6 6 6 6";
-const Icono = ({ a }: { a: App }) => (a.i ? <img className="bq-i" src={a.i} alt="" /> : <span className="bq-i" />);
+export const Icono = ({ a }: { a: App }) => (a.i ? <img className="bq-i" src={a.i} alt="" /> : <span className="bq-i" />);
 
 /** Las horas de hoy en que esta lista bloquea, con la hora actual en oro. */
 function Riel({ l, e }: { l: Lista; e: Estado }) {
@@ -69,13 +69,13 @@ const HojaPermiso = ({ android, cierra }: { android: Android; cierra: () => void
   <button type="button" className="b" onClick={() => { cierra(); android.permiso(); }}>Aceptar y abrir Ajustes</button></Cristal>;
 
 /** Qué está en pausa o qué falta, en una frase para Hoy. */
-export function resumen(e: Estado): { t: string; d: string; lv: number } {
+export function resumen(e: Estado): { t: string; d: string; lv: number; /** Lo que está en pausa. */ apps: App[] } {
   const en = (["reels", "apps"] as const).filter((k) => e[k].on.length), ya = e.permiso ? en.filter((k) => e[k].hasta) : [], cortos = nombreCortos(e);
-  if (!en.length) return { t: "Bloqueo", d: ud("Elija qué apps y vídeos cortos pausar", "Elige qué apps y vídeos cortos pausar"), lv: 0.12 };
-  if (!e.permiso) return { t: "Bloqueo", d: "Falta un permiso para que funcione", lv: 0.12 };
-  if (!ya.length) return { t: "Bloqueo", d: "Nada en pausa ahora", lv: 0.12 };
+  if (!en.length) return { t: "Bloqueo", d: ud("Elija qué apps y vídeos cortos pausar", "Elige qué apps y vídeos cortos pausar"), lv: 0.12, apps: [] };
+  if (!e.permiso) return { t: "Bloqueo", d: "Falta un permiso para que funcione", lv: 0.12, apps: [] };
+  if (!ya.length) return { t: "Bloqueo", d: "Nada en pausa ahora", lv: 0.12, apps: [] };
   const l = e[ya[0]], igual = ya.every((k) => e[k].hasta === l.hasta), nom = (k: Cual) => (k === "apps" ? (e.apps.on.length === 1 ? e.apps.on[0].n : `${e.apps.on.length} apps`) : cortos);
-  return { t: ya.map(nom).join(" y ") + " en pausa", d: igual ? mayus(l.hasta!) : ya.map((k) => `${nom(k)}, ${e[k].hasta}`).join(". "), lv: Math.max(0.12, l.parte) };
+  return { t: ya.map(nom).join(" y ") + " en pausa", d: igual ? mayus(l.hasta!) : ya.map((k) => `${nom(k)}, ${e[k].hasta}`).join(". "), lv: Math.max(0.12, l.parte), apps: [...new Map(ya.flatMap((k) => e[k].on).map((a) => [a.id, a])).values()] };
 }
 const nombreCortos = (e: Estado) => (e.reels.on.length > 1 ? "Reels y Shorts" : e.reels.on[0]?.id === YT ? "Shorts" : "Reels");
 
@@ -84,7 +84,7 @@ export default function Bloqueo({ e, android }: { e: Estado; android: Android })
   useEffect(() => refracta(barra.current!), []);
   const cual: Cual = p ? "apps" : "reels", l = e[cual], hay = l.on.length > 0, enPausa = e.permiso && hay && !!l.hasta, que = p ? "Apps en pausa" : nombreCortos(e) + " en pausa";
   const elige = (id: string, on: boolean) => { android.elige(cual, id, on); if (on && !e.permiso && !p) setHoja("permiso"); }, cierra = () => setHoja(null);
-  const corto = (id: string, n: string, donde: string, o: string) => { const on = e.reels.on.some((a) => a.id === id); return <div className={"hcell" + (on ? " on" : "")}><button type="button" role="switch" aria-checked={on} className="hobj" onClick={() => elige(id, !on)}><Objeto3D kind={o} level={on ? 1 : 0} size={104} inv={on} /><b>{n}</b><small>{donde}</small></button><span className={"sw" + (on ? " on" : "")} style={{ ["--p" as string]: on ? 1 : 0 }} aria-hidden><i /></span></div>; };
+  const corto = (id: string, n: string, donde: string, o: string) => { const on = e.reels.on.some((a) => a.id === id); return <div className={"hcell" + (on ? " on" : "")}><button type="button" role="switch" aria-checked={on} className="hobj" onClick={() => elige(id, !on)}><Objeto3D kind={o} level={on ? 1 : 0} size={104} inv={on} /><b>{n}</b><small>{donde}</small></button><span className={"sw" + (on ? " on" : "")} style={{ ["--p" as string]: on ? 1 : 0 }} aria-hidden><i /></span>{e.cortos.filter((a) => a.id === id).map((a) => <Icono key={id} a={a} />)}</div>; };
   return <main className="bq"><header className="dh">{android.sal && <button type="button" className="ib" aria-label="Cerrar Bloqueo" onClick={() => android.sal!()}><Linea d={IZQ} /></button>}<span className="ti">Bloqueo</span></header>
     <div className="bq-h"><div aria-live="polite"><h1 className="hl">{!e.permiso ? "Falta un permiso" : enPausa ? que : hay ? "Nada en pausa ahora" : p ? ud("Elija qué apps pausar", "Elige qué apps pausar") : ud("Elija qué vídeos pausar", "Elige qué vídeos pausar")}</h1>
       <p className="bd">{!e.permiso ? "Sin él, Android no deja cerrar otras apps." : enPausa ? <>{mayus(l.hasta!)}{l.falta > 0 && <><br />{quedan(l.falta)}</>}</> : hay ? "Se activará solo a su hora." : ud("Solo se cierran en el horario que usted ponga.", "Solo se cierran en el horario que tú pongas.")}</p>
