@@ -7,11 +7,11 @@ import Objeto3D from "@midia/ui/components/Objeto3D";
 import { refracta } from "@midia/ui/lib/refraccion";
 
 type Franja = { id: string; dias: number; de: number; a: number; tDias: string; tHoras: string; activa: boolean };
-type App = { id: string; n: string; i?: string };
+type App = { id: string; n: string; i?: string; web?: string };
 type Lista = { on: App[]; horas: Franja[]; hasta: string | null; parte: number; falta: number };
-type Estado = { permiso: boolean; oscuro: boolean; dia: number; minuto: number; reels: Lista; apps: Lista; app?: App };
+type Estado = { permiso: boolean; oscuro: boolean; dia: number; minuto: number; reels: Lista; apps: Lista; app?: App & { lista: Cual; nav: boolean } };
 type Cual = "reels" | "apps";
-declare const Android: { estado(): string; elige(l: Cual, app: string, on: boolean): string; horario(l: Cual, viejo: string, nuevo: string): string; dice(f: string): string; pideApps(): void; permiso(): void; ficha(): void; sal(): void; ritmia(): void };
+declare const Android: { estado(): string; elige(l: Cual, app: string, on: boolean): string; horario(l: Cual, viejo: string, nuevo: string): string; dice(f: string): string; pideApps(): void; permiso(): void; ficha(): void; sal(): void; sigue(): void; ritmia(): void };
 declare global { interface Window { refresca(): void; apps(l: App[]): void; atras(): boolean; barras(a: number, b: number): void } }
 
 const IG = "com.instagram.android", YT = "com.google.android.youtube", DIAS = [["L", "Lunes"], ["M", "Martes"], ["X", "Miércoles"], ["J", "Jueves"], ["V", "Viernes"], ["S", "Sábado"], ["D", "Domingo"]];
@@ -58,7 +58,7 @@ function HojaApps({ on, elige, cierra }: { on: App[]; elige: (id: string, on: bo
 }
 
 const HojaPermiso = ({ cierra }: { cierra: () => void }) => <Cristal label="Permiso de accesibilidad" cierra="Ahora no" onClose={cierra}><h2>Permiso de accesibilidad</h2>
-  <p className="bd">Ritmia lo necesita para saber qué pantalla está abierta y cerrarla. Solo recibe avisos de las apps que usted elija aquí. No lee textos ni contraseñas, no guarda lo que ve y no lo envía a nadie.</p>
+  <p className="bd">Ritmia lo necesita para saber qué pantalla está abierta y cerrarla. Recibe avisos de las apps que usted elija aquí y, si tienen web, también del navegador, donde lee la dirección de la página abierta. No lee mensajes ni contraseñas, no guarda lo que ve y no lo envía a nadie.</p>
   <p className="bd">En Ajustes, busque «Bloqueo de Ritmia» y actívelo. A veces está en «Aplicaciones instaladas».</p>
   <details className="mas"><summary>Android dice que está restringido</summary><p>Abra la ficha de la app, toque los tres puntos de arriba y elija «Permitir ajustes restringidos». Después vuelva a intentarlo.</p><button type="button" className="b b-out" onClick={() => Android.ficha()}>Abrir la ficha de la app</button></details>
   <button type="button" className="b" onClick={() => { cierra(); Android.permiso(); }}>Aceptar y abrir Ajustes</button></Cristal>;
@@ -78,10 +78,10 @@ function Bloqueo({ e, pon }: { e: Estado; pon: (json: string) => void }) {
       {([["claqueta", "Reels y Shorts", "reels"], ["movil", "Apps enteras", "apps"]] as const).map(([o, t, k], i) => <button key={k} type="button" aria-pressed={p === i} onClick={() => { setP(i); scrollTo({ top: 0, behavior: "smooth" }); }}><Objeto3D kind={o} level={e[k].on.length ? 1 : 0} size={46} inv={p === i} />{t}</button>)}</div>
     <div className="parte"><div key={p} style={{ ["--ir" as string]: p ? 1 : -1 }}>
       {p ? <section className="panel"><h2>Apps enteras</h2>
-        {hay ? <><p className="lb">No se podrán abrir en su horario.</p><div className="bq-a">{l.on.map((a) => <div key={a.id} className="ar"><Icono a={a} /><span className="ar-t"><b>{a.n}</b></span><Interruptor on label={a.n} onChange={() => elige(a.id, false)} /></div>)}</div></>
+        {hay ? <><p className="lb">No se podrán abrir en su horario, tampoco su web en el navegador.</p><div className="bq-a">{l.on.map((a) => <div key={a.id} className="ar"><Icono a={a} /><span className="ar-t"><b>{a.n}</b>{a.web && <span className="lb">También {a.web}</span>}</span><Interruptor on label={a.n} onChange={() => elige(a.id, false)} /></div>)}</div></>
           : <div className="bq-v"><Objeto3D kind="movil" level={0} size={92} /><p className="bd">Todavía no hay ninguna. Las que elija no se podrán abrir en su horario.</p></div>}
         <button type="button" className="b b-tonal" style={{ width: "100%", marginTop: 16 }} onClick={() => setHoja("apps")}>{hay ? "Cambiar apps" : "Elegir apps"}</button></section>
-        : <><div className="hgrid">{corto(IG, "Reels", "Instagram", "carrete")}{corto(YT, "Shorts", "YouTube", "corto")}</div><section className="panel"><p className="lb">Se cierra solo el vídeo corto, también el que le manden por mensaje. El resto de la app sigue funcionando.</p></section></>}
+        : <><div className="hgrid">{corto(IG, "Reels", "Instagram", "carrete")}{corto(YT, "Shorts", "YouTube", "corto")}</div><section className="panel"><p className="lb">Se cierra solo el vídeo corto, también el que le manden por mensaje o abra en el navegador. El resto sigue funcionando.</p></section></>}
       <Horas l={l} e={e} abre={(f) => setHoja({ f })} /></div></div>
     {hoja === "permiso" ? <HojaPermiso cierra={cierra} /> : hoja === "apps" ? <HojaApps on={e.apps.on} elige={elige} cierra={() => { cierra(); if (e.apps.on.length && !e.permiso) setTimeout(() => setHoja("permiso")); }} /> : hoja && <HojaHoras f={hoja.f} cierra={cierra} guarda={(n) => { pon(Android.horario(cual, hoja.f?.id ?? "", n)); cierra(); }} />}
   </main>;
@@ -89,10 +89,10 @@ function Bloqueo({ e, pon }: { e: Estado; pon: (json: string) => void }) {
 
 /** Lo que se ve al abrir una app en pausa. El candado se llena con el tiempo que lleva la pausa. */
 function Parada({ e }: { e: Estado }) {
-  const barra = useRef<HTMLDivElement>(null), l = e.apps; useEffect(() => refracta(barra.current!), []);
+  const barra = useRef<HTMLDivElement>(null), a = e.app!, l = e[a.lista], n = a.lista === "reels" ? (a.id === YT ? "Los Shorts están" : "Los Reels están") : `${a.nav ? a.web : a.n} está`; useEffect(() => refracta(barra.current!), []);
   return <main className="pa"><div className="pa-c"><Objeto3D kind="candado" level={l.hasta ? Math.max(0.12, l.parte) : 1} size={216} />
-    <h1 className="hl">{e.app!.n} está en pausa</h1><p className="bd">{l.hasta ? mayus(l.hasta) : "La pausa ha terminado"}</p>{l.falta > 0 && <p className="ti">{quedan(l.falta)}</p>}</div>
-    <div ref={barra} className="pa-b cristal"><button type="button" className="b" onClick={() => Android.sal()}>Volver al inicio</button><button type="button" className="b b-text" onClick={() => Android.ritmia()}>Abrir Ritmia</button></div></main>;
+    <h1 className="hl">{n} en pausa</h1><p className="bd">{l.hasta ? mayus(l.hasta) : "La pausa ha terminado"}</p>{l.falta > 0 && <p className="ti">{quedan(l.falta)}</p>}</div>
+    <div ref={barra} className="pa-b cristal"><button type="button" className="b" onClick={() => Android.sal()}>Volver al inicio</button><button type="button" className="b b-text" onClick={() => (a.nav ? Android.sigue() : Android.ritmia())}>{a.nav ? "Abrir otra página" : "Abrir Ritmia"}</button></div></main>;
 }
 
 function Raiz() {

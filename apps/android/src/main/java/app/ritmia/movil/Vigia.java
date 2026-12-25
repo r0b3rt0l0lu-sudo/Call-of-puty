@@ -2,9 +2,11 @@ package app.ritmia.movil;
 
 import android.accessibilityservice.AccessibilityService;
 import android.accessibilityservice.AccessibilityServiceInfo;
+import android.content.BroadcastReceiver;
 import android.content.ComponentName;
 import android.content.Context;
 import android.content.Intent;
+import android.content.IntentFilter;
 import android.content.SharedPreferences;
 import android.graphics.Rect;
 import android.os.Handler;
@@ -14,15 +16,21 @@ import android.provider.Settings;
 import android.view.accessibility.AccessibilityEvent;
 import android.view.accessibility.AccessibilityNodeInfo;
 import android.widget.Toast;
+import java.util.ArrayDeque;
+import java.util.Collections;
 import java.util.List;
 import java.util.Set;
 
-/** Servicio de accesibilidad: cierra las apps y los vídeos cortos elegidos durante su horario. Android solo le avisa de las apps elegidas; no lee textos, no guarda nada y no envía nada. */
+/** Servicio de accesibilidad: cierra las apps y los vídeos cortos elegidos durante su horario. Android solo le avisa de las apps elegidas; en el navegador lee la dirección de la página, y nada más. No guarda ni envía nada. */
 public class Vigia extends AccessibilityService {
     private static final long ESPERA = 900; // lo que tarda la app en cerrar la pantalla tras «atrás»; antes de eso, otro «atrás» sacaría de más
     private final Handler reloj = new Handler(Looper.getMainLooper());
     private final Runnable mira = this::mira;
     private final SharedPreferences.OnSharedPreferenceChangeListener cambia = (p, k) -> escucha();
+    private final BroadcastReceiver instala = new BroadcastReceiver() { @Override public void onReceive(Context x, Intent i) { escucha(); } }; // puede ser un navegador nuevo
+    private Set<String> navegadores = Collections.emptySet();
+    /** Hasta este momento no se mira el navegador: se está abriendo una página nueva y aún se ve la bloqueada. */
+    static long tregua;
     private long ultimo;
     private int intentos;
     private boolean pendiente;
@@ -33,8 +41,8 @@ public class Vigia extends AccessibilityService {
         return false;
     }
 
-    @Override protected void onServiceConnected() { Reglas.datos(this).registerOnSharedPreferenceChangeListener(cambia); escucha(); }
-    @Override public void onDestroy() { Reglas.datos(this).unregisterOnSharedPreferenceChangeListener(cambia); reloj.removeCallbacks(mira); super.onDestroy(); }
+    @Override protected void onServiceConnected() { Reglas.datos(this).registerOnSharedPreferenceChangeListener(cambia); IntentFilter f = new IntentFilter(Intent.ACTION_PACKAGE_ADDED); f.addDataScheme("package"); registerReceiver(instala, f); escucha(); }
+    @Override public void onDestroy() { unregisterReceiver(instala); Reglas.datos(this).unregisterOnSharedPreferenceChangeListener(cambia); reloj.removeCallbacks(mira); super.onDestroy(); }
     @Override public void onInterrupt() { }
 
     /** Limita los avisos a las apps elegidas. La lista vacía significaría «todas», así que Ritmia va siempre. */
@@ -43,6 +51,10 @@ public class Vigia extends AccessibilityService {
         if (i == null) return;
         Set<String> s = Reglas.elegidas(this, Reglas.APPS);
         s.addAll(Reglas.elegidas(this, Reglas.REELS));
+        boolean web = false;
+        for (String a : s) web |= Sitios.de(a) != null;
+        navegadores = web ? Reglas.navegadores(this) : Collections.emptySet();
+        s.addAll(navegadores);
         s.add(getPackageName());
         i.packageNames = s.toArray(new String[0]);
         setServiceInfo(i);
@@ -59,12 +71,44 @@ public class Vigia extends AccessibilityService {
         AccessibilityNodeInfo raiz = getRootInActiveWindow();
         String app = raiz == null || raiz.getPackageName() == null ? "" : raiz.getPackageName().toString();
         boolean entera = Reglas.bloquea(this, Reglas.APPS, app);
+        String[] web = entera || !navegadores.contains(app) || SystemClock.uptimeMillis() < tregua ? null : enWeb(raiz);
+        if (web != null) {
+            ultimo = SystemClock.uptimeMillis();
+            startActivity(new Intent(this, Parada.class).putExtra(Parada.APP, web[1]).putExtra(Parada.LISTA, web[0]).putExtra(Parada.WEB, app).addFlags(Intent.FLAG_ACTIVITY_NEW_TASK));
+            return;
+        }
         if (!entera && !(Reglas.bloquea(this, Reglas.REELS, app) && enCortos(raiz, app))) { intentos = 0; return; }
         ultimo = SystemClock.uptimeMillis();
         if (entera) { startActivity(new Intent(this, Parada.class).putExtra(Parada.APP, app).addFlags(Intent.FLAG_ACTIVITY_NEW_TASK)); return; }
         if (intentos == 0) Toast.makeText(this, Reglas.PANTALLAS.get(app)[0].startsWith("clips") ? "Reels en pausa " + Reglas.hasta(this, Reglas.REELS) : "Shorts en pausa " + Reglas.hasta(this, Reglas.REELS), Toast.LENGTH_SHORT).show();
         performGlobalAction(++intentos > 3 ? GLOBAL_ACTION_HOME : GLOBAL_ACTION_BACK); // si «atrás» no la cierra, a la pantalla de inicio
         luego(ESPERA); // puede no llegar otro aviso si la pantalla se queda quieta
+    }
+
+    /** La lista y la app a las que pertenece la página abierta, si ahora están en pausa. Fuera de horario ni siquiera se lee la dirección. */
+    private String[] enWeb(AccessibilityNodeInfo raiz) {
+        boolean apps = Reglas.enHorario(this, Reglas.APPS), cortos = Reglas.enHorario(this, Reglas.REELS);
+        String d = apps || cortos ? direccion(raiz) : null;
+        if (d == null) return null;
+        if (apps) for (String a : Reglas.elegidas(this, Reglas.APPS)) if (Sitios.esDe(d, a)) return new String[]{Reglas.APPS, a};
+        if (cortos) for (String a : Reglas.elegidas(this, Reglas.REELS)) if (Sitios.corto(d, a)) return new String[]{Reglas.REELS, a};
+        return null;
+    }
+    /** Busca la barra de direcciones: lo primero que parece una dirección fuera de la página y de las listas (historial, marcadores). Así vale para cualquier navegador. Mientras se escribe en ella no cuenta. */
+    private static String direccion(AccessibilityNodeInfo raiz) {
+        ArrayDeque<AccessibilityNodeInfo> cola = new ArrayDeque<>();
+        cola.add(raiz);
+        for (int i = 0; i < 300 && !cola.isEmpty(); i++) {
+            AccessibilityNodeInfo n = cola.remove();
+            if ("android.webkit.WebView".contentEquals(String.valueOf(n.getClassName()))) continue;
+            if (n.isEditable() && n.isFocused()) return null;
+            String d = Sitios.direccion(n.getText());
+            if (d == null) d = Sitios.direccion(n.getContentDescription());
+            if (d != null) return d;
+            if (n.getCollectionInfo() != null || n.isScrollable()) continue;
+            for (int k = 0; k < n.getChildCount(); k++) { AccessibilityNodeInfo h = n.getChild(k); if (h != null) cola.add(h); }
+        }
+        return null;
     }
 
     /** Solo cuenta si ocupa la mayor parte de la pantalla: Instagram y YouTube guardan estas vistas escondidas al salir. */

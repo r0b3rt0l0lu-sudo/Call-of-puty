@@ -1,7 +1,11 @@
 package app.ritmia.movil;
 
 import android.content.Context;
+import android.content.Intent;
 import android.content.SharedPreferences;
+import android.content.pm.PackageManager;
+import android.content.pm.ResolveInfo;
+import android.net.Uri;
 import java.time.LocalDateTime;
 import java.util.Arrays;
 import java.util.Collections;
@@ -36,6 +40,14 @@ final class Reglas {
         datos(x).edit().putStringSet(lista + ".horas", s).apply();
     }
     static int ahora() { LocalDateTime t = LocalDateTime.now(); return (t.getDayOfWeek().getValue() - 1) * Horario.DIA + t.getHour() * 60 + t.getMinute(); }
-    static boolean bloquea(Context x, String lista, String app) { return elegidas(x, lista).contains(app) && Horario.cubre(horas(x, lista), ahora()); }
+    static boolean bloquea(Context x, String lista, String app) { return elegidas(x, lista).contains(app) && enHorario(x, lista); }
+    static boolean enHorario(Context x, String lista) { return Horario.cubre(horas(x, lista), ahora()); }
+    /** Las apps que abren cualquier página web. */
+    static Set<String> navegadores(Context x) {
+        Set<String> s = new HashSet<>();
+        for (ResolveInfo i : x.getPackageManager().queryIntentActivities(new Intent(Intent.ACTION_VIEW, Uri.parse("https://example.com")).addCategory(Intent.CATEGORY_BROWSABLE), PackageManager.MATCH_ALL)) s.add(i.activityInfo.packageName);
+        s.remove(x.getPackageName());
+        return s;
+    }
     static String hasta(Context x, String lista) { int m = ahora(); return Horario.diceHasta(m, Horario.hasta(horas(x, lista), m)); }
 }

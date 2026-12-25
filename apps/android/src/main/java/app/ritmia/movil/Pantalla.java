@@ -37,9 +37,10 @@ import org.json.JSONObject;
 abstract class Pantalla extends Activity {
     WebView web;
 
-    /** La app en pausa, o null en la pantalla de elegir. */
-    abstract String enPausa();
+    /** Lo que está en pausa, o null en la pantalla de elegir. */
+    abstract JSONObject enPausa() throws JSONException;
     abstract void sal();
+    void sigue() { }
     private void falla() { Toast.makeText(this, "No se ha podido abrir. Actualice «Android System WebView» en Google Play.", Toast.LENGTH_LONG).show(); sal(); }
 
     @SuppressLint({"SetJavaScriptEnabled", "AddJavascriptInterface"}) @SuppressWarnings("deprecation")
@@ -78,11 +79,11 @@ abstract class Pantalla extends Activity {
     @SuppressLint("GestureBackNavigation") @SuppressWarnings("deprecation")
     @Override public void onBackPressed() { if (web == null) sal(); else web.evaluateJavascript("!!window.atras&&atras()", r -> { if (!"true".equals(r)) sal(); }); }
 
-    private JSONObject app(String id, boolean icono) throws JSONException {
+    JSONObject app(String id, boolean icono) throws JSONException {
         PackageManager p = getPackageManager();
         JSONObject o = new JSONObject().put("id", id);
         try { o.put("n", p.getApplicationInfo(id, 0).loadLabel(p).toString()); if (icono) o.put("i", imagen(p.getApplicationIcon(id))); } catch (PackageManager.NameNotFoundException e) { o.put("n", id); }
-        return o;
+        return o.putOpt("web", Sitios.de(id));
     }
     private static String imagen(Drawable d) {
         Bitmap b = Bitmap.createBitmap(120, 120, Bitmap.Config.ARGB_8888);
@@ -121,8 +122,7 @@ abstract class Pantalla extends Activity {
         @JavascriptInterface public String estado() throws JSONException {
             int m = Reglas.ahora();
             JSONObject o = new JSONObject().put("permiso", Vigia.encendido(Pantalla.this)).put("oscuro", (getResources().getConfiguration().uiMode & Configuration.UI_MODE_NIGHT_MASK) == Configuration.UI_MODE_NIGHT_YES).put("dia", m / Horario.DIA).put("minuto", m % Horario.DIA).put("reels", lista(Reglas.REELS, m)).put("apps", lista(Reglas.APPS, m));
-            if (enPausa() != null) o.put("app", app(enPausa(), false));
-            return o.toString();
+            return o.putOpt("app", enPausa()).toString();
         }
         @JavascriptInterface public String elige(String l, String app, boolean on) throws JSONException {
             Set<String> s = Reglas.elegidas(Pantalla.this, cual(l));
@@ -145,6 +145,7 @@ abstract class Pantalla extends Activity {
         @JavascriptInterface public void permiso() { startActivity(new Intent(Settings.ACTION_ACCESSIBILITY_SETTINGS)); }
         @JavascriptInterface public void ficha() { startActivity(new Intent(Settings.ACTION_APPLICATION_DETAILS_SETTINGS, Uri.fromParts("package", getPackageName(), null))); }
         @JavascriptInterface public void sal() { runOnUiThread(Pantalla.this::sal); }
+        @JavascriptInterface public void sigue() { runOnUiThread(Pantalla.this::sigue); }
         @JavascriptInterface public void ritmia() { runOnUiThread(() -> { startActivity(new Intent(Pantalla.this, Inicio.class)); finish(); }); }
     }
 }

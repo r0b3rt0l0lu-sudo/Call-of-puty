@@ -4,7 +4,9 @@
     <queries><intent><action android:name="android.support.customtabs.action.CustomTabsService" /></intent>
         <!-- Para enseñar la lista de apps que se pueden bloquear, y no ofrecer la pantalla de inicio -->
         <intent><action android:name="android.intent.action.MAIN" /><category android:name="android.intent.category.LAUNCHER" /></intent>
-        <intent><action android:name="android.intent.action.MAIN" /><category android:name="android.intent.category.HOME" /></intent></queries>
+        <intent><action android:name="android.intent.action.MAIN" /><category android:name="android.intent.category.HOME" /></intent>
+        <!-- Los navegadores, para cerrar también ahí las webs de esas apps -->
+        <intent><action android:name="android.intent.action.VIEW" /><category android:name="android.intent.category.BROWSABLE" /><data android:scheme="https" /></intent></queries>
     <!-- Sin copia de seguridad: las imágenes de los widgets salen de datos personales y no deben dejar el móvil -->
     <application android:label="@string/app" android:icon="@mipmap/icono" android:allowBackup="false" android:theme="@style/Entrada">
         <meta-data android:name="asset_statements" android:resource="@string/asset_statements" />
