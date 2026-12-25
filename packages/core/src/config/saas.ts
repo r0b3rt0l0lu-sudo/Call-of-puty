@@ -5,10 +5,10 @@ import { cleanIcons } from "./icons";
 import { cleanGoals, cleanMins } from "./goals";
 import { cleanPerfil } from "./cuestionario";
 import { cleanCompromiso, cleanSetup } from "./setup";
-import { cleanPrevia } from "./original";
+import { ORIGINAL, cleanPrevia } from "./original";
 import { cleanEntrenos, cleanSuave, diasEntreno } from "./entrenos";
 // Preset NEUTRO de la versión SaaS: nada personal. El onboarding lo reemplaza y el usuario puede editarlo todo.
-export const TENT_NAMES = ["Tentaciones", "Tropiezos", "Distracciones", "Excesos"]; // propuestas para el antiguo "pepis"
+export const TENT_NAMES = ["Tentaciones", "Tropiezos", "Distracciones", "Excesos", "Personalidades"]; // propuestas para el antiguo "pepis"
 export const HABIT_SUGGESTIONS: [string, string][] = [["ejercicio", "Ejercicio"], ["estudio", "Estudio o trabajo profundo"], ["lectura", "Lectura"], ["agua", "Beber agua"], ["cuidado", "Cuidado personal"], ["meditacion", "Meditar"], ["sueno", "Dormir bien"], ["idioma", "Practicar un idioma"], ["social", "Hablar con un ser querido"]];
 /** Partes de Hoy, en su orden de serie: [clave, objeto, texto]. Hábitos siempre está y va primero; Tarde solo se ve con una rutina elegida, y Entreno, con algún deporte. */
 export const PARTES = [["habitos", "diana", "Hábitos"], ["manana", "sol", "Rutina de mañana"], ["tarde", "ocaso", "Rutina de tarde"], ["entreno", "pesa", "Entreno"], ["tareas", "lapiz", "Tareas"], ["registro", "reloj", "Lectura y tiempo"], ["diario", "libro", "Diario"], ["noche", "luna", "Rutina de noche"]] as const;
@@ -42,12 +42,16 @@ const nuevo = (l: string) => ANTES[l] ?? l;
 export function cleanConfig(x: any): AppConfig {
   const pairs = (v: any, d: [string, string][], n = 20): [string, string][] => { const seen = new Set<string>(); const o: [string, string][] = []; for (const r of Array.isArray(v) ? v : []) { const k = String(r?.[0] ?? "").slice(0, 30).replace(/[^\w-]/g, "") , l = nuevo(String(r?.[1] ?? "").slice(0, 80).trim()); if (k && l && !seen.has(k) && o.length < n) { seen.add(k); o.push([k, l]); } } return o.length ? o : d; };
   const habits = pairs(x?.habits, SAAS_DEFAULT.habits, 60), pepisIn = pairs(x?.pepis?.map?.((p: any) => [p[0], `${p[1]}|${p[2]}`]), []).map(([k, v]) => [k, ...v.split("|")] as [string, string, string]);
-  const pepis = Array.isArray(x?.pepis) ? pepisIn.filter(([k]) => k !== "liar").map(([k, e, l]) => [k, (e || "•").slice(0, 4), nuevo((l || k).slice(0, 80))] as [string, string, string]) : SAAS_DEFAULT.pepis;
+  const suyos = Array.isArray(x?.pepis) ? pepisIn.filter(([k]) => k !== "liar").map(([k, e, l]) => [k, (e || "•").slice(0, 4), nuevo((l || k).slice(0, 80))] as [string, string, string]) : [...SAAS_DEFAULT.pepis];
+  // «El día por escrito» trae sus dos personalidades; al dejarla se van, salvo las que se hayan cambiado de nombre
+  const routine = cleanRoutines(x?.routine), suma = routine.suma;
+  if (routine.am?.guia === "escrito") { if (!suma) { const f = ORIGINAL.pepis.slice(3).filter(([k]) => !suyos.some(([s]) => s === k)) as typeof suyos; routine.suma = f.map(([k]) => k); suyos.push(...f); } } else delete routine.suma;
+  const pepis = suma && !routine.suma ? suyos.filter(([k, , l]) => !suma.includes(k) || !ORIGINAL.pepis.some(([o, , t]) => o === k && t === l)) : suyos;
   const weights = Object.fromEntries(habits.map(([k]) => [k, Math.min(3, Math.max(1, Math.round(+x?.weights?.[k] || 2)))]));
   const entrenos = cleanEntrenos(x?.entrenos);
   const features = { ...Object.fromEntries(["tutor", "horas", "examenes", "comunicacion"].map((k) => [k, x?.features?.[k] !== false])), crono: x?.features?.crono === true }, desde = num(x?.goalsWindow?.[0], 6, 0, 22);
-  return { ...SAAS_DEFAULT, promises: pairs(x?.promises, SAAS_DEFAULT.promises, 6), glasses: num(x?.glasses, 8, 1, 20), meta: num(x?.meta, 8, 5, 10), horas: { am: num(x?.horas?.am, 5, 3, 14), pm: num(x?.horas?.pm, 20, 15, 23) }, goalsWindow: [desde, num(x?.goalsWindow?.[1], Math.max(8, desde + 1), desde + 1, 24)],
+  return { ...SAAS_DEFAULT, glasses: num(x?.glasses, 8, 1, 20), meta: num(x?.meta, 8, 5, 10), horas: { am: num(x?.horas?.am, 5, 3, 14), pm: num(x?.horas?.pm, 20, 15, 23) }, goalsWindow: [desde, num(x?.goalsWindow?.[1], Math.max(8, desde + 1), desde + 1, 24)],
     partes: cleanPartes(x?.partes), tabs: cleanTabs(x?.tabs, features), rejilla: ["grande", "compacta"].includes(x?.rejilla) ? x.rejilla : undefined, habits, weights, questions: pairs(x?.questions, SAAS_DEFAULT.questions, 15), pepis, virtues: pairs(x?.virtues, SAAS_DEFAULT.virtues, 7),
     thanksLabel: nuevo(String(x?.thanksLabel ?? "Agradecimiento").slice(0, 40)) || "Agradecimiento", lang: { name: String(x?.lang?.name ?? "inglés").slice(0, 30) || "inglés", nivel: NIVELES.includes(x?.lang?.nivel) ? x.lang.nivel : "B1" }, objetivosDia: num(x?.objetivosDia, 3, 1, 3), tiempo: TIEMPO_BASE.map((m, i) => num(x?.tiempo?.[i], m, 0, 720)), vistos: [...new Set<string>((Array.isArray(x?.vistos) ? x.vistos : []).map((v: unknown) => String(v).slice(0, 50)))].slice(-60), cambio: /^\d{4}-\d{2}-\d{2}$/.test(String(x?.cambio)) ? x.cambio : undefined, previa: cleanPrevia(x?.previa), trato: x?.trato === "tu" ? "tu" : "usted", ai: { tone: !x?.ai?.tone || (!x.trato && x.ai.tone === TONO_TU) ? TONO_BASE : String(x.ai.tone).slice(0, 80), about: String(x?.ai?.about ?? "").slice(0, 600), perfil: cleanPerfil(x?.ai?.perfil) },
-    entrenos, suave: cleanSuave(x?.suave), gymDays: entrenos.length ? diasEntreno(entrenos) : (Array.isArray(x?.gymDays) ? x.gymDays : []).map(Number).filter((d: number) => d >= 0 && d <= 6).slice(0, 7), tentName: nuevo(String(x?.tentName ?? "Tentaciones").slice(0, 30)), features, onboarded: !!x?.onboarded, setup: cleanSetup(x?.setup), compromiso: cleanCompromiso(x?.compromiso), habitMin: cleanMins(x?.habitMin, habits.map(([k]) => k)), habitGoals: cleanGoals(x?.habitGoals, habits.map(([k]) => k)), habitIcons: cleanIcons(x?.habitIcons, habits.map(([k]) => k)), routine: cleanRoutines(x?.routine) };
+    entrenos, suave: cleanSuave(x?.suave), gymDays: entrenos.length ? diasEntreno(entrenos) : (Array.isArray(x?.gymDays) ? x.gymDays : []).map(Number).filter((d: number) => d >= 0 && d <= 6).slice(0, 7), tentName: nuevo(String(x?.tentName ?? "Tentaciones").slice(0, 30)), features, onboarded: !!x?.onboarded, setup: cleanSetup(x?.setup), compromiso: cleanCompromiso(x?.compromiso), habitMin: cleanMins(x?.habitMin, habits.map(([k]) => k)), habitGoals: cleanGoals(x?.habitGoals, habits.map(([k]) => k)), habitIcons: cleanIcons(x?.habitIcons, habits.map(([k]) => k)), routine };
 }

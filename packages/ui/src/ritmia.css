@@ -207,6 +207,7 @@ ul{list-style:none;margin:0;padding:0}
 .r2 .hoja::backdrop{background:rgba(0,40,66,.16);animation:vela .3s}
 .r2 .hoja>div{max-height:86dvh;overflow-y:auto;padding:18px 20px 20px}
 .r2 .hoja>div>p{padding:6px 0}
+.r2 .hoja>.voz{padding:0;overflow:visible}
 :root .r2 .hoja.cristal.cristal.cristal{--vidrio:rgba(255,255,255,.8)}
 :root[data-theme=dark] .r2 .hoja.cristal.cristal.cristal{--vidrio:rgba(3,30,46,.86)}
 .r2 .hoja .hl{font-size:24px;line-height:30px}
@@ -831,3 +832,32 @@ html[data-rm=on] *,html[data-rm=on] *::before,html[data-rm=on] *::after{animatio
 }
 @keyframes baja{0%{transform:translateY(calc(var(--i)*100% + var(--dx)))}45%{transform:translateY(calc(var(--i)*100% + var(--dx)*.5)) scaleY(1.3)}100%{transform:translateY(calc(var(--i)*100%))}}
 @keyframes asoma{from{opacity:0;transform:translateX(calc(var(--ir,1)*24px))}}
+/* Días en pausa: una franja que une los días en el mes */
+.r2 .cl-d{position:relative;isolation:isolate}
+.r2 .cl-d.pz::before{content:"";position:absolute;z-index:-1;inset:2px 0 auto;height:40px;background:var(--pri-c)}
+.r2 .cl-d.pz-a::before{left:calc(50% - 20px);border-radius:20px 0 0 20px}
+.r2 .cl-d.pz-b::before{right:calc(50% - 20px);border-radius:0 20px 20px 0}
+.r2 .cl-d.pz-a.pz-b::before{border-radius:20px}
+.r2 .cl-d:disabled{opacity:.45}
+.r2 .pz-l{display:grid;gap:12px;justify-items:start;margin:14px 0 4px}.r2 .pz-l>.group{width:100%}
+.r2 .pz-f{display:grid;gap:12px;margin-top:14px}.r2 .pz-f :is(p,.add){margin:0}
+.r2 .hcell.pz .hobj canvas{opacity:.5}
+.r2 .row .label small{display:block}
+/* Rutina de mañana y noche y registro de estudio */
+.r2 .paso .dia-e{margin-bottom:18px;padding-bottom:14px;border-bottom:1px solid var(--outline-var);text-align:left}
+.r2 .dia-e>p:not(.lb){margin:4px 0 0;white-space:pre-wrap}
+.r2 .paso :is(.mini,.faceta,.meta-d){text-align:left}
+.r2 .meta-d{margin:-6px 0 12px}
+.r2 .faceta+.faceta{margin-top:20px}
+.r2 .faceta h3{margin:0 0 8px}
+.r2 .faceta .pg button{flex:1}
+.r2 .faceta input{width:100%;margin-top:8px}
+.r2 .mini input{width:100%;margin-top:4px}
+.r2 .apt{margin:14px 0;padding:0;list-style:none}
+.r2 .apt li{display:flex;justify-content:space-between;align-items:baseline;gap:14px;padding:10px 0}
+.r2 .apt li+li{border-top:1px solid var(--outline-var)}
+.r2 .apt small{display:block;font-size:14px;line-height:20px;color:var(--on-var)}
+.r2 .apt .lb{flex:none}
+.r2 .tm-c{display:inline-block;width:10px;height:10px;margin-right:4px;border-radius:50%}
+.r2 .apunta{display:grid;gap:12px;margin-bottom:12px}
+.r2 .jura{margin:4px 0 12px;padding:10px 0 0 14px;border-left:3px solid var(--pri-c);text-align:left}

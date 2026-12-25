@@ -1,11 +1,13 @@
 "use client";
-import { ud } from "@midia/core";
+import { C, cleanConfig, ud } from "@midia/core";
 import { useState } from "react";
 import Link from "next/link";
 import { apiFetch } from "@midia/ui/lib/api";
+import { saveConfig, session } from "../../lib/account";
 import Recordatorios from "../../components/Recordatorios";
 import Ajustes from "@midia/ui/screens/ajustes";
 import { supabase } from "@midia/ui/lib/store";
+const anade = async (l: [string, string][]) => { const s = await session(); if (!s) throw new Error("sesión"); await saveConfig(s.id, cleanConfig({ ...C, habits: [...C.habits, ...l] })); };
 export default function Page() {
   const [arm, setArm] = useState(false), [err, setErr] = useState("");
   const del = async () => { if (!arm) { setArm(true); setTimeout(() => setArm(false), 4000); return; } const r = await apiFetch("/api/account/delete", { method: "POST" }); if (!r.ok) { setErr((await r.json()).error); return; } await supabase!.auth.signOut(); location.href = "/acceso"; };
@@ -13,5 +15,5 @@ export default function Page() {
   const acct = <><Recordatorios />{supabase && <><p className="lb">{ud("Su cuenta", "Tu cuenta")}</p><div className="group">
     {supabase && <button className="ar" onClick={async () => { await supabase!.auth.signOut(); location.href = "/acceso"; }}><svg className="ic" width="24" height="24" viewBox="0 0 24 24" fill="none" stroke="currentColor" strokeWidth="2" strokeLinecap="round" strokeLinejoin="round" aria-hidden><path d="M9 21H5a2 2 0 0 1-2-2V5a2 2 0 0 1 2-2h4M16 17l5-5-5-5M21 12H9" /></svg><span className="ar-t"><b>Cerrar sesión</b></span></button>}
     {supabase && <button className="ar danger" onClick={del}><svg className="ic" width="24" height="24" viewBox="0 0 24 24" fill="none" stroke="currentColor" strokeWidth="2" strokeLinecap="round" strokeLinejoin="round" aria-hidden><path d="M3 6h18M8 6V4h8v2M6 6l1 14h10l1-14" /></svg><span className="ar-t"><b>{arm ? ud("Pulse de nuevo: se borra todo y no se puede deshacer", "Pulsa otra vez: se borra todo y no se puede deshacer") : "Borrar mi cuenta y mis datos"}</b></span></button>}</div></>}{err && <p className="chip err" role="alert" style={{ margin: "8px 4px" }}>{err}</p>}</>;
-  return <Ajustes top={pers} bottom={acct} />;
+  return <Ajustes anade={anade} top={pers} bottom={acct} />;
 }

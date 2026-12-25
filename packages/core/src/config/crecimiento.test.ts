@@ -1,11 +1,12 @@
 import { describe, expect, it } from "vitest";
-import { BASICOS, conFicha, igualesDe, GRADOS, GUIAS, HABITOS, ICON_KINDS, OBJ_CRECIMIENTO, RETOS, TECNICAS, ESENCIAL, OBJETIVOS, alternaTecnica, cleanConfig, guiaDe, ponGrupo, ponGuia, quitaGrupo, profileConfig } from "../index";
+import { AM_STEPS, PM_STEPS, BASICOS, conFicha, igualesDe, GRADOS, GUIAS, HABITOS, ICON_KINDS, OBJ_CRECIMIENTO, RETOS, TECNICAS, ESENCIAL, OBJETIVOS, alternaTecnica, cleanConfig, guiaDe, ponGrupo, ponGuia, quitaGrupo, profileConfig } from "../index";
 const base = () => ({ ...profileConfig("profesional"), onboarded: true }), pon = (c: any, x: object) => cleanConfig({ ...c, ...x });
 describe("crecimiento", () => {
   it("el catálogo es coherente: ids e iconos únicos, fuentes abiertas y pasos con objeto conocido", () => {
-    const todo = [...GUIAS, ...HABITOS, ...TECNICAS, ...RETOS], pasos = GUIAS.flatMap((g) => g.pasos);
+    const todo = [...GUIAS, ...HABITOS, ...TECNICAS, ...RETOS], pasos = GUIAS.flatMap((g) => g.pasos), serie = GUIAS.filter((g) => g.serie);
+    for (const g of serie) for (const x of g.pasos) expect((g.r === "am" ? AM_STEPS : PM_STEPS).map(([k]) => k)).toContain(x.id);
     expect(new Set(todo.map((x) => x.id)).size).toBe(todo.length); expect(new Set(pasos.map((x) => x.id)).size).toBe(pasos.length); expect(new Set(OBJ_CRECIMIENTO).size).toBe(OBJ_CRECIMIENTO.length);
-    for (const x of todo) { expect(x.fuente[1]).toMatch(/^https:\/\//); expect(GRADOS[x.g]).toBeTruthy(); }
+    for (const x of todo) { if (!("serie" in x)) expect(x.fuente![1]).toMatch(/^https:\/\//); expect(GRADOS[x.g]).toBeTruthy(); }
     for (const x of pasos) expect(ICON_KINDS).toContain(x.o);
     for (const x of [...HABITOS, ...TECNICAS]) expect((x.min ?? "").length).toBeLessThanOrEqual(30);
     for (const x of RETOS) expect(x.obj.length).toBeLessThanOrEqual(140);

@@ -1,6 +1,6 @@
 "use client";
 import { useEffect, useState } from "react";
-import { REVIEW_MODES, type Rev, habitIds, questionIds, notaOf, C, addDays, aCats, copyGoals, rutinarios, fromIso, isoDate, mondayOf, weekNota, weekRank, type WGoal, type Week } from "@midia/core";
+import { activosDe, cuentaDia, REVIEW_MODES, type Rev, habitIds, questionIds, notaOf, C, addDays, aCats, copyGoals, rutinarios, fromIso, isoDate, mondayOf, weekNota, weekRank, type WGoal, type Week } from "@midia/core";
 import { Volver } from "../components/Camino";
 import Depositos from "../components/Depositos";
 import Goals from "../components/Goals";
@@ -16,8 +16,8 @@ const f = (n: number | null) => (n == null ? "–" : n.toLocaleString("es-ES", {
 const DN = ["L", "M", "X", "J", "V", "S", "D"];
 /** Nota de la semana (depósitos que se llenan hasta la nota, con la meta y día a día), como en el diseño. */
 export function Dias({ days, mon, today }: { days: Record<string, any>; mon: string; today: string }) {
-  const rows = Array.from({ length: 7 }, (_, i) => { const d = addDays(mon, i), x = days[d]; return { d, i, x, n: x ? notaOf(x, habitIds, questionIds) : null }; }), ok = rows.filter((r) => r.n != null) as (typeof rows[number] & { n: number })[];
-  const prevN = Array.from({ length: 7 }, (_, i) => days[addDays(mon, i - 7)]).filter(Boolean).map((x) => notaOf(x, habitIds, questionIds));
+  const rows = Array.from({ length: 7 }, (_, i) => { const d = addDays(mon, i), x = cuentaDia(days[d]) ? days[d] : undefined; return { d, i, x, n: x ? notaOf(x, habitIds, questionIds) : null }; }), ok = rows.filter((r) => r.n != null) as (typeof rows[number] & { n: number })[];
+  const prevN = Array.from({ length: 7 }, (_, i) => days[addDays(mon, i - 7)]).filter(cuentaDia).map((x) => notaOf(x, habitIds, questionIds));
   const avg = ok.length ? Math.round((ok.reduce((a, r) => a + r.n, 0) / ok.length) * 10) / 10 : null, pavg = prevN.length ? prevN.reduce((a, n) => a + n, 0) / prevN.length : null;
   const lo = ok.length > 1 ? Math.min(...ok.map((r) => r.n)) : null, hi = Math.max(0, ...ok.map((r) => r.n));
   return <>
@@ -29,7 +29,7 @@ export function Dias({ days, mon, today }: { days: Record<string, any>; mon: str
     <div className="group">{ok.map((r) => { const hb = habitIds.filter((k) => r.x?.habits?.[k]).length, t = r.x?.tasks ?? []; return <div key={r.d} className="li pad">
       <div style={{ flex: 1 }}><p className="ti">{fromIso(r.d).toLocaleDateString("es-ES", { weekday: "long", day: "numeric" }).replace(/^./, (c) => c.toUpperCase())}
         {r.n != null && r.n === lo && r.n !== hi && <span className="chip warn" style={{ marginLeft: 8 }}>Más bajo</span>}{r.n != null && r.n === hi && ok.length > 1 && <span className="chip ok" style={{ marginLeft: 8 }}>Mejor</span>}{r.d === today && <span className="chip" style={{ marginLeft: 8 }}>Hoy</span>}</p>
-        <p className="lb">{hb} de {habitIds.length} hábitos{t.length > 0 && `, ${t.filter((z: any) => z.done).length} de ${t.length} tareas`}</p></div>
+        <p className="lb">{hb} de {activosDe(r.x, habitIds).length} hábitos{t.length > 0 && `, ${t.filter((z: any) => z.done).length} de ${t.length} tareas`}</p></div>
       <b className="hl" style={{ fontSize: 24 }}>{f(r.n)}</b></div>; })}</div></Plegado>}
   </>;
 }
