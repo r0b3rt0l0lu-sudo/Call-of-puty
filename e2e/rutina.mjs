@@ -7,7 +7,7 @@ p.setDefaultTimeout(8000); p.on("pageerror", (e) => errs.push(String(e))); p.on(
 const foto = async (n, full = false) => { ve(await p.evaluate(() => document.documentElement.scrollWidth <= innerWidth), n + " desborda"); if (out) { await p.waitForTimeout(800); await p.screenshot({ path: `${out}/${n}.png`, fullPage: full }); } };
 const boton = (n, d = p) => d.getByRole("button", { name: n }), lee = (k) => p.evaluate((x) => JSON.parse(localStorage.getItem(x)), k), paso = (t) => boton(new RegExp("^" + t + ".*: (hecho|pendiente)$")).click();
 await p.clock.setFixedTime(new Date("2026-12-14T07:00:00"));
-await p.goto(base + "/bienvenida"); await p.evaluate(() => { localStorage.setItem("cfg", JSON.stringify({ onboarded: true, trato: "tu", habits: [["agua", "Beber agua"], ["estudio", "Estudio"], ["lectura", "Lectura"]], setup: { videos: true, revisado: "2026-12-13" } }));
+await p.goto(base + "/bienvenida"); await p.evaluate(() => { localStorage.setItem("cfg", JSON.stringify({ onboarded: true, permiso: { v: "2026-12-25", at: "2026-12-25" }, trato: "tu", habits: [["agua", "Beber agua"], ["estudio", "Estudio"], ["lectura", "Lectura"]], setup: { videos: true, revisado: "2026-12-13" } }));
   localStorage.setItem("exams:e1", JSON.stringify({ subject: "Historia", title: "Global", date: "2027-01-15", topics: [{ id: "a", name: "La Restauración" }, { id: "b", name: "La Ilustración" }] })); });
 // sin elegirla no aparece nada nuevo
 await p.goto(base + "/?p=manana"); await p.getByText("0 de 1").waitFor(); await p.goto(base + "/?p=noche"); await p.getByText("0 de 5").waitFor();

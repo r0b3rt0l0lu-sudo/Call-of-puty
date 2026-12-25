@@ -25,3 +25,8 @@ Sin un servidor de correo propio, Supabase solo entrega a los miembros del equip
 3. Prueba con un correo que no sea del equipo: crear cuenta, pedir el enlace, abrirlo y elegir otra contraseña.
 
 Prueba automática con Supabase simulado: `e2e/acceso.mjs` (instrucciones en su cabecera).
+
+## Página legal y permisos
+1. En Vercel añade `LEGAL_RESPONSABLE`, `LEGAL_CORREO` y `LEGAL_REGION` (dónde está la base de datos de Supabase) y vuelve a desplegar. Nunca en el código: el repositorio es público.
+2. `/permiso` aparece una vez a cada persona, también a quien ya tenía cuenta. Sin el permiso de IA el servidor responde 403 y no llama a Claude.
+3. Si cambia para qué se usan los datos o quién los recibe, actualiza `/legal` y `PERMISO_V` (packages/core/src/config/permiso.ts): el permiso se vuelve a pedir a todos.

@@ -12,7 +12,7 @@ async function visita(resp = {}) {
   const p = await (await b.newContext({ viewport: { width: 400, height: 860 }, deviceScaleFactor: 2, serviceWorkers: "block" })).newPage(), hechas = [];
   await p.route("https://fake.supabase.co/**", (r) => {
     const q = r.request(), u = new URL(q.url()), k = `${q.method()} ${u.pathname}`; if (q.method() !== "OPTIONS") hechas.push({ k, u, body: q.postDataJSON?.() });
-    const [status, json] = resp[k] ?? (k === "GET /auth/v1/user" || k === "PUT /auth/v1/user" ? [200, user] : k === "GET /rest/v1/profiles" ? [200, [{ config: { onboarded: true } }]] : k === "GET /auth/v1/settings" ? [200, { external: {} }] : k.startsWith("GET /rest") ? [200, []] : [200, {}]);
+    const [status, json] = resp[k] ?? (k === "GET /auth/v1/user" || k === "PUT /auth/v1/user" ? [200, user] : k === "GET /rest/v1/profiles" ? [200, [{ config: { onboarded: true, permiso: { v: "2026-12-25", at: "2026-12-24" } } }]] : k === "GET /auth/v1/settings" ? [200, { external: {} }] : k.startsWith("GET /rest") ? [200, []] : [200, {}]);
     return r.fulfill({ status, json, headers: { "access-control-allow-origin": "*", "access-control-allow-headers": "*", "access-control-allow-methods": "*" } });
   });
   return { p, hechas, foto: (n) => out && p.screenshot({ path: `${out}/${n}.png` }) };

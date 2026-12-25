@@ -1,0 +1,12 @@
+{
+  // Cloudflare Workers. Pasos y variables: docs/cloudflare.md
+  "name": "ritmia",
+  "main": "worker.ts",
+  "compatibility_date": "2026-12-01",
+  "compatibility_flags": ["nodejs_compat"],
+  // Con esta lista, lo que no esté en ella nunca llega a worker.ts (worker.test.ts lo comprueba).
+  "assets": { "directory": "out", "binding": "ASSETS", "not_found_handling": "404-page", "run_worker_first": ["/api/*", "/.well-known/*", "/tutoriales/*.mp4"] },
+  "triggers": { "crons": ["0 * * * *"] },
+  "keep_vars": true, // las variables puestas en el panel no se borran al publicar
+  "observability": { "enabled": false } // sin registros de peticiones guardados
+}

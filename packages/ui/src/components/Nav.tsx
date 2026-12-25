@@ -18,7 +18,7 @@ export default function Nav() {
   // Las secciones que no son pestaña (Progreso, Ajustes…) cuelgan de "Más"; las que se abren desde Progreso mantienen la suya
   const en = (r: string) => TABS.findIndex(([h]) => h === r), i = EN_PROGRESO.includes(p) ? en("/progreso") : p === "/coach" && en(p) < 0 && coachEnCrecimiento() ? en("/crecimiento") : en(p), cur = i >= 0 ? i : TABS.length - 1;
   useEffect(() => { if (prev.current !== null && prev.current !== cur) setAnim((a) => ({ dx: (prev.current! - cur) * 100, k: a.k + 1 })); prev.current = cur; }, [cur]);
-  if (["/acceso", "/legal", "/bienvenida", "/eliminar-cuenta", "/onboarding"].includes(p)) return null; // pantallas previas a la app: sin barra de secciones
+  if (["/acceso", "/legal", "/bienvenida", "/eliminar-cuenta", "/onboarding", "/permiso"].includes(p)) return null; // pantallas previas a la app: sin barra de secciones
   return <nav ref={cristal} className="tabs cristal" aria-label="Secciones"><div style={{ ["--n" as string]: TABS.length }}>
     <span key={anim.k} className={"bub" + (anim.k ? " slide" : "")} style={{ ["--i" as string]: cur, ["--dx" as string]: anim.dx + "%" }} aria-hidden />
     {TABS.map(([h, l], n) => <Ir key={h} href={h} va={n > cur ? 1 : -1} aria-current={n === cur ? "page" : undefined}><svg width="24" height="24" viewBox="0 0 24 24" fill={n === cur ? "currentColor" : "none"} stroke="currentColor" strokeWidth="2" strokeLinecap="round" strokeLinejoin="round" aria-hidden><path d={I[h]} /></svg>{l}</Ir>)}
