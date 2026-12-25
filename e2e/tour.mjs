@@ -45,7 +45,7 @@ if (app === "saas") { // entrada en modo demo: día, motivo, objetivo, hábitos 
   await p.getByRole("link", { name: "Ver los vídeos" }).waitFor(); await boton("Ahora no").click();
   // con tres días registrados, Hoy ofrece el onboarding completo; se recorre entero
   await p.evaluate(() => { for (const n of [1, 2, 3]) localStorage.setItem("day:" + new Date(Date.now() - n * 864e5).toLocaleDateString("sv"), '{"habits":{"estudio":true}}'); });
-  await p.goto(base + "/?p=habitos"); await p.getByRole("link", { name: "Empezar" }).click(); await p.getByRole("button", { name: "Seguir" }).click();
+  await p.goto(base + "/?p=habitos"); await p.locator('a.b-fill[href="/medida"]').click(); await p.getByRole("button", { name: "Seguir" }).click();
   // la ocupación ya la dijo al elegir Opositor: y el objetivo, al decir qué le trae: quedan diez
   await p.getByText("Pregunta 1 de 10").waitFor(); await p.getByRole("button", { name: "De tarde" }).click(); await p.getByText("Pregunta 2 de 10").waitFor();
   await p.getByRole("button", { name: "Es suficiente, ver la propuesta" }).click(); await p.getByRole("button", { name: "Aplicar y terminar" }).click(); await p.waitForURL(base + "/"); await p.goto(base + "/medida"); await p.getByRole("button", { name: "Todo sigue igual" }).waitFor();

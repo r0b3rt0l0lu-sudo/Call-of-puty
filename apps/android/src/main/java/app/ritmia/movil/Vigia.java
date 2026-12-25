@@ -52,7 +52,8 @@ public class Vigia extends AccessibilityService {
         return false;
     }
 
-    @Override protected void onServiceConnected() { Reglas.datos(this).registerOnSharedPreferenceChangeListener(cambia); IntentFilter f = new IntentFilter(Intent.ACTION_PACKAGE_ADDED); f.addDataScheme("package"); registerReceiver(instala, f); escucha(); }
+    @Override public void onCreate() { super.onCreate(); Reglas.datos(this).registerOnSharedPreferenceChangeListener(cambia); IntentFilter f = new IntentFilter(Intent.ACTION_PACKAGE_ADDED); f.addDataScheme("package"); registerReceiver(instala, f); }
+    @Override protected void onServiceConnected() { escucha(); }
     @Override public void onDestroy() { unregisterReceiver(instala); Reglas.datos(this).unregisterOnSharedPreferenceChangeListener(cambia); reloj.removeCallbacks(mira); reloj.removeCallbacks(cuenta); super.onDestroy(); }
     @Override public void onInterrupt() { }
 
