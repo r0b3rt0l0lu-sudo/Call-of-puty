@@ -76,6 +76,7 @@ public class Inicio extends Activity {
                     case "borra": Widget.borra(x); break;
                     case "elige": Datos.elige(x, m.getString("lista"), m.getString("app"), m.getBoolean("on")); mandaEstado(); break;
                     case "horario": Datos.horario(x, m.getString("lista"), m.getString("viejo"), m.getString("nuevo")); mandaEstado(); break;
+                    case "tope": Datos.tope(x, m.getString("lista"), m.getString("app"), m.getInt("min")); mandaEstado(); break;
                     case "estado": mandaEstado(); break;
                     case "apps": new Thread(this::mandaApps).start(); break;
                 }

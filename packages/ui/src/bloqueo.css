@@ -65,3 +65,18 @@
 h2:focus{outline:none}
 @media(max-height:560px){.bq-h{min-height:120px}}
 @media(prefers-reduced-motion:reduce){.r2 .bq-d button,.r2 .bq-d button::before{transition:none}}
+
+/* Tiempo al día */
+.tope{display:block;height:8px;margin-top:8px;border-radius:99px;background:var(--s-high);overflow:hidden}
+.tope i{display:block;height:100%;border-radius:99px;background:linear-gradient(90deg,#0079B8,#005A8D);transition:width .5s var(--desliza)}
+.tope.fin i{background:var(--oro)}
+.tp{display:grid;grid-template-columns:52px 1fr 52px;align-items:center;justify-items:center}
+.tp .ob{grid-column:1/-1}
+.tp output{font:750 38px/52px var(--fd);font-stretch:112%;white-space:nowrap}
+.r2 .tp-b{display:grid;place-items:center;width:52px;height:52px;padding:0;border:0;border-radius:50%;background:var(--s-top);color:var(--on);transition:transform .2s var(--sale)}
+.r2 .tp-b:active,.r2 .tp-r button:active{transform:scale(.93)}
+.r2 .tp-b:disabled{opacity:.4}
+.tp-r{display:grid;grid-template-columns:repeat(4,1fr);gap:6px;margin:14px 0 4px}
+.r2 .tp-r button{min-height:46px;padding:0;border:0;border-radius:99px;background:var(--s-top);color:var(--on);font:650 15px/1 var(--font-rf),sans-serif;transition:background .3s,color .3s,transform .2s var(--sale)}
+.r2 .tp-r button[aria-pressed=true]{background:#005A8D;color:#fff}
+@media(prefers-reduced-motion:reduce){.tope i,.r2 .tp-b,.r2 .tp-r button{transition:none}}

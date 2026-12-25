@@ -15,7 +15,7 @@
     <style name="Entrada" parent="android:Theme.Material.Light.NoActionBar"><item name="android:windowBackground">@color/cielo</item></style>
     <string name="bloqueo">Bloqueo</string>
     <string name="bloqueo_largo">Bloquear Reels y apps</string>
-    <string name="vigia">Cierra los Reels, los Shorts y las apps que usted elija, solo en el horario que usted ponga. Mira qué pantalla está abierta en esas apps y, en el navegador, la dirección de la página. No lee mensajes ni contraseñas, no guarda nada y no envía nada.</string>
+    <string name="vigia">Cierra los Reels, los Shorts y las apps que usted elija, en el horario que usted ponga o al agotar su tiempo del día. Mira qué pantalla está abierta en esas apps y, en el navegador, la dirección de la página. No lee mensajes ni contraseñas, solo guarda en el móvil los minutos de uso de hoy y no envía nada.</string>
     <color name="f1">#A6D8F1</color>
     <color name="f2">#F4F8F3</color>
     <color name="f3">#E2C16F</color>

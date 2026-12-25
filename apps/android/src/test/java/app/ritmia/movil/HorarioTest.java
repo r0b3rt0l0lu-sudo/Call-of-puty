@@ -30,6 +30,13 @@ public class HorarioTest {
         assertEquals("hasta mañana a la 1:00", Horario.diceHasta(m(2, 20, 0), m(3, 1, 0)));
         assertEquals("hasta el lunes a las 9:00", Horario.diceHasta(m(4, 20, 0), m(0, 9, 0)));
     }
+    @Test public void trasAgotarElTiempo() {
+        assertEquals(m(3, 0, 0), Horario.trasMedianoche(Collections.singletonList(trabajo), m(2, 10, 0))); // acaba el horario, pero no la pausa
+        assertEquals(m(3, 7, 0), Horario.trasMedianoche(Arrays.asList(trabajo, noche), m(2, 10, 0)));
+        assertEquals(0, Horario.trasMedianoche(Collections.emptyList(), m(6, 23, 59)));
+        assertEquals("hasta medianoche", Horario.diceHasta(m(6, 20, 0), 0));
+        assertEquals("hasta el jueves a las 0:00", Horario.diceHasta(m(0, 20, 0), m(3, 0, 0)));
+    }
     @Test public void vaYVuelve() {
         assertEquals("31,540,840", Horario.lee("31,540,840").toString());
         assertThrows(IllegalArgumentException.class, () -> Horario.lee("0,540,840"));

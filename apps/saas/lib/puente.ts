@@ -15,7 +15,7 @@ const manda = (o: object) => puerto()?.postMessage(JSON.stringify(o));
 // Bloqueo: Android guarda y decide; aquí llega su estado y salen los cambios. Las apps instaladas llegan por tandas, porque un mensaje no puede ser muy grande.
 let bq: Estado | null = null, instaladas: App[] = [], alLlegar: ((l: App[]) => void) | null = null;
 const abre = (que: string) => { location.href = `intent://${que}#Intent;scheme=ritmia;package=app.ritmia.movil;end`; };
-export const android: Android = { elige: (lista, app, on) => manda({ t: "elige", lista, app, on }), horario: (lista, viejo, nuevo) => manda({ t: "horario", lista, viejo, nuevo }), pideApps: (f) => { instaladas = []; alLlegar = f; manda({ t: "apps" }); }, permiso: () => abre("ajustes/permiso"), ficha: () => abre("ajustes/ficha") };
+export const android: Android = { elige: (lista, app, on) => manda({ t: "elige", lista, app, on }), horario: (lista, viejo, nuevo) => manda({ t: "horario", lista, viejo, nuevo }), tope: (lista, app, min) => manda({ t: "tope", lista, app, min }), pideApps: (f) => { instaladas = []; alLlegar = f; manda({ t: "apps" }); }, permiso: () => abre("ajustes/permiso"), ficha: () => abre("ajustes/ficha") };
 /** La pantalla de Bloqueo que va dentro de la app, por si la conexión falla. */
 export const abreBloqueo = () => abre("bloqueo");
 const oyeEstado = (f: () => void) => {

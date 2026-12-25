@@ -1,19 +1,20 @@
 "use client";
-// Bloqueo: qué se pausa y a qué horas. Es la misma pantalla dentro de Ritmia (apps/saas/app/bloqueo) y en la app de Android sin conexión (apps/android/web); quien guarda y decide es siempre Android.
+// Bloqueo: qué se pausa, a qué horas y tras cuánto uso. Es la misma pantalla dentro de Ritmia (apps/saas/app/bloqueo) y en la app de Android sin conexión (apps/android/web); quien guarda y decide es siempre Android.
 import { useEffect, useRef, useState } from "react";
-import { ud } from "@midia/core";
+import { duracion, ud } from "@midia/core";
 import Cristal from "./Cristal";
 import Interruptor from "./Interruptor";
 import Objeto3D from "./Objeto3D";
 import { refracta } from "../lib/refraccion";
 
 export type Franja = { id: string; dias: number; de: number; a: number; activa: boolean };
-export type App = { id: string; n: string; i?: string; web?: string };
-export type Lista = { on: App[]; horas: Franja[]; hasta: string | null; parte: number; falta: number };
+export type App = { id: string; n: string; i?: string; web?: string; /** Minutos al día (0, sin tope), segundos usados hoy y si se han agotado. */ tope?: number; uso?: number; fin?: boolean };
+type Pausa = { hasta: string | null; parte: number; falta: number };
+export type Lista = Pausa & { on: App[]; horas: Franja[]; /** La pausa de las apps que han agotado su tiempo. No está en la app 1.5, que no lo cuenta. */ tras?: Pausa };
 export type Cual = "reels" | "apps";
 export type Estado = { permiso: boolean; dia: number; minuto: number; reels: Lista; apps: Lista; /** Instagram y YouTube, si están instaladas, estén elegidas o no. */ cortos: App[] };
 /** Lo que se le pide a Android. Los cambios no devuelven nada: el estado nuevo llega por `e`. */
-export type Android = { elige(l: Cual, app: string, on: boolean): void; horario(l: Cual, viejo: string, nuevo: string): void; /** Llama a `f` con las apps instaladas; puede hacerlo varias veces, cada una con más. */ pideApps(f: (l: App[]) => void): void; permiso(): void; ficha(): void; /** Solo donde no hay barra de secciones. */ sal?(): void };
+export type Android = { elige(l: Cual, app: string, on: boolean): void; horario(l: Cual, viejo: string, nuevo: string): void; /** 0 lo quita. */ tope(l: Cual, app: string, min: number): void; /** Llama a `f` con las apps instaladas; puede hacerlo varias veces, cada una con más. */ pideApps(f: (l: App[]) => void): void; permiso(): void; ficha(): void; /** Solo donde no hay barra de secciones. */ sal?(): void };
 
 export const YT = "com.google.android.youtube";
 const IG = "com.instagram.android", DIAS = [["L", "Lunes"], ["M", "Martes"], ["X", "Miércoles"], ["J", "Jueves"], ["V", "Viernes"], ["S", "Sábado"], ["D", "Domingo"]];
@@ -37,7 +38,7 @@ function Riel({ l, e }: { l: Lista; e: Estado }) {
 function Horas({ l, e, abre }: { l: Lista; e: Estado; abre: (f: Franja | null) => void }) {
   return <section className="panel"><h2>Horario</h2><p className="lb">Las pausas de hoy. La marca dorada es la hora actual.</p><Riel l={l} e={e} />
     <div className="franjas">{l.horas.map((f) => <button key={f.id} type="button" className="ar fila" onClick={() => abre(f)}><Objeto3D kind={f.a <= f.de && f.de !== f.a ? "luna" : "sol"} level={f.activa ? 1 : 0} size={56} /><span className="ar-t"><b>{diceDias(f.dias)}</b><span className="lb">{diceHoras(f.de, f.a)}{f.activa ? ". Ahora" : ""}</span></span><Linea d={DER} /></button>)}
-      {!l.horas.length && <p className="lb" style={{ padding: "16px 20px 0" }}>Sin horario no se bloquea nada.</p>}</div>
+      {!l.horas.length && <p className="lb" style={{ padding: "16px 20px 0" }}>No hay pausas por horario.</p>}</div>
     <button type="button" className="b b-tonal" onClick={() => abre(null)}>Añadir horario</button></section>;
 }
 
@@ -63,42 +64,68 @@ function HojaApps({ on, pide, elige, cierra }: { on: App[]; pide: Android["pideA
 }
 
 const HojaPermiso = ({ android, cierra }: { android: Android; cierra: () => void }) => <Cristal label="Permiso de accesibilidad" cierra="Ahora no" onClose={cierra}><h2>Permiso de accesibilidad</h2>
-  <p className="bd">Ritmia lo necesita para saber qué pantalla está abierta y cerrarla. Recibe avisos de las apps que {ud("usted elija", "tú elijas")} aquí y, si tienen web, también del navegador, donde lee la dirección de la página abierta. No lee mensajes ni contraseñas, no guarda lo que ve y no lo envía a nadie.</p>
+  <p className="bd">Ritmia lo necesita para saber qué pantalla está abierta y cerrarla. Recibe avisos de las apps que {ud("usted elija", "tú elijas")} aquí y, si tienen web, también del navegador, donde lee la dirección de la página abierta. No lee mensajes ni contraseñas. Solo guarda, en este móvil, los minutos de uso de hoy, y no envía nada a nadie.</p>
   <p className="bd">{ud("En Ajustes, busque «Bloqueo de Ritmia» y actívelo.", "En Ajustes, busca «Bloqueo de Ritmia» y actívalo.")} A veces está en «Aplicaciones instaladas».</p>
   <details className="mas"><summary>Android dice que está restringido</summary><p>{ud("Abra la ficha de la app, toque los tres puntos de arriba y elija «Permitir ajustes restringidos». Después vuelva a intentarlo.", "Abre la ficha de la app, toca los tres puntos de arriba y elige «Permitir ajustes restringidos». Después vuelve a intentarlo.")}</p><button type="button" className="b b-out" onClick={() => android.ficha()}>Abrir la ficha de la app</button></details>
   <button type="button" className="b" onClick={() => { cierra(); android.permiso(); }}>Aceptar y abrir Ajustes</button></Cristal>;
 
+/** Para la pantalla de pausa de Android. */
+export const gastado = (a: App) => `${ud("Ha usado", "Has usado")} ${duracion(a.tope!)} hoy.`;
+/** El tiempo de hoy de cada app elegida. */
+function Topes({ l, cual, abre }: { l: Lista; cual: Cual; abre: (a: App) => void }) {
+  return <section className="panel"><h2>Tiempo al día</h2><p className="lb">Al agotarlo, se bloquea hasta medianoche.</p>
+    <div className="franjas">{l.on.map((a) => { const t = a.tope ?? 0, u = Math.min(t, ((a.uso ?? 0) / 60) | 0); return <button key={a.id} type="button" className="ar fila" onClick={() => abre(a)}><Icono a={a} /><span className="ar-t"><b>{nombre(cual, a)}</b><span className="lb">{!t ? "Sin límite" : a.fin ? `${mayus(duracion(t))}. Agotado` : `${u ? duracion(u) : "0 min"} de ${duracion(t)}`}</span>{t > 0 && <span className={"tope" + (a.fin ? " fin" : "")} aria-hidden><i style={{ width: `${Math.min(100, (a.uso ?? 0) / t / 0.6)}%` }} /></span>}</span><Linea d={DER} /></button>; })}</div></section>;
+}
+
+const RATOS = [15, 30, 60, 120], salto = (m: number, s: 1 | -1) => Math.max(5, Math.min(720, m + s * (m + (s < 0 ? -1 : 0) < 60 ? 5 : 15)));
+function HojaTope({ a, n, guarda, cierra }: { a: App; n: string; guarda: (min: number) => void; cierra: () => void }) {
+  const [m, setM] = useState(a.tope || 30), usado = ((a.uso ?? 0) / 60) | 0;
+  const mas = (s: 1 | -1) => <button type="button" className="tp-b" aria-label={s > 0 ? "Más tiempo" : "Menos tiempo"} disabled={salto(m, s) === m} onClick={() => setM(salto(m, s))}><Linea d={s > 0 ? "M5 12h14M12 5v14" : "M5 12h14"} /></button>;
+  return <Cristal label={`Tiempo al día de ${n}`} cierra="Cancelar" onClose={cierra}><h2>{n} al día</h2>
+    <div className="tp"><Objeto3D kind="reloj" level={Math.max(0.06, 1 - usado / m)} size={132} />{mas(-1)}<output aria-live="polite">{duracion(m)}</output>{mas(1)}</div>
+    <div className="tp-r" role="group" aria-label="Tiempos habituales">{RATOS.map((r) => <button key={r} type="button" aria-pressed={r === m} onClick={() => setM(r)}>{duracion(r)}</button>)}</div>
+    <p className="bd">Solo cuenta mientras está en pantalla{a.web || a.id === IG || a.id === YT ? ", también en el navegador" : ""}.{usado >= m ? ` Hoy ya lleva ${duracion(usado)}: se bloqueará al guardar.` : usado ? ` Hoy lleva ${duracion(usado)}.` : ""}</p>
+    <div className="bq-f">{!!a.tope && <button type="button" className="b bq-q" onClick={() => guarda(0)}>Quitar</button>}<button type="button" className="b" onClick={() => guarda(m)}>Guardar</button></div></Cristal>;
+}
+
+/** Lo que está en pausa de una lista: todo durante su horario; fuera de él, lo que ha agotado su tiempo. */
+const pausa = (l: Lista): (Pausa & { apps: App[] }) | null => { if (l.hasta && l.on.length) return { ...l, apps: l.on }; const fin = l.on.filter((a) => a.fin); return fin.length ? { ...l.tras!, apps: fin } : null; };
 /** Qué está en pausa o qué falta, en una frase para Hoy. */
 export function resumen(e: Estado): { t: string; d: string; lv: number; /** Lo que está en pausa. */ apps: App[] } {
-  const en = (["reels", "apps"] as const).filter((k) => e[k].on.length), ya = e.permiso ? en.filter((k) => e[k].hasta) : [], cortos = nombreCortos(e);
+  const en = (["reels", "apps"] as const).filter((k) => e[k].on.length), ya = e.permiso ? en.flatMap((k) => { const x = pausa(e[k]); return x ? [{ k, x }] : []; }) : [];
   if (!en.length) return { t: "Bloqueo", d: ud("Elija qué apps y vídeos cortos pausar", "Elige qué apps y vídeos cortos pausar"), lv: 0.12, apps: [] };
   if (!e.permiso) return { t: "Bloqueo", d: "Falta un permiso para que funcione", lv: 0.12, apps: [] };
-  if (!ya.length) return { t: "Bloqueo", d: "Nada en pausa ahora", lv: 0.12, apps: [] };
-  const l = e[ya[0]], igual = ya.every((k) => e[k].hasta === l.hasta), nom = (k: Cual) => (k === "apps" ? (e.apps.on.length === 1 ? e.apps.on[0].n : `${e.apps.on.length} apps`) : cortos);
-  return { t: (ya.length > 1 ? `${nom("reels").replace(" y ", ", ")} y ${nom("apps")}` : nom(ya[0])) + " en pausa", d: igual ? mayus(l.hasta!) : ya.map((k) => `${nom(k)}, ${e[k].hasta}`).join(". "), lv: Math.max(0.12, l.parte), apps: [...new Map(ya.flatMap((k) => e[k].on).map((a) => [a.id, a])).values()] };
+  if (!ya.length) {
+    const [q] = en.flatMap((k) => e[k].on.filter((a) => a.tope && a.uso).map((a) => ({ n: nombre(k, a), m: Math.ceil(a.tope! - a.uso! / 60) }))).sort((a, b) => a.m - b.m); // a la que menos le queda, de las usadas hoy
+    return { t: "Bloqueo", d: q ? `${q.m === 1 ? "Queda" : "Quedan"} ${duracion(q.m)} de ${q.n} por hoy` : "Nada en pausa ahora", lv: 0.12, apps: [] };
+  }
+  const { x } = ya[0], igual = ya.every((y) => y.x.hasta === x.hasta), nom = (y: (typeof ya)[number]) => (y.k === "reels" ? nombreCortos(y.x.apps) : nombreApps(y.x.apps));
+  return { t: (ya.length > 1 ? `${nom(ya[0]).replace(" y ", ", ")} y ${nom(ya[1])}` : nom(ya[0])) + " en pausa", d: igual ? mayus(x.hasta!) : ya.map((y) => `${nom(y)}, ${y.x.hasta}`).join(". "), lv: Math.max(0.12, x.parte), apps: [...new Map(ya.flatMap((y) => y.x.apps).map((a) => [a.id, a])).values()] };
 }
-const nombreCortos = (e: Estado) => (e.reels.on.length > 1 ? "Reels y Shorts" : e.reels.on[0]?.id === YT ? "Shorts" : "Reels");
+const nombre = (k: Cual, a: App) => (k === "apps" ? a.n : a.id === YT ? "Shorts" : "Reels");
+const nombreCortos = (l: App[]) => (l.length > 1 ? "Reels y Shorts" : l[0]?.id === YT ? "Shorts" : "Reels"), nombreApps = (l: App[]) => (l.length === 1 ? l[0].n : `${l.length} apps`);
 
 export default function Bloqueo({ e, android }: { e: Estado; android: Android }) {
-  const [p, setP] = useState(0), [hoja, setHoja] = useState<"permiso" | "apps" | { f: Franja | null } | null>(null), barra = useRef<HTMLDivElement>(null);
+  const [p, setP] = useState(0), [hoja, setHoja] = useState<"permiso" | "apps" | { f: Franja | null } | { a: App } | null>(null), barra = useRef<HTMLDivElement>(null);
   useEffect(() => refracta(barra.current!), []);
-  const cual: Cual = p ? "apps" : "reels", l = e[cual], hay = l.on.length > 0, enPausa = e.permiso && hay && !!l.hasta, que = p ? "Apps en pausa" : nombreCortos(e) + " en pausa";
+  const cual: Cual = p ? "apps" : "reels", l = e[cual], hay = l.on.length > 0, x = e.permiso ? pausa(l) : null, topes = l.on.some((a) => a.tope), horas = l.horas.length > 0;
   const elige = (id: string, on: boolean) => { android.elige(cual, id, on); if (on && !e.permiso && !p) setHoja("permiso"); }, cierra = () => setHoja(null);
   const corto = (id: string, n: string, donde: string, o: string) => { const on = e.reels.on.some((a) => a.id === id); return <div className={"hcell" + (on ? " on" : "")}><button type="button" role="switch" aria-checked={on} className="hobj" onClick={() => elige(id, !on)}><Objeto3D kind={o} level={on ? 1 : 0} size={104} inv={on} /><b>{n}</b><small>{donde}</small></button><span className={"sw" + (on ? " on" : "")} style={{ ["--p" as string]: on ? 1 : 0 }} aria-hidden><i /></span>{e.cortos.filter((a) => a.id === id).map((a) => <Icono key={id} a={a} />)}</div>; };
   return <main className="bq"><header className="dh">{android.sal && <button type="button" className="ib" aria-label="Cerrar Bloqueo" onClick={() => android.sal!()}><Linea d={IZQ} /></button>}<span className="ti">Bloqueo</span></header>
-    <div className="bq-h"><div aria-live="polite"><h1 className="hl">{!e.permiso ? "Falta un permiso" : enPausa ? que : hay ? "Nada en pausa ahora" : p ? ud("Elija qué apps pausar", "Elige qué apps pausar") : ud("Elija qué vídeos pausar", "Elige qué vídeos pausar")}</h1>
-      <p className="bd">{!e.permiso ? "Sin él, Android no deja cerrar otras apps." : enPausa ? <>{mayus(l.hasta!)}{l.falta > 0 && <><br />{quedan(l.falta)}</>}</> : hay ? "Se activará solo a su hora." : ud("Solo se cierran en el horario que usted ponga.", "Solo se cierran en el horario que tú pongas.")}</p>
+    <div className="bq-h"><div aria-live="polite"><h1 className="hl">{!e.permiso ? "Falta un permiso" : x ? (p ? nombreApps : nombreCortos)(x.apps) + " en pausa" : hay ? "Nada en pausa ahora" : p ? ud("Elija qué apps pausar", "Elige qué apps pausar") : ud("Elija qué vídeos pausar", "Elige qué vídeos pausar")}</h1>
+      <p className="bd">{!e.permiso ? "Sin él, Android no deja cerrar otras apps." : x ? <>{mayus(x.hasta!)}{x.falta > 0 && <><br />{quedan(x.falta)}</>}</> : hay ? (horas && topes ? "Se activará a su hora o al agotar el tiempo." : topes ? "Se activará al agotar el tiempo del día." : horas ? "Se activará solo a su hora." : l.tras ? ud("Ponga un horario o un tiempo al día.", "Pon un horario o un tiempo al día.") : ud("Ponga un horario.", "Pon un horario.")) : l.tras ? "Por horario, por tiempo de uso o por ambos." : ud("Solo se cierran en el horario que usted ponga.", "Solo se cierran en el horario que tú pongas.")}</p>
       {!e.permiso && <button type="button" className="b" onClick={() => setHoja("permiso")}>Dar permiso</button>}</div>
-      <Objeto3D kind="candado" level={enPausa ? Math.max(0.12, l.parte) : 0} size={148} /></div>
+      <Objeto3D kind="candado" level={x ? Math.max(0.12, x.parte) : 0} size={148} /></div>
     <div ref={barra} className="partes cristal" role="group" aria-label="Qué se bloquea" style={{ ["--i" as string]: p }}><span className="bub" aria-hidden />
       {([["claqueta", "Reels y Shorts", "reels"], ["movil", "Apps enteras", "apps"]] as const).map(([o, t, k], i) => <button key={k} type="button" aria-pressed={p === i} onClick={() => { setP(i); scrollTo({ top: 0, behavior: "smooth" }); }}><Objeto3D kind={o} level={e[k].on.length ? 1 : 0} size={46} inv={p === i} />{t}</button>)}</div>
     <div className="parte"><div key={p} style={{ ["--ir" as string]: p ? 1 : -1 }}>
       {p ? <section className="panel"><h2>Apps enteras</h2>
-        {hay ? <><p className="lb">No se podrán abrir en su horario, tampoco su web en el navegador.</p><div className="bq-a">{l.on.map((a) => <div key={a.id} className="ar"><Icono a={a} /><span className="ar-t"><b>{a.n}</b>{a.web && <span className="lb">También {a.web}</span>}</span><Interruptor on label={a.n} onChange={() => elige(a.id, false)} /></div>)}</div></>
-          : <div className="bq-v"><Objeto3D kind="movil" level={0} size={92} /><p className="bd">{ud("Todavía no hay ninguna. Las que elija no se podrán abrir en su horario.", "Todavía no hay ninguna. Las que elijas no se podrán abrir en su horario.")}</p></div>}
+        {hay ? <><p className="lb">Durante la pausa no se podrán abrir, tampoco su web en el navegador.</p><div className="bq-a">{l.on.map((a) => <div key={a.id} className="ar"><Icono a={a} /><span className="ar-t"><b>{a.n}</b>{a.web && <span className="lb">También {a.web}</span>}</span><Interruptor on label={a.n} onChange={() => elige(a.id, false)} /></div>)}</div></>
+          : <div className="bq-v"><Objeto3D kind="movil" level={0} size={92} /><p className="bd">{ud("Todavía no hay ninguna. Las que elija no se podrán abrir durante la pausa.", "Todavía no hay ninguna. Las que elijas no se podrán abrir durante la pausa.")}</p></div>}
         <button type="button" className="b b-tonal" style={{ width: "100%", marginTop: 16 }} onClick={() => setHoja("apps")}>{hay ? "Cambiar apps" : "Elegir apps"}</button></section>
         : <><div className="hgrid">{corto(IG, "Reels", "Instagram", "carrete")}{corto(YT, "Shorts", "YouTube", "corto")}</div><section className="panel"><p className="lb">Se cierra solo el vídeo corto, {ud("también el que le manden por mensaje o abra en el navegador.", "también el que te manden por mensaje o abras en el navegador.")} El resto sigue funcionando.</p></section></>}
+      {hay && l.tras && <Topes l={l} cual={cual} abre={(a) => setHoja({ a })} />}
       <Horas l={l} e={e} abre={(f) => setHoja({ f })} /></div></div>
-    {hoja === "permiso" ? <HojaPermiso android={android} cierra={cierra} /> : hoja === "apps" ? <HojaApps on={e.apps.on} pide={android.pideApps} elige={elige} cierra={() => { cierra(); if (e.apps.on.length && !e.permiso) setTimeout(() => setHoja("permiso")); }} /> : hoja && <HojaHoras f={hoja.f} cierra={cierra} guarda={(n) => { android.horario(cual, hoja.f?.id ?? "", n); cierra(); }} />}
+    {hoja === "permiso" ? <HojaPermiso android={android} cierra={cierra} /> : hoja === "apps" ? <HojaApps on={e.apps.on} pide={android.pideApps} elige={elige} cierra={() => { cierra(); if (e.apps.on.length && !e.permiso) setTimeout(() => setHoja("permiso")); }} /> : hoja && "a" in hoja ? <HojaTope a={hoja.a} n={nombre(cual, hoja.a)} cierra={cierra} guarda={(m) => { android.tope(cual, hoja.a.id, m); cierra(); }} /> : hoja && <HojaHoras f={hoja.f} cierra={cierra} guarda={(n) => { android.horario(cual, hoja.f?.id ?? "", n); cierra(); }} />}
   </main>;
 }

@@ -11,11 +11,13 @@ function deAndroid([ini, ICONOS]) {
   const APPS = [["cal", "Calendario"], ["fb", "Facebook", "facebook.com"], ["juego", "Juego de cartas"], ["mapas", "Mapas"], ["nf", "Netflix", "netflix.com"], ["tk", "TikTok", "tiktok.com"], ["x", "X", "x.com"], ["com.instagram.android", "Instagram"], ["com.google.android.youtube", "YouTube"]].map(([id, n, web]) => ({ id, n, i: icono(ICONOS[id]), web }));
   const franja = (s) => s.split(",").map(Number), hora = (m) => `${(m % DIA / 60) | 0}:${String(m % 60).padStart(2, "0")}`;
   const cubre = (l, m) => l.some((s) => { const [d, de, a] = franja(s), dura = a > de ? a - de : a - de + DIA; return [0, 1, 2, 3, 4, 5, 6].some((i) => d >> i & 1 && mod(m - i * DIA - de, SEM) < dura); });
-  const G = JSON.parse(sessionStorage.getItem(CLAVE)) ?? { permiso: true, reels: ["com.instagram.android", "com.google.android.youtube"], apps: [], horas: { reels: ["31,540,840", "127,1320,420"], apps: ["31,540,840", "127,1320,420"] }, ...ini };
+  const G = JSON.parse(sessionStorage.getItem(CLAVE)) ?? { permiso: true, reels: ["com.instagram.android", "com.google.android.youtube"], apps: [], horas: { reels: ["31,540,840", "127,1320,420"], apps: ["31,540,840", "127,1320,420"] }, topes: {}, uso: {}, ...ini };
   const lista = (k, m) => {
-    const h = G.horas[k], on = G[k].map((id) => APPS.find((a) => a.id === id) ?? { id, n: id }); let hasta = null, parte = 0, falta = 0;
-    if (cubre(h, m)) { let f = 1, i = 1; while (cubre(h, mod(m + f, SEM))) f++; while (cubre(h, mod(m - i, SEM))) i++; const fin = mod(m + f, SEM), d = mod(((fin / DIA) | 0) - ((m / DIA) | 0), 7); falta = f; parte = i / (i + f); hasta = d === 0 ? `hasta las ${hora(fin)}` : `hasta mañana a las ${hora(fin)}`; }
-    return { on, hasta, parte, falta, horas: h.map((s) => { const [dias, de, a] = franja(s); return { id: s, dias, de, a, activa: cubre([s], m) }; }).sort((x, y) => x.de - y.de) };
+    const h = G.horas[k], on = G[k].map((id) => ({ ...(APPS.find((a) => a.id === id) ?? { id, n: id }) })); let hasta = null, parte = 0, falta = 0;
+    if (cubre(h, m)) { let f = 1, i = 1; while (cubre(h, mod(m + f, SEM))) f++; while (cubre(h, mod(m - i, SEM))) i++; const fin = mod(m + f, SEM), d = mod(((fin / DIA) | 0) - ((m / DIA) | 0), 7); falta = f; parte = i / (i + f); hasta = d === 0 ? `hasta las ${hora(fin)}` : fin % DIA === 0 ? "hasta medianoche" : `hasta mañana a las ${hora(fin)}`; }
+    let z = ((m / DIA | 0) + 1) * DIA; const med = z; while (cubre(h, z % SEM)) z++;
+    on.forEach((a) => { a.tope = G.topes[k + a.id] ?? 0; a.uso = G.uso[k + a.id] ?? 0; a.fin = a.tope > 0 && a.uso >= a.tope * 60; });
+    return { on, tras: { hasta: z === med ? "hasta medianoche" : `hasta mañana a las ${hora(z)}`, falta: z - m, parte: (m % DIA) / (m % DIA + z - m) }, hasta, parte, falta, horas: h.map((s) => { const [dias, de, a] = franja(s); return { id: s, dias, de, a, activa: cubre([s], m) }; }).sort((x, y) => x.de - y.de) };
   };
   const estado = () => { sessionStorage.setItem(CLAVE, JSON.stringify(G)); const d = new Date(), dia = (d.getDay() + 6) % 7, minuto = d.getHours() * 60 + d.getMinutes(), m = dia * DIA + minuto; return { permiso: G.permiso, dia, minuto, cortos: APPS.slice(-2), reels: lista("reels", m), apps: lista("apps", m) }; };
   if (location.pathname === "/__parada") { const id = q.get("app"), e = { ...estado(), oscuro: false, app: { ...(APPS.find((a) => a.id === id) ?? { id, n: id }), lista: q.get("lista") ?? "reels", nav: q.has("nav") } }; window.Android = { estado: () => JSON.stringify(e), sal() {}, sigue() {}, ritmia() {} }; return; }
@@ -24,7 +26,8 @@ function deAndroid([ini, ICONOS]) {
     if (m.t === "hola") dice({ puestos: [] }); if (m.t === "apps") dice({ apps: APPS.slice(0, -2) });
     if (m.t === "elige") { G[k] = G[k].filter((x) => x !== m.app); if (m.on) G[k].push(m.app); }
     if (m.t === "horario") { G.horas[k] = G.horas[k].filter((s) => s !== m.viejo); if (m.nuevo) G.horas[k].push(m.nuevo); }
-    if (["elige", "horario", "estado"].includes(m.t)) dice({ estado: estado() }); } };
+    if (m.t === "tope") G.topes[k + m.app] = m.min;
+    if (["elige", "horario", "tope", "estado"].includes(m.t)) dice({ estado: estado() }); } };
   // el botón que abre los Ajustes de Android: aquí el permiso queda dado
   window.navigation?.addEventListener("navigate", (e) => { if (!e.destination.url.startsWith("intent:")) return; e.preventDefault(); if (e.destination.url.includes("ajustes/permiso")) { G.permiso = true; dice({ estado: estado() }); } });
 }

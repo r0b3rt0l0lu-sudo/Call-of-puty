@@ -18,7 +18,7 @@ public class Parada extends Pantalla {
     @Override void sal() { startActivity(new Intent(Intent.ACTION_MAIN).addCategory(Intent.CATEGORY_HOME).addFlags(Intent.FLAG_ACTIVITY_NEW_TASK)); finish(); }
     /** Una pestaña nueva: la bloqueada sigue delante en el navegador y, sin esto, no se podría usar para nada más. */
     @Override void sigue() {
-        if (Reglas.enHorario(this, lista())) {
+        if (Reglas.bloquea(this, lista(), getIntent().getStringExtra(APP))) {
             Vigia.tregua = SystemClock.uptimeMillis() + 3000;
             try { startActivity(new Intent(Intent.ACTION_VIEW, Uri.parse("https://www.google.com")).addCategory(Intent.CATEGORY_BROWSABLE).setPackage(getIntent().getStringExtra(WEB)).addFlags(Intent.FLAG_ACTIVITY_NEW_TASK)); } catch (ActivityNotFoundException e) { sal(); return; }
         }

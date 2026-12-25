@@ -34,11 +34,14 @@ final class Horario implements Comparable<Horario> {
         for (int i = 1; i <= SEMANA; i++) if (!cubre(l, (m - i + SEMANA) % SEMANA)) return (m - i + 1 + SEMANA) % SEMANA;
         return -1;
     }
+    /** Lo mismo cuando se ha agotado el tiempo del día: hasta medianoche, o más si entonces empieza o sigue una franja. */
+    static int trasMedianoche(Collection<Horario> l, int m) { int z = (m / DIA + 1) * DIA % SEMANA; return cubre(l, z) ? hasta(l, z) : z; }
     static String hora(int m) { return m % DIA / 60 + ":" + (m % 60 < 10 ? "0" : "") + m % 60; }
-    /** «hasta las 14:00», «hasta mañana a las 7:00», «hasta el lunes a las 9:00». */
+    /** «hasta las 14:00», «hasta medianoche», «hasta mañana a las 7:00», «hasta el lunes a las 9:00». */
     static String diceHasta(int m, int fin) {
         if (fin < 0) return "siempre";
         int faltan = Math.floorMod(fin / DIA - m / DIA, 7);
+        if (faltan == 1 && fin % DIA == 0) return "hasta medianoche";
         String h = (fin % DIA / 60 == 1 ? "la " : "las ") + hora(fin);
         return faltan == 0 && fin > m ? "hasta " + h : faltan == 1 ? "hasta mañana a " + h : "hasta el " + NOMBRES[fin / DIA] + " a " + h;
     }
