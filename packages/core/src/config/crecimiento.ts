@@ -22,6 +22,7 @@ export const GUIAS: Guia[] = [
   { id: "escrito", r: "am", serie: true, o: "lapiz", t: "El día por escrito", de: "La rutina del creador de Ritmia", g: 1, dura: "10 min", que: "Escribir cómo se quiere que sea el día y ponerse un objetivo sobre cada cosa que se evita. Por la noche se comprueba con «Balance del día».", pasos: [
       p("plan", "libro", "Escribir el día", "Con las propias palabras, y cuánto se quiere estudiar o trabajar."),
       p("metas", "escudo", "Un objetivo para cada personalidad", "Qué se propone hoy con cada cosa que se evita."),
+      p("jura", "corazon", "Juramento de sinceridad", "Tres promesas que por la noche se comprueban."),
       p("goals", "diana", "Objetivos del día", "Los más importantes, que pasan a las tareas.")] },
   { id: "fogg", r: "am", o: "vinilo", t: "Buen comienzo", de: "BJ Fogg, Universidad de Stanford", g: 1, dura: "5 min", que: "Tres gestos mínimos del investigador del comportamiento que creó el método Tiny Habits, unidos al momento de poner los pies en el suelo.",
     fuente: ["BJ Fogg, entrevista en NPR", "https://www.npr.org/transcripts/nx-s1-5675362"], pasos: [

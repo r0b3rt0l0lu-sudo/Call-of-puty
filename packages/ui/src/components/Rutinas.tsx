@@ -1,5 +1,5 @@
 "use client";
-import { metaDia, ud, tentName, guiaDe, PARTE_DE, type Momento } from "@midia/core";
+import { JURAMENTO, MENTIRA, tieneDatos, metaDia, ud, tentName, guiaDe, PARTE_DE, type Momento } from "@midia/core";
 import Link from "next/link";
 import { Fragment, useEffect, useRef, useState } from "react";
 import { sinEmoji } from "../lib/texto";
@@ -25,10 +25,10 @@ type Hecho = [id: string, ok: boolean][];
 const guia = (r: Momento) => guiaDe(r, C.routine?.[r]?.guia);
 const hecho = (d: Day, r: Momento, k: string) => { const v = g(d, "routine", r, "custom", k); return typeof v === "string" ? !!v.trim() : !!v; };
 /** Pasos activos de cada rutina y si están hechos: los desactivados ni se muestran ni cuentan. Con una rutina de Crecimiento, solo los suyos; si es de pasos de serie, en su orden y con los propios al final. */
-const activos = (r: Momento, l: Hecho, d: Day): Hecho => (guia(r) && !guia(r)!.serie ? guia(r)!.pasos.map((p): Hecho[number] => [p.id, hecho(d, r, p.id)]) : [...(guia(r) ? guia(r)!.pasos.flatMap((p) => l.filter(([k]) => k === p.id && (C.pepis.length > 0 || (k !== "pepis" && k !== "metas")))) : l.filter(([k]) => pasoActivo(C, r, k))), ...cust(r).map(([k]): Hecho[number] => [k, hecho(d, r, k)])]);
+const activos = (r: Momento, l: Hecho, d: Day): Hecho => (guia(r) && !guia(r)!.serie ? guia(r)!.pasos.map((p): Hecho[number] => [p.id, hecho(d, r, p.id)]) : [...(guia(r) ? guia(r)!.pasos.flatMap((p) => l.filter(([k]) => k === p.id && tieneDatos(C.pepis, k))) : l.filter(([k]) => pasoActivo(C, r, k))), ...cust(r).map(([k]): Hecho[number] => [k, hecho(d, r, k)])]);
 type Viejo = { t: string; d?: boolean }; // los objetivos se guardaban aparte de las tareas: los de entonces se siguen viendo
 const viejos = (d: Day) => (d.goals as Viejo[] | undefined) ?? [];
-export const hechosAm = (d: Day) => activos("am", [["plan", !!g(d, "routine", "am", "plan")?.trim()], ["metas", C.pepis.every(([k]) => !!g(d, "routine", "am", "metas", k)?.trim())], ["goals", viejos(d).length > 0 || !!d.tasks?.some((t) => t.obj)]], d);
+export const hechosAm = (d: Day) => activos("am", [["plan", !!g(d, "routine", "am", "plan")?.trim()], ["metas", C.pepis.every(([k]) => !!g(d, "routine", "am", "metas", k)?.trim())], ["jura", JURAMENTO.every(([k]) => g(d, "routine", "am", "promise", k) === "si")], ["goals", viejos(d).length > 0 || !!d.tasks?.some((t) => t.obj)]], d);
 export const hechosPm = (d: Day) => { const pm = g(d, "routine", "pm") ?? {};
   return activos("pm", [["auto", !!pm.auto], ["pepis", C.pepis.every(([k]) => g(d, "pepi", k) != null)], ["review", !!(g(d, "comm", "win") || g(d, "comm", "fail"))], ["facetas", C.virtues.every(([k]) => g(d, "v", k, "s") > 0)], ["stretch", !!pm.stretch], ["thanks", !!pm.thanks?.trim()]], d); };
 /** La tarde no tiene pasos de serie: solo los de la rutina elegida. */
@@ -67,6 +67,8 @@ export function Manana({ d, set, dis, hour, isToday, iso }: P & { iso: string })
       {C.features?.horas !== false && <Previsto d={d} iso={iso} set={set} dis={dis} />}</div>],
     metas: ["escudo", `Objetivos de hoy: ${tentName().toLowerCase()}`, <div key="t"><p className="sub">{ud("Qué se propone hoy con cada una. Por la noche comprobará si lo ha cumplido.", "Qué te propones hoy con cada una. Por la noche comprobarás si lo has cumplido.")}</p>
       {C.pepis.map(([k, , l]) => <label key={k} className="mini">{sinEmoji(l)}<textarea rows={2} defaultValue={g(d, "routine", "am", "metas", k) ?? ""} disabled={dis} maxLength={200} onBlur={(e) => set(["routine", "am", "metas", k], e.target.value)} /></label>)}</div>],
+    jura: ["corazon", "Juramento de sinceridad", <div key="t"><p className="sub">{ud("Marque cada promesa. Por la noche verá", "Marca cada promesa. Por la noche verás")}, en «{sinEmoji(C.pepis.find(([k]) => k === MENTIRA)?.[2] ?? "")}», {ud("si las ha cumplido.", "si las has cumplido.")}</p>
+      {JURAMENTO.map(([k, l]) => <Check key={k} on={g(d, "routine", "am", "promise", k) === "si"} dis={dis} onChange={(v) => set(["routine", "am", "promise", k], v ? "si" : "no")}>{l}</Check>)}</div>],
     goals: ["diana", ["Objetivo del día", "Dos objetivos del día", "Tres objetivos del día"][nObj() - 1], hay ? <div key="t">{old.map((x, i) => <Check key={"v" + i} on={!!x.d} dis={dis} onChange={(v) => set(["goals"], old.map((y, j) => (j === i ? { ...y, d: v } : y)))}>{x.t}</Check>)}
         {tasks.map((x, i) => x.obj && <Check key={i} on={x.done} dis={dis} onChange={(done) => set(["tasks"], tasks.map((y, j) => (j === i ? { ...y, done } : y)))}>{x.text}</Check>)}</div>
       : canWrite ? <div className="goal-in"><p className="lb">Se añaden a las Tareas de hoy con importancia alta.</p>{draft.map((v, i) => <input key={i} value={v} maxLength={140} aria-label={`Objetivo ${i + 1}`} placeholder={`Objetivo ${i + 1}`} onChange={(e) => setDraft(draft.map((y, j) => (j === i ? e.target.value : y)))} />)}<button className="btn" onClick={guarda}>Guardar objetivos</button></div>
@@ -84,7 +86,8 @@ export function Noche({ d, set, dis, isToday }: P) {
       <label className="mini">Aspectos por mejorar<textarea defaultValue={g(d, "comm", "fail") ?? ""} disabled={dis} maxLength={300} onBlur={(e) => set(["comm", "fail"], e.target.value)} /></label></div>],
     pepis: ["escoba", tentName(), <div key="t">{dia && <div className="dia-e"><p className="lb">{ud("Lo que escribió esta mañana", "Lo que escribiste esta mañana")}</p>{lineas.length > 1 ? lineas.map((l) => <SiNo key={l} q={l} v={pm.lines?.[l]} dis={dis} onChange={(v) => set(["routine", "pm", "lines"], { ...pm.lines, [l]: v })} />) : <p>{dia}</p>}<SiNo q={ud("En conjunto, ¿ha sido como quería?", "En conjunto, ¿ha sido como querías?")} medias v={pm.planOk} dis={dis} onChange={(v) => set(["routine", "pm", "planOk"], v)} /></div>}
       <p className="sub">¿Se ha evitado hoy?</p>
-      {C.pepis.map(([k, , l]) => <Fragment key={k}><SiNo q={sinEmoji(l)} v={pepi[k] && (pepi[k] === "ok" ? "si" : "no")} dis={dis} onChange={(v) => set(["pepi", k], v === "si" ? "ok" : "fall")} />{am.metas?.[k]?.trim() && <p className="sub meta-d">Objetivo de hoy: {am.metas[k]}</p>}</Fragment>)}</div>],
+      {C.pepis.map(([k, , l]) => <Fragment key={k}><SiNo q={sinEmoji(l)} v={pepi[k] && (pepi[k] === "ok" ? "si" : "no")} dis={dis} onChange={(v) => set(["pepi", k], v === "si" ? "ok" : "fall")} />{am.metas?.[k]?.trim() && <p className="sub meta-d">Objetivo de hoy: {am.metas[k]}</p>}
+        {k === MENTIRA && JURAMENTO.some(([j]) => am.promise?.[j] === "si") && <div className="jura"><p className="lb">{ud("¿Ha cumplido su juramento?", "¿Has cumplido tu juramento?")}</p>{JURAMENTO.filter(([j]) => am.promise[j] === "si").map(([j, t]) => <SiNo key={j} q={t} v={pm.promise?.[j]} dis={dis} onChange={(v) => set(["routine", "pm", "promise", j], v)} />)}</div>}</Fragment>)}</div>],
     facetas: ["cumbre", ud("Cómo se ha portado hoy", "Cómo te has portado hoy"), <div key="t">{C.virtues.map(([k, l]) => <div key={k} className="faceta"><h3>{l}</h3>
       <div className="pg" role="radiogroup" aria-label={`${l}, del 1 al 5`}>{[1, 2, 3, 4, 5].map((n) => <button key={n} type="button" role="radio" aria-checked={g(d, "v", k, "s") === n} disabled={dis} onClick={() => set(["v", k, "s"], n)}>{n}</button>)}</div>
       <input defaultValue={g(d, "v", k, "t") ?? ""} disabled={dis} maxLength={300} aria-label={`${l}: una frase`} placeholder="Una frase corta" onBlur={(e) => set(["v", k, "t"], e.target.value)} /></div>)}</div>],

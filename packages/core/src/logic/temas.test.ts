@@ -12,3 +12,9 @@ it("la rutina del creador no se impone: quien no la elige conserva sus pasos y s
   const o = conOriginal(c, true); expect([o.routine?.am?.guia, o.routine?.pm?.guia]).toEqual(["escrito", "balance"]); expect(o.pepis).toHaveLength(5); expect(conOriginal(o, false)).toEqual(c);
   expect(pasoActivo(cleanConfig({ routine: { am: ponPaso({}, "plan", true) } }), "am", "plan")).toBe(true); });
 it("lo previsto un día manda sobre el de la semana, también si es cero", () => { const t = [0, 0, 60, 0, 0, 0, 0]; expect(metaDia(t, "2026-11-03")).toBe(60); expect(metaDia(t, "2026-11-03", { meta: 0 })).toBe(0); });
+it("«El día por escrito» trae sus dos personalidades, también a quien ya la seguía, y se las lleva si no se han tocado", () => {
+  const c = cleanConfig({}), ids = (x: any) => x.pepis.map(([k]: string[]) => k), e = cleanConfig({ ...c, routine: { am: { guia: "escrito" } } });
+  expect(ids(e)).toEqual(["t1", "t2", "t3", "t4", "t5"]); expect(cleanConfig(e)).toEqual(e); expect(cleanConfig({ ...e, ...ponGuia(e, "am") })).toEqual(c);
+  expect(ids(cleanConfig({ ...e, pepis: e.pepis.slice(0, 4) }))).toEqual(["t1", "t2", "t3", "t4"]); // quitada a mano, no vuelve
+  const n = cleanConfig({ ...e, pepis: e.pepis.map((p) => (p[0] === "t5" ? ["t5", "•", "Otro nombre"] : p)) }); expect(ids(cleanConfig({ ...n, ...ponGuia(n, "am", "fogg") }))).toEqual(["t1", "t2", "t3", "t5"]);
+  expect(pasoActivo({ ...c, routine: { am: { on: ["jura"] } } }, "am", "jura")).toBe(false); expect(pasoActivo({ ...e, routine: { am: { on: ["jura"] } } }, "am", "jura")).toBe(true); });
