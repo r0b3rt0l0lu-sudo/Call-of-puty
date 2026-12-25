@@ -9,7 +9,6 @@ export const BASE = {
   glasses: 8,
   pepis: [["t1", "😤", "Exigirme demasiado"], ["t2", "🍔", "Comer en exceso"], ["t3", "📱", "Uso excesivo del móvil"]] as [string, string, string][],
   virtues: [["valentia", "Valentía"], ["disciplina", "Disciplina"], ["confianza", "Confianza"], ["resiliencia", "Resiliencia"], ["constancia", "Constancia"]] as [string, string][],
-  promises: [["lie", "¿Me comprometo hoy a decir la verdad?"], ["gossip", "¿Me comprometo a no hablar mal de nadie?"], ["tempt", "¿Me comprometo a evitar lo que me perjudica?"]] as [string, string][],
   thanksLabel: "Agradecimiento",
   goalsWindow: [6, 8] as [number, number],
 };

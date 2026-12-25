@@ -49,7 +49,7 @@ function Crecimiento() {
   const toca = async (f: Ficha) => {
     const on = activa(f); if (!on) navigator.vibrate?.(12);
     if ("r" in f) {
-      const { routine, partes } = C, otra = GUIAS.find((g) => g.r === f.r && g.id === routine?.[f.r]?.guia), deshacer = () => void guarda({ routine, partes }, { t: "Se ha deshecho el cambio." });
+      const { routine, partes, pepis } = C, otra = GUIAS.find((g) => g.r === f.r && g.id === routine?.[f.r]?.guia), deshacer = () => void guarda({ routine, partes, pepis }, { t: "Se ha deshecho el cambio." });
       return guarda(ponGuia(C, f.r, on ? undefined : f.id), on ? { t: f.r === "md" ? `«${f.t}» retirada. Hoy vuelve a no tener Tarde.` : `«${f.t}» retirada. Vuelven los pasos anteriores.`, deshacer } : { t: otra ? `«${f.t}» sustituye a «${otra.t}».` : `«${f.t}» ya está en Hoy.`, ir: ["/?p=" + PARTE_DE[f.r], "Ver"], deshacer });
     }
     if ("obj" in f) {

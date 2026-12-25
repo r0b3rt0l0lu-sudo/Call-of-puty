@@ -860,3 +860,4 @@ html[data-rm=on] *,html[data-rm=on] *::before,html[data-rm=on] *::after{animatio
 .r2 .apt .lb{flex:none}
 .r2 .tm-c{display:inline-block;width:10px;height:10px;margin-right:4px;border-radius:50%}
 .r2 .apunta{display:grid;gap:12px;margin-bottom:12px}
+.r2 .jura{margin:4px 0 12px;padding:10px 0 0 14px;border-left:3px solid var(--pri-c);text-align:left}
