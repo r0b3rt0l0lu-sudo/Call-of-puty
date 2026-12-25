@@ -75,7 +75,7 @@ export function resumen(e: Estado): { t: string; d: string; lv: number; /** Lo q
   if (!e.permiso) return { t: "Bloqueo", d: "Falta un permiso para que funcione", lv: 0.12, apps: [] };
   if (!ya.length) return { t: "Bloqueo", d: "Nada en pausa ahora", lv: 0.12, apps: [] };
   const l = e[ya[0]], igual = ya.every((k) => e[k].hasta === l.hasta), nom = (k: Cual) => (k === "apps" ? (e.apps.on.length === 1 ? e.apps.on[0].n : `${e.apps.on.length} apps`) : cortos);
-  return { t: ya.map(nom).join(" y ") + " en pausa", d: igual ? mayus(l.hasta!) : ya.map((k) => `${nom(k)}, ${e[k].hasta}`).join(". "), lv: Math.max(0.12, l.parte), apps: [...new Map(ya.flatMap((k) => e[k].on).map((a) => [a.id, a])).values()] };
+  return { t: (ya.length > 1 ? `${nom("reels").replace(" y ", ", ")} y ${nom("apps")}` : nom(ya[0])) + " en pausa", d: igual ? mayus(l.hasta!) : ya.map((k) => `${nom(k)}, ${e[k].hasta}`).join(". "), lv: Math.max(0.12, l.parte), apps: [...new Map(ya.flatMap((k) => e[k].on).map((a) => [a.id, a])).values()] };
 }
 const nombreCortos = (e: Estado) => (e.reels.on.length > 1 ? "Reels y Shorts" : e.reels.on[0]?.id === YT ? "Shorts" : "Reels");
 
