@@ -26,6 +26,14 @@ Con cada versión nueva se sube `versionCode` en `build.gradle`. Si cambia el do
 ## Widgets
 Los dibuja la web (`apps/saas/lib/pintaWidget.ts`) y los manda al abrir Ritmia y con cada cambio (`lib/puente.ts`), por el canal `postMessage` de Chrome. La app de Android solo guarda la imagen y la enseña: cambiar el dibujo no obliga a instalar nada. Solo van dentro de la app los nombres y las muestras del menú de widgets de Android. El interruptor «Mostrar nombres y objetivo» se guarda en cada dispositivo. Se manda también el día siguiente en blanco, para que cambien a medianoche. Al cerrar la sesión se borran. Prueba: `node e2e/widgets.mjs http://localhost:3200`.
 
+## Bloqueo de Reels, Shorts y apps
+Va entero dentro de la app de Android (`Bloqueo`, `Vigia`, `Parada`, `Reglas`, `Horario`); la web no interviene. Se abre manteniendo pulsado el icono de Ritmia › Bloqueo, o con el enlace `ritmia://bloqueo`. Hay dos listas independientes, vídeos cortos y apps enteras, cada una con sus franjas.
+- `Vigia` es un servicio de accesibilidad. Android solo le avisa de las apps elegidas (`packageNames`), y no guarda ni envía nada.
+- Los vídeos cortos se reconocen por el nombre interno de su pantalla (`Reglas.PANTALLAS`). Si Instagram o YouTube lo cambian, deja de funcionar hasta corregirlo ahí y sacar versión nueva.
+- Fuera de Google Play, Android 13 o posterior pide «Permitir ajustes restringidos» en la ficha de la app. Con la Protección avanzada de Android 17 el permiso no se puede dar.
+- Google Play exige el aviso con aceptación dentro de la app (ya está), una declaración y un vídeo. Ese aviso tiene que verse sin buscarlo en un menú: antes de publicar hay que enseñarlo desde Ritmia.
+- Prueba de los horarios: `gradle testDebugUnitTest`.
+
 ## Pasos para Google Play
 1. Despliega `apps/saas`. Comprueba que `/manifest.webmanifest` y `/.well-known/assetlinks.json` cargan.
 2. Compila el `.aab` y súbelo a Play Console.

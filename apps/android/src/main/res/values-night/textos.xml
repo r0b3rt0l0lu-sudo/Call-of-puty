@@ -1,0 +1,15 @@
+<?xml version="1.0" encoding="utf-8"?>
+<resources>
+    <color name="azul">#35CFFF</color>
+    <color name="tinta">#F0FCFF</color>
+    <color name="tinta2">#A9DDF0</color>
+    <color name="plancha">#052A40</color>
+    <color name="suave">#0A3853</color>
+    <color name="raya">#14597A</color>
+    <color name="sobre_azul">#00182A</color>
+    <color name="f1">#000C14</color>
+    <color name="f2">#002338</color>
+    <color name="f3">#3A3013</color>
+    <bool name="claro">false</bool>
+    <style name="AvisoBase" parent="android:Theme.Material.Dialog.Alert" />
+</resources>

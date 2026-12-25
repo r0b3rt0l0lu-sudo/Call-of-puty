@@ -7,8 +7,8 @@ android {
         applicationId 'app.ritmia.movil'
         minSdk 26
         targetSdk 36
-        versionCode 2
-        versionName '1.1'
+        versionCode 3
+        versionName '1.2'
         buildConfigField 'String', 'ORIGEN', "\"$origen\""
         resValue 'string', 'asset_statements', "[{ \\\"relation\\\": [\\\"delegate_permission/common.handle_all_urls\\\"], \\\"target\\\": { \\\"namespace\\\": \\\"web\\\", \\\"site\\\": \\\"$origen\\\" } }]"
     }
@@ -18,4 +18,4 @@ android {
     signingConfigs { propia { if (System.getenv('RITMIA_CLAVE')) { storeFile file(System.getenv('RITMIA_CLAVE')); storePassword System.getenv('RITMIA_CLAVE_PASS'); keyAlias 'ritmia'; keyPassword System.getenv('RITMIA_CLAVE_PASS') } } }
     buildTypes { release { minifyEnabled true; shrinkResources true; proguardFiles getDefaultProguardFile('proguard-android-optimize.txt'); if (System.getenv('RITMIA_CLAVE')) signingConfig signingConfigs.propia } }
 }
-dependencies { implementation 'androidx.browser:browser:1.8.0' }
+dependencies { implementation 'androidx.browser:browser:1.8.0'; testImplementation 'junit:junit:4.13.2' }

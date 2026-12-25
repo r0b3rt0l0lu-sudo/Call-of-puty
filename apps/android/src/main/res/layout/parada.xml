@@ -1,0 +1,9 @@
+<?xml version="1.0" encoding="utf-8"?>
+<!-- El margen va dentro: fitsSystemWindows sustituye el de su propia vista -->
+<FrameLayout xmlns:android="http://schemas.android.com/apk/res/android" android:id="@+id/raiz" android:layout_width="match_parent" android:layout_height="match_parent" android:fitsSystemWindows="true"><LinearLayout android:layout_width="match_parent" android:layout_height="match_parent" android:orientation="vertical" android:gravity="center_vertical" android:paddingStart="28dp" android:paddingEnd="28dp">
+    <ImageView android:id="@+id/icono" android:layout_width="64dp" android:layout_height="64dp" android:importantForAccessibility="no" />
+    <TextView android:id="@+id/titulo" style="@style/Titulo" android:layout_width="match_parent" android:layout_height="wrap_content" android:layout_marginTop="24dp" android:textSize="34sp" android:accessibilityHeading="true" />
+    <TextView android:id="@+id/hasta" style="@style/Cuerpo" android:layout_width="match_parent" android:layout_height="wrap_content" android:layout_marginTop="8dp" android:textSize="20sp" />
+    <Button android:id="@+id/salir" style="@style/Boton" android:layout_width="match_parent" android:layout_height="wrap_content" android:layout_marginTop="40dp" android:text="Volver al inicio" android:textAllCaps="false" />
+    <Button android:id="@+id/ritmia" style="@style/Boton2" android:layout_width="match_parent" android:layout_height="wrap_content" android:layout_marginTop="12dp" android:text="Abrir Ritmia" android:textAllCaps="false" />
+</LinearLayout></FrameLayout>
