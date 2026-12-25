@@ -22,6 +22,7 @@ public class HorarioTest {
     @Test public void hastaCuando() {
         List<Horario> l = Arrays.asList(trabajo, noche, new Horario(1, 420, 540));
         assertEquals(m(0, 14, 0), Horario.hasta(l, m(0, 1, 0))); // tres franjas seguidas
+        assertEquals(m(6, 22, 0), Horario.desde(l, m(0, 1, 0)));
         assertEquals("hasta las 14:00", Horario.diceHasta(m(0, 1, 0), m(0, 14, 0)));
         assertEquals("hasta mañana a las 7:00", Horario.diceHasta(m(6, 23, 0), Horario.hasta(l, m(1, 23, 0)) - 2 * 1440 + 0));
         assertEquals(-1, Horario.hasta(Collections.singletonList(new Horario(127, 0, 0)), 5));

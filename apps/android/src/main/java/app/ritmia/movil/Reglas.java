@@ -1,9 +1,7 @@
 package app.ritmia.movil;
 
-import android.app.Activity;
 import android.content.Context;
 import android.content.SharedPreferences;
-import android.view.View;
 import java.time.LocalDateTime;
 import java.util.Arrays;
 import java.util.Collections;
@@ -36,11 +34,6 @@ final class Reglas {
         Set<String> s = new HashSet<>();
         for (Horario h : l) s.add(h.toString());
         datos(x).edit().putStringSet(lista + ".horas", s).apply();
-    }
-    /** El degradado llega hasta debajo de las barras del sistema también antes de Android 15. */
-    @SuppressWarnings("deprecation") static void aSangre(Activity a, int raiz) {
-        int f = View.SYSTEM_UI_FLAG_LAYOUT_STABLE | View.SYSTEM_UI_FLAG_LAYOUT_FULLSCREEN | View.SYSTEM_UI_FLAG_LAYOUT_HIDE_NAVIGATION;
-        a.findViewById(raiz).setSystemUiVisibility(a.getResources().getBoolean(R.bool.claro) ? f | View.SYSTEM_UI_FLAG_LIGHT_NAVIGATION_BAR : f);
     }
     static int ahora() { LocalDateTime t = LocalDateTime.now(); return (t.getDayOfWeek().getValue() - 1) * Horario.DIA + t.getHour() * 60 + t.getMinute(); }
     static boolean bloquea(Context x, String lista, String app) { return elegidas(x, lista).contains(app) && Horario.cubre(horas(x, lista), ahora()); }

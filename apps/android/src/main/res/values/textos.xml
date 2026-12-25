@@ -16,34 +16,16 @@
     <string name="bloqueo">Bloqueo</string>
     <string name="bloqueo_largo">Bloquear Reels y apps</string>
     <string name="vigia">Cierra los Reels, los Shorts y las apps que usted elija, solo en el horario que usted ponga. Mira únicamente qué pantalla está abierta en esas apps. No lee textos ni contraseñas, no guarda nada y no envía nada.</string>
-    <color name="azul">#005F94</color>
-    <color name="tinta">#00182A</color>
-    <color name="tinta2">#17415A</color>
-    <color name="plancha">#FFFFFF</color>
-    <color name="suave">#DDEEFB</color>
-    <color name="raya">#C3E0F4</color>
-    <color name="sobre_azul">#FFFFFF</color>
     <color name="f1">#A6D8F1</color>
     <color name="f2">#F4F8F3</color>
     <color name="f3">#E2C16F</color>
     <bool name="claro">true</bool>
-    <style name="Bloqueo" parent="android:Theme.Material.Light.NoActionBar">
+    <style name="Bloqueo" parent="@style/BloqueoBase">
         <item name="android:windowBackground">@drawable/fondo</item>
-        <item name="android:colorAccent">@color/azul</item>
-        <item name="android:textColorPrimary">@color/tinta</item>
-        <item name="android:textColorSecondary">@color/tinta2</item>
-        <item name="android:textColor">@color/tinta</item>
+        <item name="android:colorAccent">#005F94</item>
         <item name="android:statusBarColor">@android:color/transparent</item>
         <item name="android:navigationBarColor">@android:color/transparent</item>
         <item name="android:windowLightStatusBar">@bool/claro</item>
-        <item name="android:alertDialogTheme">@style/Aviso</item>
-        <item name="android:timePickerDialogTheme">@style/Aviso</item>
     </style>
-    <style name="Aviso" parent="@style/AvisoBase"><item name="android:colorAccent">@color/azul</item></style>
-    <style name="AvisoBase" parent="android:Theme.Material.Light.Dialog.Alert" />
-    <style name="Titulo"><item name="android:textSize">20sp</item><item name="android:textStyle">bold</item><item name="android:textColor">@color/tinta</item></style>
-    <style name="Cuerpo"><item name="android:textSize">16sp</item><item name="android:lineSpacingExtra">3sp</item><item name="android:textColor">@color/tinta</item></style>
-    <style name="Nota"><item name="android:textSize">14sp</item><item name="android:lineSpacingExtra">3sp</item><item name="android:textColor">@color/tinta2</item></style>
-    <style name="Boton"><item name="android:background">@drawable/boton</item><item name="android:textColor">@color/sobre_azul</item><item name="android:textSize">16sp</item><item name="android:textStyle">bold</item><item name="android:gravity">center</item><item name="android:minHeight">52dp</item><item name="android:paddingStart">20dp</item><item name="android:paddingEnd">20dp</item><item name="android:clickable">true</item><item name="android:focusable">true</item></style>
-    <style name="Boton2" parent="Boton"><item name="android:background">@drawable/boton2</item><item name="android:textColor">@color/azul</item></style>
+    <style name="BloqueoBase" parent="android:Theme.Material.Light.NoActionBar" />
 </resources>

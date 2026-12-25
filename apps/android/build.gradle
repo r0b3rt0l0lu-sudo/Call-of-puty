@@ -7,8 +7,8 @@ android {
         applicationId 'app.ritmia.movil'
         minSdk 26
         targetSdk 36
-        versionCode 3
-        versionName '1.2'
+        versionCode 4
+        versionName '1.3'
         buildConfigField 'String', 'ORIGEN', "\"$origen\""
         resValue 'string', 'asset_statements', "[{ \\\"relation\\\": [\\\"delegate_permission/common.handle_all_urls\\\"], \\\"target\\\": { \\\"namespace\\\": \\\"web\\\", \\\"site\\\": \\\"$origen\\\" } }]"
     }
@@ -19,3 +19,11 @@ android {
     buildTypes { release { minifyEnabled true; shrinkResources true; proguardFiles getDefaultProguardFile('proguard-android-optimize.txt'); if (System.getenv('RITMIA_CLAVE')) signingConfig signingConfigs.propia } }
 }
 dependencies { implementation 'androidx.browser:browser:1.8.0'; testImplementation 'junit:junit:4.13.2' }
+// La pantalla de Bloqueo se escribe en web/ con las piezas de Ritmia y va dentro de la app en un solo HTML. Antes, una vez: pnpm install
+def pantallas = tasks.register('pantallas', Exec) {
+    workingDir = projectDir
+    commandLine 'node', 'web/compila.mjs'
+    inputs.dir('web'); inputs.dir('../../packages/ui/src')
+    outputs.file('src/main/assets/bloqueo.html')
+}
+preBuild.dependsOn pantallas

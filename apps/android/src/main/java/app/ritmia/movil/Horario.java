@@ -29,6 +29,11 @@ final class Horario implements Comparable<Horario> {
         for (int i = 1; i <= SEMANA; i++) if (!cubre(l, (m + i) % SEMANA)) return (m + i) % SEMANA;
         return -1;
     }
+    /** Minuto de la semana en que empezó el bloqueo que hay en `m`; -1 si no empezó nunca. */
+    static int desde(Collection<Horario> l, int m) {
+        for (int i = 1; i <= SEMANA; i++) if (!cubre(l, (m - i + SEMANA) % SEMANA)) return (m - i + 1 + SEMANA) % SEMANA;
+        return -1;
+    }
     static String hora(int m) { return m % DIA / 60 + ":" + (m % 60 < 10 ? "0" : "") + m % 60; }
     /** «hasta las 14:00», «hasta mañana a las 7:00», «hasta el lunes a las 9:00». */
     static String diceHasta(int m, int fin) {

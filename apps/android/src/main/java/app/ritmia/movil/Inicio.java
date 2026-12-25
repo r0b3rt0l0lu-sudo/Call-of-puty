@@ -61,7 +61,7 @@ public class Inicio extends Activity {
             try {
                 JSONObject m = new JSONObject(texto);
                 switch (m.getString("t")) {
-                    case "hola": if (sesion != null) sesion.postMessage(new JSONObject().put("puestos", Widget.puestos(x)).toString(), null); break;
+                    case "hola": if (sesion != null) sesion.postMessage(new JSONObject().put("puestos", Widget.puestos(x)).put("bloqueo", true).toString(), null); break;
                     case "img": Widget.guarda(x, m); break;
                     case "borra": Widget.borra(x); break;
                 }

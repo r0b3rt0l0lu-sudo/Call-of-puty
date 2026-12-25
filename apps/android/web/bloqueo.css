@@ -1,0 +1,81 @@
+@import "@midia/ui/ritmia.css";
+@font-face{font-family:Anybody;src:url("@fontsource-variable/anybody/files/anybody-latin-wdth-normal.woff2") format("woff2");font-weight:100 900;font-stretch:50% 150%}
+@font-face{font-family:"Roboto Flex";src:url("@fontsource-variable/roboto-flex/files/roboto-flex-latin-wdth-normal.woff2") format("woff2");font-weight:100 1000;font-stretch:25% 151%}
+/* --st y --sb: lo que ocupan las barras del sistema; las pone Pantalla.java */
+:root{--font-d:Anybody;--font-rf:"Roboto Flex";--st:0px;--sb:0px}
+html{overscroll-behavior:none}
+.r2{user-select:none;-webkit-user-select:none}
+.r2 main{padding-top:calc(8px + var(--st));padding-bottom:calc(28px + var(--sb))}
+.r2 .partes{top:calc(8px + var(--st));--n:2}
+.r2 .partes button{gap:1px;font-size:13px;line-height:17px}
+.r2 .hoja{margin-bottom:calc(12px + var(--sb))}
+.r2 .hoja .dh{min-height:44px}
+.r2 .hoja h2{flex:1}
+.r2 .hoja .bd{margin-top:8px}
+
+/* Cabecera: el candado se llena con lo que lleva la pausa */
+.bq-h{display:flex;align-items:center;gap:4px;min-height:168px;margin:2px 0 14px}
+.bq-h>div{flex:1;min-width:0}
+.bq-h .ob{flex:none;margin:0 -14px 0 0}
+.bq-h p{margin-top:6px!important}
+.bq-h .b{margin-top:14px}
+
+.r2 .bq .hobj{padding-top:48px}
+.r2 .bq .ti{padding:0 0 4px}
+
+/* El día de hoy, de 0 a 24 */
+.riel{position:relative;height:34px;margin:14px 0 4px;border-radius:12px;background:var(--s-high);overflow:hidden}
+.riel i{position:absolute;inset-block:0;background:linear-gradient(#0079B8,#005A8D)}
+.riel b{position:absolute;inset-block:0;width:4px;margin-left:-2px;background:var(--oro);box-shadow:0 0 0 2px #fff}
+:root[data-theme=dark] .riel b{box-shadow:0 0 0 2px #052A40}
+.riel-h{display:flex;justify-content:space-between;font-size:13px;line-height:18px;color:var(--on-var)}
+.r2 .franjas{margin:14px -20px 0;border-top:1px solid var(--outline-var)}
+.r2 .franjas+.b{width:100%;margin-top:16px}
+.r2 .franjas .ar{cursor:pointer}
+.r2 .franjas .ar:active{background:var(--s-high)}
+
+/* Apps elegidas */
+.r2 .bq-a{margin:14px -20px 0}
+.bq-i{flex:none;width:44px;height:44px;border-radius:12px;object-fit:contain}
+.r2 .bq-a .ar:first-child{border-top:1px solid var(--outline-var)}
+.r2 .bq-a+.b{width:100%;margin-top:16px}
+.bq-v{display:flex;align-items:center;gap:14px;margin-top:6px}
+.bq-v .ob{flex:none;margin-left:-10px}
+
+/* Hoja de apps */
+.r2 .hoja input[type=search]{width:100%;min-height:48px;margin:10px 0 4px;padding:0 18px;border:1.5px solid var(--outline);border-radius:99px;background:transparent;color:var(--on);font-size:16px;user-select:text;-webkit-user-select:text}
+.bq-l{height:min(52dvh,460px);margin:0 -20px;overflow-y:auto;overscroll-behavior:contain}
+.bq-l .ar{min-height:60px;padding-block:8px;cursor:pointer}
+.bq-l .sw{pointer-events:none}
+
+/* Hoja de horario */
+.bq-d{display:grid;grid-template-columns:repeat(7,1fr);gap:5px;margin:14px 0 12px}
+.r2 .bq-d button{position:relative;aspect-ratio:1;min-width:0;padding:0;border:0;border-radius:50%;background:var(--s-top);color:var(--on);font:650 16px/1 var(--font-rf),sans-serif;overflow:hidden;isolation:isolate;transition:color .3s,transform .2s var(--sale)}
+.r2 .bq-d button::before{content:"";position:absolute;z-index:-1;inset:0;border-radius:50%;background:linear-gradient(160deg,#0079B8,#004B77);transform:translateY(101%);transition:transform .4s var(--desliza)}
+.r2 .bq-d button[aria-pressed=true]{color:#fff}
+.r2 .bq-d button[aria-pressed=true]::before{transform:none}
+.r2 .bq-d button:active{transform:scale(.92)}
+.bq-t{display:grid;grid-template-columns:1fr 1fr;gap:8px}
+.r2 .bq-t label{position:relative;display:block;padding:12px 16px 10px;border-radius:20px;background:color-mix(in srgb,var(--s-top) 55%,transparent);font-size:14px;line-height:18px;color:var(--on-var)}
+.r2 .bq-t b{display:block;color:var(--on);font:750 32px/44px var(--fd);font-stretch:112%}
+.r2 .bq-t input{position:absolute;inset:0;width:100%;height:100%;opacity:0}
+.r2 .bq-t input::-webkit-calendar-picker-indicator{position:absolute;inset:0;width:100%;height:100%}
+.r2 .bq-t label:has(:focus-visible){outline:3px solid var(--foco);outline-offset:2px}
+.r2 .bq-f{display:flex;gap:10px;margin-top:6px}
+.r2 .bq-f .b{flex:1}
+.r2 .b.bq-q{background:none;color:#B0121C}
+:root[data-theme=dark] .r2 .b.bq-q{color:#FF9DA8}
+
+/* App en pausa */
+.r2 .pa{display:flex;flex-direction:column;min-height:100dvh;padding-bottom:calc(16px + var(--sb))}
+.pa-c{flex:1;display:grid;justify-items:center;align-content:center;text-align:center}
+.pa-c h1{max-width:11em}
+.pa-c .bd{margin-top:8px}
+.r2 .pa-c .ti{margin-top:18px;display:inline-flex;align-items:center;gap:10px}
+.pa-c .bq-i{width:52px;height:52px;margin-bottom:12px}
+.pa-b{position:relative;display:flex;gap:6px;margin:0 -8px;padding:7px;border-radius:99px}
+.pa-b .b{flex:1;min-height:54px;padding:0 10px}
+.r2 .pa-b .b-text{text-decoration:none;color:var(--on)}
+@media(max-height:560px){.bq-h{min-height:120px}.pa-c .ob{width:120px!important;height:120px!important}}
+@media(prefers-reduced-motion:reduce){.r2 .bq-d button,.r2 .bq-d button::before{transition:none}}
+h2:focus{outline:none}

@@ -28,4 +28,7 @@ await p.getByRole("switch", { name: "Mostrar nombres y objetivo" }).click(); awa
 await p.goto(`${base}/?hecho=lectura&d=${HOY}`); await p.waitForFunction((d) => JSON.parse(localStorage.getItem("day:" + d)).habits.lectura, HOY); ve(!p.url().includes("hecho"), "la dirección queda limpia");
 await p.evaluate(() => nativo.postMessage(JSON.stringify({ puestos: ["dia"] }))); await hay('m.id==="dia"&&m.dice.startsWith("3 de 5")'); ve(!(await p.evaluate(() => recibido.some((m) => m.t === "img" && m.id !== "dia"))), "solo los puestos");
 await p.locator(".hcell .hobj").first().click(); await hay('m.id==="dia"&&m.cual==="hoy"&&m.dice.startsWith("2 de 5")');
+// la fila de Bloqueo sale solo cuando la app dice que la tiene
+await p.goto(base + "/mas"); await hay('m.t==="hola"'); const bq = p.locator('a[href^="intent://bloqueo#"]'); ve(await bq.count() === 0, "Bloqueo fuera de la app nueva");
+await p.evaluate(() => nativo.postMessage(JSON.stringify({ puestos: [], bloqueo: true }))); await bq.waitFor(); if (out) await p.screenshot({ path: out + "/mas.png", fullPage: true });
 await b.close(); console.log(errs.length ? "FALLO\n" + errs.join("\n") : "OK: widgets"); process.exit(errs.length ? 1 : 0);
