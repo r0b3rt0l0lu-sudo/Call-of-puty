@@ -1,6 +1,7 @@
 // Graba la app real fotograma a fotograma dentro de un teléfono: el reloj y las animaciones avanzan 1/30 s por captura, así el vídeo va fluido aunque el equipo sea lento.
 import { spawn } from "node:child_process";
 import { createRequire } from "node:module";
+import { preparaBloqueo } from "./bloqueo.mjs";
 import { HOY, semilla } from "./datos.mjs";
 const { chromium } = createRequire(import.meta.url)(process.env.PLAYWRIGHT_PATH ?? "playwright");
 const FPS = 30, W = 432, H = 768, X = 24, Y = 142, E = 384 / 390, AH = Math.ceil((H - Y) / E); // teléfono de 390 px, reducido para dejar margen
@@ -22,12 +23,13 @@ export async function graba(g, ms, { base = "http://localhost:3200", salida = nu
     await p.clock.install({ time: new Date(`${HOY}T${g.hora ?? "10:20"}:00+01:00`) });
     await ctx.addInitScript(() => { delete Document.prototype.startViewTransition; }); // congela la página entera: aquí la pantalla cambia sin esa transición
     await ctx.route("**/__escena", (r) => r.fulfill({ contentType: "text/html", body: HTML }));
+    if (g.bloqueo) await preparaBloqueo(ctx);
     for (const [url, json] of Object.entries(g.ia ?? {})) await ctx.route("**" + url, async (r) => { await new Promise((ok) => setTimeout(ok, 1800)); await r.fulfill({ json }); });
     await p.goto(base + "/__escena"); await p.evaluate((s) => { localStorage.clear(); for (const k in s) localStorage.setItem(k, s[k]); }, semilla(g.datos));
     await p.evaluate((u) => { document.querySelector("#app").src = u; }, g.desde ?? "/");
     const app = await (await p.$("#app")).contentFrame(); await app.waitForURL("**" + (g.desde ?? "/"));
     for (let i = 0; i < 40 && !(await app.$("main:not([aria-busy])")); i++) await p.clock.runFor(100);
-    await p.evaluate(() => { const d = document.querySelector("#app").contentDocument; document.documentElement.className = d.documentElement.className; const oculta = d.createElement("style"); oculta.textContent = "main>.status{visibility:hidden}"; d.head.append(oculta); /* «Modo local»: solo sale sin base de datos */ for (const l of d.querySelectorAll("link[rel=stylesheet]")) document.head.prepend(l.cloneNode()); });
+    await p.evaluate(() => { const d = document.querySelector("#app").contentDocument; document.documentElement.className = d.documentElement.className; const oculta = d.createElement("style"); oculta.textContent = "main>.status{visibility:hidden}"; d.head.append(oculta); /* «Modo local»: solo sale sin base de datos */ for (const l of d.querySelectorAll(d.querySelector("link[rel=stylesheet]") ? "link[rel=stylesheet]" : "style")) document.head.prepend(l.cloneNode(true)); });
     await p.evaluate(() => { const s = document.createElement("style"); s.textContent = "body{padding:0!important}"; document.head.append(s); }); await p.waitForTimeout(500); await p.evaluate(() => document.fonts.ready);
     const cdp = await ctx.newCDPSession(p), ff = salida && spawn("ffmpeg", ["-y", "-loglevel", "error", "-f", "image2pipe", "-c:v", "mjpeg", "-r", String(FPS), "-i", "-", "-c:v", "libx264", "-preset", "slow", "-crf", "24", "-pix_fmt", "yuv420p", salida], { stdio: ["pipe", "inherit", "inherit"] }), fin = ff && new Promise((r) => ff.on("close", r));
     let n = 0, cam = { s: E, x: 0, y: 0 }, dedo = { x: W / 2, y: H - 60, o: 0, e: 1 }, tareas = new Set(), ladeo = 0; const pend = [];
@@ -51,6 +53,8 @@ export async function graba(g, ms, { base = "http://localhost:3200", salida = nu
       async cerca(s, z = 1.35, dur = 800) { const r = await caja(s), e = E * z, de = { ...cam }, x1 = Math.min(0, Math.max(384 - 390 * e, 192 - (r.x + r.w / 2) * e)), y1 = Math.min(0, Math.max(H - Y - AH * e, (H - Y) / 2 - (r.y + r.h / 2) * e)); await anima(dur, (t) => { cam = { s: de.s + (e - de.s) * t, x: de.x + (x1 - de.x) * t, y: de.y + (y1 - de.y) * t }; }); },
       /** Ladea el teléfono `grados` (derecha abajo si son positivos) y se lo cuenta a la app como lo haría el sensor. */
       async ladea(grados, dur = 600) { const de = ladeo; await anima(dur, (t) => { ladeo = de + (grados - de) * t; pend.push(p.evaluate((g) => { document.querySelector("#tel").style.transform = `rotate(${g}deg)`; const w = document.querySelector("#app").contentWindow; w.dispatchEvent(new w.DeviceOrientationEvent("deviceorientation", { alpha: 0, beta: 60, gamma: (Math.asin(1.732 * Math.tan((g * Math.PI) / 180)) * 180) / Math.PI })); }, ladeo)); }); await Promise.all(pend.splice(0)); },
+      /** Cambia de pantalla de golpe, sin que la carga salga en el vídeo. */
+      async va(url) { await app.goto(base + url); for (let i = 0; i < 12; i++) { await p.clock.runFor(100); await p.waitForTimeout(60); } },
       async lejos(dur = 700) { const de = { ...cam }; await anima(dur, (t) => { cam = { s: de.s + (E - de.s) * t, x: de.x * (1 - t), y: de.y * (1 - t) }; }); },
       async toca(s, { tras = 500 } = {}) {
         const r = await caja(s), a = { x: X + cam.x + (r.x + r.w / 2) * cam.s, y: Y + cam.y + (r.y + r.h / 2) * cam.s }, de = { ...dedo };

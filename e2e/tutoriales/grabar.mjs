@@ -1,4 +1,4 @@
-// Graba los tutoriales y los deja en la app. Con la SaaS compilada y en marcha sin Supabase (pnpm --filter @midia/saas build && start):
+// Graba los tutoriales y los deja en la app. Con la SaaS compilada y en marcha sin Supabase (pnpm --filter @midia/saas build && start). Los de Bloqueo necesitan además la pantalla de Android (gradle pantallas en apps/android):
 //   node e2e/tutoriales/grabar.mjs            todos
 //   node e2e/tutoriales/grabar.mjs hoy coach  solo esos
 // La voz de cada uno está en voz/<id>.m4a: una toma con una pausa de 1 s entre líneas. Si cambia un texto de guiones.mjs hay que grabarla de nuevo.

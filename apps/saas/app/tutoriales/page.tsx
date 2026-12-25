@@ -1,5 +1,5 @@
 "use client";
-import { useEffect, useRef, useState } from "react";
+import { useEffect, useRef, useState, useSyncExternalStore } from "react";
 import Link from "next/link";
 import { Volver } from "@midia/ui/components/Camino";
 import { C, DIAS_LIGHT, diaLight, enLight, guiaLight, isoDate, ud } from "@midia/core";
@@ -8,6 +8,7 @@ import Objeto3D from "@midia/ui/components/Objeto3D";
 import { flecha } from "@midia/ui/components/Mes";
 import { useDays } from "@midia/ui/lib/useDays";
 import PasoTotal from "../../components/PasoTotal";
+import { BLOQUEO, hayBloqueo, oyeBloqueo } from "../../lib/puente";
 import { vistas } from "../../lib/vistas";
 import TUTORIALES from "../../lib/tutoriales.json";
 
@@ -28,20 +29,21 @@ function Primeros() {
 /** Un vídeo breve por sección. Se graban con e2e/tutoriales, que también escribe lib/tutoriales.json. */
 export default function Tutoriales() {
   const [vistos, setVistos] = useState<string[]>([]), [ver, setVer] = useState<Tuto | null>(null), [mal, setMal] = useState(false), video = useRef<HTMLVideoElement>(null);
+  const bloqueo = useSyncExternalStore(oyeBloqueo, hayBloqueo, () => false), lista = TUTORIALES.filter((t) => bloqueo || t.ruta !== BLOQUEO); // Bloqueo solo existe en la app de Android
   useEffect(() => setVistos(lee()), []);
   const abre = (t: Tuto) => { setMal(false); setVer(t); };
   const visto = (id: string) => { const l = [...new Set([...lee(), id])]; setVistos(l); try { localStorage.setItem(K, JSON.stringify(l)); } catch { /* disco lleno: solo se pierde la marca */ } };
-  const sig = ver && TUTORIALES[TUTORIALES.indexOf(ver) + 1];
+  const sig = ver && lista[lista.indexOf(ver) + 1];
   return <main><header className="dh"><Volver href="/mas" a="Más" /><h1 className="hl" style={{ flex: 1 }}>Tutoriales</h1></header>
     {enLight() && <Primeros />}
     <p className="bd cr-i">{enLight() && "Muestran la versión total. "}{ud("Un vídeo de menos de un minuto por sección. Toque el que necesite.", "Un vídeo de menos de un minuto por sección. Toca el que necesites.")}</p>
-    <ul className="hgrid cr-o tu">{TUTORIALES.map((t) => { const on = vistos.includes(t.id); return <li key={t.id} className={"hcell" + (on ? " on" : "")}>
+    <ul className="hgrid cr-o tu">{lista.map((t) => { const on = vistos.includes(t.id); return <li key={t.id} className={"hcell" + (on ? " on" : "")}>
       <button type="button" className="hobj" aria-haspopup="dialog" onClick={() => abre(t)}><Objeto3D kind={t.o} level={on ? 1 : 0.22} size={92} inv={on} /><span><b>{t.t}</b><small>{dura(t.seg)}{on ? ", visto" : ""}</small></span></button></li>; })}</ul>
     {ver && <Cristal label={ver.t} onClose={() => setVer(null)}>
       <h2 className="hl">{ver.t}</h2>
       <video key={ver.id} ref={video} className="tu-v" src={`/tutoriales/${ver.id}.mp4`} poster={`/tutoriales/${ver.id}.jpg`} controls autoPlay playsInline preload="metadata" aria-label={`Vídeo: ${ver.t}`} onEnded={() => visto(ver.id)} onError={() => setMal(true)} />
       {mal && <p className="msg" role="alert">No se ha podido cargar el vídeo. {ud("Compruebe la conexión; debajo tiene el texto completo.", "Comprueba la conexión; debajo tienes el texto completo.")}</p>}
-      <Link className="b b-fill" href={ver.ruta}>Abrir esta sección</Link>
+      {ver.ruta === BLOQUEO ? <a className="b b-fill" href={BLOQUEO}>Abrir esta sección</a> : <Link className="b b-fill" href={ver.ruta}>Abrir esta sección</Link>}
       {sig && <button type="button" className="b b-tonal" onClick={() => { abre(sig); video.current?.closest("div")?.scrollTo(0, 0); }}>Siguiente: {sig.t}</button>}
       <details open={mal || undefined}><summary>Leer el texto</summary>{ver.texto.map((l) => <p key={l} className="bd">{l}</p>)}</details>
     </Cristal>}
