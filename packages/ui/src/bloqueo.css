@@ -1,5 +1,8 @@
 /* Pantalla Bloqueo (components/Bloqueo.tsx), en la web y en la app de Android */
 .r2 .bq .partes{--n:2}
+/* La cabecera baja con la página: arriba se queda el selector, y dos barras taparían demasiado */
+.r2 .bq .dh.cristal{position:relative;top:auto}
+.r2 .bq .dh.cristal::after{content:none}
 .r2 .bq .partes button{gap:1px;font-size:13px;line-height:17px}
 .r2 .bq .hoja h2{flex:1}
 .r2 .bq .hoja .bd{margin-top:8px}

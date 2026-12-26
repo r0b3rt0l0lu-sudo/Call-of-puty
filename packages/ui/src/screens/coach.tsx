@@ -1,4 +1,5 @@
 "use client";
+import Cabecera from "../components/Cabecera";
 import { apiFetch } from "../lib/api";
 import { useEffect, useRef, useState } from "react";
 import { ud, C, questionIds, coachData, isoDate, mondayOf, pendingRev, rutinarios, type Rev, type Week } from "@midia/core";
@@ -6,6 +7,7 @@ import Link from "next/link";
 import { Volver, enBarra } from "../components/Camino";
 import { coachEnCrecimiento } from "../lib/barra";
 import { flecha } from "../components/Mes";
+import { refracta } from "../lib/refraccion";
 import Objeto3D from "../components/Objeto3D";
 import { useDays } from "../lib/useDays";
 import { loadCol, putDoc } from "../lib/store";
@@ -29,8 +31,8 @@ export default function Coach() {
     } catch (e) { setErr((e as Error).message); } finally { setBusy(false); }
   };
   return <main className="co">
-    <header className="dh" style={{ gap: 12 }}>{!enBarra("/coach") && <Volver {...(coachEnCrecimiento() ? { href: "/crecimiento", a: "Crecimiento" } : { href: "/mas", a: "Más" })} />}<Objeto3D kind="bocadillo" level={1} size={52} /><div className="dh-t"><h1 className="hl">Coach</h1><p className="lb">{ud("Consulta sus hábitos y sus últimos 7 días", "Lee tus hábitos y tus últimos 7 días")}</p></div>
-      {msgs.length > 0 && <button className="ib" aria-label="Nueva conversación" onClick={() => { setMsgs([]); putDoc("coach", "chat", { msgs: [], at: "" }).catch(() => {}); }}><svg width="24" height="24" viewBox="0 0 24 24" fill="none" stroke="currentColor" strokeWidth="2" strokeLinecap="round" strokeLinejoin="round" aria-hidden><path d="M12 20h9M16.5 3.5a2.1 2.1 0 0 1 3 3L7 19l-4 1 1-4Z" /></svg></button>}</header>
+    <Cabecera>{!enBarra("/coach") && <Volver {...(coachEnCrecimiento() ? { href: "/crecimiento", a: "Crecimiento" } : { href: "/mas", a: "Más" })} />}<Objeto3D kind="bocadillo" level={1} size={52} /><div className="dh-t"><h1 className="hl">Coach</h1><p className="lb">{ud("Consulta sus hábitos y sus últimos 7 días", "Lee tus hábitos y tus últimos 7 días")}</p></div>
+      {msgs.length > 0 && <button className="ib" aria-label="Nueva conversación" onClick={() => { setMsgs([]); putDoc("coach", "chat", { msgs: [], at: "" }).catch(() => {}); }}><svg width="24" height="24" viewBox="0 0 24 24" fill="none" stroke="currentColor" strokeWidth="2" strokeLinecap="round" strokeLinejoin="round" aria-hidden><path d="M12 20h9M16.5 3.5a2.1 2.1 0 0 1 3 3L7 19l-4 1 1-4Z" /></svg></button>}</Cabecera>
     <div className="co-m" aria-live="polite">
       {at && <p className="lb" style={{ textAlign: "center" }}>{new Date(at).toLocaleString("es-ES", { weekday: "short", day: "numeric", hour: "2-digit", minute: "2-digit" })}</p>}
       {!msgs.length && <div className="msg ai">{ud("Le doy la bienvenida. Puedo revisar sus últimos siete días y proponerle los siguientes pasos. ¿En qué puedo ayudarle?", "Hola. Puedo mirar tus últimos 7 días y decirte qué hacer. Pregúntame lo que quieras.")}</div>}
@@ -39,9 +41,9 @@ export default function Coach() {
       {err && <div className="msg ai" role="alert">{err}</div>}
       <div ref={end} />
     </div>
-    {C.onboarded && Object.keys(C.ai?.perfil ?? {}).length < 2 && /* la ocupación puede venir del perfil elegido al entrar */ <Link className="ar co-q" href="/personalizar?p=coach"><span className="ar-t"><b>Doce preguntas de un toque</b><span className="lb">{ud("Con sus respuestas, el Coach dejará de darle consejos genéricos.", "Con tus respuestas, el Coach dejará de darte consejos genéricos.")}</span></span>{flecha("m9 5 7 7-7 7")}</Link>}
-    {!msgs.length && <div className="co-c">{IDEAS.map((i) => <button key={i} className="b b-out" disabled={busy || !ready} onClick={() => send(i)}>{i}</button>)}</div>}
-    <form className="co-f" onSubmit={(e) => { e.preventDefault(); send(txt); }}><input className="field" value={txt} onChange={(e) => setTxt(e.target.value)} maxLength={800} placeholder={ud("Escriba al Coach", "Escribe al coach")} aria-label="Mensaje para el coach" disabled={busy || !ready} />
+    {C.onboarded && Object.keys(C.ai?.perfil ?? {}).length < 2 && /* la ocupación puede venir del perfil elegido al entrar */ <Link className="ar co-q cristal" href="/personalizar?p=coach"><span className="ar-t"><b>Doce preguntas de un toque</b><span className="lb">{ud("Con sus respuestas, el Coach dejará de darle consejos genéricos.", "Con tus respuestas, el Coach dejará de darte consejos genéricos.")}</span></span>{flecha("m9 5 7 7-7 7")}</Link>}
+    {!msgs.length && <div className="co-c">{IDEAS.map((i) => <button key={i} className="b b-out cristal" disabled={busy || !ready} onClick={() => send(i)}>{i}</button>)}</div>}
+    <form ref={refracta} className="co-f cristal" onSubmit={(e) => { e.preventDefault(); send(txt); }}><input className="field" value={txt} onChange={(e) => setTxt(e.target.value)} maxLength={800} placeholder={ud("Escriba al Coach", "Escribe al coach")} aria-label="Mensaje para el coach" disabled={busy || !ready} />
       <button type="submit" className="ib b-fill" style={{ width: 52, height: 52 }} disabled={busy || !txt.trim()} aria-label="Enviar"><svg width="22" height="22" viewBox="0 0 24 24" fill="currentColor" aria-hidden><path d="M3 20.5 21 12 3 3.5l2.5 7.7L14 12l-8.5.8z" /></svg></button></form>
   </main>;
 }

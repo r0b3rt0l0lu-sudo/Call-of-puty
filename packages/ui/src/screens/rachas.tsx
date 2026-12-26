@@ -1,4 +1,5 @@
 "use client";
+import Cabecera from "../components/Cabecera";
 import { C, cuentaDia, iconFor, addDays, bestStreak, currentStreak, cleanStreak, falls, habitIds, notaOf, pepiState, questionIds, tentName, isoDate, mondayOf, MILESTONES, savesUsed, SAVES_MAX } from "@midia/core";
 import { Volver } from "../components/Camino";
 import Objeto3D from "../components/Objeto3D";
@@ -10,11 +11,11 @@ export default function Rachas() {
   const { days, ready } = useDays(), today = isoDate(new Date()), s = savesUsed(days, today);
   if (!ready) return <main aria-busy="true"><p>Cargando…</p></main>;
   const rows = C.habits.map(([k, l]) => { const c = currentStreak(days, k, today), b = bestStreak(days, k, today), next = MILESTONES.find((m) => m > c) ?? 0; return { k, l, c, b, next }; }), top = [...rows].sort((a, b) => b.c - a.c)[0];
-  if (!top) return <main><header className="dh"><Volver href="/progreso" a="Progreso" /><h1 className="hl">Rachas</h1></header><p className="empty">Todavía no hay hábitos.</p></main>;
+  if (!top) return <main><Cabecera><Volver href="/progreso" a="Progreso" /><h1 className="hl">Rachas</h1></Cabecera><p className="empty">Todavía no hay hábitos.</p></main>;
   const w = Array.from({ length: 7 }, (_, i) => days[addDays(today, -i)]).filter(cuentaDia).map((d) => notaOf(d, habitIds, questionIds)), dia = (n: number, t: string) => `${n} ${n === 1 ? "día" : "días"} ${t}`;
   const mon = mondayOf(today), pct = top.next ? Math.min(100, Math.round((top.c / top.next) * 100)) : 100;
   return <main>
-    <header className="dh"><Volver href="/progreso" a="Progreso" /><h1 className="hl" style={{ flex: 1 }}>Rachas</h1></header>
+    <Cabecera><Volver href="/progreso" a="Progreso" /><h1 className="hl" style={{ flex: 1 }}>Rachas</h1></Cabecera>
     <div className="dos"><div><section className="rc-hero"><Objeto3D kind={iconFor(top.k, top.l, C.habitIcons)} level={top.next ? top.c / top.next : 1} size={150} />
       <div><p style={{ margin: 0 }}><span className="num3d" style={{ fontSize: 116 }}>{top.c}</span> <span className="hl" style={{ fontSize: 20 }}>{top.c === 1 ? "día" : "días"}</span></p>
         <p className="ti">{top.l}, sin fallar</p><p className="lb">Mejor racha: {top.b} {top.b === 1 ? "día" : "días"}</p></div></section>

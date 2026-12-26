@@ -1,4 +1,5 @@
 "use client";
+import Cabecera from "../components/Cabecera";
 import { langName, langIcon, tentName, cap } from "@midia/core";
 import { apiFetch } from "../lib/api";
 import { useEffect, useMemo, useState } from "react";
@@ -48,8 +49,8 @@ export default function Aleman() {
   const send = (e: React.FormEvent) => { e.preventDefault(); const m = msg.trim(); if (!m) return; setMsg(""); run(async () => { setChat((c) => [...c, { me: m }]); const j = await ai({ kind: "asesor", msg: m, failed }); setChat((c) => [...c, { ia: j.text }]); }); };
   if (!ready) return <main aria-busy="true"><p>Cargando…</p></main>;
   const B = ({ k, l }: { k: typeof tab; l: string }) => <button type="button" role="tab" aria-selected={tab === k} aria-pressed={tab === k} onClick={() => setTab(k)}>{l}</button>;
-  return <main><header className="dh">{!enBarra("/tutor") && <Volver href="/mas" a="Más" />}<h1 className="hl" style={{ flex: 1 }}>{cap(langName())}</h1></header>
-    <div className="add" role="tablist" aria-label={`Secciones de ${langName()}`}><B k="palabra" l="Palabra" /><B k="test" l="Test" /><B k="cuaderno" l="Cuaderno" /><B k="asesor" l="Asesor" /></div>
+  return <main><Cabecera>{!enBarra("/tutor") && <Volver href="/mas" a="Más" />}<h1 className="hl" style={{ flex: 1 }}>{cap(langName())}</h1></Cabecera>
+    <div className="ar-s cr-m cristal" role="tablist" aria-label={`Secciones de ${langName()}`}><B k="palabra" l="Palabra" /><B k="test" l="Test" /><B k="cuaderno" l="Cuaderno" /><B k="asesor" l="Asesor" /></div>
     {err && <p className="msg" role="alert">{err}</p>}
     {tab === "palabra" && <section className="card"><h2>Palabra del día</h2>
       <p><button className="btn" disabled={busy} onClick={() => run(async () => { const j = await ai({ kind: "palabra", used }); await setWord(j.word); })}>{busy ? "Generando…" : word ? "Otra palabra" : "Generar palabras de hoy"}</button></p>

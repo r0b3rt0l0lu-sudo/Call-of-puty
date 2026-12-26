@@ -1,4 +1,5 @@
 "use client";
+import Cabecera from "../components/Cabecera";
 import { useEffect, useState } from "react";
 import { activosDe, cuentaDia, REVIEW_MODES, type Rev, habitIds, questionIds, notaOf, C, addDays, aCats, copyGoals, rutinarios, fromIso, isoDate, mondayOf, weekNota, weekRank, type WGoal, type Week } from "@midia/core";
 import { Volver } from "../components/Camino";
@@ -53,16 +54,16 @@ export default function Semana() {
   const copyPrev = () => { const p = weeks[prevMon]; if (!p) return; setRut(copyGoals(rut, rutinarios(p))); };
   const fmt = (i: string) => fromIso(i).toLocaleDateString("es-ES", { day: "numeric", month: "long" });
   return <main>
-    <header className="dh"><Volver href="/progreso" a="Progreso" /><div className="dh-t"><h1 className="hl">Objetivos</h1><p className="lb">{fromIso(mon).getDate()} – {fmt(end)}</p></div>
+    <Cabecera><Volver href="/progreso" a="Progreso" /><div className="dh-t"><h1 className="hl">Objetivos</h1><p className="lb">{fromIso(mon).getDate()} – {fmt(end)}</p></div>
       <button className="ib" onClick={() => setMon(prevMon)} aria-label="Semana anterior"><svg width="24" height="24" viewBox="0 0 24 24" fill="none" stroke="currentColor" strokeWidth="2" strokeLinecap="round" strokeLinejoin="round" aria-hidden><path d="m15 5-7 7 7 7" /></svg></button>
-      <button className="ib" onClick={() => setMon(addDays(mon, 7))} aria-label="Semana siguiente"><svg width="24" height="24" viewBox="0 0 24 24" fill="none" stroke="currentColor" strokeWidth="2" strokeLinecap="round" strokeLinejoin="round" aria-hidden><path d="m9 5 7 7-7 7" /></svg></button></header>
-    <h2 className={nota == null ? "sr" : "ti"}>Nota de la semana {nota != null && <span className="chip pri" style={{ marginLeft: 6 }}>{f(nota)} · {sinEmoji(weekRank(nota))}</span>}</h2>
+      <button className="ib" onClick={() => setMon(addDays(mon, 7))} aria-label="Semana siguiente"><svg width="24" height="24" viewBox="0 0 24 24" fill="none" stroke="currentColor" strokeWidth="2" strokeLinecap="round" strokeLinejoin="round" aria-hidden><path d="m9 5 7 7-7 7" /></svg></button></Cabecera>
+    <h2 className={nota == null ? "sr" : "ti cl-h"} style={{ flexWrap: "wrap" }}>Nota de la semana {nota != null && <span className="chip pri">{f(nota)} · {sinEmoji(weekRank(nota))}</span>}</h2>
     {sunday && <p className="msg">Es domingo: buen momento para preparar los objetivos de la semana siguiente. <Link href="/calendario?p=revision" className="link">Hacer la revisión semanal</Link> · <button className="link" onClick={() => setMon(addDays(mon, 7))}>Preparar la semana del {fmt(addDays(mon, 7))}</button></p>}
     {locked && <p className="lock">Semana pasada: solo lectura</p>}
     <div className="dos"><div><section className="card"><h2>Objetivos rutinarios</h2>
       <p className="sub">Lo que conviene mantener cada semana.</p>
       <Goals title="rutinarios" list={rut} locked={locked} onChange={setRut} />
-      {!locked && rutinarios(weeks[prevMon]).length > 0 && <button type="button" className="b b-text" onClick={copyPrev}>Copiar de la semana anterior</button>}</section>
+      {!locked && rutinarios(weeks[prevMon]).length > 0 && <button type="button" className="b b-text cr-b" onClick={copyPrev}>Copiar de la semana anterior</button>}</section>
     <section className="card"><h2>Objetivos disruptivos</h2>
       <p className="sub">Hasta cinco metas de crecimiento, fuera de la rutina habitual.</p>
       <Goals title="disruptivos" list={w.big ?? []} locked={locked} onChange={(g) => save({ ...w, big: g.slice(0, 5) }, ["big"], g.slice(0, 5))} /></section>

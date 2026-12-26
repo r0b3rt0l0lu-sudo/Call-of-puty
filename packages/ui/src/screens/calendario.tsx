@@ -1,4 +1,5 @@
 "use client";
+import Cabecera from "../components/Cabecera";
 import { Suspense, useEffect, useState } from "react";
 import { loadCol, loadDays } from "../lib/store";
 import DatosEstudio from "../components/DatosEstudio";
@@ -53,5 +54,5 @@ function Pantalla() {
       {sl.length > 0 && <p>Sesiones de estudio: {sl.filter((x) => x.done).length} de {sl.length} hechas</p>}
       <Link className="b b-fill" href={`/?d=${pick}`}>Abrir el día</Link></Cristal>}
     </div><div><HabitGrid days={days} end={today} /></div></div>
-    </> : <><header className="dh">{vuelta}<h1 className="hl">Tiempo</h1></header><div className="dos"><div>{hrs && <HorasCal days={days} setDays={setDays} month={today.slice(0, 7)} />}<DatosEstudio days={days} exams={est ? exams : {}} /></div>{est && <div><Sesiones alCambiar={() => void loadDays().then((d) => setDays(() => d)).catch(() => {})} alGuardar={() => void Promise.all([loadCol("exams"), loadCol("sessions")]).then(([e, s]) => { setExams(e); setSes(s); }).catch(() => {})} /><Temas sessions={ses} exams={exams} /><EstudioSemana exams={exams} /></div>}</div></>}</div>}</div></main>;
+    </> : <><Cabecera>{vuelta}<h1 className="hl">Tiempo</h1></Cabecera><div className="dos"><div>{hrs && <HorasCal days={days} setDays={setDays} month={today.slice(0, 7)} />}<DatosEstudio days={days} exams={est ? exams : {}} /></div>{est && <div><Sesiones alCambiar={() => void loadDays().then((d) => setDays(() => d)).catch(() => {})} alGuardar={() => void Promise.all([loadCol("exams"), loadCol("sessions")]).then(([e, s]) => { setExams(e); setSes(s); }).catch(() => {})} /><Temas sessions={ses} exams={exams} /><EstudioSemana exams={exams} /></div>}</div></>}</div>}</div></main>;
 }

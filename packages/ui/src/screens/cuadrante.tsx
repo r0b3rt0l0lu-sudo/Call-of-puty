@@ -1,4 +1,5 @@
 "use client";
+import Cabecera from "../components/Cabecera";
 import { useEffect, useState } from "react";
 import { isoDate } from "@midia/core";
 import { useDays } from "../lib/useDays";
@@ -13,7 +14,7 @@ export default function Cuadrante() {
   const tasks: any[] = (days[today]?.tasks as any[]) ?? [];
   const classify = (i: number, v: string) => { const n = tasks.map((x, j) => (j === i ? { ...x, q: v } : x)); setDays((p) => ({ ...p, [today]: { ...p[today], tasks: n } })); patchDay(today, days[today] ?? {}, ["tasks"], n); };
   if (!ready) return <main aria-busy="true"><p>Cargando…</p></main>;
-  return <main><h1>Cuadrante</h1>
+  return <main><Cabecera><h1 className="hl">Cuadrante</h1></Cabecera>
     <form className="add" onSubmit={(e) => { e.preventDefault(); const v = t.trim(); if (v) { save([...items, { id: "q" + Date.now().toString(36), text: v.slice(0, 120), q, at: Date.now() }]); setT(""); } }}>
       <input value={t} onChange={(e) => setT(e.target.value)} placeholder="Actividad" aria-label="Actividad" maxLength={120} /><select value={q} onChange={(e) => setQ(e.target.value)} aria-label="Cuadrante">{Q.map(([k, l]) => <option key={k} value={k}>{l}</option>)}</select><button type="submit">Añadir</button></form>
     {Q.map(([k, l, tip]) => <section className="card" key={k}><h2>{l}</h2><p className="sub">{tip}</p><ul>

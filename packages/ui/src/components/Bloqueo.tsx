@@ -2,6 +2,7 @@
 // Bloqueo: qué se pausa, a qué horas y tras cuánto uso. Es la misma pantalla dentro de Ritmia (apps/saas/app/bloqueo) y en la app de Android sin conexión (apps/android/web); quien guarda y decide es siempre Android.
 import { useEffect, useRef, useState, type ReactNode } from "react";
 import { afloja, duracion, type Historia, protege, RESTA, RESTA_PASE, ud, type Proteccion } from "@midia/core";
+import Cabecera from "./Cabecera";
 import Cristal from "./Cristal";
 import Interruptor from "./Interruptor";
 import Objeto3D from "./Objeto3D";
@@ -176,7 +177,7 @@ export default function Bloqueo({ e, android, precio, pie }: { e: Estado; androi
   const estudia = (on: boolean) => cambia({ ...l, estudio: on }, "No cerrar al estudiar", () => android.estudio(cual, on));
   const dureza = (duro: boolean) => { if (duro) return setHoja("dura"); const pon = () => precio!.pon(false).catch(() => {}); if (base.current.duro && (protege(e.reels) || protege(e.apps))) setSuelta({ q: "Volver a la opción normal", hace: () => { base.current.duro = false; pon(); } }); else pon(); };
   const corto = (id: string, n: string, donde: string, o: string) => { const on = e.reels.on.some((a) => a.id === id); return <div className={"hcell" + (on ? " on" : "")}><button type="button" role="switch" aria-checked={on} className="hobj" onClick={() => elige(id, !on)}><Objeto3D kind={o} level={on ? 1 : 0} size={104} inv={on} /><b>{n}</b><small>{donde}</small></button><span className={"sw" + (on ? " on" : "")} style={{ ["--p" as string]: on ? 1 : 0 }} aria-hidden><i /></span>{e.cortos.filter((a) => a.id === id).map((a) => <Icono key={id} a={a} />)}</div>; };
-  return <main className="bq"><header className="dh">{android.sal && <button type="button" className="ib" aria-label="Cerrar Bloqueo" onClick={() => android.sal!()}><Linea d={IZQ} /></button>}<span className="ti">Bloqueo</span></header>
+  return <main className="bq"><Cabecera>{android.sal && <button type="button" className="ib" aria-label="Cerrar Bloqueo" onClick={() => android.sal!()}><Linea d={IZQ} /></button>}<span className="hl">Bloqueo</span></Cabecera>
     <div className="bq-h"><div aria-live="polite"><h1 className="hl">{!e.permiso ? "Falta un permiso" : x ? (p ? nombreApps : nombreCortos)(x.apps) + " en pausa" : hay ? "Nada en pausa ahora" : p ? ud("Elija qué apps pausar", "Elige qué apps pausar") : ud("Elija qué vídeos pausar", "Elige qué vídeos pausar")}</h1>
       <p className="bd">{!e.permiso ? "Sin él, Android no deja cerrar otras apps." : x ? <>{mayus(x.hasta!)}{x.falta > 0 && <><br />{quedan(x.falta)}</>}</> : hay ? (causas.length ? `Se activará ${unir(causas)}.` : l.tras ? ud("Ponga un horario o un tiempo al día.", "Pon un horario o un tiempo al día.") : ud("Ponga un horario.", "Pon un horario.")) : l.tras ? "Por horario, por tiempo de uso o por ambos." : ud("Solo se cierran en el horario que usted ponga.", "Solo se cierran en el horario que tú pongas.")}</p>
       {!e.permiso && <button type="button" className="b" onClick={() => setHoja("permiso")}>Dar permiso</button>}</div>

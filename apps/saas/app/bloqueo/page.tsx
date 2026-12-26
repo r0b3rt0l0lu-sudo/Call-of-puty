@@ -2,6 +2,7 @@
 import { useEffect, useState } from "react";
 import { C, PASES, conCrono, RESTA, RESTA_PASE, cleanConfig, isoDate, ud, type AppConfig } from "@midia/core";
 import Bloqueo, { type Precio } from "@midia/ui/components/Bloqueo";
+import Cabecera from "@midia/ui/components/Cabecera";
 import Objeto3D from "@midia/ui/components/Objeto3D";
 import { enAndroid } from "@midia/ui/lib/barra";
 import { loadDays, patchDay } from "@midia/ui/lib/store";
@@ -27,7 +28,7 @@ export default function Page() {
   useEffect(() => { const f = () => pinta((n) => n + 1); addEventListener("cfg", f); return () => removeEventListener("cfg", f); }, []);
   if (e) return <Bloqueo e={e} android={conEstudio} precio={precio()} pie={<TiempoRecuperado />} />;
   if (app && !tarda) return <main aria-busy="true"><p>Cargando…</p></main>;
-  return <main><header className="dh"><h1 className="hl">Bloqueo</h1></header><section className="panel sec"><Objeto3D kind="candado" level={0} size={120} />
+  return <main><Cabecera><h1 className="hl">Bloqueo</h1></Cabecera><section className="panel sec"><Objeto3D kind="candado" level={0} size={120} />
     <p className="bd">{app ? "Android no ha contestado todavía. Bloqueo también se puede abrir sin conexión." : ud("Pausa los Reels, los Shorts y las apps que elija, por horario o por tiempo de uso. Solo funciona dentro de la app de Ritmia para Android.", "Pausa los Reels, los Shorts y las apps que elijas, por horario o por tiempo de uso. Solo funciona dentro de la app de Ritmia para Android.")}</p>
     {app && <button type="button" className="b b-fill" style={{ marginTop: 14 }} onClick={abreBloqueo}>Abrir Bloqueo</button>}</section></main>;
 }

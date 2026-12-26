@@ -1,4 +1,5 @@
 "use client";
+import Cabecera from "@midia/ui/components/Cabecera";
 import { useEffect, useState } from "react";
 import Link from "next/link";
 import { useRouter } from "next/navigation";
@@ -16,7 +17,7 @@ export default function Medida() {
   const hay = ajustes(cfg).length > 0, trato = cfg.trato === "tu" ? "tu" : "usted", idioma = cfg.features?.tutor !== false;
   const cierre = <div className="cq-f"><span />{!hay ? <button type="button" className="b b-fill" onClick={fin}>{dia && !toco ? "Todo sigue igual" : "Terminar"}</button> : <button type="button" className="b b-text" onClick={() => { up({ vistos: [...(cfg.vistos ?? []), ...ajustes(cfg).map((a) => "a:" + a.id)] }); fin(); }}>Terminar sin aplicar</button>}</div>;
   const seg = <T extends string>(label: string, v: T, ops: readonly (readonly [T, string])[], pon: (k: T) => void) => <div className="ar"><div className="ar-t"><b>{label}</b><div className="ar-s" role="group" aria-label={label}>{ops.map(([k, l]) => <button key={k} type="button" aria-pressed={v === k} onClick={() => pon(k)}>{l}</button>)}</div></div></div>;
-  return <main><header className="dh"><Link className="ib" href="/" aria-label="Dejarlo y volver a Hoy"><svg width="24" height="24" viewBox="0 0 24 24" fill="none" stroke="currentColor" strokeWidth="2" strokeLinecap="round" strokeLinejoin="round" aria-hidden><path d="M19 12H5M11 6l-6 6 6 6" /></svg></Link><h1 className="hl" style={{ flex: 1 }}>{dia ? "Puesta al día" : ud("Ritmia a su medida", "Ritmia a tu medida")}</h1></header>
+  return <main><Cabecera><Link className="ib" href="/" aria-label="Dejarlo y volver a Hoy"><svg width="24" height="24" viewBox="0 0 24 24" fill="none" stroke="currentColor" strokeWidth="2" strokeLinecap="round" strokeLinejoin="round" aria-hidden><path d="M19 12H5M11 6l-6 6 6 6" /></svg></Link><h1 className="hl" style={{ flex: 1 }}>{dia ? "Puesta al día" : ud("Ritmia a su medida", "Ritmia a tu medida")}</h1></Cabecera>
     {st === "error" && <p className="msg" role="alert">No se ha podido guardar. <button type="button" className="link" onClick={guarda}>Reintentar</button></p>}
     {dia ? abre ? <Preguntas key={abre} cfg={cfg} up={up} ids={[abre]} fin={() => { setAbre(""); setToco(true); }} /> : <>
       <p className="bd cr-i">{ud("¿Ha cambiado algo? Toque solo lo que ya no sea así.", "¿Ha cambiado algo? Toca solo lo que ya no sea así.")}</p>

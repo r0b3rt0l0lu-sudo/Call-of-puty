@@ -1,4 +1,5 @@
 "use client";
+import { refracta } from "@midia/ui/lib/refraccion";
 import { useEffect, useRef, useState } from "react";
 import { useRouter } from "next/navigation";
 import { C, OBJETIVOS, PROFILES, configEntrada, habitosEntrada, iconFor, isoDate } from "@midia/core";
@@ -48,13 +49,13 @@ export default function Onboarding() {
     setN(n + 1); history.go(-n); // sellado: los pasos salen del historial
   } catch { setErr("No se ha podido guardar. Compruebe la conexión e inténtelo de nuevo."); } setBusy(false); };
   const Hl = (t: string) => <h1 className="hl" ref={h1} tabIndex={-1}>{t}</h1>;
-  const pie = (b: string, ok: boolean, f: () => void) => <div className="en-f">{err && <p className="msg" role="alert">{err}</p>}<button type="button" className="b b-fill" disabled={!ok || busy} aria-busy={busy} onClick={f}>{b}</button></div>;
+  const pie = (b: string, ok: boolean, f: () => void) => <div ref={refracta} className="en-f cristal">{err && <p className="msg" role="alert">{err}</p>}<button type="button" className="b b-fill" disabled={!ok || busy} aria-busy={busy} onClick={f}>{b}</button></div>;
   if (paso === "hecho") return <main className="en"><div className="en-c en-s"><Objeto3D kind={o} level={1} size={150} />{Hl("Compromiso sellado")}<p className="co-t">{texto.trim()}</p><FirmaVista v={firma} />
       <p className="bd">Durante tres días la aplicación se muestra en su versión sencilla y le descubre una parte cada vez. Después se pasa a la versión total.</p></div>
-    <div className="en-f"><button type="button" className="b b-fill" onClick={() => r.replace("/")}>Empezar mi primer día</button><button type="button" className="b b-text" onClick={() => setTotal(true)}>Ir ya a la versión total</button></div>
+    <div ref={refracta} className="en-f cristal"><button type="button" className="b b-fill" onClick={() => r.replace("/")}>Empezar mi primer día</button><button type="button" className="b b-text" onClick={() => setTotal(true)}>Ir ya a la versión total</button></div>
     {total && <PasoTotal onClose={() => setTotal(false)} />}</main>;
   return <main className="en">
-    <div className="en-p">{n > 0 && <button type="button" className="ib" aria-label="Volver al paso anterior" onClick={() => history.back()}><svg width="24" height="24" viewBox="0 0 24 24" fill="none" stroke="currentColor" strokeWidth="2" strokeLinecap="round" strokeLinejoin="round" aria-hidden><path d="M19 12H5M11 6l-6 6 6 6" /></svg></button>}<div role="progressbar" aria-label="Pasos de la entrada" aria-valuemin={1} aria-valuemax={pasos.length - 1} aria-valuenow={n + 1}><i style={{ width: `${((n + 1) / (pasos.length - 1)) * 100}%` }} /></div></div>
+    <div ref={refracta} className="en-p cristal">{n > 0 && <button type="button" className="ib" aria-label="Volver al paso anterior" onClick={() => history.back()}><svg width="24" height="24" viewBox="0 0 24 24" fill="none" stroke="currentColor" strokeWidth="2" strokeLinecap="round" strokeLinejoin="round" aria-hidden><path d="M19 12H5M11 6l-6 6 6 6" /></svg></button>}<div role="progressbar" aria-label="Pasos de la entrada" aria-valuemin={1} aria-valuemax={pasos.length - 1} aria-valuenow={n + 1}><i style={{ width: `${((n + 1) / (pasos.length - 1)) * 100}%` }} /></div></div>
     <div key={paso} className="en-c">
       {paso === "dia" && <>{Hl("¿Cómo es su día?")}<p className="bd">Con esto se preparan las rutinas. Todo se puede cambiar después.</p>
         {PROFILES.map((p) => <button key={p.id} type="button" className="op op-o" onClick={() => { if (p.id !== perfil) { setPerfil(p.id); setMotivo(""); } sig(); }}><Objeto3D kind={OBJ[p.id] ?? "estrella"} level={perfil === p.id ? 1 : 0.6} size={60} /><span><b>{p.name}</b><br /><small>{p.desc}</small></span></button>)}</>}
