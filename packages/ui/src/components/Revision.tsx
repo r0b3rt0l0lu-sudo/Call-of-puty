@@ -1,3 +1,4 @@
+import Cabecera from "./Cabecera";
 import { useEffect, useState } from "react";
 import Link from "next/link";
 import { ud, C, activosDe, cuentaDia, COMM_CRITERIA, weekData, REVIEW_MODES, duracion, ratingAvg, aCats, rutinarios, addDays, fromIso, habitIds, isoDate, mondayOf, notaOf, questionIds, reviewMonday, weekNota, type Rev, type WeekReview, type Days, type ReviewMode, type WGoal, type Week, type WeekIA } from "@midia/core";
@@ -55,7 +56,7 @@ export default function Revision({ r: sub, ir, days, exams }: { r: (typeof REVS)
   const area = (k: "bien" | "mal" | "notas" | "cargas", label: string) => <label className="rv-f">{label}<textarea key={cur + k} rows={3} maxLength={1200} defaultValue={(r as any)[k] ?? ""} onBlur={(e) => e.target.value !== ((r as any)[k] ?? "") && setRv(cur, { [k]: e.target.value })} /></label>;
   const semana = `Semana del ${fmt(mon)} al ${fmt(addDays(mon, 6))}`, estado = <p className="status" role="status">{err || (saved ? "Guardado." : "")}</p>;
   if (!sub) return <div key="indice" style={{ ["--ir" as string]: ir }}>
-    <header className="dh"><Volver href="/progreso" a="Progreso" /><div className="dh-t"><h1 className="hl">Revisión semanal</h1><p className="lb">{semana}</p></div></header>
+    <Cabecera><Volver href="/progreso" a="Progreso" /><div className="dh-t"><h1 className="hl">Revisión semanal</h1><p className="lb">{semana}</p></div></Cabecera>
     <nav className="group" aria-label="Revisiones">{revs().map((k) => <a key={k} className="ar rv-i" href={url(k)} onClick={(e) => irA(e, url(k))}><Objeto3D kind={OBJ[k]} level={info[k][1]} size={76} /><span className="ar-t"><b>{info[k][0]}</b><span className="lb">{info[k][2]}</span></span>{flecha("m9 5 7 7-7 7")}</a>)}</nav>
     <h2 className="ti">Qué mejorar</h2>
     <section className="panel sec ia" aria-label="Análisis de la semana" aria-busy={busy}>
@@ -72,7 +73,7 @@ export default function Revision({ r: sub, ir, days, exams }: { r: (typeof REVS)
         {REVIEW_MODES.map(([k, l]) => { const x = rr[k]; const t = [x?.bien, x?.mal, x?.notas, x?.cargas].filter(Boolean); return t.length ? <div key={k}><p className="lb" style={{ marginTop: 8 }}>{l}</p>{t.map((z, i) => <p key={i} style={{ whiteSpace: "pre-wrap" }}>{z}</p>)}</div> : null; })}</details>; })}</div></>}
     {estado}</div>;
   return <div key={sub} style={{ ["--ir" as string]: ir }}>
-    <header className="dh"><a className="ib" href={BASE} onClick={(e) => irA(e, BASE)} aria-label="Volver a la revisión semanal">{flecha("m15 5-7 7 7 7")}</a><div className="dh-t"><h1 className="hl">{info[sub][0]}</h1><p className="lb">{semana}</p></div></header>
+    <Cabecera><Volver href={BASE} a="la revisión semanal" onClick={(e) => irA(e, BASE)} /><div className="dh-t"><h1 className="hl">{info[sub][0]}</h1><p className="lb">{semana}</p></div></Cabecera>
     {sub === "habitos" ? <>
     <HabitGrid days={days} end={end} title="Hábitos de la semana" />
     <p className="lb">{avg == null ? "No hay ningún día registrado esa semana." : `Nota media ${avg.toLocaleString("es-ES")}/10 en ${notas.length} ${notas.length === 1 ? "día" : "días"}.`}{wn != null && ` Objetivos de la semana: ${wn.toLocaleString("es-ES")}/10.`}</p>
@@ -83,7 +84,7 @@ export default function Revision({ r: sub, ir, days, exams }: { r: (typeof REVS)
     <section className="panel sec"><p className="lb">Hasta cinco metas de crecimiento, fuera de la rutina habitual. El plan de hoy y el Coach las tendrán en cuenta.</p>
       <Goals title="disruptivos" list={nw.big ?? []} locked={false} onChange={(g) => put(next, ["big"], g.slice(0, 5))} /></section>
     </> : <>
-    {sub === "trabajo" && student && <div className="rv-t" role="group" aria-label="Tipo de revisión">{(["estudio", "trabajo"] as const).map((k) => <button key={k} type="button" aria-pressed={k === cur} onClick={() => setMode(k)}>{k === "estudio" ? "Estudio" : "Trabajo"}</button>)}</div>}
+    {sub === "trabajo" && student && <div className="rv-t cristal" role="group" aria-label="Tipo de revisión">{(["estudio", "trabajo"] as const).map((k) => <button key={k} type="button" aria-pressed={k === cur} onClick={() => setMode(k)}>{k === "estudio" ? "Estudio" : "Trabajo"}</button>)}</div>}
     <section className="panel sec" aria-label={"Revisión de " + REVIEW_MODES.find(([k]) => k === cur)![1]}>
       {cur !== "comunicacion" && C.features?.horas !== false && <p className="lb">Esta semana: {duracion(horas("ep"))} de tiempo efectivo y {duracion(horas("et"))} en total{trab > 0 && `, de ellos ${duracion(trab)} de trabajo`}.</p>}
       {cur === "comunicacion" ? <>{area("cargas", TXT.comunicacion[0])}

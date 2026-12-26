@@ -1,4 +1,5 @@
 "use client";
+import Cabecera from "@midia/ui/components/Cabecera";
 import { useEffect, useRef, useState } from "react";
 import Link from "next/link";
 import { Volver } from "@midia/ui/components/Camino";
@@ -35,7 +36,7 @@ export default function Tutoriales() {
   const visto = (id: string) => { const l = [...new Set([...lee(), id])]; setVistos(l); try { localStorage.setItem(K, JSON.stringify(l)); } catch { /* disco lleno: solo se pierde la marca */ } };
   const ruta = ver && (conBloqueo() && ver.ruta !== BLOQUEO ? "android/" : "") + ver.id; // en Android la barra es otra y cada vídeo tiene su versión
   const sig = ver && lista[lista.indexOf(ver) + 1];
-  return <main><header className="dh"><Volver href="/mas" a="Más" /><h1 className="hl" style={{ flex: 1 }}>Tutoriales</h1></header>
+  return <main><Cabecera><Volver href="/mas" a="Más" /><h1 className="hl" style={{ flex: 1 }}>Tutoriales</h1></Cabecera>
     {enLight() && <Primeros />}
     <p className="bd cr-i">{enLight() && "Muestran la versión total. "}{ud("Un vídeo de menos de un minuto por sección. Toque el que necesite.", "Un vídeo de menos de un minuto por sección. Toca el que necesites.")}</p>
     <ul className="hgrid cr-o tu">{lista.map((t) => { const on = vistos.includes(t.id); return <li key={t.id} className={"hcell" + (on ? " on" : "")}>

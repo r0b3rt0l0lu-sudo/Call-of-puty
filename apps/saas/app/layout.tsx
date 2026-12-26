@@ -15,5 +15,5 @@ import { PUENTE_BOOT } from "../lib/puenteBoot";
 export const metadata = { title: BRAND.name, description: "Hábitos, planificación y revisión del día.", manifest: "/manifest.webmanifest", icons: { icon: "/icon-192.png?v=2", apple: "/icon-maskable-192.png?v=2" } };
 export const viewport = { width: "device-width", initialScale: 1, viewportFit: "cover" as const, themeColor: "#A6D8F1" };
 export default function Root({ children }: { children: React.ReactNode }) {
-  return <html lang="es" className={rf.variable + " " + disp.variable} suppressHydrationWarning><head><script dangerouslySetInnerHTML={{ __html: THEME_BOOT + ";" + PUENTE_BOOT }} /></head><body><ThemeApply /><Sw /><Voz /><div className="r2"><AuthGate>{children}<Nav /><PuenteWidgets /></AuthGate></div></body></html>;
+  return <html lang="es" className={rf.variable + " " + disp.variable} suppressHydrationWarning><head><script dangerouslySetInnerHTML={{ __html: THEME_BOOT + ";" + PUENTE_BOOT }} /></head><body><ThemeApply /><Voz /><div className="r2"><Sw /><AuthGate>{children}<Nav /><PuenteWidgets /></AuthGate></div></body></html>;
 }

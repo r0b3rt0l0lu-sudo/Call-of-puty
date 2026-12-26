@@ -1,4 +1,5 @@
 "use client";
+import Cabecera from "@midia/ui/components/Cabecera";
 import { useEffect, useRef, useState } from "react";
 import { C, cleanConfig, isoDate, ud, type Days } from "@midia/core";
 import { Volver } from "@midia/ui/components/Camino";
@@ -29,7 +30,7 @@ export default function Widgets() {
   const [days, setDays] = useState<Days | null>(null), [app, setApp] = useState(false), [puesto, setPuesto] = useState(""), [, pintaDeNuevo] = useState(0), [e, setE] = useState<Estado>(), [con, setCon] = useState(true);
   useEffect(() => { setCon(nombres()); loadDays().then(setDays, () => setDays({})); const f = () => setApp(enApp()); f(); addEventListener("puente", f); return () => removeEventListener("puente", f); }, []);
   useEffect(() => { if (days) setE(estado(days, isoDate(new Date()), con)); }, [days, con]);
-  return <main><header className="dh"><Volver href="/mas" a="Más" /><h1 className="hl" style={{ flex: 1 }}>Widgets</h1></header>
+  return <main><Cabecera><Volver href="/mas" a="Más" /><h1 className="hl" style={{ flex: 1 }}>Widgets</h1></Cabecera>
     <p className="bd">{app ? ud("Elija uno y Android le preguntará dónde ponerlo.", "Elige uno y Android te preguntará dónde ponerlo.") : "Se ponen en la pantalla de inicio del móvil. Hace falta la aplicación de Ritmia para Android."}</p>
     <section className="panel sec"><div className="ar"><span className="ar-t"><b>Mostrar nombres y objetivo</b><span className="lb">{ud("Sin ellos se ven las cifras y los dibujos, y nadie que mire su móvil lee sus hábitos.", "Sin ellos se ven las cifras y los dibujos, y nadie que mire tu móvil lee tus hábitos.")}</span></span><Interruptor on={con} label="Mostrar nombres y objetivo" onChange={(v) => { ponNombres(v); setCon(v); }} /></div></section>
     {!e ? <p aria-busy="true">Cargando…</p> : WIDGETS.map((w) => { const falta = w.id === "firma" && !C.compromiso; return <section key={w.id} className="panel sec"><h2>{ud(w.t, w.tu ?? w.t)}</h2><p className="bd">{ud(w.d, w.dTu ?? w.d)}</p>

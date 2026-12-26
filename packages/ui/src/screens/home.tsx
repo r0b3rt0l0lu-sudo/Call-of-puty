@@ -1,4 +1,5 @@
 "use client";
+import Cabecera from "../components/Cabecera";
 import { conCrono, ud, langName, cap, goalStep, duracion, metaDia, enLight, guiaDe, HABITO_OBJ } from "@midia/core";
 import Link from "next/link";
 import Horario from "../components/Horario";
@@ -139,12 +140,12 @@ function Pantalla({ extra, guia, fila }: Props) {
   if (!mounted || !ready) return CARGA;
   return (
     <main className="hoy">
-      <header className="dh">{solo && <Volver href="/" a="Hoy" onClick={vuelve} />}
+      <Cabecera>{solo && <Volver href="/" a="Hoy" onClick={vuelve} />}
         <div className="dh-t"><h1 className="hl">{solo ? sub[2] : rel}</h1>
           <p className="lb dh-d"><button className="ib dh-n" onClick={() => shift(-1)} aria-label="Día anterior"><svg width="20" height="20" viewBox="0 0 24 24" fill="none" stroke="currentColor" strokeWidth="2.4" strokeLinecap="round" strokeLinejoin="round" aria-hidden><path d="m14 6-6 6 6 6" /></svg></button><button className="link dh-c" aria-haspopup="dialog" onClick={() => setCal(current.slice(0, 7))}>{fromIso(current).toLocaleDateString("es-ES", { weekday: "long", day: "numeric", month: "short" }).replace(/^./, (c) => c.toUpperCase())}</button><button className="ib dh-n" onClick={() => shift(1)} aria-label="Día siguiente"><svg width="20" height="20" viewBox="0 0 24 24" fill="none" stroke="currentColor" strokeWidth="2.4" strokeLinecap="round" strokeLinejoin="round" aria-hidden><path d="m10 6 6 6-6 6" /></svg></button>
             {diff !== 0 && <button className="b b-text" onClick={() => setCurrent(today)}>Volver a hoy</button>}</p></div>
         {conCrono(C.features) && <Link className="ib" aria-label="Cronómetro" href="/foco"><svg width="24" height="24" viewBox="0 0 24 24" fill="none" stroke="currentColor" strokeWidth="2" strokeLinecap="round" strokeLinejoin="round" aria-hidden><circle cx="12" cy="13.5" r="7" /><path d="M12 10v3.5l2.2 1.5M9.5 3h5M12 3v3.5" /></svg></Link>}
-      </header>
+      </Cabecera>
 
       {locked && !win && <p className="lock">Día cerrado: solo lectura</p>}
       {win && !unlocked && (
@@ -174,7 +175,7 @@ function Pantalla({ extra, guia, fila }: Props) {
         </section></div>}
 
       <div key={parte} className="hoy-b" style={{ ["--ir" as string]: ult.ir }}>
-      {sub && ancho && <header className="dh"><Volver href="/" a="Hoy" onClick={vuelve} /><h2 className="hl">{sub[2]}</h2></header>}
+      {sub && ancho && <Cabecera><Volver href="/" a="Hoy" onClick={vuelve} /><h2 className="hl">{sub[2]}</h2></Cabecera>}
       {!sub && <>
       {!L && visible("tareas") && <section className="hoy-t" aria-labelledby="h-t">{tareas(5)}</section>}
       {(fila || resto.length > 0) && <section aria-labelledby="h-r"><h2 className="ti ya-r" id="h-r">{current === today ? "El resto del día" : "Lo demás de ese día"}</h2>

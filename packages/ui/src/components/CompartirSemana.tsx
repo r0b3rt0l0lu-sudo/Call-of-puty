@@ -34,15 +34,15 @@ export default function CompartirSemana({ days, end }: { days: Days; end: string
   const bot = (l: string, on: () => void, pri: boolean) => <button key={l} type="button" className={"cs-b" + (pri ? " pri" : "")} disabled={busy || !foto || !hay} onClick={on}>{l}</button>;
   return <><button type="button" className="b b-tonal cs-open" onClick={abre}>Compartir mi semana</button>
     <dialog ref={dlg} className="cs" aria-labelledby="cs-t" onClose={() => { setOpen(false); import("../lib/estudio3d").then((m) => m.cierra()); }}>{open && <>
-      <header><h2 id="cs-t">Compartir mi semana</h2><button type="button" className="cs-x" aria-label="Cerrar" autoFocus onClick={() => dlg.current!.close()}><svg width="24" height="24" viewBox="0 0 24 24" fill="none" stroke="currentColor" strokeWidth="2" strokeLinecap="round" aria-hidden><path d="M6 6l12 12M18 6 6 18" /></svg></button></header>
+      <header className="cristal"><h2 id="cs-t">Compartir mi semana</h2><button type="button" className="cs-x" aria-label="Cerrar" autoFocus onClick={() => dlg.current!.close()}><svg width="24" height="24" viewBox="0 0 24 24" fill="none" stroke="currentColor" strokeWidth="2" strokeLinecap="round" aria-hidden><path d="M6 6l12 12M18 6 6 18" /></svg></button></header>
       <div className={"cs-v" + (peg ? " foto" : "")}>{hay ? <canvas ref={cv} role="img" aria-label={`Vista previa: ${w.done} de ${w.total} hábitos cumplidos`} /> : <p>{ids.length ? "Aún no hay días marcados en esta semana." : ud("Elija al menos un hábito.", "Elige al menos un hábito.")}</p>}</div>
-      <div className="cs-o">
+      <div className="cs-m cristal"><div className="cs-o">
         <div className="cs-t" role="group" aria-label="Plantilla">{PLANTILLAS.map((x) => <button key={x.id} type="button" aria-pressed={t === x.id} onClick={() => setT(x.id)}><span className={x.id === "pegatina" ? "foto" : ""}>{hay && <canvas ref={(e) => { mini.current[x.id] = e; }} aria-hidden />}</span>{x.name}</button>)}</div>
         <div className="cs-p" role="group" aria-label="Ambiente">{AMBIENTES.map((x) => <button key={x.id} type="button" aria-label={x.name} aria-pressed={a.id === x.id} onClick={() => setA(x)}><i style={{ background: `linear-gradient(165deg, ${x.muestra.join(", ")})` }} /></button>)}</div>
         {!peg && <div className="cs-f" role="group" aria-label="Formato">{([["historia", "Historia"], ["publicacion", "Publicación"]] as const).map(([k, l]) => <button key={k} type="button" aria-pressed={fmt === k} onClick={() => setFmt(k)}>{l}</button>)}</div>}
         <div className="cs-f" role="group" aria-label="Datos">{([[false, "Sin datos"], [true, "Con datos"]] as const).map(([k, l]) => <button key={l} type="button" aria-pressed={datos === k} onClick={() => setDatos(k)}>{l}</button>)}</div>
         <details><summary>Hábitos que se ven ({ids.length})</summary><p>{ud("Solo sale lo que elija aquí", "Solo sale lo que elijas aquí")}, hasta {MAX_HABITOS}.</p><div className="cs-h">{C.habits.map(([k, l]) => { const on = ids.includes(k); return <button key={k} type="button" aria-pressed={on} disabled={!on && ids.length >= MAX_HABITOS} onClick={() => toggle(k)}>{l}</button>; })}</div></details>
       </div>
-      <footer><p role="status">{msg}</p><div>{peg ? [bot("Copiar pegatina", copia, true), bot("Guardar", guarda, false)] : share ? [bot("Compartir", comparte, true), bot("Guardar", guarda, false)] : bot("Guardar imagen", guarda, true)}</div></footer></>}
+      <footer><p role="status">{msg}</p><div>{peg ? [bot("Copiar pegatina", copia, true), bot("Guardar", guarda, false)] : share ? [bot("Compartir", comparte, true), bot("Guardar", guarda, false)] : bot("Guardar imagen", guarda, true)}</div></footer></div></>}
     </dialog></>;
 }

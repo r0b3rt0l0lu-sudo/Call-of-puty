@@ -1,4 +1,5 @@
 "use client";
+import Cabecera from "../components/Cabecera";
 import { useEffect, useState } from "react";
 import { habitIds, questionIds, C, CHESTS, HAIRC, HAIRS, ITEMS, RARITY, SKINS, SLOTS, earned, newAvatar, openChest, type Avatar, type Item, type Slot } from "@midia/core";
 import { useDays } from "../lib/useDays";
@@ -35,7 +36,7 @@ export default function Personaje() {
     setTimeout(() => { const r = openChest(av, k); save(r.av); setRes(`${r.item.name} · ${RARITY[r.item.r]}${r.dup ? ` · repetida, +${r.refund} monedas` : " · nueva"}`); setAnim(false); }, matchMedia("(prefers-reduced-motion: reduce)").matches ? 0 : 700); };
   if (!ready) return <main aria-busy="true"><p>Cargando…</p></main>;
   const owned = ITEMS.filter((i) => av.inv[i.id]);
-  return <main><h1>Personaje</h1>
+  return <main><Cabecera><h1 className="hl">Personaje</h1></Cabecera>
     <section className="card" style={{ textAlign: "center" }}><div className={anim ? "shake" : ""} style={{ display: "inline-block", padding: 10 }}><Fig av={av} mood={(days[today] as any)?.mood} /></div>
       <p><b>{coins}</b> monedas</p>
       <div className="add" style={{ flexWrap: "wrap", justifyContent: "center" }}>{(Object.entries(CHESTS) as [keyof typeof CHESTS, (typeof CHESTS)[keyof typeof CHESTS]][]).map(([k, c]) => <button key={k} disabled={coins < c.cost || anim} onClick={() => open(k)}>Cofre {({ comun: "común", raro: "raro", epico: "épico" } as Record<string, string>)[k]} · {c.cost}</button>)}</div>

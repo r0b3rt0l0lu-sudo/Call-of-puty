@@ -41,5 +41,5 @@ export default function Voz() {
   }, [el]); // eslint-disable-line
   return el && createPortal(<div ref={caja} className="voz"><button type="button" className={"ib" + (oye ? " on" : "")} aria-label={oye ? "Detener el dictado" : "Dictar con la voz"} onPointerDown={(e) => e.preventDefault()} onClick={() => (oye ? rec.current?.stop() : empieza(el))}>
       <svg width="22" height="22" viewBox="0 0 24 24" fill="none" stroke="currentColor" strokeWidth="2" strokeLinecap="round" strokeLinejoin="round" aria-hidden><path d="M12 3a3 3 0 0 0-3 3v5a3 3 0 0 0 6 0V6a3 3 0 0 0-3-3ZM5 11a7 7 0 0 0 14 0M12 18v3" /></svg></button>
-    <span className={err ? "voz-e" : "sr"} role="status">{err || (oye ? "Escuchando…" : "")}</span></div>, el.closest("dialog") ?? document.querySelector(".r2") ?? document.body);
+    <span className={err ? "voz-e cristal" : "sr"} role="status">{err || (oye ? "Escuchando…" : "")}</span></div>, el.closest("dialog") ?? document.querySelector(".r2") ?? document.body);
 }

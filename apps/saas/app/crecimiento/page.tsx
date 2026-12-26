@@ -1,4 +1,5 @@
 "use client";
+import Cabecera from "@midia/ui/components/Cabecera";
 import { Suspense, useEffect, useRef, useState } from "react";
 import Link from "next/link";
 import { useSearchParams } from "next/navigation";
@@ -106,7 +107,7 @@ function Crecimiento() {
   const titulo = fn ? fn.t : esRutina(cur) ? "Rutinas" : LISTAS.find(([k]) => k === cur)?.[2] ?? "Crecimiento";
 
   return <main><div className="parte"><div key={cur + (fn?.id ?? "")} style={{ ["--ir" as string]: ult.ir }}>
-      <header className="dh">{(fn || cur !== "guia") && <Volver href="/crecimiento" a="Crecimiento" onClick={vuelve} />}<div className="dh-t"><h1 className="hl">{titulo}</h1></div></header>
+      <Cabecera>{(fn || cur !== "guia") && <Volver href="/crecimiento" a="Crecimiento" onClick={vuelve} />}<div className="dh-t"><h1 className="hl">{titulo}</h1></div></Cabecera>
       {fn ? <>
         <div className="cr-g cr-u"><Objeto3D kind={fn.o} level={0.3 + llenos(fn) * 0.7} size={96} /><p className="bd">{fn.que}</p></div>
         <section aria-label="Grupo de hábitos"><button type="button" className={"b cr-s " + (entero(fn) ? "b-tonal" : "b-fill")} aria-haspopup={!entero(fn) && serie.length > 0 ? "dialog" : undefined} onClick={() => (entero(fn) ? quita(fn) : serie.length ? setCambio(fn) : pon(fn))}>{entero(fn) ? "Retirar el grupo" : llenos(fn) ? "Activar los que faltan" : `Activar los ${fn.grupo.length} hábitos`}</button><ul className="hgrid cr">{delGrupo(fn).map(celda)}</ul></section>
@@ -118,9 +119,9 @@ function Crecimiento() {
         <h2 className="ti ya-r">Ver todo</h2>
         <div className="group">{LISTAS.map(([k, o, l, d]) => { const url = "/crecimiento?p=" + k, x = activos(k); return <Fila key={k} href={url} o={o} lv={x ? 1 : .12} t={l} d={x ? `${d}. ${x} ${esRutina(k) || k === "tecnicas" ? (x === 1 ? "activa" : "activas") : x === 1 ? "activo" : "activos"}` : d} onClick={(e) => irA(e, url)} />; })}</div>
       </> : <>
-        {esRutina(cur) && <div className="ar-s cr-m" role="group" aria-label="Momento del día">{MOMENTOS.map(([k, l]) => <button key={k} type="button" aria-pressed={k === cur} onClick={(e) => irA(e, "/crecimiento?p=" + k)}>{l}</button>)}</div>}
+        {esRutina(cur) && <div className="ar-s cr-m cristal" role="group" aria-label="Momento del día">{MOMENTOS.map(([k, l]) => <button key={k} type="button" aria-pressed={k === cur} onClick={(e) => irA(e, "/crecimiento?p=" + k)}>{l}</button>)}</div>}
         <p className="bd cr-i">{typeof breve === "function" ? breve() : breve}</p>
-        {!L && <div className="cr-c" role="group" aria-label="Filtrar por objetivo">{[["", "Todo"] as const, ...usadas.map((x) => [x.id, x.corto] as const)].map(([k, l]) => <button key={k} type="button" aria-pressed={(filtro?.id ?? "") === k} onClick={() => setFil(k)}>{l}</button>)}</div>}
+        {!L && <div className="cr-c" role="group" aria-label="Filtrar por objetivo">{[["", "Todo"] as const, ...usadas.map((x) => [x.id, x.corto] as const)].map(([k, l]) => <button key={k} type="button" className={(filtro?.id ?? "") === k ? undefined : "cristal"} aria-pressed={(filtro?.id ?? "") === k} onClick={() => setFil(k)}>{l}</button>)}</div>}
         {cur === "habitos" && !filtro && <Pliegue abierto><summary><span className="cr-g"><Objeto3D kind="diana" level={0.2} size={64} /><span><b className="ti">Sencillos</b><span className="lb">Los de siempre, sin una fuente detrás.</span></span></span></summary>
           <ul className="hgrid cr">{BASICOS.filter(([, id]) => id !== "idioma" || C.features?.tutor !== false || tiene(id)).map(([o, id, l]) => { const on = tiene(id); return <li key={id} className={"hcell" + (on ? " on" : "")}><button type="button" role="switch" aria-checked={on} aria-label={l} className="hobj" onClick={() => basico(id, l, o)}><Objeto3D kind={o} level={on ? 1 : 0.22} size={92} inv={on} /><span><b>{l}</b></span></button><span className={"sw" + (on ? " on" : "")} style={{ ["--p" as string]: on ? 1 : 0 }} aria-hidden><i /></span></li>; })}</ul></Pliegue>}
         {([1, 2, 3] as Grado[]).map((g) => { const l = lista.filter((f) => f.g === g), [o, nombre, criterio] = GRADOS[g]; return l.length > 0 && <Pliegue key={g + (filtro?.id ?? "")} abierto={!!filtro || (g === 1 && cur !== "habitos") || l.some(activa)}>
