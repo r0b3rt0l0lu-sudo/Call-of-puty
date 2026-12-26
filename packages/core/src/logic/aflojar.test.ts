@@ -16,6 +16,7 @@ describe("aflojar el bloqueo", () => {
     expect(afloja(L, { ...L, horas: [f(127, 1320, 840)] }, MAR10)).toBe(false); // más larga aunque sea otra
     expect(afloja({ ...L, horas: [f(64, 0, 0)] }, { ...L, horas: [f(64, 1380, 1380)] }, 6 * 1440 + 1400)).toBe(false); // 24 h que cruzan al lunes
   });
+  it("dejar de bloquear al estudiar", () => { const e = { on: [{ id: "yt" }], horas: [], estudio: true }; expect(afloja(e, { ...e, estudio: false }, 0)).toBe(true); expect(afloja(e, { ...e, on: [] }, 0)).toBe(true); expect(afloja({ ...e, estudio: false }, e, 0)).toBe(false); });
   it("sin nada protegido no cuesta", () => { expect(afloja({ on: [], horas: L.horas }, { on: [], horas: [] }, MAR10)).toBe(false); expect(afloja({ on: L.on.slice(1), horas: [] }, { on: [], horas: [] }, MAR10)).toBe(false); });
   it("los puntos salen de la nota de ese día, sin bajar de cero", () => { const d = { habits: { a: true, b: true } }; expect(notaOf({ ...d, menos: 2 }, ["a", "b"], [])).toBe(8); expect(notaOf({ habits: { a: true }, menos: 6 }, ["a", "b"], [])).toBe(0); });
 });

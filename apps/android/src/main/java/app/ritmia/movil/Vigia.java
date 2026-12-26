@@ -24,7 +24,7 @@ import java.util.HashSet;
 import java.util.List;
 import java.util.Set;
 
-/** Servicio de accesibilidad: cierra las apps y los vídeos cortos elegidos durante su horario o al agotar su tiempo del día. Android solo le avisa de las apps elegidas; en el navegador lee la dirección de la página, y nada más. Solo guarda, en el móvil, los segundos de uso de hoy de las apps con tope. */
+/** Servicio de accesibilidad: cierra las apps y los vídeos cortos elegidos durante su horario o al agotar su tiempo del día. Android solo le avisa de las apps elegidas; en el navegador lee la dirección de la página, y nada más. Solo guarda, en el móvil, los segundos de uso de esas apps. */
 public class Vigia extends AccessibilityService {
     private static final long ESPERA = 900; // lo que tarda la app en cerrar la pantalla tras «atrás»; antes de eso, otro «atrás» sacaría de más
     private final Handler reloj = new Handler(Looper.getMainLooper());
@@ -36,12 +36,12 @@ public class Vigia extends AccessibilityService {
     static long tregua;
     private static final long PASO = 5000; // cada cuánto se cuenta
     private final Runnable cuenta = this::cuenta;
-    /** Lo que se veía en la última cuenta, con tope: «lista app». */
+    /** Lo que se veía en la última cuenta: «lista app». */
     private Set<String> visto = Collections.emptySet();
     private String appVista = "";
     private long desde;
     private int fuera;
-    private boolean conTope, contando;
+    private boolean hay, contando;
     private long ultimo;
     private int intentos;
     private boolean pendiente;
@@ -63,8 +63,8 @@ public class Vigia extends AccessibilityService {
         if (i == null) return;
         Set<String> s = Reglas.elegidas(this, Reglas.APPS);
         s.addAll(Reglas.elegidas(this, Reglas.REELS));
-        conTope = false;
-        for (String l : new String[]{Reglas.APPS, Reglas.REELS}) for (String a : Reglas.elegidas(this, l)) conTope |= Reglas.tope(this, l, a) > 0;
+        hay = !s.isEmpty();
+        if (hay) Reglas.empiezaHistoria(this);
         boolean web = false;
         for (String a : s) web |= Sitios.de(a) != null;
         navegadores = web ? Reglas.navegadores(this) : Collections.emptySet();
@@ -77,7 +77,7 @@ public class Vigia extends AccessibilityService {
     @Override public void onAccessibilityEvent(AccessibilityEvent e) {
         if (getPackageName().contentEquals(String.valueOf(e.getPackageName()))) return;
         if (!pendiente) mira();
-        if (conTope && !contando) { contando = true; fuera = 0; visto = Collections.emptySet(); cuenta(); }
+        if (hay && !contando) { contando = true; fuera = 0; visto = Collections.emptySet(); cuenta(); }
     }
 
     /** Suma el tiempo de lo que sigue en pantalla. Se repite sola, porque un vídeo puede no dar avisos, y para medio minuto después de salir. */
@@ -91,12 +91,12 @@ public class Vigia extends AccessibilityService {
             int tope = Reglas.tope(this, p[0], p[1]) * 60, antes = Reglas.segundos(this, p[0], p[1]);
             Reglas.suma(this, p[0], p[1], seg);
             if (antes < tope - 60 && antes + seg >= tope - 60) avisa("Queda 1 min de " + nombre(p[0], p[1]) + " por hoy");
-            ya |= antes + seg >= tope;
+            ya |= tope > 0 && antes + seg >= tope;
         }
         visto = v; desde = ahora;
         if (ya && !pendiente) mira();
         fuera = v.isEmpty() ? fuera + 1 : 0;
-        contando = conTope && fuera < 6;
+        contando = hay && fuera < 6;
         if (contando) reloj.postDelayed(cuenta, PASO);
     }
     private Set<String> viendo() {
@@ -105,8 +105,8 @@ public class Vigia extends AccessibilityService {
         if ("".equals(d) && app.equals(appVista)) return visto; // la barra se esconde al bajar por la página: sigue siendo la misma
         appVista = app;
         Set<String> v = new HashSet<>();
-        for (String a : Reglas.elegidas(this, Reglas.APPS)) if (Reglas.tope(this, Reglas.APPS, a) > 0 && (a.equals(app) || d != null && Sitios.esDe(d, a))) v.add(Reglas.APPS + " " + a);
-        for (String a : Reglas.elegidas(this, Reglas.REELS)) if (Reglas.tope(this, Reglas.REELS, a) > 0 && (a.equals(app) ? enCortos(raiz, app) : d != null && Sitios.corto(d, a))) v.add(Reglas.REELS + " " + a);
+        for (String a : Reglas.elegidas(this, Reglas.APPS)) if (a.equals(app) || d != null && Sitios.esDe(d, a)) v.add(Reglas.APPS + " " + a);
+        for (String a : Reglas.elegidas(this, Reglas.REELS)) if (a.equals(app) ? enCortos(raiz, app) : d != null && Sitios.corto(d, a)) v.add(Reglas.REELS + " " + a);
         return v;
     }
     private String nombre(String lista, String app) {
@@ -133,7 +133,7 @@ public class Vigia extends AccessibilityService {
         if (!entera && !(Reglas.bloquea(this, Reglas.REELS, app) && enCortos(raiz, app))) { intentos = 0; return; }
         ultimo = SystemClock.uptimeMillis();
         if (entera) { startActivity(new Intent(this, Parada.class).putExtra(Parada.APP, app).addFlags(Intent.FLAG_ACTIVITY_NEW_TASK)); return; }
-        if (intentos == 0) avisa(nombre(Reglas.REELS, app) + " en pausa " + Reglas.hasta(this, Reglas.REELS, app));
+        if (intentos == 0) { avisa(nombre(Reglas.REELS, app) + " en pausa " + Reglas.hasta(this, Reglas.REELS, app)); Voz.deVezEnCuando(this); }
         performGlobalAction(++intentos > 3 ? GLOBAL_ACTION_HOME : GLOBAL_ACTION_BACK); // si «atrás» no la cierra, a la pantalla de inicio
         luego(ESPERA); // puede no llegar otro aviso si la pantalla se queda quieta
     }

@@ -1,5 +1,6 @@
 // Guion de cada tutorial. `t` se oye y se lee; `a` es lo que ocurre en la app mientras tanto (ver escena.mjs).
 // Al cambiar una pantalla: corregir aquí y volver a grabar con grabar.mjs.
+import { HISTORIA } from "./datos.mjs";
 const b = (n) => `role=button[name=/${n}/]`, fila = (n) => `.fila:has-text("${n}")`, vuelve = (n) => `role=link[name="Volver a ${n}"]`, pest = (n) => `.tabs a:has-text("${n}")`;
 const si = { ayuda: "si", amable: "si", agobio: "si", momento: "si" };
 const TODAS = { tutor: true, horas: true, examenes: true, comunicacion: true, crono: false };
@@ -109,4 +110,11 @@ export const GUIONES = [
     { t: "Si abre una app en pausa, verá cuánto falta para que termine.", a: async (x) => { await x.va("/__parada?app=fb&lista=apps"); } },
     { t: "Quitar una app o alargar su tiempo cuesta dos puntos de la nota de hoy. Ritmia le avisa antes.", a: async (x) => { await x.va("/bloqueo"); await x.toca(b("Apps enteras"), { tras: 500 }); await x.toca('.bq-a >> role=switch[name="Facebook"]', { tras: 1800 }); await x.toca('.hoja >> text="Dejarlo como está"', { tras: 400 }); } },
     { t: "Si quiere algo más serio, elija la opción dura: al aflojar, perderá la firma de su compromiso.", a: async (x) => { await x.baja('role=heading[name="Si lo afloja"]', 300, 800); await x.toca('role=radio[name=/Dura/]', { tras: 1500 }); } }] },
+
+  { id: "bloqueo-estudio", t: "Estudiar sin distracciones", o: "libro", ruta: "/bloqueo", hora: "17:00", desde: "/bloqueo", android: { historia: HISTORIA }, lineas: [
+    { t: "Bloqueo también le ayuda a estudiar. Active «Cerrar al estudiar» y las apps elegidas se cerrarán durante la sesión.", a: async (x) => { await x.espera(900); await x.baja('role=heading[name="Mientras estudia"]', 130, 1200); await x.espera(400); await x.toca('role=switch[name="Cerrar al estudiar"]', { tras: 700 }); } },
+    { t: "Ponga en marcha el cronómetro. Seguirán cerradas hasta que lo termine, también en las pausas.", a: async (x) => { await x.toca('role=link[name="Empezar a estudiar"]', { tras: 700 }); await x.baja(b("^Empezar$"), 420, 500); await x.toca(b("^Empezar$"), { tras: 700 }); await x.baja('text="Cerradas hasta que termine"', 440, 700); } },
+    { t: "En «Su propia voz» puede grabarse un mensaje de hasta veinte segundos. Se queda en este móvil.", a: async (x) => { await x.va("/bloqueo"); await x.baja('role=heading[name="Su propia voz"]', 130, 900); await x.toca(b("^Grabar mi mensaje$"), { tras: 500 }); await x.toca(b("^Empezar a grabar$"), { tras: 1500 }); await x.toca(b("^Terminar$"), { tras: 500 }); await x.toca(b("^Guardar$"), { tras: 300 }); } },
+    { t: "Lo oirá cuando intente abrir algo en pausa, salvo con el móvil en silencio.", a: async (x) => { await x.va("/__parada?app=com.google.android.youtube&lista=reels"); } },
+    { t: "«Tiempo recuperado» compara cada semana con la anterior y la pone junto a sus horas de estudio.", a: async (x) => { await x.va("/progreso"); await x.baja('role=heading[name="Tiempo recuperado"]', 130, 1000); } }] },
 ];

@@ -2,6 +2,7 @@ import { addDays, isoDate, type Days } from "@midia/core";
 import { useSyncExternalStore } from "react";
 import type { Android, App, Estado } from "@midia/ui/components/Bloqueo";
 import { loadDays, setIn } from "@midia/ui/lib/store";
+import { leeCrono } from "@midia/ui/lib/tiempo";
 import { pinta } from "./pintaWidget";
 import { dice, estado, nombres, WIDGETS, type IdWidget } from "./widgets";
 
@@ -15,7 +16,7 @@ const manda = (o: object) => puerto()?.postMessage(JSON.stringify(o));
 // Bloqueo: Android guarda y decide; aquí llega su estado y salen los cambios. Las apps instaladas llegan por tandas, porque un mensaje no puede ser muy grande.
 let bq: Estado | null = null, instaladas: App[] = [], alLlegar: ((l: App[]) => void) | null = null;
 const abre = (que: string) => { location.href = `intent://${que}#Intent;scheme=ritmia;package=app.ritmia.movil;end`; };
-export const android: Android = { elige: (lista, app, on) => manda({ t: "elige", lista, app, on }), horario: (lista, viejo, nuevo) => manda({ t: "horario", lista, viejo, nuevo }), tope: (lista, app, min) => manda({ t: "tope", lista, app, min }), pideApps: (f) => { instaladas = []; alLlegar = f; manda({ t: "apps" }); }, permiso: () => abre("ajustes/permiso"), ficha: () => abre("ajustes/ficha") };
+export const android: Android = { elige: (lista, app, on) => manda({ t: "elige", lista, app, on }), horario: (lista, viejo, nuevo) => manda({ t: "horario", lista, viejo, nuevo }), tope: (lista, app, min) => manda({ t: "tope", lista, app, min }), estudio: (lista, on) => manda({ t: "estudio", lista, on }), voz: (audio, seg) => manda({ t: "voz", audio, seg }), suena: () => manda({ t: "suena" }), pideApps: (f) => { instaladas = []; alLlegar = f; manda({ t: "apps" }); }, permiso: () => abre("ajustes/permiso"), ficha: () => abre("ajustes/ficha") };
 /** La pantalla de Bloqueo que va dentro de la app, por si la conexión falla. */
 export const abreBloqueo = () => abre("bloqueo");
 const oyeEstado = (f: () => void) => {
@@ -40,9 +41,10 @@ export const anade = (id: IdWidget) => enFila(async () => { await envia(id); pue
 
 /** Con la sesión abierta y la configuración cargada: mantiene los widgets al día. Devuelve cómo pararlo. */
 export function enciende() {
-  const abre = () => { const p = puerto(); if (!p) return; p.onmessage = (e) => { const m = JSON.parse(e.data); if (m.estado) { bq = m.estado; dispatchEvent(new Event("bloqueo")); } if (m.apps) { instaladas = [...instaladas, ...m.apps]; alLlegar?.(instaladas); } if (Array.isArray(m.puestos)) { puestos = new Set([...puestos, ...m.puestos]); todos(); } }; manda({ t: "hola" }); loadDays().then((x) => { days = x; todos(); }, () => {}); };
+  const abre = () => { const p = puerto(); if (!p) return; p.onmessage = (e) => { const m = JSON.parse(e.data); if (m.estado) { bq = m.estado; dispatchEvent(new Event("bloqueo")); } if (m.apps) { instaladas = [...instaladas, ...m.apps]; alLlegar?.(instaladas); } if (Array.isArray(m.puestos)) { puestos = new Set([...puestos, ...m.puestos]); todos(); } }; manda({ t: "hola" }); crono(); loadDays().then((x) => { days = x; todos(); }, () => {}); };
   const dia = (e: Event) => { if (!puerto()) return; const { date, path, value } = (e as CustomEvent).detail; days = structuredClone(days); setIn((days[date] ??= {}), path, value); todos(); };
-  const oye: [string, (e: Event) => void][] = [["puente", abre], ["dia", dia], ["cfg", todos], ["widgets", todos]];
+  const crono = () => manda({ t: "sesion", ini: leeCrono()?.ini ?? 0 }); // Bloqueo cierra apps mientras corre
+  const oye: [string, (e: Event) => void][] = [["puente", abre], ["dia", dia], ["cfg", todos], ["widgets", todos], ["crono", crono]];
   oye.forEach(([k, f]) => addEventListener(k, f)); abre(); return () => oye.forEach(([k, f]) => removeEventListener(k, f));
 }
 /** Al cerrar la sesión no queda nada de la persona en la pantalla de inicio. */

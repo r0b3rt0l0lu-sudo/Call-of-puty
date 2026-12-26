@@ -2,6 +2,8 @@
 export const HOY = "2026-11-19";
 const suma = (iso, n) => { const d = new Date(iso + "T12:00Z"); d.setUTCDate(d.getUTCDate() + n); return d.toISOString().slice(0, 10); };
 const LUNES = suma(HOY, -3);
+/** Segundos de uso de las apps elegidas en las cuatro últimas semanas, como los da Android: bajan en la última. */
+export const HISTORIA = { ini: suma(HOY, -40), dias: Object.fromEntries(Array.from({ length: 28 }, (_, i) => [suma(HOY, -i), i < 5 ? 1500 + i * 200 : 3600 + (i % 4) * 900])) };
 const CFG = {
   habits: [["foco", "Trabajo profundo"], ["ejercicio", "Ejercicio"], ["lectura", "Lectura"], ["meditacion", "Meditar"], ["agua", "Beber agua"]], weights: { foco: 3, ejercicio: 2, lectura: 2, meditacion: 1, agua: 1 },
   questions: [["ayuda", "¿He ayudado a alguien?"], ["amable", "¿He sido amable?"], ["agobio", "¿He mantenido la calma?"], ["momento", "¿He disfrutado de un buen momento?"]],

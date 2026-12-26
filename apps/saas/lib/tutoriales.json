@@ -199,5 +199,19 @@
    "Quitar una app o alargar su tiempo cuesta dos puntos de la nota de hoy. Ritmia le avisa antes.",
    "Si quiere algo más serio, elija la opción dura: al aflojar, perderá la firma de su compromiso."
   ]
+ },
+ {
+  "id": "bloqueo-estudio",
+  "t": "Estudiar sin distracciones",
+  "o": "libro",
+  "ruta": "/bloqueo",
+  "seg": 31,
+  "texto": [
+   "Bloqueo también le ayuda a estudiar. Active «Cerrar al estudiar» y las apps elegidas se cerrarán durante la sesión.",
+   "Ponga en marcha el cronómetro. Seguirán cerradas hasta que lo termine, también en las pausas.",
+   "En «Su propia voz» puede grabarse un mensaje de hasta veinte segundos. Se queda en este móvil.",
+   "Lo oirá cuando intente abrir algo en pausa, salvo con el móvil en silencio.",
+   "«Tiempo recuperado» compara cada semana con la anterior y la pone junto a sus horas de estudio."
+  ]
  }
 ]
