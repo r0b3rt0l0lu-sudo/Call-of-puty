@@ -188,7 +188,7 @@
   "t": "Bloquear apps enteras",
   "o": "movil",
   "ruta": "/bloqueo",
-  "seg": 39,
+  "seg": 47,
   "texto": [
    "Bloqueo también puede pausar apps enteras. Toque «Apps enteras» y después «Elegir apps».",
    "Marque las que más le distraen. El buscador ayuda si tiene muchas.",
@@ -196,7 +196,8 @@
    "Cada app puede tener su tiempo al día. Ritmia lo cuenta y, al agotarlo, la bloquea hasta medianoche.",
    "El horario es independiente del de los vídeos cortos. Toque una franja para cambiarla o quitarla.",
    "Si abre una app en pausa, verá cuánto falta para que termine.",
-   "Y si cambia de idea, puede quitarla de la lista en cualquier momento."
+   "Quitar una app o alargar su tiempo cuesta dos puntos de la nota de hoy. Ritmia le avisa antes.",
+   "Si quiere algo más serio, elija la opción dura: al aflojar, perderá la firma de su compromiso."
   ]
  }
 ]

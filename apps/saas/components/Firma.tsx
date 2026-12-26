@@ -1,6 +1,7 @@
 "use client";
 import { useRef, useState } from "react";
-import { MAX_FIRMA } from "@midia/core";
+import { C, MAX_FIRMA, cleanConfig, isoDate } from "@midia/core";
+import { saveConfig, session } from "../lib/account";
 
 const W = 320, H = 150;
 const Trazo = ({ d }: { d: string }) => <path d={d} fill="none" stroke="currentColor" strokeWidth="2.6" strokeLinecap="round" strokeLinejoin="round" />;
@@ -23,3 +24,11 @@ export function FirmaCampo({ v, onChange }: { v: string; onChange: (v: string) =
     <p className="lb">Es una firma simbólica, sin valor legal.</p></>;
 }
 export const firmaValida = (v: string) => (v.startsWith("t:") ? v.trim().length > 3 : v.length > 40 && v.length <= MAX_FIRMA);
+/** Quien entró antes de que existiera el compromiso no tiene firma: la hace en Widgets o en Mi compromiso. */
+export function PrimeraFirma({ alFirmar }: { alFirmar: () => void }) {
+  const [v, setV] = useState(""), [texto, setTexto] = useState(""), [err, setErr] = useState(false), vale = !!texto.trim() && firmaValida(v);
+  const guarda = async () => { setErr(false); try { const s = await session(); if (!s) throw 0; await saveConfig(s.id, cleanConfig({ ...C, compromiso: { texto: texto.trim(), firma: v, fecha: isoDate(new Date()) } })); alFirmar(); } catch { setErr(true); } };
+  return <div className="wi-f"><label>Mi objetivo principal<textarea rows={2} maxLength={160} value={texto} onChange={(e) => setTexto(e.target.value)} /></label>
+    <FirmaCampo v={v} onChange={setV} />
+    <button type="button" className="b" disabled={!vale} onClick={guarda}>Firmar</button>{err && <p className="msg" role="alert">No se ha podido guardar la firma. Inténtelo de nuevo.</p>}</div>;
+}

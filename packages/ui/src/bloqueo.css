@@ -66,6 +66,13 @@ h2:focus{outline:none}
 @media(max-height:560px){.bq-h{min-height:120px}}
 @media(prefers-reduced-motion:reduce){.r2 .bq-d button,.r2 .bq-d button::before{transition:none}}
 
+/* Lo que cuesta aflojar. La firma es un botón que no lo parece. */
+.r2 .bq-k{margin:10px 0;padding:14px 18px 6px;border-radius:20px;background:color-mix(in srgb,var(--s-top) 45%,transparent)}
+.r2 .bq-k button{display:block;width:100%;padding:0;border:0;background:none;text-align:left}
+.r2 .op::after{content:"";flex:none;box-sizing:border-box;width:24px;height:24px;border:2px solid var(--outline);border-radius:50%;transition:border .25s}
+.r2 .op{border-radius:0}
+.r2 .op[aria-checked=true]::after{border:8px solid var(--pri)}
+
 /* Tiempo al día */
 .tope{display:block;height:8px;margin-top:8px;border-radius:99px;background:var(--s-high);overflow:hidden}
 .tope i{display:block;height:100%;border-radius:99px;background:linear-gradient(90deg,#0079B8,#005A8D);transition:width .5s var(--desliza)}

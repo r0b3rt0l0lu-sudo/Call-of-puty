@@ -11,6 +11,7 @@ export default function SiguientePaso({ days }: { days: Days }) {
   const guarda = (x: Partial<Setup>) => void (async () => { const u = await session(); if (!u) return; await saveConfig(u.id, cleanConfig({ ...C, setup: { ...C.setup, ...x } })); bump((n) => n + 1); })().catch(() => {});
   const n = Object.keys(C.ai?.perfil ?? {}).length, a = empezado(C);
   const [t, d, b, href] = que === "videos" ? ["Ritmia en vídeos breves", "Uno por sección, de menos de un minuto. El primero explica la nota del día.", "Ver los vídeos", "/tutoriales"]
+    : que === "compromiso" && C.compromiso?.rota ? ["Falta la firma en " + ud("su compromiso", "tu compromiso"), "Se retiró al aflojar el bloqueo. " + ud("Puede firmarlo de nuevo.", "Puedes firmarlo de nuevo."), "Firmar", "/compromiso"]
     : que === "compromiso" ? [ud("Su compromiso cumple noventa días", "Tu compromiso cumple noventa días"), ud("Vea lo que ha cumplido y fírmelo de nuevo, o cámbielo.", "Mira lo que has cumplido y fírmalo de nuevo, o cámbialo."), "Ver el balance", "/compromiso"]
     : que === "al-dia" ? ["Puesta al día", "¿Ha cambiado algo este mes? Si todo sigue igual, basta un toque.", "Repasar", "/medida"]
     : [ud("Ritmia a su medida", "Ritmia a tu medida"), a ? `${n} de ${CUESTIONARIO.length} preguntas respondidas.` : ud("Ya conoce lo básico. Con unas preguntas de un toque, la aplicación se ajusta a usted.", "Ya conoces lo básico. Con unas preguntas de un toque, la aplicación se ajusta a ti."), a ? "Continuar" : "Empezar", "/medida"];

@@ -1,7 +1,7 @@
 "use client";
 // Bloqueo: qué se pausa, a qué horas y tras cuánto uso. Es la misma pantalla dentro de Ritmia (apps/saas/app/bloqueo) y en la app de Android sin conexión (apps/android/web); quien guarda y decide es siempre Android.
-import { useEffect, useRef, useState } from "react";
-import { duracion, ud } from "@midia/core";
+import { useEffect, useRef, useState, type ReactNode } from "react";
+import { afloja, duracion, protege, RESTA, RESTA_PASE, ud, type Proteccion } from "@midia/core";
 import Cristal from "./Cristal";
 import Interruptor from "./Interruptor";
 import Objeto3D from "./Objeto3D";
@@ -14,7 +14,9 @@ export type Lista = Pausa & { on: App[]; horas: Franja[]; /** La pausa de las ap
 export type Cual = "reels" | "apps";
 export type Estado = { permiso: boolean; dia: number; minuto: number; reels: Lista; apps: Lista; /** Instagram y YouTube, si están instaladas, estén elegidas o no. */ cortos: App[] };
 /** Lo que se le pide a Android. Los cambios no devuelven nada: el estado nuevo llega por `e`. */
-export type Android = { elige(l: Cual, app: string, on: boolean): void; horario(l: Cual, viejo: string, nuevo: string): void; /** 0 lo quita. */ tope(l: Cual, app: string, min: number): void; /** Llama a `f` con las apps instaladas; puede hacerlo varias veces, cada una con más. */ pideApps(f: (l: App[]) => void): void; permiso(): void; ficha(): void; /** Solo donde no hay barra de secciones. */ sal?(): void };
+export type Android = { elige(l: Cual, app: string, on: boolean): void; horario(l: Cual, viejo: string, nuevo: string): void; /** 0 lo quita. */ tope(l: Cual, app: string, min: number): void; /** Llama a `f` con las apps instaladas; puede hacerlo varias veces, cada una con más. */ pideApps(f: (l: App[]) => void): void; permiso(): void; ficha(): void; /** Solo donde no hay barra de secciones. */ sal?(): void; /** Abre Ritmia. Solo sin conexión: allí no se puede aflojar, porque el precio se paga en la cuenta. */ ritmia?(): void };
+/** Lo que cuesta aflojar, que está en la cuenta y no en Android. `firma`: la del compromiso, o null si no la hay. `pases`: veces que aún puede conservarla con la opción dura. */
+export type Precio = { duro: boolean; pases: number; objetivo: string; firma: ReactNode; cobra(como: "puntos" | "firma" | "pase"): Promise<void>; pon(duro: boolean): Promise<void> };
 
 export const YT = "com.google.android.youtube";
 const IG = "com.instagram.android", DIAS = [["L", "Lunes"], ["M", "Martes"], ["X", "Miércoles"], ["J", "Jueves"], ["V", "Viernes"], ["S", "Sábado"], ["D", "Domingo"]];
@@ -88,6 +90,34 @@ function HojaTope({ a, n, guarda, cierra }: { a: App; n: string; guarda: (min: n
     <div className="bq-f">{!!a.tope && <button type="button" className="b bq-q" onClick={() => guarda(0)}>Quitar</button>}<button type="button" className="b" onClick={() => guarda(m)}>Guardar</button></div></Cristal>;
 }
 
+const FALLO = () => <p className="msg" role="alert">No se ha podido guardar. {ud("Compruebe la conexión e inténtelo de nuevo.", "Comprueba la conexión e inténtalo de nuevo.")}</p>;
+/** Antes de aflojar: qué cuesta. Con la opción dura, tocar la firma descubre cómo conservarla, mientras queden pases. */
+function HojaAflojar({ q, precio: ya, ritmia, hace, cierra }: { q: string; precio?: Precio; ritmia?: () => void; hace: () => void; cierra: () => void }) {
+  const [p] = useState(ya), [pase, setPase] = useState(false), [busy, setBusy] = useState(false), [err, setErr] = useState(false); // `p` no cambia mientras se cobra
+  const paga = async (como: "puntos" | "firma" | "pase") => { setBusy(true); setErr(false); try { await p!.cobra(como); hace(); cierra(); } catch { setErr(true); setBusy(false); } };
+  const quita = (como: "puntos" | "firma" | "pase", t: string) => <button type="button" className="b bq-q" style={{ width: "100%", marginTop: 6 }} disabled={busy} aria-busy={busy} onClick={() => paga(como)}>{t}</button>;
+  const t = !p ? "Esto se cambia en Ritmia" : p.duro ? ud("Perderá su firma", "Perderás tu firma") : `Cuesta ${RESTA} puntos`;
+  return <Cristal label={t} cierra="Dejarlo como está" onClose={cierra}><h2>{t}</h2><p className="ti">{q}</p>
+    {!p ? <><p className="bd">Aflojar el bloqueo tiene un precio, y se paga en {ud("su", "tu")} cuenta. {ud("Abra Ritmia para hacerlo.", "Abre Ritmia para hacerlo.")}</p><button type="button" className="b" style={{ width: "100%", marginTop: 6 }} onClick={ritmia}>Abrir Ritmia</button></>
+      : p.duro ? <><p className="bd">{ud("Eligió la opción dura. Si sigue, su firma desaparecerá del compromiso y tendrá que firmarlo de nuevo.", "Elegiste la opción dura. Si sigues, tu firma desaparecerá del compromiso y tendrás que firmarlo de nuevo.")}</p>
+        <div className="bq-k"><p className="lb">{p.objetivo}</p>{p.pases > 0 ? <button type="button" aria-label={ud("Su firma", "Tu firma")} aria-expanded={pase} onClick={() => setPase(true)}>{p.firma}</button> : p.firma}</div>
+        {pase && <div role="status"><p className="bd">{ud("Puede conservarla", "Puedes conservarla")} a cambio de {RESTA_PASE} puntos de la nota de hoy. {p.pases > 1 ? `Solo se puede ${p.pases} veces.` : "Es la última vez."}</p></div>}
+        {pase && quita("pase", `Aflojar y perder ${RESTA_PASE} puntos`)}{quita("firma", "Aflojar y perder la firma")}</>
+      : <><p className="bd">Se restarán de la nota de hoy y no se recuperan.</p>{quita("puntos", `Aflojar y perder ${RESTA} puntos`)}</>}{err && <FALLO />}</Cristal>;
+}
+/** Elegir la opción dura: se explica antes, porque dejarla también cuesta. */
+function HojaDura({ precio: p, cierra }: { precio: Precio; cierra: () => void }) {
+  const [busy, setBusy] = useState(false), [err, setErr] = useState(false), pon = async () => { setBusy(true); setErr(false); try { await p.pon(true); cierra(); } catch { setErr(true); setBusy(false); } };
+  return <Cristal label="Opción dura" cierra="Ahora no" onClose={cierra}><h2>Opción dura</h2>
+    {p.firma ? <><p className="bd">{ud("Se juega la firma de su compromiso. Si afloja el bloqueo, desaparecerá y tendrá que firmar de nuevo.", "Te juegas la firma de tu compromiso. Si aflojas el bloqueo, desaparecerá y tendrás que firmar de nuevo.")}</p><div className="bq-k"><p className="lb">{p.objetivo}</p>{p.firma}</div><p className="bd">Volver a la opción normal cuenta como aflojar.</p><button type="button" className="b" style={{ width: "100%", marginTop: 6 }} disabled={busy} aria-busy={busy} onClick={pon}>Elegir la opción dura</button></>
+      : <><p className="bd">{ud("Lo que se juega es la firma de su compromiso, y ahora no hay ninguna. Fírmelo y vuelva aquí.", "Lo que te juegas es la firma de tu compromiso, y ahora no hay ninguna. Fírmalo y vuelve aquí.")}</p><a className="b" style={{ width: "100%", marginTop: 6 }} href="/compromiso">Firmar mi compromiso</a></>}{err && <FALLO />}</Cristal>;
+}
+function SiAfloja({ precio: p, elige }: { precio: Precio; elige: (duro: boolean) => void }) {
+  const op = (duro: boolean, o: string, t: string, d: string) => <button type="button" role="radio" aria-checked={p.duro === duro} className="ar fila op" onClick={() => p.duro !== duro && elige(duro)}><Objeto3D kind={o} level={p.duro === duro ? 1 : 0} size={56} /><span className="ar-t"><b>{t}</b><span className="lb">{d}</span></span></button>;
+  return <section className="panel"><h2 id="bq-af">{ud("Si lo afloja", "Si lo aflojas")}</h2><p className="lb">Quitar una app, alargar su tiempo o acortar el horario.</p>
+    <div className="franjas" role="radiogroup" aria-labelledby="bq-af">{op(false, "escudo", "Normal", `Un aviso y ${RESTA} puntos menos en la nota de hoy.`)}{op(true, "yunque", "Dura", ud("Pierde la firma de su compromiso.", "Pierdes la firma de tu compromiso."))}</div></section>;
+}
+
 /** Lo que está en pausa de una lista: todo durante su horario; fuera de él, lo que ha agotado su tiempo. */
 const pausa = (l: Lista): (Pausa & { apps: App[] }) | null => { if (l.hasta && l.on.length) return { ...l, apps: l.on }; const fin = l.on.filter((a) => a.fin); return fin.length ? { ...l.tras!, apps: fin } : null; };
 /** Qué está en pausa o qué falta, en una frase para Hoy. */
@@ -105,11 +135,20 @@ export function resumen(e: Estado): { t: string; d: string; lv: number; /** Lo q
 const nombre = (k: Cual, a: App) => (k === "apps" ? a.n : a.id === YT ? "Shorts" : "Reels");
 const nombreCortos = (l: App[]) => (l.length > 1 ? "Reels y Shorts" : l[0]?.id === YT ? "Shorts" : "Reels"), nombreApps = (l: App[]) => (l.length === 1 ? l[0].n : `${l.length} apps`);
 
-export default function Bloqueo({ e, android }: { e: Estado; android: Android }) {
-  const [p, setP] = useState(0), [hoja, setHoja] = useState<"permiso" | "apps" | { f: Franja | null } | { a: App } | null>(null), barra = useRef<HTMLDivElement>(null);
+/** `precio` falta en la pantalla sin conexión. */
+export default function Bloqueo({ e, android, precio }: { e: Estado; android: Android; precio?: Precio }) {
+  const [p, setP] = useState(0), [hoja, setHoja] = useState<"permiso" | "apps" | { f: Franja | null } | { a: App } | "dura" | null>(null), barra = useRef<HTMLDivElement>(null);
   useEffect(() => refracta(barra.current!), []);
   const cual: Cual = p ? "apps" : "reels", l = e[cual], hay = l.on.length > 0, x = e.permiso ? pausa(l) : null, topes = l.on.some((a) => a.tope), horas = l.horas.length > 0;
-  const elige = (id: string, on: boolean) => { android.elige(cual, id, on); if (on && !e.permiso && !p) setHoja("permiso"); }, cierra = () => setHoja(null);
+  // Se compara con lo que había al abrir la pantalla: corregir lo que se acaba de poner no cuesta.
+  const [suelta, setSuelta] = useState<{ q: string; hace: () => void } | null>(null), ult = useRef({ e, duro: !!precio?.duro }), base = useRef<{ reels: Proteccion; apps: Proteccion; duro: boolean }>(null!);
+  ult.current = { e, duro: !!precio?.duro }; const fija = () => { const { e, duro } = ult.current; base.current = { reels: e.reels, apps: e.apps, duro }; }; if (!base.current) fija();
+  useEffect(() => { const f = () => { if (document.hidden) fija(); }; document.addEventListener("visibilitychange", f); return () => document.removeEventListener("visibilitychange", f); }, []);
+  const cambia = (luego: Proteccion, q: string, hace: () => void) => (afloja(base.current[cual], luego, e.dia * 1440 + e.minuto) ? setSuelta({ q, hace: () => { base.current = { ...base.current, [cual]: luego }; hace(); } }) : hace());
+  const elige = (id: string, on: boolean) => { const a = l.on.find((x) => x.id === id); cambia({ ...l, on: on ? [...l.on, { id }] : l.on.filter((x) => x.id !== id) }, a ? `Quitar ${nombre(cual, a)} del bloqueo` : "", () => { android.elige(cual, id, on); if (on && !e.permiso && !p) setHoja("permiso"); }); }, cierra = () => setHoja(null);
+  const tope = (a: App, m: number) => { cierra(); cambia({ ...l, on: l.on.map((x) => (x.id === a.id ? { ...x, tope: m } : x)) }, m ? `${nombre(cual, a)}: de ${a.tope ? duracion(a.tope) : "sin límite"} a ${duracion(m)} al día` : `${nombre(cual, a)}, sin límite de tiempo`, () => android.tope(cual, a.id, m)); };
+  const horario = (f: Franja | null, n: string) => { cierra(); const [dias, de, a] = n.split(",").map(Number), resto = l.horas.filter((x) => x.id !== f?.id); cambia({ ...l, horas: n ? [...resto, { dias, de, a }] : resto }, n ? `${diceDias(dias)}. ${diceHoras(de, a)}` : `Quitar el horario: ${diceHoras(f!.de, f!.a).toLowerCase()}`, () => android.horario(cual, f?.id ?? "", n)); };
+  const dureza = (duro: boolean) => { if (duro) return setHoja("dura"); const pon = () => precio!.pon(false).catch(() => {}); if (base.current.duro && (protege(e.reels) || protege(e.apps))) setSuelta({ q: "Volver a la opción normal", hace: () => { base.current.duro = false; pon(); } }); else pon(); };
   const corto = (id: string, n: string, donde: string, o: string) => { const on = e.reels.on.some((a) => a.id === id); return <div className={"hcell" + (on ? " on" : "")}><button type="button" role="switch" aria-checked={on} className="hobj" onClick={() => elige(id, !on)}><Objeto3D kind={o} level={on ? 1 : 0} size={104} inv={on} /><b>{n}</b><small>{donde}</small></button><span className={"sw" + (on ? " on" : "")} style={{ ["--p" as string]: on ? 1 : 0 }} aria-hidden><i /></span>{e.cortos.filter((a) => a.id === id).map((a) => <Icono key={id} a={a} />)}</div>; };
   return <main className="bq"><header className="dh">{android.sal && <button type="button" className="ib" aria-label="Cerrar Bloqueo" onClick={() => android.sal!()}><Linea d={IZQ} /></button>}<span className="ti">Bloqueo</span></header>
     <div className="bq-h"><div aria-live="polite"><h1 className="hl">{!e.permiso ? "Falta un permiso" : x ? (p ? nombreApps : nombreCortos)(x.apps) + " en pausa" : hay ? "Nada en pausa ahora" : p ? ud("Elija qué apps pausar", "Elige qué apps pausar") : ud("Elija qué vídeos pausar", "Elige qué vídeos pausar")}</h1>
@@ -125,7 +164,9 @@ export default function Bloqueo({ e, android }: { e: Estado; android: Android })
         <button type="button" className="b b-tonal" style={{ width: "100%", marginTop: 16 }} onClick={() => setHoja("apps")}>{hay ? "Cambiar apps" : "Elegir apps"}</button></section>
         : <><div className="hgrid">{corto(IG, "Reels", "Instagram", "carrete")}{corto(YT, "Shorts", "YouTube", "corto")}</div><section className="panel"><p className="lb">Se cierra solo el vídeo corto, {ud("también el que le manden por mensaje o abra en el navegador.", "también el que te manden por mensaje o abras en el navegador.")} El resto sigue funcionando.</p></section></>}
       {hay && l.tras && <Topes l={l} cual={cual} abre={(a) => setHoja({ a })} />}
-      <Horas l={l} e={e} abre={(f) => setHoja({ f })} /></div></div>
-    {hoja === "permiso" ? <HojaPermiso android={android} cierra={cierra} /> : hoja === "apps" ? <HojaApps on={e.apps.on} pide={android.pideApps} elige={elige} cierra={() => { cierra(); if (e.apps.on.length && !e.permiso) setTimeout(() => setHoja("permiso")); }} /> : hoja && "a" in hoja ? <HojaTope a={hoja.a} n={nombre(cual, hoja.a)} cierra={cierra} guarda={(m) => { android.tope(cual, hoja.a.id, m); cierra(); }} /> : hoja && <HojaHoras f={hoja.f} cierra={cierra} guarda={(n) => { android.horario(cual, hoja.f?.id ?? "", n); cierra(); }} />}
+      <Horas l={l} e={e} abre={(f) => setHoja({ f })} />
+      {precio && <SiAfloja precio={precio} elige={dureza} />}</div></div>
+    {hoja === "dura" ? <HojaDura precio={precio!} cierra={cierra} /> : hoja === "permiso" ? <HojaPermiso android={android} cierra={cierra} /> : hoja === "apps" ? <HojaApps on={e.apps.on} pide={android.pideApps} elige={elige} cierra={() => { cierra(); if (e.apps.on.length && !e.permiso) setTimeout(() => setHoja("permiso")); }} /> : hoja && "a" in hoja ? <HojaTope a={hoja.a} n={nombre(cual, hoja.a)} cierra={cierra} guarda={(m) => tope(hoja.a, m)} /> : hoja && <HojaHoras f={hoja.f} cierra={cierra} guarda={(n) => horario(hoja.f, n)} />}
+    {suelta && <HojaAflojar {...suelta} precio={precio} ritmia={android.ritmia} cierra={() => setSuelta(null)} />}
   </main>;
 }

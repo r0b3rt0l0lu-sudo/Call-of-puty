@@ -21,7 +21,7 @@ function Raiz() {
   const [e, setE] = useState<Estado>(() => JSON.parse(Android.estado())), pon = (j: string) => setE(JSON.parse(j));
   document.documentElement.dataset.theme = e.oscuro ? "dark" : "light";
   useEffect(() => { window.refresca = () => pon(Android.estado()); const t = setInterval(() => !document.hidden && window.refresca(), 20_000); return () => clearInterval(t); }, []);
-  const [android] = useState<Pide>(() => ({ elige: (...x) => pon(Android.elige(...x)), horario: (...x) => pon(Android.horario(...x)), tope: (...x) => pon(Android.tope(...x)), pideApps: (f) => { window.apps = f; Android.pideApps(); }, permiso: () => Android.permiso(), ficha: () => Android.ficha(), sal: () => Android.sal() }));
+  const [android] = useState<Pide>(() => ({ elige: (...x) => pon(Android.elige(...x)), horario: (...x) => pon(Android.horario(...x)), tope: (...x) => pon(Android.tope(...x)), pideApps: (f) => { window.apps = f; Android.pideApps(); }, permiso: () => Android.permiso(), ficha: () => Android.ficha(), sal: () => Android.sal(), ritmia: () => Android.ritmia() }));
   return e.app ? <Parada e={e} /> : <Bloqueo e={e} android={android} />;
 }
 window.barras = (a, b) => { document.documentElement.style.setProperty("--st", a + "px"); document.documentElement.style.setProperty("--sb", b + "px"); };

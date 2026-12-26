@@ -24,12 +24,12 @@ export const taskShare = (tasks: Task[], t: Task): number => {
   const tot = tasks.reduce((a, x) => a + impOf(x), 0);
   return tot ? Math.round((impOf(t) / tot) * 100) : 0;
 };
-/** Nota 0–10 con un decimal. */
+/** Nota 0–10 con un decimal, sin los puntos perdidos por aflojar el bloqueo. */
 export const notaOf = (d: Day, ids: string[], questionIds: string[]): number => {
   const habitIds = activosDe(d, ids), tasks = d.tasks ?? [], a = d.answers ?? {};
   const all = habitIds.length + tasks.length + questionIds.length;
   const pts = habPts(d, habitIds) + taskPts(tasks) + questionIds.filter((k) => a[k] === "si").length;
-  return all ? Math.round((pts / all) * 100) / 10 : 0;
+  return all ? Math.max(0, Math.round((pts / all) * 100 - (d.menos ?? 0) * 10) / 10) : 0;
 };
 export const rankOf = (nota: number): string => RANKS.find(([min]) => nota >= min)![1];
 export const colorOf = (n: number): "oro" | "verde" | "amarillo" | "rojo" => (n >= 9 ? "oro" : n >= 6 ? "verde" : n >= 4 ? "amarillo" : "rojo");
