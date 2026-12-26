@@ -17,7 +17,7 @@ const suave = (t) => (t < 0.5 ? 4 * t ** 3 : 1 - (-2 * t + 2) ** 3 / 2);
 
 /** g: guion de guiones.mjs. ms: duración de la voz de cada línea. salida: .mp4 mudo, o null para no codificar. foto(n, png): captura al final de cada línea. android: como se ve en la app de Android, con ese estado de Bloqueo. Devuelve cuándo empieza cada línea, en ms. */
 export async function graba(g, ms, { base = "http://localhost:3200", salida = null, foto = null, android = g.android } = {}) {
-  const b = await chromium.launch({ args: ["--lang=es-ES"], env: { ...process.env, LANG: "es_ES.UTF-8", LANGUAGE: "es" } }), ctx = await b.newContext({ viewport: { width: W, height: H }, deviceScaleFactor: 2.5, hasTouch: true, isMobile: true, locale: "es-ES", timezoneId: "Europe/Madrid", serviceWorkers: "block" });
+  const b = await chromium.launch({ args: ["--lang=es-ES", "--use-fake-device-for-media-stream", "--use-fake-ui-for-media-stream"], env: { ...process.env, LANG: "es_ES.UTF-8", LANGUAGE: "es" } }), ctx = await b.newContext({ viewport: { width: W, height: H }, deviceScaleFactor: 2.5, hasTouch: true, isMobile: true, locale: "es-ES", timezoneId: "Europe/Madrid", serviceWorkers: "block", permissions: ["microphone"] });
   const p = await ctx.newPage(), errs = []; p.setDefaultTimeout(6000); p.on("pageerror", (e) => errs.push(String(e)));
   try {
     await p.clock.install({ time: new Date(`${HOY}T${g.hora ?? "10:20"}:00+01:00`) });
@@ -66,6 +66,7 @@ export async function graba(g, ms, { base = "http://localhost:3200", salida = nu
       async escribe(s, texto) { const l = app.locator(s).first(); await l.focus(); for (const c of texto) { await l.pressSequentially(c); await fotograma(); if (c === " ") await fotograma(); } },
       quitaDedo() { tareas.forEach((f) => f.dedo && tareas.delete(f)); dedo.o = 0; },
     };
+    await p.clock.pauseAt((await p.evaluate(() => Date.now())) + 1000); // desde aquí el reloj solo avanza con cada fotograma
     const inicios = [];
     for (const [i, l] of g.lineas.entries()) {
       inicios.push(Math.round(reloj())); const hasta = reloj() + ms[i] + (l.pausa ?? 350);

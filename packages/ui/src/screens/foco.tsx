@@ -12,7 +12,7 @@ import { cambiaHoras, cierraSesion, guardaCrono, leeCrono } from "../lib/tiempo"
 const MIN = 60000, p2 = (n: number) => String(n).padStart(2, "0");
 const reloj = (ms: number) => { const s = Math.floor(ms / 1000), h = Math.floor(s / 3600); return `${h ? h + ":" + p2(Math.floor(s / 60) % 60) : Math.floor(s / 60)}:${p2(s % 60)}`; };
 /** Cronómetro de estudio o trabajo. Cuenta el tiempo efectivo y, aparte, el total con las pausas; ambos se suman al día al terminar. */
-export default function Tiempo() {
+export default function Tiempo({ extra }: { extra?: React.ReactNode }) {
   const { days, ready, setDays } = useDays(), today = isoDate(new Date()), [c, setC] = useState<Crono | null>(null), [now, setNow] = useState(0), [tipo, setTipo] = useState<Crono["tipo"]>("estudio"), [ses, setSes] = useState<Session | null>(null), [msg, setMsg] = useState(""), [busy, setBusy] = useState(false), [seguro, setSeguro] = useState(false);
   useEffect(() => { const x = leeCrono(); setC(x); setNow(Date.now()); if (x) return setTipo(x.tipo);
     const id = new URLSearchParams(location.search).get("s"); if (id) loadCol("sessions").then((s) => setSes(s[today]?.list?.find((z: Session) => z.id === id) ?? null)).catch(() => {}); }, []); // eslint-disable-line
@@ -44,6 +44,7 @@ export default function Tiempo() {
       {c && <button type="button" className="b b-fill" disabled={busy} onClick={termina}>Terminar</button>}</div>
     {c && !on && <button type="button" className="b b-text" onClick={() => (seguro ? pon(null) : setSeguro(true))}>{seguro ? ud("Toque de nuevo para descartarlo", "Toca de nuevo para descartarlo") : "Descartar este tiempo"}</button>}
     <p className="status" role="status">{msg}</p>
+    {extra}
     <section className="panel sec" aria-labelledby="ti-h"><h2 className="ti" id="ti-h">Hoy{cumplido && <span className="chip ok" style={{ marginLeft: 8 }}>Objetivo cumplido</span>}</h2>
       <dl className="dat"><div><dt>Tiempo efectivo</dt><dd>{meta > 0 && <small>de {duracion(meta)}</small>}{duracion(efectivo)}</dd></div>
         <div><dt>Tiempo total dedicado</dt><dd>{duracion(total)}</dd></div>

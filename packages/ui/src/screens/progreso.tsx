@@ -12,7 +12,7 @@ import { loadCol } from "../lib/store";
 const DIAS_PL = ["domingos", "lunes", "martes", "miércoles", "jueves", "viernes", "sábados"];
 const labelOf = (id: string) => C.habits.find(([k]) => k === id)?.[1] ?? id;
 /** ¿Cómo voy? Todo lo que mira hacia atrás está aquí: la semana de un vistazo y una puerta a cada detalle (objetivos, calendario, rachas, revisión y tiempo). */
-export default function Progreso() {
+export default function Progreso({ extra }: { extra?: React.ReactNode }) {
   const today = isoDate(new Date()), esta = mondayOf(today), [mon, setMon] = useState(esta), { days, ready } = useDays(), [weeks, setWeeks] = useState<Record<string, Week>>({});
   useEffect(() => { loadCol("weeks").then(setWeeks).catch(() => {}); }, []);
   const pat = useMemo(() => patronFlojo(days as any, today, habitIds), [days, today]);
@@ -25,6 +25,7 @@ export default function Progreso() {
       <button className="ib" onClick={() => setMon(addDays(mon, -7))} aria-label="Semana anterior">{flecha("m15 5-7 7 7 7")}</button>
       <button className="ib" onClick={() => setMon(addDays(mon, 7))} disabled={mon >= esta} aria-label="Semana siguiente">{flecha("m9 5 7 7-7 7")}</button></Cabecera>
     <div className="dos"><div><Dias days={days as any} mon={mon} today={today} />
+    {extra}
     {pat && <section className="panel sec" aria-label="Patrón detectado"><p className="lb">En las últimas 8 semanas</p><p className="ti">Los {DIAS_PL[pat.dow]} suele fallar «{labelOf(pat.id)}»: {pat.miss} de {pat.total} veces sin hacer.</p><p className="lb">{ud("Pruebe a adelantarlo al día anterior o a reducir la meta ese día. Un hábito pequeño que se cumple vale más que uno exigente que se abandona.", "Prueba a ponerlo el día antes o a bajar la meta ese día. Mejor un hábito pequeño que cumples que uno entero que se cae.")}</p></section>}</div>
     <div><h2 className="ti ya-r">Con más detalle</h2>
     <div className="group">

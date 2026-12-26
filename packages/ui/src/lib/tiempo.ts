@@ -3,7 +3,7 @@ import { loadCol, loadDays, patchDay, patchDoc, putDoc } from "./store";
 
 const K = "midia:crono"; // con el prefijo «midia:» se borra al cerrar la sesión
 export const leeCrono = (): Crono | null => { try { return JSON.parse(localStorage.getItem(K) ?? "null"); } catch { return null; } };
-export const guardaCrono = (c: Crono | null) => (c ? localStorage.setItem(K, JSON.stringify(c)) : localStorage.removeItem(K));
+export const guardaCrono = (c: Crono | null) => { if (c) localStorage.setItem(K, JSON.stringify(c)); else localStorage.removeItem(K); dispatchEvent(new Event("crono")); }; // Bloqueo cierra apps mientras corre
 
 type H = NonNullable<Day["hours"]>;
 /** Relee el día antes de escribir: las horas se cambian desde varias pantallas. */

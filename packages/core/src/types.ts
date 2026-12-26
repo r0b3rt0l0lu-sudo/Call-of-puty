@@ -1,7 +1,7 @@
 export type Task = { text: string; done: boolean; imp?: 1 | 2 | 3; from?: string; q?: string; /** Uno de los objetivos del día. */ obj?: boolean };
 export type Day = {
   habits?: Record<string, boolean>; tasks?: Task[]; answers?: Record<string, "si" | "no">;
-  saved?: Record<string, boolean>; /** Día en pausa (logic/pausa.ts). */ pausa?: true | string[] | false; carried?: boolean; carriedKeys?: string[]; hw?: Record<string, number>;
+  saved?: Record<string, boolean>; /** Día en pausa (logic/pausa.ts). */ pausa?: true | string[] | false; /** Puntos perdidos por aflojar el bloqueo (logic/aflojar.ts). */ menos?: number; carried?: boolean; carriedKeys?: string[]; hw?: Record<string, number>;
   hours?: { /** Minutos previstos ese día. */ meta?: number; /** Total dedicado, pausas incluidas. */ et?: number; /** Tiempo efectivo. */ ep?: number; /** Parte del total que es trabajo. */ tt?: number; at?: number; ap?: number };
   edits?: { on: string; at: number; reason: string }[];
   [k: string]: unknown;

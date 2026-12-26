@@ -8,9 +8,11 @@ import android.content.Context;
 import android.content.Intent;
 import android.content.IntentFilter;
 import android.content.SharedPreferences;
+import android.content.pm.PackageManager;
 import android.graphics.Rect;
 import android.os.Handler;
 import android.os.Looper;
+import android.os.PowerManager;
 import android.os.SystemClock;
 import android.provider.Settings;
 import android.view.accessibility.AccessibilityEvent;
@@ -18,10 +20,11 @@ import android.view.accessibility.AccessibilityNodeInfo;
 import android.widget.Toast;
 import java.util.ArrayDeque;
 import java.util.Collections;
+import java.util.HashSet;
 import java.util.List;
 import java.util.Set;
 
-/** Servicio de accesibilidad: cierra las apps y los vídeos cortos elegidos durante su horario. Android solo le avisa de las apps elegidas; en el navegador lee la dirección de la página, y nada más. No guarda ni envía nada. */
+/** Servicio de accesibilidad: cierra las apps y los vídeos cortos elegidos durante su horario o al agotar su tiempo del día. Android solo le avisa de las apps elegidas; en el navegador lee la dirección de la página, y nada más. Solo guarda, en el móvil, los segundos de uso de esas apps. */
 public class Vigia extends AccessibilityService {
     private static final long ESPERA = 900; // lo que tarda la app en cerrar la pantalla tras «atrás»; antes de eso, otro «atrás» sacaría de más
     private final Handler reloj = new Handler(Looper.getMainLooper());
@@ -31,6 +34,14 @@ public class Vigia extends AccessibilityService {
     private Set<String> navegadores = Collections.emptySet();
     /** Hasta este momento no se mira el navegador: se está abriendo una página nueva y aún se ve la bloqueada. */
     static long tregua;
+    private static final long PASO = 5000; // cada cuánto se cuenta
+    private final Runnable cuenta = this::cuenta;
+    /** Lo que se veía en la última cuenta: «lista app». */
+    private Set<String> visto = Collections.emptySet();
+    private String appVista = "";
+    private long desde;
+    private int fuera;
+    private boolean hay, contando;
     private long ultimo;
     private int intentos;
     private boolean pendiente;
@@ -41,8 +52,9 @@ public class Vigia extends AccessibilityService {
         return false;
     }
 
-    @Override protected void onServiceConnected() { Reglas.datos(this).registerOnSharedPreferenceChangeListener(cambia); IntentFilter f = new IntentFilter(Intent.ACTION_PACKAGE_ADDED); f.addDataScheme("package"); registerReceiver(instala, f); escucha(); }
-    @Override public void onDestroy() { unregisterReceiver(instala); Reglas.datos(this).unregisterOnSharedPreferenceChangeListener(cambia); reloj.removeCallbacks(mira); super.onDestroy(); }
+    @Override public void onCreate() { super.onCreate(); Reglas.datos(this).registerOnSharedPreferenceChangeListener(cambia); IntentFilter f = new IntentFilter(Intent.ACTION_PACKAGE_ADDED); f.addDataScheme("package"); registerReceiver(instala, f); }
+    @Override protected void onServiceConnected() { escucha(); }
+    @Override public void onDestroy() { unregisterReceiver(instala); Reglas.datos(this).unregisterOnSharedPreferenceChangeListener(cambia); reloj.removeCallbacks(mira); reloj.removeCallbacks(cuenta); super.onDestroy(); }
     @Override public void onInterrupt() { }
 
     /** Limita los avisos a las apps elegidas. La lista vacía significaría «todas», así que Ritmia va siempre. */
@@ -51,6 +63,8 @@ public class Vigia extends AccessibilityService {
         if (i == null) return;
         Set<String> s = Reglas.elegidas(this, Reglas.APPS);
         s.addAll(Reglas.elegidas(this, Reglas.REELS));
+        hay = !s.isEmpty();
+        if (hay) Reglas.empiezaHistoria(this);
         boolean web = false;
         for (String a : s) web |= Sitios.de(a) != null;
         navegadores = web ? Reglas.navegadores(this) : Collections.emptySet();
@@ -60,7 +74,46 @@ public class Vigia extends AccessibilityService {
         setServiceInfo(i);
     }
 
-    @Override public void onAccessibilityEvent(AccessibilityEvent e) { if (!getPackageName().contentEquals(String.valueOf(e.getPackageName())) && !pendiente) mira(); }
+    @Override public void onAccessibilityEvent(AccessibilityEvent e) {
+        if (getPackageName().contentEquals(String.valueOf(e.getPackageName()))) return;
+        if (!pendiente) mira();
+        if (hay && !contando) { contando = true; fuera = 0; visto = Collections.emptySet(); cuenta(); }
+    }
+
+    /** Suma el tiempo de lo que sigue en pantalla. Se repite sola, porque un vídeo puede no dar avisos, y para medio minuto después de salir. */
+    private void cuenta() {
+        long ahora = SystemClock.uptimeMillis();
+        int seg = Math.round(Math.min(ahora - desde, 2 * PASO) / 1000f);
+        Set<String> v = viendo();
+        boolean ya = false;
+        for (String k : v) if (visto.contains(k)) {
+            String[] p = k.split(" ");
+            int tope = Reglas.tope(this, p[0], p[1]) * 60, antes = Reglas.segundos(this, p[0], p[1]);
+            Reglas.suma(this, p[0], p[1], seg);
+            if (antes < tope - 60 && antes + seg >= tope - 60) avisa("Queda 1 min de " + nombre(p[0], p[1]) + " por hoy");
+            ya |= tope > 0 && antes + seg >= tope;
+        }
+        visto = v; desde = ahora;
+        if (ya && !pendiente) mira();
+        fuera = v.isEmpty() ? fuera + 1 : 0;
+        contando = hay && fuera < 6;
+        if (contando) reloj.postDelayed(cuenta, PASO);
+    }
+    private Set<String> viendo() {
+        AccessibilityNodeInfo raiz = getSystemService(PowerManager.class).isInteractive() ? getRootInActiveWindow() : null;
+        String app = raiz == null || raiz.getPackageName() == null ? "" : raiz.getPackageName().toString(), d = navegadores.contains(app) ? direccion(raiz) : null;
+        if ("".equals(d) && app.equals(appVista)) return visto; // la barra se esconde al bajar por la página: sigue siendo la misma
+        appVista = app;
+        Set<String> v = new HashSet<>();
+        for (String a : Reglas.elegidas(this, Reglas.APPS)) if (a.equals(app) || d != null && Sitios.esDe(d, a)) v.add(Reglas.APPS + " " + a);
+        for (String a : Reglas.elegidas(this, Reglas.REELS)) if (a.equals(app) ? enCortos(raiz, app) : d != null && Sitios.corto(d, a)) v.add(Reglas.REELS + " " + a);
+        return v;
+    }
+    private String nombre(String lista, String app) {
+        if (lista.equals(Reglas.REELS)) return Reglas.PANTALLAS.get(app)[0].startsWith("clips") ? "Reels" : "Shorts";
+        try { return getPackageManager().getApplicationInfo(app, 0).loadLabel(getPackageManager()).toString(); } catch (PackageManager.NameNotFoundException e) { return app; }
+    }
+    private void avisa(String t) { Toast.makeText(this, t, Toast.LENGTH_SHORT).show(); }
 
     private void luego(long ms) { pendiente = true; reloj.postDelayed(mira, ms); }
 
@@ -80,27 +133,29 @@ public class Vigia extends AccessibilityService {
         if (!entera && !(Reglas.bloquea(this, Reglas.REELS, app) && enCortos(raiz, app))) { intentos = 0; return; }
         ultimo = SystemClock.uptimeMillis();
         if (entera) { startActivity(new Intent(this, Parada.class).putExtra(Parada.APP, app).addFlags(Intent.FLAG_ACTIVITY_NEW_TASK)); return; }
-        if (intentos == 0) Toast.makeText(this, Reglas.PANTALLAS.get(app)[0].startsWith("clips") ? "Reels en pausa " + Reglas.hasta(this, Reglas.REELS) : "Shorts en pausa " + Reglas.hasta(this, Reglas.REELS), Toast.LENGTH_SHORT).show();
+        if (intentos == 0) { avisa(nombre(Reglas.REELS, app) + " en pausa " + Reglas.hasta(this, Reglas.REELS, app)); Voz.deVezEnCuando(this); }
         performGlobalAction(++intentos > 3 ? GLOBAL_ACTION_HOME : GLOBAL_ACTION_BACK); // si «atrás» no la cierra, a la pantalla de inicio
         luego(ESPERA); // puede no llegar otro aviso si la pantalla se queda quieta
     }
 
-    /** La lista y la app a las que pertenece la página abierta, si ahora están en pausa. Fuera de horario ni siquiera se lee la dirección. */
+    /** La lista y la app a las que pertenece la página abierta, si ahora están en pausa. Si no hay nada en pausa ni siquiera se lee la dirección. */
     private String[] enWeb(AccessibilityNodeInfo raiz) {
-        boolean apps = Reglas.enHorario(this, Reglas.APPS), cortos = Reglas.enHorario(this, Reglas.REELS);
-        String d = apps || cortos ? direccion(raiz) : null;
-        if (d == null) return null;
-        if (apps) for (String a : Reglas.elegidas(this, Reglas.APPS)) if (Sitios.esDe(d, a)) return new String[]{Reglas.APPS, a};
-        if (cortos) for (String a : Reglas.elegidas(this, Reglas.REELS)) if (Sitios.corto(d, a)) return new String[]{Reglas.REELS, a};
+        String d = null;
+        for (String l : new String[]{Reglas.APPS, Reglas.REELS}) for (String a : Reglas.elegidas(this, l)) {
+            if (!Reglas.bloquea(this, l, a)) continue;
+            if (d == null && (d = direccion(raiz)) == null) return null;
+            if (l.equals(Reglas.APPS) ? Sitios.esDe(d, a) : Sitios.corto(d, a)) return new String[]{l, a};
+        }
         return null;
     }
-    /** Busca la barra de direcciones: lo primero que parece una dirección fuera de la página y de las listas (historial, marcadores). Así vale para cualquier navegador. Mientras se escribe en ella no cuenta. */
+    /** Busca la barra de direcciones: lo primero que parece una dirección fuera de la página y de las listas (historial, marcadores). Así vale para cualquier navegador. Mientras se escribe en ella no cuenta. Vacía si hay una página pero no se ve su dirección. */
     private static String direccion(AccessibilityNodeInfo raiz) {
         ArrayDeque<AccessibilityNodeInfo> cola = new ArrayDeque<>();
         cola.add(raiz);
+        String nada = null;
         for (int i = 0; i < 300 && !cola.isEmpty(); i++) {
             AccessibilityNodeInfo n = cola.remove();
-            if ("android.webkit.WebView".contentEquals(String.valueOf(n.getClassName()))) continue;
+            if ("android.webkit.WebView".contentEquals(String.valueOf(n.getClassName()))) { nada = ""; continue; }
             if (n.isEditable() && n.isFocused()) return null;
             String d = Sitios.direccion(n.getText());
             if (d == null) d = Sitios.direccion(n.getContentDescription());
@@ -108,7 +163,7 @@ public class Vigia extends AccessibilityService {
             if (n.getCollectionInfo() != null || n.isScrollable()) continue;
             for (int k = 0; k < n.getChildCount(); k++) { AccessibilityNodeInfo h = n.getChild(k); if (h != null) cola.add(h); }
         }
-        return null;
+        return nada;
     }
 
     /** Solo cuenta si ocupa la mayor parte de la pantalla: Instagram y YouTube guardan estas vistas escondidas al salir. */

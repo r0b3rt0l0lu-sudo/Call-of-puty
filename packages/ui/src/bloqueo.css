@@ -1,5 +1,8 @@
 /* Pantalla Bloqueo (components/Bloqueo.tsx), en la web y en la app de Android */
 .r2 .bq .partes{--n:2}
+/* La cabecera baja con la página: arriba se queda el selector, y dos barras taparían demasiado */
+.r2 .bq .dh.cristal{position:relative;top:auto}
+.r2 .bq .dh.cristal::after{content:none}
 .r2 .bq .partes button{gap:1px;font-size:13px;line-height:17px}
 .r2 .bq .hoja h2{flex:1}
 .r2 .bq .hoja .bd{margin-top:8px}
@@ -65,3 +68,41 @@
 h2:focus{outline:none}
 @media(max-height:560px){.bq-h{min-height:120px}}
 @media(prefers-reduced-motion:reduce){.r2 .bq-d button,.r2 .bq-d button::before{transition:none}}
+
+/* Lo que cuesta aflojar. La firma es un botón que no lo parece. */
+.r2 .bq-k{margin:10px 0;padding:14px 18px 6px;border-radius:20px;background:color-mix(in srgb,var(--s-top) 45%,transparent)}
+.r2 .bq-k button{display:block;width:100%;padding:0;border:0;background:none;text-align:left}
+.r2 .bq-o::after{content:"";flex:none;box-sizing:border-box;width:24px;height:24px;border:2px solid var(--outline);border-radius:50%;transition:border .25s}
+.r2 .bq-o[aria-checked=true]::after{border:8px solid var(--pri)}
+
+/* Tiempo al día */
+.tope{display:block;height:8px;margin-top:8px;border-radius:99px;background:var(--s-high);overflow:hidden}
+.tope i{display:block;height:100%;border-radius:99px;background:linear-gradient(90deg,#0079B8,#005A8D);transition:width .5s var(--desliza)}
+.tope.fin i{background:var(--oro)}
+.tp{display:grid;grid-template-columns:52px 1fr 52px;align-items:center;justify-items:center}
+.tp .ob{grid-column:1/-1}
+.tp .tp-s{grid-column:1/-1}
+.tp output{font:750 38px/52px var(--fd);font-stretch:112%;white-space:nowrap}
+.r2 .tp-b{display:grid;place-items:center;width:52px;height:52px;padding:0;border:0;border-radius:50%;background:var(--s-top);color:var(--on);transition:transform .2s var(--sale)}
+.r2 .tp-b:active,.r2 .tp-r button:active{transform:scale(.93)}
+.r2 .tp-b:disabled{opacity:.4}
+.tp-r{display:grid;grid-template-columns:repeat(4,1fr);gap:6px;margin:14px 0 4px}
+.r2 .tp-r button{min-height:46px;padding:0;border:0;border-radius:99px;background:var(--s-top);color:var(--on);font:650 15px/1 var(--font-rf),sans-serif;transition:background .3s,color .3s,transform .2s var(--sale)}
+.r2 .tp-r button[aria-pressed=true]{background:#005A8D;color:#fff}
+@media(prefers-reduced-motion:reduce){.tope i,.r2 .tp-b,.r2 .tp-r button{transition:none}}
+
+/* Tiempo recuperado: dos barras por semana, en la misma escala */
+:root{--rc-u:#005A8D;--rc-e:#B07A12}
+:root[data-theme=dark]{--rc-u:#1FA8DC;--rc-e:#C98F1C}
+.r2 .rc-n{font:750 44px/52px var(--fd);font-stretch:112%;margin-top:6px}
+.rc-l{display:flex;flex-wrap:wrap;gap:4px 18px;margin:16px 0 4px;font-size:14px;line-height:20px;color:var(--on-var)}
+.rc-l i{display:inline-block;width:12px;height:12px;margin-right:8px;border-radius:4px;vertical-align:-1px}
+:is(.rc-l,.rc) .rc-u{background:var(--rc-u)}
+:is(.rc-l,.rc) .rc-e{background:var(--rc-e)}
+.r2 .rc{list-style:none;margin:0;padding:0}
+.rc li{padding:12px 0 0}
+.rc-b{display:flex;align-items:center;gap:8px;height:20px;padding-right:86px}
+.rc-b i{flex:none;min-width:3px;height:12px;border-radius:0 4px 4px 0;transition:width .5s var(--desliza)}
+.rc-b>span{flex:none;font-size:14px;line-height:20px;white-space:nowrap}
+.r2 .pa-v{margin-top:20px}
+@media(prefers-reduced-motion:reduce){.rc-b i{transition:none}}

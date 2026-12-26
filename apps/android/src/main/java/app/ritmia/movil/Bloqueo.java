@@ -2,7 +2,7 @@ package app.ritmia.movil;
 
 import org.json.JSONObject;
 
-/** Para elegir qué se bloquea y a qué horas. */
+/** Para elegir qué se bloquea y cuándo. */
 public class Bloqueo extends Pantalla {
     @Override JSONObject enPausa() { return null; }
     @Override void sal() { finish(); }

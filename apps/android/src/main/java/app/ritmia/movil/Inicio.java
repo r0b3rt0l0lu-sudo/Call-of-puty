@@ -73,9 +73,14 @@ public class Inicio extends Activity {
                 switch (m.getString("t")) {
                     case "hola": manda(new JSONObject().put("puestos", Widget.puestos(x))); break;
                     case "img": Widget.guarda(x, m); break;
-                    case "borra": Widget.borra(x); break;
+                    case "borra": Widget.borra(x); Voz.guarda(x, "", 0); Reglas.ponSesion(x, 0); break;
                     case "elige": Datos.elige(x, m.getString("lista"), m.getString("app"), m.getBoolean("on")); mandaEstado(); break;
                     case "horario": Datos.horario(x, m.getString("lista"), m.getString("viejo"), m.getString("nuevo")); mandaEstado(); break;
+                    case "tope": Datos.tope(x, m.getString("lista"), m.getString("app"), m.getInt("min")); mandaEstado(); break;
+                    case "estudio": Datos.estudio(x, m.getString("lista"), m.getBoolean("on")); mandaEstado(); break;
+                    case "sesion": Reglas.ponSesion(x, m.getLong("ini")); mandaEstado(); break;
+                    case "voz": Voz.guarda(x, m.getString("audio"), m.getInt("seg")); mandaEstado(); break;
+                    case "suena": Voz.toca(x); break;
                     case "estado": mandaEstado(); break;
                     case "apps": new Thread(this::mandaApps).start(); break;
                 }

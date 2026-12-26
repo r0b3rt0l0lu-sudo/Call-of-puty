@@ -11,6 +11,7 @@ import android.telecom.TelecomManager;
 import android.util.Base64;
 import java.io.ByteArrayOutputStream;
 import java.text.Collator;
+import java.time.LocalDate;
 import java.util.HashSet;
 import java.util.Map;
 import java.util.Set;
@@ -28,7 +29,15 @@ final class Datos {
         int m = Reglas.ahora();
         JSONArray cortos = new JSONArray();
         for (String id : Reglas.PANTALLAS.keySet()) { JSONObject a = app(c, id); if (a.has("i")) cortos.put(a); }
-        return new JSONObject().put("cortos", cortos).put("permiso", Vigia.encendido(c)).put("dia", m / Horario.DIA).put("minuto", m % Horario.DIA).put("reels", lista(c, Reglas.REELS, m)).put("apps", lista(c, Reglas.APPS, m));
+        return new JSONObject().put("cortos", cortos).put("permiso", Vigia.encendido(c)).put("dia", m / Horario.DIA).put("minuto", m % Horario.DIA).put("reels", lista(c, Reglas.REELS, m)).put("apps", lista(c, Reglas.APPS, m)).put("sesion", Reglas.sesion(c)).put("voz", Voz.segundos(c)).putOpt("historia", historia(c));
+    }
+    private static JSONObject historia(Context c) throws JSONException {
+        Map<LocalDate, Integer> l = new TreeMap<>();
+        LocalDate ini = Reglas.historia(c, l);
+        if (ini == null) return null;
+        JSONObject d = new JSONObject();
+        for (Map.Entry<LocalDate, Integer> e : l.entrySet()) d.put(e.getKey().toString(), e.getValue());
+        return new JSONObject().put("ini", ini.toString()).put("dias", d);
     }
     static void elige(Context c, String l, String app, boolean on) {
         Set<String> s = Reglas.elegidas(c, cual(l));
@@ -42,6 +51,10 @@ final class Datos {
         if (!nuevo.isEmpty()) h.add(Horario.lee(nuevo));
         Reglas.ponHoras(c, l, h);
     }
+
+    static void estudio(Context c, String l, boolean on) { Reglas.ponEstudio(c, cual(l), on); }
+    /** Minutos al día para una app; 0 lo quita. */
+    static void tope(Context c, String l, String app, int min) { Reglas.ponTope(c, cual(l), app, min); }
 
     static JSONObject app(Context c, String id) throws JSONException {
         PackageManager p = c.getPackageManager();
@@ -59,12 +72,14 @@ final class Datos {
     }
     private static JSONObject lista(Context c, String l, int m) throws JSONException {
         JSONArray on = new JSONArray(), horas = new JSONArray();
-        for (String id : Reglas.elegidas(c, l)) on.put(app(c, id));
+        for (String id : Reglas.elegidas(c, l)) on.put(app(c, id).put("tope", Reglas.tope(c, l, id)).put("uso", Reglas.segundos(c, l, id)).put("fin", Reglas.agotado(c, l, id)));
         TreeSet<Horario> h = Reglas.horas(c, l);
         for (Horario x : h) horas.put(new JSONObject().put("id", x.toString()).put("dias", x.dias).put("de", x.de).put("a", x.a).put("activa", x.cubre(m)));
-        boolean ya = Horario.cubre(h, m);
+        boolean ya = Horario.cubre(h, m), ses = !ya && Reglas.enSesion(c, l);
         int fin = ya ? Horario.hasta(h, m) : -1, ini = ya ? Horario.desde(h, m) : -1, falta = fin < 0 ? 0 : Math.floorMod(fin - m, Horario.SEMANA);
-        return new JSONObject().put("on", on).put("horas", horas).put("hasta", ya ? Horario.diceHasta(m, fin) : JSONObject.NULL).put("falta", falta).put("parte", fin < 0 ? 1 : 1 - falta / (double) (Math.floorMod(m - ini, Horario.SEMANA) + falta));
+        int z = Horario.trasMedianoche(h, m), luego = Math.floorMod(z - m, Horario.SEMANA); // «tras»: la pausa de las apps que han agotado su tiempo de hoy
+        JSONObject tras = new JSONObject().put("hasta", Horario.diceHasta(m, z)).put("falta", z < 0 ? 0 : luego).put("parte", z < 0 ? 1 : m % Horario.DIA / (double) (m % Horario.DIA + luego));
+        return new JSONObject().put("tras", tras).put("on", on).put("horas", horas).put("hasta", ya ? Horario.diceHasta(m, fin) : ses ? Reglas.FIN_SESION : JSONObject.NULL).put("estudio", Reglas.estudio(c, l)).put("falta", falta).put("parte", fin < 0 ? 1 : 1 - falta / (double) (Math.floorMod(m - ini, Horario.SEMANA) + falta));
     }
     /** Las apps con icono, menos las que dejarían el móvil sin salida: Ritmia, Ajustes, el teléfono y la pantalla de inicio. */
     static JSONArray instaladas(Context c) throws JSONException {

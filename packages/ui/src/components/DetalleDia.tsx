@@ -17,6 +17,7 @@ export default function DetalleDia({ d: day }: { d: Day }) {
     {virt.length > 0 && <li>Facetas: {virt.map(([k, l]) => `${l} ${d.v[k].s}/5${d.v[k].t ? ` («${d.v[k].t}»)` : ""}`).join(" · ")}</li>}
     {win && <li>Aspectos positivos: {win}</li>}{fail && <li>Por mejorar: {fail}</li>}
     {pm.thanks && <li>{C.thanksLabel}: {pm.thanks}</li>}
+    {d.menos > 0 && <li>Bloqueo aflojado: {d.menos} puntos menos</li>}
     {d.edits?.length > 0 && <li>Corregido: {d.edits.map((e: any) => e.reason).join("; ")}</li>}
     {d.journal && <li><i>{d.journal}</i></li>}</ul>;
 }

@@ -35,5 +35,9 @@ await p.goto(base + "/?app=1.5"); await tabs.first().waitFor(); ve(await tab.cou
 await p.goto(base + "/"); await tab.waitFor(); ve((await tabs.allTextContents()).join() === "Hoy,Progreso,Bloqueo,Crecimiento,Más", "barra de Android"); await tab.click(); await hay('m.t==="estado"');
 const lis = { on: [], hasta: null, parte: 0, falta: 0, horas: [] }; await p.evaluate((l) => nativo.postMessage(JSON.stringify({ estado: { permiso: true, dia: 3, minuto: 600, reels: l, apps: l, cortos: [] } })), lis);
 await p.getByRole("switch", { name: /Shorts/ }).click(); await hay('m.t==="elige"&&m.lista==="reels"&&m.app==="com.google.android.youtube"&&m.on===true'); if (out) await p.screenshot({ path: out + "/bloqueo.png" });
+// el tiempo al día: solo si la app lo cuenta (desde la 1.6)
+ve(await p.getByRole("heading", { name: "Tiempo al día" }).count() === 0, "tiempo al día en la 1.5");
+await p.evaluate((l) => nativo.postMessage(JSON.stringify({ estado: { permiso: true, dia: 3, minuto: 600, apps: l, cortos: [], reels: { ...l, on: [{ id: "com.google.android.youtube", n: "YouTube", tope: 15, uso: 900, fin: true }], tras: { hasta: "hasta medianoche", falta: 840, parte: 0.4 } } } })), lis);
+await p.getByRole("heading", { name: "Shorts en pausa" }).waitFor(); await p.getByRole("button", { name: /Shorts.*Agotado/ }).click(); await p.getByRole("button", { name: "Más tiempo" }).click(); await p.getByRole("button", { name: "Guardar" }).click(); await hay('m.t==="tope"&&m.lista==="reels"&&m.app==="com.google.android.youtube"&&m.min===20');
 await p.goto(base + "/crecimiento"); await p.locator('a.fila[href="/coach"]').waitFor();
 await b.close(); console.log(errs.length ? "FALLO\n" + errs.join("\n") : "OK: widgets"); process.exit(errs.length ? 1 : 0);

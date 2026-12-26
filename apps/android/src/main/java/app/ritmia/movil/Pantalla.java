@@ -69,6 +69,9 @@ abstract class Pantalla extends Activity {
         }
         @JavascriptInterface public String elige(String l, String app, boolean on) throws JSONException { Datos.elige(Pantalla.this, l, app, on); return estado(); }
         @JavascriptInterface public String horario(String l, String viejo, String nuevo) throws JSONException { Datos.horario(Pantalla.this, l, viejo, nuevo); return estado(); }
+        @JavascriptInterface public String tope(String l, String app, int min) throws JSONException { Datos.tope(Pantalla.this, l, app, min); return estado(); }
+        @JavascriptInterface public String estudio(String l, boolean on) throws JSONException { Datos.estudio(Pantalla.this, l, on); return estado(); }
+        @JavascriptInterface public void suena() { Voz.toca(Pantalla.this); }
         @JavascriptInterface public void pideApps() {
             new Thread(() -> { try { String r = Datos.instaladas(Pantalla.this).toString(); runOnUiThread(() -> js("apps(" + r + ")")); } catch (JSONException e) { throw new IllegalStateException(e); } }).start();
         }
