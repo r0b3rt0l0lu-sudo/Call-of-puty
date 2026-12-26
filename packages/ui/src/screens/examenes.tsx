@@ -1,4 +1,5 @@
 "use client";
+import Cabecera from "../components/Cabecera";
 import { useEffect, useState } from "react";
 import { C, ud, RATING, addMinutes, alMenos, daysLeft, dayMin, examMin, hoursFmt, isoDate, poolToTopic, rate, topicColor, topicMin, type Exam, type Topic } from "@midia/core";
 import AlCalendario from "../components/AlCalendario";
@@ -33,7 +34,7 @@ export default function Examenes() {
   const list = Object.entries(ex).sort(([, a], [, b]) => (a.date >= today ? 0 : 1) - (b.date >= today ? 0 : 1) || a.date.localeCompare(b.date));
   const subjects = [...new Set([...Object.values(ex).map((e) => e.subject), ...Object.keys(pool)])];
   const bagMin = (s: string) => Object.values(pool[s] ?? {}).reduce((a, b) => a + b, 0);
-  return <main><header className="dh">{!enBarra("/examenes") && <Volver href="/mas" a="Más" />}<h1 className="hl" style={{ flex: 1 }}>Exámenes</h1></header>
+  return <main><Cabecera>{!enBarra("/examenes") && <Volver href="/mas" a="Más" />}<h1 className="hl" style={{ flex: 1 }}>Exámenes</h1></Cabecera>
     <section className="card"><h2>{list.length ? "Nuevo examen" : ud("Añada su primer examen", "Apunta tu primer examen")}</h2><form onSubmit={add}><div className="hrs">
       <label>Asignatura<input aria-label="Asignatura" value={f.subject} onChange={(e) => setF({ ...f, subject: e.target.value })} maxLength={60} list="subjs" /></label><datalist id="subjs">{subjects.map((s) => <option key={s} value={s} />)}</datalist>
       <label>Título<input aria-label="Título" value={f.title} onChange={(e) => setF({ ...f, title: e.target.value })} maxLength={80} /></label>

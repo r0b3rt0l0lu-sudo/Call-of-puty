@@ -1,4 +1,5 @@
 "use client";
+import Cabecera from "../components/Cabecera";
 import { useEffect, useMemo, useState } from "react";
 import { ud, cuentaDia, habitIds, C, addDays, currentStreak, rutinarios, patronFlojo, fromIso, isoDate, mondayOf, type Rev, type Week } from "@midia/core";
 import { Fila } from "../components/Camino";
@@ -20,9 +21,9 @@ export default function Progreso() {
   const top = C.habits.map(([k, l]) => ({ l, n: currentStreak(days, k, today) })).sort((a, b) => b.n - a.n)[0], fmt = (i: string) => fromIso(i).toLocaleDateString("es-ES", { day: "numeric", month: "long" });
   const tiempo = C.features?.horas !== false || C.features?.examenes !== false, reg = Object.values(days).filter(cuentaDia).length;
   return <main>
-    <header className="dh"><div className="dh-t"><h1 className="hl">Progreso</h1><p className="lb">{mon === esta ? "Esta semana" : `Semana del ${fmt(mon)}`}</p></div>
+    <Cabecera><div className="dh-t"><h1 className="hl">Progreso</h1><p className="lb">{mon === esta ? "Esta semana" : `Semana del ${fmt(mon)}`}</p></div>
       <button className="ib" onClick={() => setMon(addDays(mon, -7))} aria-label="Semana anterior">{flecha("m15 5-7 7 7 7")}</button>
-      <button className="ib" onClick={() => setMon(addDays(mon, 7))} disabled={mon >= esta} aria-label="Semana siguiente">{flecha("m9 5 7 7-7 7")}</button></header>
+      <button className="ib" onClick={() => setMon(addDays(mon, 7))} disabled={mon >= esta} aria-label="Semana siguiente">{flecha("m9 5 7 7-7 7")}</button></Cabecera>
     <div className="dos"><div><Dias days={days as any} mon={mon} today={today} />
     {pat && <section className="panel sec" aria-label="Patrón detectado"><p className="lb">En las últimas 8 semanas</p><p className="ti">Los {DIAS_PL[pat.dow]} suele fallar «{labelOf(pat.id)}»: {pat.miss} de {pat.total} veces sin hacer.</p><p className="lb">{ud("Pruebe a adelantarlo al día anterior o a reducir la meta ese día. Un hábito pequeño que se cumple vale más que uno exigente que se abandona.", "Prueba a ponerlo el día antes o a bajar la meta ese día. Mejor un hábito pequeño que cumples que uno entero que se cae.")}</p></section>}</div>
     <div><h2 className="ti ya-r">Con más detalle</h2>

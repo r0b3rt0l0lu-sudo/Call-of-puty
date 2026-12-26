@@ -1,4 +1,5 @@
 "use client";
+import Cabecera from "../components/Cabecera";
 import { apiFetch } from "../lib/api";
 import { useEffect, useState } from "react";
 import { habitIds, questionIds, C, addDays, daysLeft, fromIso, isoDate, notaOf, rankOf } from "@midia/core";
@@ -25,7 +26,7 @@ export default function Resumen() {
   const hab = H.filter((k) => d?.habits?.[k]), miss = C.habits.filter(([k]) => !d?.habits?.[k]).map(([, l]) => l);
   const tasks: any[] = d?.tasks ?? [], yes = Q.filter((k) => d?.answers?.[k] === "si").length, pm = d?.routine?.pm ?? {}, win = d?.comm?.win || pm.win, fail = d?.comm?.fail || pm.fail;
   const list = (t: string, xs?: string[]) => !!xs?.length && <><h3>{t}</h3><ul>{xs.map((x, i) => <li key={i} style={{ padding: "2px 0" }}>{x}</li>)}</ul></>;
-  return <main><h1>Resumen de hoy</h1>
+  return <main><Cabecera><h1 className="hl">Resumen de hoy</h1></Cabecera>
     <section className="card"><h2>Mensaje del día</h2>{text ? <p>{text}</p> : <p className="empty">Unas líneas para hoy, a partir del día de ayer{exam && " y del próximo examen"}.</p>}
       {!text && <p><button className="btn" onClick={gen} disabled={busy}>{busy ? "Preparando…" : "Generar el de hoy"}</button></p>}{err && <p className="msg" role="alert">{err}</p>}</section>
     <section className="card"><h2>Ayer, {fromIso(y).toLocaleDateString("es-ES", { weekday: "long", day: "numeric" })}</h2>

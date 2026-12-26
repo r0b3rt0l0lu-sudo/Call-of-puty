@@ -13,9 +13,9 @@ function mapa(w: number, h: number, r: number, borde: number) {
   }
   x.putImageData(im, 0, 0); return c.toDataURL();
 }
-/** Curva el fondo de `el` mientras esté montado. Devuelve la limpieza. */
-export function refracta(el: HTMLElement) {
-  if (!puede()) return () => {};
+/** Curva el fondo de `el` mientras esté montado. Devuelve la limpieza, así que sirve tal cual como ref. */
+export function refracta(el: HTMLElement | null) {
+  if (!el || !puede()) return () => {};
   if (!defs) { const s = document.createElementNS(NS, "svg"); s.setAttribute("aria-hidden", "true"); s.style.cssText = "position:absolute;width:0;height:0"; defs = s; document.body.append(s); }
   const f = document.createElementNS(NS, "filter"), id = "refr" + n++; f.id = id; defs.append(f); let antes = "";
   const ro = new ResizeObserver(() => {

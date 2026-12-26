@@ -1,4 +1,5 @@
 "use client";
+import Cabecera from "../components/Cabecera";
 import { useEffect, useRef, useState } from "react";
 import Link from "next/link";
 import { conCrono, C, addDays, duracion, isoDate, mide, mondayOf, nuevoCrono, metaDia, pausa, rangeHours, sigue, sumaHoras, ud, type Crono, type Session } from "@midia/core";
@@ -34,11 +35,11 @@ export default function Tiempo() {
   if (!ready || !hay) return <main aria-busy="true"><p>Cargando…</p></main>;
   const titulo = c?.titulo ?? ses?.title, est = C.features?.examenes !== false;
   return <main className="foco">
-    <header className="dh">{!enBarra("/foco") && <Volver href="/mas" a="Más" />}<h1 className="hl" style={{ flex: 1 }}>Cronómetro</h1>{C.onboarded && <Link className="b b-text" href="/personalizar?p=tiempo">Cambiar objetivo</Link>}</header>
+    <Cabecera>{!enBarra("/foco") && <Volver href="/mas" a="Más" />}<h1 className="hl" style={{ flex: 1 }}>Cronómetro</h1>{C.onboarded && <Link className="b b-text" href="/personalizar?p=tiempo">Cambiar objetivo</Link>}</Cabecera>
     <div className="fobj"><Objeto3D kind="reloj" level={Math.min(1, efectivo / (meta || 60))} size={210} /></div>
     <div role="timer" aria-live="off" aria-label="Tiempo efectivo" className={"num3d fotime" + (m.efectivo >= 36e5 ? " lg" : "")}>{reloj(m.efectivo)}</div>
     <p className="lb fo-l">{c ? `${on ? "En curso" : "En pausa"} · ${c.tipo === "trabajo" ? "trabajo" : "estudio"} · ${duracion(m.total / MIN)} con pausas` : "El cronómetro cuenta solo el tiempo efectivo"}{titulo && <><br />{titulo}</>}</p>
-    {!c && !ses && <div className="seg" role="group" aria-label="Tipo de actividad">{([["estudio", "Estudio"], ["trabajo", "Trabajo"]] as const).map(([k, l]) => <button key={k} type="button" aria-pressed={tipo === k} onClick={() => setTipo(k)}>{l}</button>)}</div>}
+    {!c && !ses && <div className="seg cristal" role="group" aria-label="Tipo de actividad">{([["estudio", "Estudio"], ["trabajo", "Trabajo"]] as const).map(([k, l]) => <button key={k} type="button" aria-pressed={tipo === k} onClick={() => setTipo(k)}>{l}</button>)}</div>}
     <div className="fo-b">{on ? <button type="button" className="b b-tonal" onClick={() => pon(pausa(c!, Date.now()))}>Pausar</button> : <button type="button" className={"b " + (c ? "b-tonal" : "b-fill")} disabled={busy} onClick={empieza}>{c ? "Seguir" : "Empezar"}</button>}
       {c && <button type="button" className="b b-fill" disabled={busy} onClick={termina}>Terminar</button>}</div>
     {c && !on && <button type="button" className="b b-text" onClick={() => (seguro ? pon(null) : setSeguro(true))}>{seguro ? ud("Toque de nuevo para descartarlo", "Toca de nuevo para descartarlo") : "Descartar este tiempo"}</button>}

@@ -1,4 +1,5 @@
 "use client";
+import Cabecera from "@midia/ui/components/Cabecera";
 import { useState } from "react";
 import { C, HABITO_OBJ, balance, fromIso, isoDate, renueva, renuevaDesde, ud, type Days } from "@midia/core";
 import { Volver } from "@midia/ui/components/Camino";
@@ -23,7 +24,7 @@ function Renovar({ days, alFirmar, cancela }: { days: Days; alFirmar: () => void
 export default function Compromiso() {
   const { days, ready } = useDays(), [abre, setAbre] = useState(false), [hecho, setHecho] = useState(false), hoy = isoDate(new Date());
   const c = C.compromiso, h = C.habits.find(([k]) => k === HABITO_OBJ), b = c && ready ? balance(C, days, hoy) : null, toca = !!c && hoy >= renuevaDesde(c);
-  return <main><header className="dh"><Volver href="/mas" a="Más" /><h1 className="hl" style={{ flex: 1 }}>Mi compromiso</h1></header>
+  return <main><Cabecera><Volver href="/mas" a="Más" /><h1 className="hl" style={{ flex: 1 }}>Mi compromiso</h1></Cabecera>
     {!c ? <p className="bd">{ud("Todavía no ha firmado ningún compromiso.", "Todavía no has firmado ningún compromiso.")}</p> : <>
       {hecho && <p className="msg" role="status">Compromiso renovado por otros noventa días.</p>}
       <section className="panel sec"><Objeto3D kind={C.habitIcons?.[HABITO_OBJ] ?? "estrella"} level={b?.dias ? b.hechos / b.dias : hecho ? 0 : 1} size={96} />

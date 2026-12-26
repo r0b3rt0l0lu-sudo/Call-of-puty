@@ -1,5 +1,6 @@
 "use client";
 // Pestaña oculta (sin enlace en el menú): se abre por URL. Información educativa, no recomendación de inversión.
+import Cabecera from "@midia/ui/components/Cabecera";
 import { useEffect, useState } from "react";
 import { maxDrawdown, range52, reviewDelta, rsi, signals, sma, smaSeries, volatility, isoDate, type Review } from "@midia/core";
 import { loadCol, putDoc } from "@midia/ui/lib/store";
@@ -21,7 +22,7 @@ export default function Acciones() {
   const value = port.reduce((a, p) => { const c = rows[p.symbol]?.closes; return a + (c ? c[c.length - 1] * p.qty : 0); }, 0), loaded = port.length > 0 && port.every((p) => rows[p.symbol]?.closes);
   const review = () => { const r = [...reviews.filter((x) => x.date !== isoDate(new Date())), { date: isoDate(new Date()), value: Math.round(value * 100) / 100, cost }].slice(-52); setReviews(r); putDoc("stocks", "state", { portfolio: port, reviews: r }); };
   const analyse = async () => { setAiErr(""); setAi(""); const r = await fetch("/api/ai/acciones", { method: "POST", headers: { "content-type": "application/json" }, body: JSON.stringify({ data: port.map((p) => { const c = rows[p.symbol]?.closes; return c ? { simbolo: p.symbol, precio: c[c.length - 1], sma50: sma(c, 50), sma200: sma(c, 200), rsi14: rsi(c), volatilidad: volatility(c), caidaMax: maxDrawdown(c) } : { simbolo: p.symbol }; }) }) }); const j = await r.json(); r.ok ? setAi(j.text) : setAiErr(j.error); };
-  return <main><h1>Acciones</h1><p className="note">Información educativa, no recomendación de inversión.</p>
+  return <main><Cabecera><h1 className="hl">Acciones</h1></Cabecera><p className="note">Información educativa, no recomendación de inversión.</p>
     <section className="card"><h2>Cartera <small>coste total {f(cost)}</small></h2>
       <form className="add" onSubmit={(e) => { e.preventDefault(); const s = nf.symbol.trim().toUpperCase(); if (/^[A-Z0-9.:-]{1,12}$/.test(s)) { save([...port.filter((p) => p.symbol !== s), { symbol: s, qty: +nf.qty || 0, cost: +nf.cost || 0 }]); setNf({ symbol: "", qty: "", cost: "" }); } }}>
         <input value={nf.symbol} onChange={(e) => setNf({ ...nf, symbol: e.target.value })} placeholder="Símbolo (NVDA)" aria-label="Símbolo" /><input type="number" step="any" value={nf.qty} onChange={(e) => setNf({ ...nf, qty: e.target.value })} placeholder="Cantidad" aria-label="Cantidad" style={{ maxWidth: 100 }} /><input type="number" step="any" value={nf.cost} onChange={(e) => setNf({ ...nf, cost: e.target.value })} placeholder="Coste total" aria-label="Coste total" style={{ maxWidth: 110 }} /><button type="submit">Añadir</button></form></section>

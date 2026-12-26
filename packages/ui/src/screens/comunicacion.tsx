@@ -1,4 +1,5 @@
 "use client";
+import Cabecera from "../components/Cabecera";
 import { apiFetch } from "../lib/api";
 import { useEffect, useState } from "react";
 import { addDays, isoDate, mondayOf } from "@midia/core";
@@ -28,7 +29,7 @@ export default function Comunicacion() {
   const fmt = (d: string) => new Date(d + "T12:00").toLocaleDateString("es-ES", { weekday: "short", day: "numeric" });
   const list = (t: string, xs?: Item[]) => xs?.length ? <><h3>{t}</h3><ul>{xs.map((x, i) => <li key={i} style={{ padding: "4px 0" }}>{x.t}<br /><small>{x.principio} · {x.como}</small></li>)}</ul></> : null;
   if (!ready) return <main aria-busy="true"><p>Cargando…</p></main>;
-  return <main><h1>Comunicación</h1>
+  return <main><Cabecera><h1 className="hl">Comunicación</h1></Cabecera>
     <nav className="sub" style={{ display: "flex", gap: 8, alignItems: "center", justifyContent: "space-between" }}><button className="ib" onClick={() => setMon(addDays(mon, -7))} aria-label="Semana anterior"><svg width="24" height="24" viewBox="0 0 24 24" fill="none" stroke="currentColor" strokeWidth="2" strokeLinecap="round" strokeLinejoin="round" aria-hidden><path d="m15 5-7 7 7 7" /></svg></button><span>Semana del {fmt(mon)}</span><button className="ib" disabled={mon >= mondayOf(today)} onClick={() => setMon(addDays(mon, 7))} aria-label="Semana siguiente"><svg width="24" height="24" viewBox="0 0 24 24" fill="none" stroke="currentColor" strokeWidth="2" strokeLinecap="round" strokeLinejoin="round" aria-hidden><path d="m9 5 7 7-7 7" /></svg></button></nav>
     {prevReto && <section className="card"><h2>Reto de esta semana</h2><label className="row"><input type="checkbox" checked={!!cw.retoDone} disabled={locked} onChange={(e) => save({ ...cw, retoDone: e.target.checked }, "retoDone")} /><span className="box"><svg viewBox="0 0 24 24"><path d="M5 12.5l4.5 4.5L19 7.5" /></svg></span><span className="label">{prevReto}</span></label></section>}
     <section className="card"><h2>Aciertos y errores</h2>

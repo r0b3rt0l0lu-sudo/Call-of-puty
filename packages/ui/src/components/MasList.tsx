@@ -1,3 +1,4 @@
+import Cabecera from "./Cabecera";
 import Ir from "./Ir";
 // Iconos de línea 24×24, por ruta
 export const I: Record<string, string> = {
@@ -30,6 +31,6 @@ const Svg = ({ d, c }: { d: string; c?: string }) => <svg className={c} width="2
 const Ira = (p: { className: string; href: string; children: React.ReactNode }) => <Ir va={1} {...p} />;
 /** Pantalla «Más»: filas como las de unos ajustes, por grupos. grupos: [título, [ruta, texto, para qué sirve][]][]; los vacíos no salen. */
 export default function MasList({ grupos }: { grupos: [string, string[][]][] }) {
-  return <main><h1 className="hl">Más</h1><div className="cols">{grupos.filter(([, l]) => l.length > 0).map(([t, l]) => <section key={t}><h2 className="ti">{t}</h2>
+  return <main><Cabecera><h1 className="hl">Más</h1></Cabecera><div className="cols">{grupos.filter(([, l]) => l.length > 0).map(([t, l]) => <section key={t}><h2 className="ti">{t}</h2>
     <div className="group">{l.map(([h, n, d]) => <Ira key={h} className="ar" href={h}><Svg c="ic" d={I[h]} /><span className="ar-t"><b>{n}</b>{d && <span className="lb">{d}</span>}</span><Svg d="m9 5 7 7-7 7" /></Ira>)}</div></section>)}</div></main>;
 }

@@ -26,5 +26,5 @@ export default function Pausas({ days, setDays, today, tramo, setTramo }: { days
   const cual = (p: Pausa) => (p.desde === p.hasta ? fmt(p.desde) : `Del ${fmt(p.desde)} al ${fmt(p.hasta)}`).replace(/^./, (x) => x.toUpperCase());
   return <section className="pz-l" aria-label="Días en pausa">{l.length > 0 && <div className="group">{l.map((p) => <div key={p.desde} className="li pad"><div style={{ flex: 1 }}><p className="ti">{p.que === true ? "En pausa" : `En pausa: ${nombres(p.que)}`}</p><p className="lb">{cual(p)}</p></div>
       <button type="button" className="b b-text" disabled={busy} aria-label={`Quitar la pausa: ${cual(p)}`} onClick={() => hace(() => quitaPausa(days, p, today))}>Quitar</button></div>)}</div>}
-    {aviso}<button type="button" className="b b-tonal" onClick={() => setTramo({})}>Poner días en pausa</button></section>;
+    {aviso}<button type="button" className="b cristal" onClick={() => setTramo({})}>Poner días en pausa</button></section>;
 }
